@@ -70,4 +70,22 @@ describe("static publication artifacts", () => {
     const outside = sourceHtml.replace(block, "");
     expect(outside).not.toMatch(/rel="canonical"|property="og:|name="description"|name="twitter:/);
   });
+
+  it.each([
+    ["icon-192.png", 192],
+    ["icon-512.png", 512],
+    ["icon-maskable-512.png", 512],
+    ["apple-touch-icon.png", 180],
+  ])("ships the %s install icon at %i px, as the manifest declares it", (name, size) => {
+    const png = readFileSync(`${process.cwd()}/public/icons/${name}`);
+
+    // PNG signature, then the IHDR chunk: width and height as 32-bit integers.
+    expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([size, size]);
+
+    const reference = name === "apple-touch-icon.png"
+      ? readFileSync(`${process.cwd()}/index.html`, "utf8")
+      : readFileSync(`${process.cwd()}/vite.config.ts`, "utf8");
+    expect(reference).toContain(`icons/${name}`);
+  });
 });

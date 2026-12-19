@@ -34,13 +34,22 @@ export default defineConfig({
       manifest: {
         name: "Morgan's Blog",
         short_name: "Blog",
-        theme_color: "#ffffff",
+        // The dark theme's --bg-color, as in index.html: an installed app opens
+        // on this colour before any page has set its own theme-color.
+        theme_color: "#0b1221",
+        background_color: "#0b1221",
+        // PNGs from scripts/generate-app-icons.mjs. Android installs need a
+        // 192 and a 512 px PNG; the maskable one survives a circular crop.
         icons: [
+          { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
           {
-            src: "favicon.svg",
-            sizes: "192x192",
-            type: "image/svg+xml",
+            src: "icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
+          { src: "favicon.svg", sizes: "any", type: "image/svg+xml" },
         ],
       },
       workbox: {

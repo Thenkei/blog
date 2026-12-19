@@ -13,6 +13,7 @@
     "build": "npm run generate:static && vite build",
     "generate:static": "node scripts/generate-static-artifacts.mjs",
     "postbuild": "node scripts/postbuild.mjs",
+    "generate:icons": "node scripts/generate-app-icons.mjs",
     "optimize:image": "node scripts/optimize-post-image.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
