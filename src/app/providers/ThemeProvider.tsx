@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useState,
@@ -27,11 +28,13 @@ const THEME_COLORS: Record<ThemeMode, string> = {
   rocket: "#040710",
 };
 
+const SYSTEM_DARK_QUERY = "(prefers-color-scheme: dark)";
+
 function getSystemTheme(): "dark" | "light" {
   if (
     typeof window !== "undefined" &&
     window.matchMedia &&
-    window.matchMedia("(prefers-color-scheme: dark)").matches
+    window.matchMedia(SYSTEM_DARK_QUERY).matches
   ) {
     return "dark";
   }
@@ -72,41 +75,66 @@ function removeStored(key: string): void {
   }
 }
 
-function getInitialThemeMode(): ThemeMode {
+type ThemeState = {
+  mode: ThemeMode;
+  /** Picked by the reader. Otherwise the theme follows the system setting. */
+  chosen: boolean;
+};
+
+// Only a theme the reader picked is stored. Until then the system setting
+// decides, on every visit and while the page is open, so a reader whose
+// device turns dark in the evening is not held to what it was on day one.
+function getInitialTheme(): ThemeState {
   if (typeof window === "undefined") {
-    return "light";
+    return { mode: "light", chosen: false };
   }
 
   const savedMode = readStored("themeMode");
   if (isThemeMode(savedMode)) {
-    return savedMode;
+    return { mode: savedMode, chosen: true };
   }
 
+  // Older versions stored "system" for what is now the absence of a choice.
   if (savedMode === "system") {
-    const migratedMode = getSystemTheme();
-    writeStored("themeMode", migratedMode);
-    return migratedMode;
+    removeStored("themeMode");
+    return { mode: getSystemTheme(), chosen: false };
   }
 
   const oldTheme = readStored("theme");
   if (isThemeMode(oldTheme)) {
     writeStored("themeMode", oldTheme);
     removeStored("theme");
-    return oldTheme;
+    return { mode: oldTheme, chosen: true };
   }
 
-  const inferredMode = getSystemTheme();
-  writeStored("themeMode", inferredMode);
-  return inferredMode;
+  return { mode: getSystemTheme(), chosen: false };
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(getInitialThemeMode);
+  const [{ mode: themeMode, chosen }, setTheme] = useState<ThemeState>(getInitialTheme);
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
-    setThemeModeState(mode);
+    setTheme({ mode, chosen: true });
     writeStored("themeMode", mode);
   }, []);
+
+  useEffect(() => {
+    if (chosen || typeof window.matchMedia !== "function") {
+      return;
+    }
+
+    const systemDark = window.matchMedia(SYSTEM_DARK_QUERY);
+    const followSystem = (event: MediaQueryListEvent) => {
+      setTheme((current) =>
+        current.chosen ? current : { mode: event.matches ? "dark" : "light", chosen: false },
+      );
+    };
+
+    systemDark.addEventListener("change", followSystem);
+    return () => {
+      systemDark.removeEventListener("change", followSystem);
+    };
+  }, [chosen]);
 
   useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", themeMode);

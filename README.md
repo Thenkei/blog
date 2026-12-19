@@ -131,8 +131,11 @@ The app uses four explicit themes:
 Theme state is managed in `src/app/providers/ThemeProvider.tsx`.
 
 Behavior:
-- First visit derives initial theme from OS preference (`dark` or `light`)
-- Explicit user choice is persisted in `localStorage.themeMode`
+- Until the reader picks a theme, it follows the OS preference (`dark` or
+  `light`), on every visit and while the page is open; nothing is stored
+- Explicit user choice is persisted in `localStorage.themeMode`. A theme stored
+  by an earlier version on a first visit cannot be told apart from a pick and
+  is kept
 - When storage is unavailable (blocked site data, some private modes) the
   theme still works for the visit; it is not remembered
 - Legacy values are migrated (`themeMode=system`, legacy `theme` key)
