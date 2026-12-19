@@ -577,10 +577,14 @@ Si le diagramme ne fait qu’illustrer le sujet sans structurer une idée, le fa
 | Identifiants et types | `src/features/posts/content/types.ts` |
 | Validation frontmatter | `src/features/posts/content/schema.ts` |
 | Tokens des quatre thèmes | `src/styles/tokens.css` |
-| Styles des diagrammes et cartes | `src/styles/components.css` |
-| Composition globale et articles | `src/styles/layout.css` |
-| Adaptation mobile | `src/styles/responsive.css` |
-| Hero et grille topographique | `src/shared/components/ParallaxHero.tsx`, `src/styles/base.css` |
+| Styles des diagrammes et figures | `src/styles/figures.css`, `src/styles/article-scenes.css` |
+| Cadre du site (en-tête, pied de page) | `src/styles/shell.css` |
+| Accueil, liste et cartes | `src/styles/home.css` |
+| Pages secondaires (thèmes, à propos) | `src/styles/topics.css`, `src/styles/about.css` |
+| Article | `src/styles/article.css` |
+| Progression de lecture | `src/styles/reading.css`, `src/styles/reading-trail.css`, `src/styles/reading-space.css` |
+| Adaptation mobile | dans la feuille de chaque surface |
+| Hero et grille topographique | `src/shared/components/ParallaxHero.tsx`, `src/styles/home.css`, `src/styles/scene-trail.css`, `src/styles/scene-space.css` |
 | Scène Montagne (dessin, géométrie, caméra) | `src/shared/components/parallax/MountainScene.tsx`, `scripts/generate-mountain-scene.mjs`, `src/shared/components/parallax/useMultiplaneCamera.ts` |
 | Menu Apparence | `src/shared/components/ThemeSwitcher.tsx` |
 | Scènes Remotion sur mesure | `src/features/posts/motion/bespoke/` |

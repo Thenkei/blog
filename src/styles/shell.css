@@ -1,0 +1,448 @@
+/* The frame around every page: skip link, header, theme and language controls, footer, not-found page. */
+
+.skip-link {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 200;
+  padding: 0.6rem 0.95rem;
+  border: 1px solid var(--accent-text);
+  border-radius: 10px;
+  background: var(--bg-color);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  text-decoration: none;
+  transform: translateY(-250%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.global-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--surface-raised) 84%, transparent);
+  border-bottom: 1px solid var(--divider);
+  padding: 0.58rem 0;
+  transition: background var(--motion-base) var(--motion-ease-standard);
+}
+
+.global-header-inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.global-header-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 760;
+  color: var(--text-primary);
+  text-decoration: none;
+  letter-spacing: -0.025em;
+  transition: color var(--motion-fast) var(--motion-ease-standard);
+}
+
+.global-header-title:hover {
+  color: var(--accent-text);
+}
+
+.global-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  justify-self: end;
+}
+
+.global-header-nav {
+  display: flex;
+  gap: 0.8rem;
+  justify-self: end;
+}
+
+.global-header-nav a {
+  /* Padding, not font size, makes the link easy to hit. */
+  padding: 0.5rem 0.15rem;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+
+.global-header-nav a[aria-current="page"] {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+}
+
+.global-header-nav a:hover,
+.global-header-nav a:focus-visible {
+  color: var(--accent-text);
+}
+
+@media (max-width: 768px) {
+  .global-header-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 0.65rem;
+  }
+
+  .global-header-actions {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.4rem;
+  }
+
+  .global-header-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    gap: 1.1rem;
+    /* The links' own padding already separates the two rows. */
+    margin-block: -0.35rem;
+  }
+}
+
+.not-found-page {
+  max-width: var(--content-width);
+}
+
+.not-found-page {
+  min-height: 46vh;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.8rem;
+  margin-top: 2rem;
+}
+
+.not-found-link {
+  padding-block: 0.5rem;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.not-found-link:hover,
+.not-found-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.not-found-page h1 {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* The four themes, inline: native radio inputs inside one pill. */
+
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.2rem;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--switcher-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.theme-switcher-option {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+/* The input covers its option. It takes the pointer and the keyboard focus;
+   the face next to it shows the state. Never `display: none`: the radio has to
+   stay focusable and in the accessibility tree. */
+
+.theme-switcher-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-switcher-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.36rem;
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.48rem;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: 0.73rem var(--font-mono);
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    background var(--motion-fast) var(--motion-ease-standard);
+}
+
+.theme-switcher-glyph {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Only the selected theme spells its name out; the other three stay glyphs.
+   The label is hidden visually, not removed, so each radio keeps its name. */
+
+.theme-switcher-input:not(:checked) + .theme-switcher-face .theme-switcher-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-switcher-option:hover .theme-switcher-face {
+  color: var(--text-primary);
+}
+
+.theme-switcher-input:checked + .theme-switcher-face {
+  background: var(--switcher-indicator);
+  color: var(--text-primary);
+}
+
+.theme-switcher-input:focus-visible + .theme-switcher-face {
+  box-shadow: var(--focus-ring);
+  color: var(--text-primary);
+}
+
+/* The selected option already names the theme in this layout. */
+
+.theme-switcher-current {
+  display: none;
+}
+
+.lang-switcher-container {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem;
+  margin-bottom: 1.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--divider);
+  background: var(--switcher-bg);
+  font-family: var(--font-mono);
+}
+
+.lang-switcher-container.compact {
+  margin-bottom: 0;
+}
+
+.lang-btn {
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.78rem;
+  line-height: 1;
+  padding: 0.4rem 0.62rem;
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    background var(--motion-fast) var(--motion-ease-standard);
+}
+
+.lang-btn:hover,
+.lang-btn:focus-visible {
+  color: var(--text-primary);
+}
+
+.lang-btn.active {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+}
+
+/* The pill shows the language codes. The full name stays in the button for
+   assistive technology, which reads it as the button's name. */
+
+.lang-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lang-separator {
+  color: var(--text-muted);
+  opacity: 0.65;
+}
+
+.footer {
+  width: 100%;
+  margin-top: 4rem;
+  padding: 2.4rem 1.5rem 2.6rem;
+  border-top: 1px solid var(--divider);
+  background:
+    linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-raised) 74%, transparent));
+}
+
+.footer-content {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.footer-copyright {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.footer-links {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.footer-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.88rem;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  padding: 0.38rem 0.62rem;
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    border-color var(--motion-fast) var(--motion-ease-standard),
+    transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.footer-link:hover {
+  color: var(--accent-text);
+  border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--divider));
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.footer-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.footer-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.footer {
+  animation: fadeIn 0.72s var(--motion-ease-standard) 0.26s backwards;
+}
+
+.footer {
+  transition:
+    background-color var(--motion-base) var(--motion-ease-standard),
+    color var(--motion-base) var(--motion-ease-standard),
+    border-color var(--motion-base) var(--motion-ease-standard),
+    box-shadow var(--motion-base) var(--motion-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .footer {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 600px) {
+
+  .footer-content {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+  }
+
+  .footer-links {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Two rows leave no room for the selected theme's name: four glyphs. */
+  .theme-switcher-input:checked + .theme-switcher-face .theme-switcher-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 460px) {
+  /* The site title and both switchers no longer fit on one row. The language
+     stays next to the title and the themes move down beside the navigation,
+     where each option can be a full-height touch target. */
+  .global-header-inner {
+    padding-inline: 16px;
+  }
+
+  .global-header-actions {
+    display: contents;
+  }
+
+  .global-header-actions .lang-switcher-container {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .global-header-nav {
+    grid-column: 1;
+  }
+
+  .global-header-actions .theme-switcher {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+  }
+
+  .theme-switcher-face {
+    min-height: 2.75rem;
+    padding-inline: 0.4rem;
+  }
+
+  .global-header-title {
+    font-size: 1rem;
+  }
+}

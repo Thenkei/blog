@@ -2,7 +2,7 @@ import { useId } from "react";
 import { hash } from "./primitives";
 
 // One atmosphere per theme, all drawn every frame and toggled by CSS on
-// `data-theme` (see layout.css): the scene itself never needs to know the theme.
+// `data-theme` (see article-scenes.css): the scene itself never needs to know the theme.
 //   light    → drafting paper: fine dot grid, cool daylight wash
 //   dark     → night console: dot grid, two soft accent glows
 //   mountain → topographic map: contour lines drifting slowly

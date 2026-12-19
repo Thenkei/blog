@@ -436,7 +436,7 @@ export function hasPostEditorialArt(slug: string): boolean {
 
 /**
  * Rendered width of each placement, for the browser to pick a source from.
- * These mirror the grids in components.css and responsive.css: the content
+ * These mirror the grids in home.css, article.css and figures.css: the content
  * column is 1120px with 20px gutters. Stating the real width matters: a
  * compact card is about 350px wide, and without it every card on the home
  * page downloaded the 1600px file.

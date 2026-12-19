@@ -4,7 +4,7 @@
  *
  * Drawn facing right with its feet on the origin, about 66 units tall. The
  * parent `<g>` positions it and carries `data-stride="a" | "b"`, which selects
- * one of the two leg poses (styles in `base.css`).
+ * one of the two leg poses (styles in `scene-trail.css`).
  */
 
 type TrailRunnerFigureProps = {

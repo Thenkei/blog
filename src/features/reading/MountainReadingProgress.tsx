@@ -25,7 +25,7 @@ const STRIDE_LENGTH = 11;
 /**
  * Mountain reading progress: the reader climbs a small mountain in the page
  * margin, with the same runner as the home hero. On narrow screens the climb
- * is replaced by a thin line under the header (see `reading.css`), so the
+ * is replaced by a thin line under the header (see `reading-trail.css`), so the
  * article keeps its full width.
  */
 export function MountainReadingProgress({

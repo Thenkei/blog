@@ -1,0 +1,122 @@
+/* About page. */
+
+.about-page {
+  max-width: var(--content-width);
+}
+
+.about-page h1 {
+  max-width: 18ch;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.about-summary {
+  max-width: 64ch;
+  margin-top: 1.1rem;
+  color: var(--text-secondary);
+  font-size: 1.12rem;
+}
+
+.about-project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.about-project {
+  min-height: 12rem;
+  padding: 1.35rem;
+  color: inherit;
+  text-decoration: none;
+  background: var(--card-bg);
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+}
+
+.about-project h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.about-project p {
+  margin: 0.75rem 0;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+}
+
+.about-section {
+  max-width: var(--reading-width);
+  margin-top: 3.5rem;
+}
+
+.about-section h2 {
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+}
+
+.rocket-coordinates {
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+  border: 1px solid color-mix(in srgb, var(--accent-tertiary) 45%, var(--divider));
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 92% 8%, rgb(202 120 255 / 0.14), transparent 42%),
+    var(--card-bg);
+  box-shadow: var(--shadow-md);
+}
+
+.rocket-coordinates h2 {
+  margin-top: 0.35rem;
+}
+
+.rocket-coordinates-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--accent-text);
+  font-family: var(--font-mono);
+  text-decoration: none;
+}
+
+.rocket-coordinates-link:hover,
+.rocket-coordinates-link:focus-visible {
+  text-decoration: underline;
+}
+
+.about-project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.about-social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.about-social-links a {
+  padding: 0.5rem 0.75rem;
+  color: var(--text-primary);
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.about-social-links a:hover,
+.about-social-links a:focus-visible {
+  color: var(--accent-text);
+  border-color: var(--accent-primary);
+}
+
+@media (max-width: 900px) {
+
+.about-project-grid {
+    grid-template-columns: 1fr;
+  }
+}

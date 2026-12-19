@@ -144,16 +144,40 @@ All visual tokens live in `src/styles/tokens.css`:
 - motion tokens (durations/easing)
 - theme-specific hero/progress/switcher variables
 
+### Stylesheets
+`src/main.tsx` imports one stylesheet per surface, in cascade order. Each file
+holds the rules of its surface for every theme, its narrow-screen rules and its
+keyframes, so a change to one surface touches one file.
+
+| File | Surface |
+| --- | --- |
+| `fonts.css`, `tokens.css` | font faces; colour, type, spacing and motion tokens of the four themes |
+| `base.css` | reset, document, focus, primitives shared by every surface |
+| `shell.css` | skip link, header, theme and language controls, footer, not-found page |
+| `home.css` | light and dark hero, hero text shared by the scenes, discovery controls, post list and cards, Logbook |
+| `topics.css`, `about.css` | topics index and topic page; about page |
+| `article.css` | article header, prose, code, tables, table of contents, copy buttons, end-of-article navigation |
+| `figures.css` | system diagrams, editorial artwork, media, video, games, inline motion figures |
+| `article-scenes.css` | bespoke animated scenes of the articles |
+| `reading.css`, `reading-trail.css`, `reading-space.css` | reading progress: shared rules and the thin line, the mountain climb, the rocket launch |
+| `scene-trail.css`, `scene-space.css` | home hero of the mountain and rocket themes |
+
+`highlight.js/styles/github-dark.css` is imported last: its `pre code.hljs`
+rule is what makes a code block scroll sideways.
+
 ### Motion Architecture
-Animation primitives are centralized in `src/styles/animations.css`.
+Keyframes live in the stylesheet of the surface they animate; durations and
+easings come from the tokens.
 
 Key points:
-- shared keyframes and timing via tokens
+- shared timing via tokens
 - reduced motion support via `prefers-reduced-motion`
-- no duplicated motion primitives across component styles
+- no duplicated motion primitives across stylesheets
 
 ### Hero + Background System
-Hero layering is implemented in `src/shared/components/ParallaxHero.tsx` and `src/styles/base.css`.
+Hero layering is implemented in `src/shared/components/ParallaxHero.tsx`, with
+`src/styles/home.css` (light and dark hero, hero text), `scene-trail.css` and
+`scene-space.css`.
 
 Design intent:
 - `light` / `dark`: clean atmospheric depth, restrained decoration
@@ -281,7 +305,8 @@ must resolve in both locales. A draft article may have artwork prepared while
 remaining absent from public discovery until its frontmatter is published.
 
 ### Reading Progress Variants
-Implemented in `src/features/reading/ReadingProgressBar.tsx` and `src/styles/reading.css`.
+Implemented in `src/features/reading/ReadingProgressBar.tsx`, with `src/styles/reading.css`,
+`reading-trail.css` and `reading-space.css`.
 
 Variants:
 - `light` / `dark`: a thin line flush under the sticky header, with a small marker
