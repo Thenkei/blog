@@ -254,7 +254,8 @@ what happens on screen, shown in the caption for readers who do not play it.
 The element uses `preload="none"`, so only the poster loads until the reader
 presses play; it never autoplays. Keep films short, silent or meaningful when
 muted, and small: the painted films are 540p, H.264 CRF 42 and HE-AAC 32 kb/s,
-about 15 KB per second, under 600 KB for 40 seconds (recipe in `docs/artwork/short-films-series.md`). A film without a `sound` entry in the registry is
+about 15 to 19 KB per second, which puts the current 41 to 45 second films between
+630 and 790 KB (recipe in `docs/artwork/short-films-series.md`). A film without a `sound` entry in the registry is
 silent and marked muted. `sound: "music"` and `sound: "voice"` play with their
 sound on. A film with a voice also needs a `<name>.<locale>.vtt` caption file
 next to each MP4, offered as a captions track the reader turns on. They build into `assets/videos/`, which the service
@@ -266,8 +267,9 @@ localized alt text, responsive `<picture>` sources, and card/header behavior.
 Mapped artwork is used by the standard post list, the Rocket Logbook, and the
 article header. The mapping is deliberately separate from frontmatter so that
 the editorial cover can evolve without changing the article content contract.
-The current mapping covers all 29 post slugs; draft visibility rules still
-control whether a prepared cover appears publicly.
+The mapping covers every post slug, which `tests/unit/post-editorial-art.test.tsx`
+enforces; draft visibility rules still control whether a prepared cover appears
+publicly.
 
 For each mapped slug, the component expects these generated files in
 `src/assets/images/posts/editorial/`:
