@@ -1,58 +1,77 @@
-# Simple workflow for deploying static content to GitHub Pages
 name: Deploy static content to Pages
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
 
-  # Daily rebuild so scheduled posts (future publishedAt) enter the RSS feed and
-  # sitemap on their date. 00:05 UTC, just after the app starts showing them.
+  # Daily rebuild so scheduled posts (future publishedAt) get their static page
+  # and enter the RSS feeds and sitemap on their date. GitHub starts scheduled
+  # runs late under load, sometimes by hours, and disables the schedule after
+  # 60 days without repository activity: a post that must be out at a given
+  # time needs a manual run of this workflow.
   schedule:
     - cron: "5 0 * * *"
 
-  # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Each job asks for what it needs.
+permissions: {}
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
+# One deployment at a time. A queued run waits for the one in progress, which
+# is never cancelled half-way.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying; no build step required in simple cases, 
-  # but for Vite we DO need a build step.
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
-          node-version-file: '.nvmrc'
-          cache: 'npm'
+          node-version-file: ".nvmrc"
+          cache: "npm"
       - name: Install dependencies
         run: npm ci
-      - name: Validate and Build
+      - name: Validate and build
         run: npm run check
-      - name: Setup Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v6
-      - name: Upload artifact
+      # The run attempt keeps the name unique: "Re-run all jobs" otherwise
+      # leaves two artifacts with one name, which the deployment refuses. The
+      # name is a job output, so "Re-run failed jobs" on a failed deployment
+      # still finds the artifact of the build it did not repeat.
+      - name: Name the Pages artifact
+        id: artifact
+        run: echo "name=github-pages-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          # Upload entire repository
-          path: './dist'
+          name: ${{ steps.artifact.outputs.name }}
+          path: "./dist"
+
+  # A job of its own: the artifact is only looked up once the build job has
+  # finished, when it is fully registered. Deploying in the job that uploaded
+  # it failed about one scheduled run in five with "found 0 artifacts".
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
