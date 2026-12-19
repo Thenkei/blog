@@ -102,4 +102,27 @@ describe("ThemeProvider", () => {
     expect(localStorage.getItem("themeMode")).toBe("mountain");
     expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
   });
+
+  it.each([
+    ["reading", "getItem"],
+    ["writing", "setItem"],
+  ] as const)("still renders and switches theme when %s storage throws", (_, method) => {
+    setMatchMediaPrefersDark(true);
+    vi.spyOn(Storage.prototype, method).mockImplementation(() => {
+      throw new DOMException("The operation is insecure.", "SecurityError");
+    });
+
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("theme-mode")).toHaveTextContent("dark");
+
+    fireEvent.click(screen.getByRole("button", { name: "mountain" }));
+
+    expect(screen.getByTestId("theme-mode")).toHaveTextContent("mountain");
+    expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
+  });
 });

@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>Le blog de Morgan</title>
+<link>https://thenkei.github.io/blog/fr</link>
+<description>Analyses techniques, notes d&apos;architecture et retours d&apos;expérience backend.</description>
+<language>fr</language>
+<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<atom:link href="https://thenkei.github.io/blog/rss.fr.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>Petit film : le portier qui ne reconnaît pas les NULL</title>
+<link>https://thenkei.github.io/blog/fr/posts/short-film-postgresql-nulls</link>
+<guid>https://thenkei.github.io/blog/fr/posts/short-film-postgresql-nulls</guid>
+<description>Deuxième épisode des petits films : un index unique laisse passer des doublons parce que, par défaut, PostgreSQL considère que NULL ≠ NULL. NULLS NOT DISTINCT règle le problème.</description>
+<pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Petit film : une seule instance Redis pour tout</title>
+<link>https://thenkei.github.io/blog/fr/posts/short-film-redis-memory</link>
+<guid>https://thenkei.github.io/blog/fr/posts/short-film-redis-memory</guid>
+<description>Premier épisode des petits films : le cache, les files de jobs, les sessions et l&apos;anti brute-force partagent une instance Redis, jusqu&apos;au week-end où le cache remplit la mémoire.</description>
+<pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Petits films : d&apos;anciens articles en moins d&apos;une minute</title>
+<link>https://thenkei.github.io/blog/fr/posts/short-films-series</link>
+<guid>https://thenkei.github.io/blog/fr/posts/short-films-series</guid>
+<description>Après le film de la Software Factory, je reprends d&apos;anciens articles du blog et je les raconte en moins d&apos;une minute, avec les mêmes personnages. Ce qui ne change pas d&apos;un épisode à l&apos;autre, comment les films sont faits, et les trois premiers épisodes.</description>
+<pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Ce que j&apos;appelle une Software Factory</title>
+<link>https://thenkei.github.io/blog/fr/posts/software-factory-loops</link>
+<guid>https://thenkei.github.io/blog/fr/posts/software-factory-loops</guid>
+<description>Pour moi, Software Factory est un mot qui rassemble les bonnes pratiques apparues depuis deux ans avec les agents : des agents, des skills et des petites boucles dans chaque étape du développement. La boucle principale, les boucles autour, et les moments où un humain doit décider.</description>
+<pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>LaTeX, WeasyPrint, reasyprint : comparer trois moteurs PDF</title>
+<link>https://thenkei.github.io/blog/fr/posts/weasyprint-latex-reasyprint-benchmarks</link>
+<guid>https://thenkei.github.io/blog/fr/posts/weasyprint-latex-reasyprint-benchmarks</guid>
+<description>Comment j&apos;ai comparé le rendu LaTeX d&apos;une Lambda à WeasyPrint, puis commencé un moteur en Rust : ce que « même sortie » veut dire, le protocole de mesure et ses limites, les variantes testées par des sous-agents, et ce qui n&apos;est pas mesuré.</description>
+<pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Compacter une longue conversation d&apos;agent sans la casser</title>
+<link>https://thenkei.github.io/blog/fr/posts/compacting-long-agent-conversations</link>
+<guid>https://thenkei.github.io/blog/fr/posts/compacting-long-agent-conversations</guid>
+<description>Le mécanisme que j&apos;ai écrit pour résumer l&apos;historique d&apos;un assistant utilisé par des conseillers : budget estimé, coupes aux limites des échanges, notes réutilisées, vérification à chaque étape d&apos;outil. Testé d&apos;abord hors ligne sur des données synthétiques, puis mesuré avec le vrai modèle.</description>
+<pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>29 pull requests empilées, fermées et refaites en 11</title>
+<link>https://thenkei.github.io/blog/fr/posts/stacked-prs-29-to-11</link>
+<guid>https://thenkei.github.io/blog/fr/posts/stacked-prs-29-to-11</guid>
+<description>En novembre, j&apos;ai ouvert un refactoring NestJS en 29 pull requests empilées. Je les ai fermées le lendemain et rouvertes en 11, fusionnées le jour suivant. Lignes à relire, fichiers créés puis supprimés, ordre des PR : ce qui a changé entre les deux.</description>
+<pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>CI dbt : ne valider que ce qu&apos;une PR touche</title>
+<link>https://thenkei.github.io/blog/fr/posts/dbt-ci-affected-models</link>
+<guid>https://thenkei.github.io/blog/fr/posts/dbt-ci-affected-models</guid>
+<description>Comment la validation dbt d&apos;une pull request est passée de tout le projet aux modèles affectés : sélection par noms de fichiers, puis state:modified sans defer, modèles propriétaires des entrées YAML pour les tests unitaires, et validation complète pour les changements que la sélection ne sait pas lire.</description>
+<pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Afficher verrouillé ce que les permissions refusent</title>
+<link>https://thenkei.github.io/blog/fr/posts/locked-not-hidden-permissions</link>
+<guid>https://thenkei.github.io/blog/fr/posts/locked-not-hidden-permissions</guid>
+<description>Dans notre back office, ce qu&apos;un utilisateur n&apos;a pas le droit de faire disparaît de la page. Une pull request propose de l&apos;afficher verrouillé, avec la raison et les groupes concernés. Ce qu&apos;elle change, ce qui reste caché, et ce qu&apos;elle ne règle pas au clavier et avec un lecteur d&apos;écran.</description>
+<pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>60 images par seconde dans Chromium, 11 dans WebKit</title>
+<link>https://thenkei.github.io/blog/fr/posts/webkit-svg-filters-hero-performance</link>
+<guid>https://thenkei.github.io/blog/fr/posts/webkit-svg-filters-hero-performance</guid>
+<description>Le hero Rocket de ce blog saccadait au défilement sur téléphone et le hero Mountain affichait un fond vide au premier chargement. La mesure dans Chromium ne montrait rien. Dans WebKit, la cause était un flou SVG recalculé à chaque image.</description>
+<pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Trois petits jeux et un retour à Jokarikara</title>
+<link>https://thenkei.github.io/blog/fr/posts/a-week-of-browser-games</link>
+<guid>https://thenkei.github.io/blog/fr/posts/a-week-of-browser-games</guid>
+<description>Ned part courir avec la Biquette de mamie, les clones de Parahydox me donnent un coup de main et les voisins de Putrid Swarm rentrent à la nuit tombée. J’ai aussi repris Jokarikara.</description>
+<pubDate>Wed, 18 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Une fabrique de vidéos dans un dépôt Git</title>
+<link>https://thenkei.github.io/blog/fr/posts/video-factory-remotion-agents</link>
+<guid>https://thenkei.github.io/blog/fr/posts/video-factory-remotion-agents</guid>
+<description>Chez RockFi, une vidéo est un dossier dans un dépôt Git. On l&apos;ouvre dans Claude Code ou Codex, on donne un brief, et on récupère un MP4 masterisé avec son rapport de vérification. Ce que fait la fabrique, avec trois films d&apos;exemple.</description>
+<pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>WebSockets : d&apos;Under the Limit aux 30 000 utilisateurs chez Forest</title>
+<link>https://thenkei.github.io/blog/fr/posts/websockets-games-to-30000-connections</link>
+<guid>https://thenkei.github.io/blog/fr/posts/websockets-games-to-30000-connections</guid>
+<description>Under the Limit en 2018, les jeux du confinement, et 25 à 30 000 personnes connectées chez Forest. Mon expérience des WebSockets, du premier jeu demandé par Sigmund aux reconnexions massives avec GraphQL et Apollo.</description>
+<pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Est-ce qu&apos;on referait ce choix ?</title>
+<link>https://thenkei.github.io/blog/fr/posts/data-platform-retrospective</link>
+<guid>https://thenkei.github.io/blog/fr/posts/data-platform-retrospective</guid>
+<description>Dernier épisode de la série : ce qui a vraiment payé (Snowflake, dbt, les assets Dagster), ce qui coûte plus que prévu, pourquoi l&apos;exécution de l&apos;orchestrateur reste dans notre infrastructure, ce que nous ferions différemment, et une grille pour décider si une stack comme la nôtre se justifie chez vous.</description>
+<pubDate>Mon, 09 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Terraform pour les accès et les flux : relire le plan</title>
+<link>https://thenkei.github.io/blog/fr/posts/data-platform-terraform-access-and-flows</link>
+<guid>https://thenkei.github.io/blog/fr/posts/data-platform-terraform-access-and-flows</guid>
+<description>Quatrième épisode : gérer les accès Snowflake et la configuration Airbyte en Terraform. Rôles d&apos;accès et rôles fonctionnels, future grants, un seul ordonnanceur, secrets dans le state, destructions bloquées en CI, et la dérive quand quelqu&apos;un clique dans la console.</description>
+<pubDate>Thu, 05 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Qualité data : choisir ce qui bloque la publication</title>
+<link>https://thenkei.github.io/blog/fr/posts/data-platform-tests-as-contracts</link>
+<guid>https://thenkei.github.io/blog/fr/posts/data-platform-tests-as-contracts</guid>
+<description>Erreurs de données providers, contrats et réconciliation dbt, checks bloquants Dagster : distinguer une erreur d’un nouveau cas que le modèle ne prend pas encore en compte.</description>
+<pubDate>Mon, 02 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Reverse ETL : de quand date le chiffre à l&apos;écran ?</title>
+<link>https://thenkei.github.io/blog/fr/posts/data-platform-reverse-etl-freshness</link>
+<guid>https://thenkei.github.io/blog/fr/posts/data-platform-reverse-etl-freshness</guid>
+<description>Deuxième épisode : pourquoi renvoyer des données calculées dans Snowflake vers une application utilisée au quotidien est la partie la plus délicate de la plateforme. Budget de fraîcheur, propriété des champs, écritures conditionnelles, runs atomiques, et l&apos;heure affichée à côté de chaque chiffre.</description>
+<pubDate>Thu, 29 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>L&apos;ingestion, ce problème « déjà résolu »</title>
+<link>https://thenkei.github.io/blog/fr/posts/data-platform-ingestion-drift</link>
+<guid>https://thenkei.github.io/blog/fr/posts/data-platform-ingestion-drift</guid>
+<description>Premier épisode de la série sur notre plateforme data : une vue d&apos;ensemble de la stack (Airbyte, Snowflake, dbt, Dagster, Terraform), puis pourquoi l&apos;ingestion depuis des sources que l&apos;on ne contrôle pas est d&apos;abord un problème de curseurs, de suppressions invisibles et de dérive de schéma.</description>
+<pubDate>Mon, 26 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Comment j’ai build Nexus en deux jours</title>
+<link>https://thenkei.github.io/blog/fr/posts/nexus-in-two-days</link>
+<guid>https://thenkei.github.io/blog/fr/posts/nexus-in-two-days</guid>
+<description>Quatre ans et demi chez Forest Admin, une vision des internal tools qui me restait en tête, puis un week-end pour construire la v0 de Nexus avec l’IA.</description>
+<pubDate>Sun, 25 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Jokarikara : mon premier projet personnel avec l’IA</title>
+<link>https://thenkei.github.io/blog/fr/posts/jokarikara-first-ai-project</link>
+<guid>https://thenkei.github.io/blog/fr/posts/jokarikara-first-ai-project</guid>
+<description>Avec Jokarikara, j’ai utilisé l’IA pour la première fois dans un projet personnel. Un petit jeu qui pose des questions très concrètes de géométrie, de rythme et de jugement.</description>
+<pubDate>Thu, 22 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Je crois toujours à cette voie</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-still-believe</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-still-believe</guid>
+<description>RockFi utilise une autre solution technique que Nexus, mais la vision défendue dans cette série est bien mise en pratique : traiter les outils internes comme un produit, mieux gérer les opérations et renforcer la cohérence des données. Avec un résultat concret : de deux semaines à une matinée de développement.</description>
+<pubDate>Tue, 20 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Construit avec des agents, maîtrisé par nous</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-built-with-agents</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-built-with-agents</guid>
+<description>En trois semaines environ, Nexus reprenait 100 % du périmètre construit en deux ans sur Retool, avec des écrans et use cases supplémentaires. Sixième épisode : maîtrise, agents et un déploiement proposé processus par processus.</description>
+<pubDate>Mon, 19 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>La cohérence par défaut, pas par convention</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-consistency-by-default</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-consistency-by-default</guid>
+<description>Un utilisateur juge un outil interne à sa prévisibilité d&apos;une page à l&apos;autre. Nexus l&apos;obtient en rendant chaque capacité disponible par défaut : le développeur doit justifier le retrait d&apos;une fonctionnalité, pas son ajout.</description>
+<pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Une gouvernance qu&apos;on ne peut pas oublier</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-governance-by-construction</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-governance-by-construction</guid>
+<description>Dans un back office régulé, le contrôle d&apos;accès et l&apos;audit ne peuvent pas dépendre de la mémoire d&apos;un développeur. Dans Nexus, ils vivent dans le moteur : chaque lecture et chaque écriture est contrôlée, masquée et tracée, que l&apos;écran l&apos;ait demandé ou non.</description>
+<pubDate>Mon, 12 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Un langage de requête volontairement ennuyeux</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-query-language</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-query-language</guid>
+<description>Nexus a son propre petit langage de requête. Il n&apos;a rien de brillant, et c&apos;est voulu : chaque écran construit ses requêtes de la même façon, les relations entre bases se résolvent en un nombre fixe de requêtes groupées, et les champs calculés sont réécrits en SQL ou refusés.</description>
+<pubDate>Thu, 08 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Un seul chemin vers la donnée</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-core-engine</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-core-engine</guid>
+<description>Le Core Engine est la seule voie par laquelle Nexus touche la donnée. Les lectures passent par des replicas PostgreSQL en lecture seule, les écritures par les APIs des services propriétaires, et chaque requête traverse authentification, contrôle d&apos;accès et audit, à l&apos;aller comme au retour.</description>
+<pubDate>Mon, 05 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Votre back office est un produit. Construisez-le comme tel.</title>
+<link>https://thenkei.github.io/blog/fr/posts/internal-tools-are-a-product</link>
+<guid>https://thenkei.github.io/blog/fr/posts/internal-tools-are-a-product</guid>
+<description>Les outils internes grandissent écran par écran, jusqu&apos;à ce que chaque écran applique ses propres définitions métier. Avec Nexus, nous les regroupons dans un seul moteur, pour que la cohérence devienne une propriété du système plutôt qu&apos;une habitude de chaque développeur.</description>
+<pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Mon terminal fin 2026 : staff engineer, option vidéo factory</title>
+<link>https://thenkei.github.io/blog/fr/posts/engineer-life-late-2026</link>
+<guid>https://thenkei.github.io/blog/fr/posts/engineer-life-late-2026</guid>
+<description>Je fais du data engineering, de la BI, de l&apos;analyse, je prépare des designs et j&apos;ai monté une vidéo factory pour promouvoir nos releases. Comment les agents élargissent ce que je peux prendre en charge depuis mon terminal.</description>
+<pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Vos documents d&apos;ingénierie ont une date de péremption</title>
+<link>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</link>
+<guid>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</guid>
+<description>Responsable identifié, preuves, déclencheurs de révision et expiration : les informations nécessaires pour savoir si une documentation est encore fiable.</description>
+<pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Ingénierie du contexte : au-delà du prompt</title>
+<link>https://thenkei.github.io/blog/fr/posts/context-engineering-beyond-prompt-engineering</link>
+<guid>https://thenkei.github.io/blog/fr/posts/context-engineering-beyond-prompt-engineering</guid>
+<description>Ce qu&apos;il faut à un agent en plus du prompt : des sources avec un responsable et une durée de validité, des permissions, un ordre de priorité et des tests.</description>
+<pubDate>Mon, 24 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Ce que nos agents doivent transmettre pendant une investigation</title>
+<link>https://thenkei.github.io/blog/fr/posts/better-handoffs-ai-engineering</link>
+<guid>https://thenkei.github.io/blog/fr/posts/better-handoffs-ai-engineering</guid>
+<description>Notre workflow on-duty, le contexte que les agents doivent transmettre et les décisions qui demandent encore une review.</description>
+<pubDate>Sat, 22 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Des analyses en libre-service, des chiffres fiables</title>
+<link>https://thenkei.github.io/blog/fr/posts/self-service-analytics-that-doesnt-lie</link>
+<guid>https://thenkei.github.io/blog/fr/posts/self-service-analytics-that-doesnt-lie</guid>
+<description>Comment RockFi est passé de requêtes Metabase écrites par chacun à une couche sémantique dbt sur Snowflake, pourquoi le premier chaos restait gérable, et pourquoi la date d&apos;une métrique est le champ le plus piégeux de son contrat.</description>
+<pubDate>Mon, 17 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>L&apos;IA n&apos;est pas immatérielle</title>
+<link>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</link>
+<guid>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</guid>
+<description>Je crois au pouvoir de transformation de l&apos;IA. Je crois moins aux promesses d&apos;accès universel qui oublient l&apos;énergie, les ressources, les infrastructures et ceux qui les contrôlent.</description>
+<pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Architecture logicielle : apprivoiser les inconnus inconnus</title>
+<link>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</link>
+<guid>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</guid>
+<description>Comment mettre à l&apos;épreuve les hypothèses cachées, dépasser le chemin nominal et préparer le système à survivre lorsque nos hypothèses sont fausses.</description>
+<pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Quinze heures sur le Trail du Saint-Jacques 100K</title>
+<link>https://thenkei.github.io/blog/fr/posts/trail-saint-jacques-100k-2026</link>
+<guid>https://thenkei.github.io/blog/fr/posts/trail-saint-jacques-100k-2026</guid>
+<description>Le récit personnel de mon premier 100K au Trail du Saint-Jacques : une course difficile, des amis de fortune, un manque d&apos;eau et une arrivée partagée avec Blandine.</description>
+<pubDate>Sat, 08 Aug 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>De Zero à Hero : construire le Product OS de RockFi</title>
+<link>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</link>
+<guid>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</guid>
+<description>Comment les Claude Code Challenges ont sorti les bons usages de l&apos;IA des historiques de terminal, puis comment nous les avons encodés en plugins qui relient discovery, conception et delivery, sans jamais confier le merge à un agent.</description>
+<pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Codex, Claude Code et Herd : trouver la bonne place pour chaque outil</title>
+<link>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</link>
+<guid>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</guid>
+<description>Comment nous choisissons entre agent interactif, tâche déléguée et orchestration parallèle, et ce que chacun nous coûte en supervision et en review.</description>
+<pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>L&apos;ingénierie en 2026 : ce que l&apos;IA a changé dans notre travail</title>
+<link>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</link>
+<guid>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</guid>
+<description>Le passage de l&apos;équipe tech de RockFi à Claude Code : moins de code écrit à la main, des outils pour les tâches répétitives et davantage de propositions à vérifier.</description>
+<pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>2017 : réinventer la lunetterie en moins d&apos;une seconde</title>
+<link>https://thenkei.github.io/blog/fr/posts/polymagine-industry-4-eyewear-2017</link>
+<guid>https://thenkei.github.io/blog/fr/posts/polymagine-industry-4-eyewear-2017</guid>
+<description>Retour d&apos;expérience sur le scan biométrique, la génération 3D en temps réel et l&apos;essayage en réalité augmentée appliqués à la lunetterie en 2017.</description>
+<pubDate>Tue, 10 Feb 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>ON CONFLICT DO UPDATE et colonnes nullables : le piège de NULL</title>
+<link>https://thenkei.github.io/blog/fr/posts/postgresql-unique-nulls</link>
+<guid>https://thenkei.github.io/blog/fr/posts/postgresql-unique-nulls</guid>
+<description>Comment utiliser NULLS NOT DISTINCT pour que ON CONFLICT et les index uniques se comportent comme prévu avec des colonnes nullables.</description>
+<pubDate>Mon, 26 Jan 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Pourquoi j&apos;ai remplacé mon Apple Watch par une COROS APEX 4 pour préparer un ultra-trail</title>
+<link>https://thenkei.github.io/blog/fr/posts/coros-apex-4</link>
+<guid>https://thenkei.github.io/blog/fr/posts/coros-apex-4</guid>
+<description>Retour terrain sur les compromis montre connectée vs montre sport pour préparer un ultra-trail.</description>
+<pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>La course aux modèles frontier : il n’y a jamais eu un seul meilleur LLM</title>
+<link>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</link>
+<guid>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</guid>
+<description>Un état des lieux des laboratoires, modèles et produits en janvier 2026 : le meilleur choix dépend de ce qu&apos;on leur demande.</description>
+<pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>L&apos;IA dans mon workflow de staff engineer</title>
+<link>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</link>
+<guid>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</guid>
+<description>Comment j&apos;utilise l&apos;IA pour préparer des RFC et explorer des refactorings, et ce que je vérifie avant de garder une proposition.</description>
+<pubDate>Sat, 10 Jan 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>De développeur backend à data engineer : changer de casquette chez RockFi</title>
+<link>https://thenkei.github.io/blog/fr/posts/backend-to-data-engineer-rockfi</link>
+<guid>https://thenkei.github.io/blog/fr/posts/backend-to-data-engineer-rockfi</guid>
+<description>Pourquoi un backend engineer se retrouve à faire de la data chez RockFi : flux partenaires, Dagster, architecture medallion, dbt, et la question de l&apos;entrepôt de données.</description>
+<pubDate>Wed, 15 Oct 2025 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Nouveau chapitre : je rejoins RockFi comme Staff Engineer backend</title>
+<link>https://thenkei.github.io/blog/fr/posts/joining-rockfi</link>
+<guid>https://thenkei.github.io/blog/fr/posts/joining-rockfi</guid>
+<description>Pourquoi j&apos;ai rejoint RockFi, et le chantier data qui m&apos;attendait dès le premier jour.</description>
+<pubDate>Sun, 01 Dec 2024 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Refondre l&apos;expérience cloud : les compromis d&apos;une architecture serverless à grande échelle</title>
+<link>https://thenkei.github.io/blog/fr/posts/rebuilding-cloud-experience-forest-admin</link>
+<guid>https://thenkei.github.io/blog/fr/posts/rebuilding-cloud-experience-forest-admin</guid>
+<description>Une plongée dans notre transition d&apos;un modèle purement self-hosted vers une offre cloud managée : cold starts, AWS Lambda Layers, VPC et limites du scale horizontal face aux bases de données.</description>
+<pubDate>Wed, 20 Mar 2024 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Sortir de la matrice d&apos;onboarding : les fabriques fonctionnelles à la rescousse</title>
+<link>https://thenkei.github.io/blog/fr/posts/the-onboarding-matrix-forest-admin</link>
+<guid>https://thenkei.github.io/blog/fr/posts/the-onboarding-matrix-forest-admin</guid>
+<description>Vouloir prendre en charge toutes les architectures self-hosted a failli causer notre perte. Voici comment nous avons restructuré l&apos;onboarding de Forest Admin avec une approche fondée sur des factories.</description>
+<pubDate>Sun, 05 Nov 2023 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Idempotence et debounce dans BullMQ : fiabiliser les jobs avec un contrat Jobify</title>
+<link>https://thenkei.github.io/blog/fr/posts/idempotency-debounce-jobify-bullmq</link>
+<guid>https://thenkei.github.io/blog/fr/posts/idempotency-debounce-jobify-bullmq</guid>
+<description>Mise en place d&apos;une exécution idempotente et debouncée des jobs BullMQ avec des identifiants déterministes.</description>
+<pubDate>Fri, 01 Sep 2023 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Backpressure dans Node.js : exporter de gros volumes avec des streams et S3 multipart</title>
+<link>https://thenkei.github.io/blog/fr/posts/nodejs-stream-backpressure-history-export</link>
+<guid>https://thenkei.github.io/blog/fr/posts/nodejs-stream-backpressure-history-export</guid>
+<description>Des patterns de production pour exporter de gros volumes de données avec une mémoire bornée et un débit stable.</description>
+<pubDate>Thu, 10 Aug 2023 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Jobify au-dessus de BullMQ : un pattern de production pour jobs, workers et queues</title>
+<link>https://thenkei.github.io/blog/fr/posts/jobify-workers-queues-nestjs</link>
+<guid>https://thenkei.github.io/blog/fr/posts/jobify-workers-queues-nestjs</guid>
+<description>Un pattern de production BullMQ/NestJS pour des workers plus fiables, traçables et prévisibles sous charge.</description>
+<pubDate>Tue, 15 Nov 2022 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Pourquoi nous avons choisi les Server-Sent Events pour communiquer avec l&apos;agent</title>
+<link>https://thenkei.github.io/blog/fr/posts/architecture-sse-agent-communication</link>
+<guid>https://thenkei.github.io/blog/fr/posts/architecture-sse-agent-communication</guid>
+<description>Les choix d&apos;architecture et les difficultés liées au maintien de milliers de connexions HTTP ouvertes à travers les pare-feu d&apos;entreprise.</description>
+<pubDate>Tue, 18 Oct 2022 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Provisionnement SCIM : l&apos;illusion des standards et la réalité de la RFC 7644</title>
+<link>https://thenkei.github.io/blog/fr/posts/scim-user-provisioning-forest-admin</link>
+<guid>https://thenkei.github.io/blog/fr/posts/scim-user-provisioning-forest-admin</guid>
+<description>Comment nous avons implémenté SCIM pour le provisionnement des utilisateurs (Okta, Azure AD, Google) et découvert que les RFC sont parfois de simples suggestions.</description>
+<pubDate>Wed, 15 Jun 2022 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Post-mortem : le jour où Redis a atteint ses limites</title>
+<link>https://thenkei.github.io/blog/fr/posts/redis-memory-exhaustion-post-mortem</link>
+<guid>https://thenkei.github.io/blog/fr/posts/redis-memory-exhaustion-post-mortem</guid>
+<description>Une panne survenue un week-end chez Forest Admin à cause de l&apos;épuisement de la mémoire Redis, et les leçons qu&apos;elle apporte sur le cycle de vie des données.</description>
+<pubDate>Fri, 15 Oct 2021 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Mettre la CI à l&apos;échelle chez Forest Admin : quand les tests dépassent la pause déjeuner</title>
+<link>https://thenkei.github.io/blog/fr/posts/scaling-ci-github-actions-forest-admin</link>
+<guid>https://thenkei.github.io/blog/fr/posts/scaling-ci-github-actions-forest-admin</guid>
+<description>Comment nous avons maîtrisé l&apos;explosion des temps de CI pendant notre phase de scale en série A chez Forest Admin, le cauchemar de la fusion d&apos;artefacts et la quête de tests déterministes.</description>
+<pubDate>Fri, 10 Sep 2021 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Quand PostgreSQL ne suffit plus : migrer les audit logs vers Elasticsearch</title>
+<link>https://thenkei.github.io/blog/fr/posts/forest-admin-activity-logs-elasticsearch</link>
+<guid>https://thenkei.github.io/blog/fr/posts/forest-admin-activity-logs-elasticsearch</guid>
+<description>Comment nous avons contourné les goulots d&apos;étranglement de performance en migrant notre système massif de journaux d&apos;activité de PostgreSQL vers Elasticsearch grâce à une architecture de recherche hybride.</description>
+<pubDate>Sat, 15 May 2021 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Fédération d&apos;identité : sécuriser les flux OIDC, OAuth2 et SAML</title>
+<link>https://thenkei.github.io/blog/fr/posts/security-authentication-idp-openid-connect</link>
+<guid>https://thenkei.github.io/blog/fr/posts/security-authentication-idp-openid-connect</guid>
+<description>Décomposition des flux OIDC, des bearer tokens OAuth2 et des assertions SAML lorsqu&apos;une plateforme joue à la fois le rôle de SP et d&apos;IdP.</description>
+<pubDate>Wed, 12 May 2021 00:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

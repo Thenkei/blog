@@ -23,12 +23,15 @@ import {
 } from "./content";
 import { useTheme } from "../../app/providers/ThemeProvider";
 import { PostHeader } from "../../shared/components/PostHeader";
+import { getPostEditorialArt } from "../../shared/components/PostEditorialArt";
 import { PageMeta } from "../../shared/seo/PageMeta";
+import { formatPostDate } from "../../shared/formatPostDate";
 import { ReadingProgressBar } from "../reading/ReadingProgressBar";
 import { TableOfContents } from "../reading/TableOfContents";
 import { CopyLinkButtons } from "../reading/CopyLinkButtons";
 import { enhanceCodeBlocks } from "../reading/enhanceCodeBlocks";
 import { NotFoundPage } from "../not-found/NotFoundPage";
+import { ArticleLoadError, LoadErrorBoundary } from "../../app/LoadErrorBoundary";
 
 type PostPageProps = {
   locale: PostLocale;
@@ -73,17 +76,6 @@ function getPostContentComponent(
   return PostContent;
 }
 
-function formatDate(date: string, locale: PostLocale): string {
-  const formatter = new Intl.DateTimeFormat(
-    locale === "fr" ? "fr-FR" : "en-US",
-    {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    },
-  );
-  return formatter.format(new Date(`${date}T00:00:00.000Z`));
-}
 
 export function PostPage({ locale, slug }: PostPageProps) {
   const articleRef = useRef<HTMLElement | null>(null);
@@ -144,6 +136,7 @@ export function PostPage({ locale, slug }: PostPageProps) {
         description={post.summary}
         path={`/${locale}/posts/${post.slug}`}
         indexable={post.visibility === "public"}
+        image={getPostEditorialArt(post.slug)?.fallback}
       />
 
       <PostHeader
@@ -164,7 +157,7 @@ export function PostPage({ locale, slug }: PostPageProps) {
                 <span>•</span>
               </>
             ) : null}
-            <span>{formatDate(post.publishedAt, locale)}</span>
+            <span>{formatPostDate(post.publishedAt, locale)}</span>
             <span>•</span>
             <span>{t("ui.readTime", { count: post.readTimeMinutes })}</span>
           </>
@@ -180,14 +173,19 @@ export function PostPage({ locale, slug }: PostPageProps) {
             <TableOfContents articleRef={articleRef} contentKey={contentKey} />
             <CopyLinkButtons articleRef={articleRef} contentKey={contentKey} />
             {post ? (
-              <Suspense
-                key={`${locale}:${slug}`}
-                fallback={<div className="post-document-fallback" aria-busy="true" />}
+              <LoadErrorBoundary
+                resetKey={`${locale}:${slug}`}
+                fallback={<ArticleLoadError />}
               >
-                <div className="post-document">
-                  {createElement(PostContent, { onReady: markContentReady })}
-                </div>
-              </Suspense>
+                <Suspense
+                  key={`${locale}:${slug}`}
+                  fallback={<div className="post-document-fallback" aria-busy="true" />}
+                >
+                  <div className="post-document">
+                    {createElement(PostContent, { onReady: markContentReady })}
+                  </div>
+                </Suspense>
+              </LoadErrorBoundary>
             ) : null}
             <div className="trail-line article-end-line" />
             <section className="post-nav" aria-label={t("ui.seriesNavigation")}>

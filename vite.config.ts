@@ -30,7 +30,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "robots.txt", "sitemap.xml", "rss.xml"],
+      includeAssets: ["favicon.svg", "robots.txt", "sitemap.xml", "rss.xml", "rss.fr.xml"],
       manifest: {
         name: "Morgan's Blog",
         short_name: "Blog",

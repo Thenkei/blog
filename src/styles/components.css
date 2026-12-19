@@ -2455,3 +2455,21 @@
   color: var(--accent-text);
   border-color: var(--accent-primary);
 }
+
+/* Page or article body that could not be downloaded (LoadErrorBoundary). */
+.load-error-retry {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.post-load-error {
+  min-height: 30vh;
+  color: var(--text-secondary);
+}
+
+/* A link to an article that is not published yet renders as plain text. */
+.article-link-pending-note {
+  color: var(--text-secondary);
+  font-size: 0.85em;
+}

@@ -21,6 +21,7 @@ import {
 import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { ParallaxHero } from "../../shared/components/ParallaxHero";
 import { PageMeta } from "../../shared/seo/PageMeta";
+import { formatPostDate } from "../../shared/formatPostDate";
 import { LazyPostVisual as PostVisual } from "../../shared/components/LazyPostVisual";
 import {
   PostEditorialArt,
@@ -32,17 +33,6 @@ type PostListPageProps = {
   locale: PostLocale;
 };
 
-function formatDate(date: string, locale: PostLocale): string {
-  const formatter = new Intl.DateTimeFormat(
-    locale === "fr" ? "fr-FR" : "en-US",
-    {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    },
-  );
-  return formatter.format(new Date(`${date}T00:00:00.000Z`));
-}
 
 export function PostListPage({ locale }: PostListPageProps) {
   const { t } = useTranslation();
@@ -128,6 +118,7 @@ export function PostListPage({ locale }: PostListPageProps) {
         title={t("header.title")}
         description={t("header.subtitle")}
         path={`/${locale}`}
+        type="website"
       />
       <ParallaxHero
         themeMode={themeMode}
@@ -311,7 +302,7 @@ export function PostListPage({ locale }: PostListPageProps) {
                   <div className="post-card-body">
                     {isFeatured ? <span className="post-featured-label">{t("ui.featuredPost")}</span> : null}
                     <div className="meta meta-inline">
-                      <span>{formatDate(post.publishedAt, locale)}</span>
+                      <span>{formatPostDate(post.publishedAt, locale)}</span>
                       <span>
                         {t("ui.readTime", { count: post.readTimeMinutes })}
                       </span>

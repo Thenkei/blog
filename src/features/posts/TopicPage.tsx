@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getTopic, getTopicPosts, topics, type PostLocale } from "./content";
 import { PageMeta } from "../../shared/seo/PageMeta";
+import { formatPostDate } from "../../shared/formatPostDate";
 import { useTheme } from "../../app/providers/ThemeProvider";
 
 type TopicPageProps = {
@@ -9,13 +10,6 @@ type TopicPageProps = {
   topicSlug?: string | undefined;
 };
 
-function formatDate(date: string, locale: PostLocale): string {
-  return new Intl.DateTimeFormat(locale === "fr" ? "fr-FR" : "en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date(`${date}T00:00:00.000Z`));
-}
 
 export function TopicPage({ locale, topicSlug }: TopicPageProps) {
   const { t } = useTranslation();
@@ -62,7 +56,7 @@ export function TopicPage({ locale, topicSlug }: TopicPageProps) {
           {posts.map((post) => (
             <Link key={post.slug} className="post-card" to={`/${locale}/posts/${post.slug}`} aria-label={`${post.title} - ${t("ui.readPost")}`}>
               <div className="post-card-body">
-                <div className="meta meta-inline"><span>{formatDate(post.publishedAt, locale)}</span><span>{t("ui.readTime", { count: post.readTimeMinutes })}</span></div>
+                <div className="meta meta-inline"><span>{formatPostDate(post.publishedAt, locale)}</span><span>{t("ui.readTime", { count: post.readTimeMinutes })}</span></div>
                 <h3>{post.title}</h3>
                 <p className="post-subtitle">{post.subtitle}</p>
                 <p className="post-summary">{post.summary}</p>

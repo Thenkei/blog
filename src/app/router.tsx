@@ -33,6 +33,7 @@ import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
 import { useScrollManagement } from "./useScrollManagement";
+import { LoadErrorBoundary, PageLoadError } from "./LoadErrorBoundary";
 
 /**
  * A URL without a locale ("/about", "/posts/<slug>") is a link someone typed
@@ -117,9 +118,14 @@ function LocaleLayout() {
       <div className="view-transition">
         {/* Holds the page height while a route chunk loads, so the footer
             does not jump to the top and back. */}
-        <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
-          <Outlet />
-        </Suspense>
+        <LoadErrorBoundary
+          resetKey={`${location.pathname}${location.search}`}
+          fallback={<PageLoadError />}
+        >
+          <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
+            <Outlet />
+          </Suspense>
+        </LoadErrorBoundary>
       </div>
       <SiteFooter />
     </div>

@@ -115,6 +115,34 @@ export function getPost(
   return post && isAccessible(post, access) ? post : null;
 }
 
+export type PostLinkState = "available" | "scheduled" | "unavailable";
+
+/**
+ * Whether a link to another article can be followed right now.
+ *
+ * An article published today may name one that comes out next week, a series
+ * hub for instance. Until then that address is a 404, so the link is shown as
+ * text and becomes a link on the day the target goes live.
+ */
+export function getPostLinkState(
+  locale: PostLocale,
+  slug: string,
+  access: PostAccessScope,
+): PostLinkState {
+  const post = manifest.byLocaleAndSlug[locale].get(slug);
+  if (!post) {
+    return "unavailable";
+  }
+
+  if (isAccessible(post, access)) {
+    return "available";
+  }
+
+  const isWithinAccess =
+    post.visibility === "public" || post.visibility === access;
+  return !post.draft && isWithinAccess ? "scheduled" : "unavailable";
+}
+
 export function getPostSummaries(
   locale: PostLocale,
   access: PostAccessScope,
@@ -253,8 +281,10 @@ export function getAdjacentPosts(
     return { previous: null, next: null };
   }
 
-  const previousPost = posts.at(index + 1);
-  const nextPost = posts.at(index - 1);
+  // The list runs newest first. `Array.at(-1)` would wrap from the newest
+  // post to the oldest, so the first entry has no "next" by design.
+  const previousPost = posts[index + 1];
+  const nextPost = index > 0 ? posts[index - 1] : undefined;
   const previous = previousPost ? toSummary(previousPost) : null;
   const next = nextPost ? toSummary(nextPost) : null;
 

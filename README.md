@@ -42,13 +42,25 @@ The MDX frontmatter drives whether the article is available in the application:
   the generated RSS feed and sitemap.
 - A future `publishedAt` schedules the article. `npm run dev` shows it
   immediately; production hides it from every publication path until that
-  day (UTC). The RSS feed and sitemap only list articles live at build time,
-  so the deploy workflow also runs daily at 00:05 UTC to add scheduled
-  articles on their date. Set `PUBLISH_DATE=YYYY-MM-DD` when running
+  day (UTC). The RSS feeds, the sitemap and the article's static page only
+  exist for articles live at build time, so the deploy workflow also runs
+  daily at 00:05 UTC to add scheduled articles on their date. GitHub starts
+  scheduled runs late under load, sometimes by hours, and disables the
+  schedule after 60 days without repository activity: run the workflow by
+  hand when the hour matters. Set `PUBLISH_DATE=YYYY-MM-DD` when running
   `npm run generate:static` to preview the feeds for another day. The rule
   lives in `src/features/posts/content/publication.ts`, shared by the app and
   the generator. Like Rocket visibility, scheduling hides an article from
   discovery; it does not keep its content out of the shipped bundle.
+- A link to an article that is not published yet is safe to write: until that
+  day it renders as plain text followed by "(coming soon)", and becomes a link
+  on its own.
+- The French file is a full translation: same sections, same code samples,
+  same embedded figures. `tests/unit/translation-parity.test.ts` fails on an
+  abridged one, and on a `readTimeMinutes` no reader could meet.
+- Give every article at least one tag that belongs to a topic in
+  `src/features/posts/content/topics.ts`. The categories of the list filter
+  are the sum of their topics, so they need no separate upkeep.
 - Add an English and French three-beat sequence in
   `src/features/posts/motion/stories.ts`. The coverage test requires a sequence
   for every slug. Each beat should state a concrete step in the article's
@@ -56,13 +68,40 @@ The MDX frontmatter drives whether the article is available in the application:
 
 Before opening the change, run `npm run check` and verify the new article in
 both `/en` and `/fr`, including its direct `/posts/<slug>` route. The build
-regenerates `public/rss.xml` and `public/sitemap.xml`; include those generated
-changes when the publication set changes.
+regenerates `public/rss.xml`, `public/rss.fr.xml` and `public/sitemap.xml`;
+include those generated changes when the publication set changes.
 
 Rocket visibility is an interface and indexing boundary, not access control.
 This is a static client application: MDX chunks still ship with the build and
 can be inspected. Content requiring confidentiality needs a server-side
 authorization boundary.
+
+## Static Pages, Feeds and Deployment
+
+GitHub Pages has no rewrite rule, so an address without a file is answered by
+`404.html` with status 404, which a crawler does not index and a link preview
+does not read. `scripts/postbuild.mjs` therefore writes one HTML file per
+published address (`dist/en/posts/<slug>.html`, `dist/en/topics.html`, ...).
+Each is the application shell with that page's own title, description,
+canonical link, `hreflang` alternates and Open Graph tags, the article cover as
+`og:image`. The page content itself is still rendered by the browser.
+
+- `src/shared/seo/pageHead.ts` builds those tags for both the script and
+  `PageMeta`, so the static file and the running app agree.
+- Tags written into the HTML carry `data-page-head`. `src/main.tsx` removes
+  them before React renders its own, so a page never has two canonical links
+  or two descriptions. Keep page-specific tags in `index.html` inside the
+  `page-head` comment markers.
+- `dist/404.html` stays the fallback for unknown addresses and is `noindex`.
+- `scripts/generate-static-artifacts.mjs` writes the sitemap (home pages
+  included) and one feed per language: `rss.xml` (English) and `rss.fr.xml`.
+  Both are linked from every page head and from the footer.
+- `public/robots.txt` is served at `/blog/robots.txt`. Crawlers only read
+  `robots.txt` at the root of a host, which this project site does not own:
+  submit `sitemap.xml` in Search Console instead.
+- `.github/workflows/deploy.yml` builds and deploys in two jobs. Deploying in
+  the job that uploaded the artifact failed intermittently with "found 0
+  artifacts".
 
 ## Quality Gates
 ```bash
@@ -94,6 +133,8 @@ Theme state is managed in `src/app/providers/ThemeProvider.tsx`.
 Behavior:
 - First visit derives initial theme from OS preference (`dark` or `light`)
 - Explicit user choice is persisted in `localStorage.themeMode`
+- When storage is unavailable (blocked site data, some private modes) the
+  theme still works for the visit; it is not remembered
 - Legacy values are migrated (`themeMode=system`, legacy `theme` key)
 
 ### Theme Tokens
@@ -282,7 +323,19 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   outside click close it; hovering opens it with a mouse).
 - **Links in articles** go through `src/app/mdxComponents.tsx`. Write links to
   another post as `../posts/<slug>`: they are routed inside the app in the
-  active locale. External links open in a new tab.
+  active locale. A link to a scheduled article shows as text until it is
+  published. External links open in a new tab.
+- **Code blocks** are highlighted by `src/features/reading/enhanceCodeBlocks.ts`.
+  TypeScript, JavaScript (and JSX/TSX), SQL, JSON, Bash, YAML and Handlebars
+  are always available; Python, CSS, HTTP, HTML/XML and HCL/Terraform are
+  fetched when an article uses them. Add a grammar there before using a new
+  fence language: `tests/unit/code-highlighting.test.ts` fails otherwise.
+- **Failed loads**: when a page or article chunk cannot be fetched (offline,
+  or a tab left open across a deployment), `src/app/LoadErrorBoundary.tsx`
+  shows a message with a retry instead of a blank page.
+- **Embedded games** run in a sandboxed frame without `allow-same-origin`:
+  they are hosted on this site's origin and would otherwise share its storage.
+  Scores are only kept in the full game, opened from the link under the frame.
 - **Tables in articles** are wrapped in a scrollable region automatically, so a
   wide table never widens the page on a phone.
 - **Article figures** (diagrams, motion scenes) are loaded on demand from
@@ -302,6 +355,13 @@ Locale files:
 - `src/i18n/locales/fr.json`
 
 Theme labels include `lightTheme`, `darkTheme`, `mountainTheme`, `rocketTheme`, and `themeSwitcher`.
+
+A first visit without a locale in the address follows the browser language,
+regional variants included (`fr-FR`, `fr-CA` open `/fr`); anything else opens
+`/en`. The choice is stored as `i18nextLng`.
+
+Dates are formatted in UTC: `publishedAt` is a calendar day, shown as that day
+in every timezone (`src/shared/formatPostDate.ts`).
 
 `<html lang>` follows the locale in the URL. The saved theme is applied by a
 small inline script in `index.html` before the first paint; keep its colour
@@ -326,6 +386,17 @@ Relevant tests for the redesign:
   - `j` / `k` focus movement, arrow keys and fields left alone
 - `tests/unit/article-links.test.ts`
   - post links resolved to in-app routes, external links left to the browser
+- `tests/unit/post-links.test.ts`
+  - every link between articles names an existing one; unpublished targets are held back
+- `tests/unit/page-head.test.ts`, `tests/unit/static-artifacts.test.ts`
+  - per-page head tags, static route files, sitemap and both feeds
+- `tests/unit/translation-parity.test.ts`
+  - same sections, code and figures in both languages; plausible read times
+- `tests/unit/post-discovery.test.ts`
+  - every article in a topic and a category; a topic always inside its category
+- `tests/unit/load-error-boundary.test.tsx`, `tests/unit/language-detection.test.ts`,
+  `tests/unit/format-post-date.test.ts`, `tests/unit/code-highlighting.test.ts`
+  - failed chunk fallback, browser language, UTC dates, fence languages
 
 Run all tests:
 ```bash

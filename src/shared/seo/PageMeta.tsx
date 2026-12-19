@@ -1,6 +1,9 @@
+import { useLayoutEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { SITE_URL } from "./constants";
+import { buildPageHead, toAbsoluteUrl } from "./pageHead";
+import { removeStaticPageTitle } from "./staticPageHead";
 
 type PageMetaProps = {
   title: string;
@@ -8,15 +11,9 @@ type PageMetaProps = {
   path: string;
   type?: "article" | "website";
   indexable?: boolean;
+  /** Picture for link previews, as the bundler emits it ("/blog/assets/…"). */
+  image?: string | undefined;
 };
-
-const LOCALES = ["en", "fr"] as const;
-const LOCALE_PREFIX_PATTERN = /^\/(en|fr)(?=\/|$)/;
-
-/** The same page in the other language, for `hreflang` alternates. */
-function localizedPath(path: string, locale: string): string {
-  return path.replace(LOCALE_PREFIX_PATTERN, `/${locale}`);
-}
 
 export function PageMeta({
   title,
@@ -24,41 +21,36 @@ export function PageMeta({
   path,
   type = "article",
   indexable = true,
+  image,
 }: PageMetaProps) {
   const { t } = useTranslation();
-  const siteName = t("header.title");
-  const canonical = `${SITE_URL}${path}`;
-  // The home page is titled after the site; repeating it reads as a glitch.
-  const fullTitle = title === siteName ? siteName : `${title} | ${siteName}`;
-  const isLocalized = LOCALE_PREFIX_PATTERN.test(path);
+  const head = buildPageHead({
+    title,
+    description,
+    path,
+    type,
+    indexable,
+    siteName: t("header.title"),
+    siteUrl: SITE_URL,
+    image: image ? toAbsoluteUrl(image, SITE_URL) : undefined,
+  });
+
+  // The title below is in the document by now: the static one can go.
+  useLayoutEffect(() => {
+    removeStaticPageTitle();
+  }, []);
 
   return (
     <Helmet>
-      <title>{fullTitle}</title>
-      <meta name="description" content={description} />
-      <meta
-        name="robots"
-        content={indexable ? "index,follow" : "noindex,nofollow,noarchive"}
-      />
-      <link rel="canonical" href={canonical} />
-      {indexable && isLocalized
-        ? LOCALES.map((locale) => (
-            <link
-              key={locale}
-              rel="alternate"
-              hrefLang={locale}
-              href={`${SITE_URL}${localizedPath(path, locale)}`}
-            />
-          ))
-        : null}
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
-      <meta property="og:url" content={canonical} />
-      <meta property="og:site_name" content={siteName} />
-      <meta property="og:type" content={type} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
+      <title>{head.title}</title>
+      {head.tags.map(({ tag, attrs }) => {
+        const key = Object.values(attrs).join("|");
+        return tag === "meta" ? (
+          <meta key={key} {...attrs} />
+        ) : (
+          <link key={key} {...attrs} />
+        );
+      })}
     </Helmet>
   );
 }

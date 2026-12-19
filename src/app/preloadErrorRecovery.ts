@@ -13,7 +13,12 @@ function recoveryKey(error: Error): string {
 export function recoverFromPreloadError(
   event: VitePreloadErrorEvent,
   dependencies: RecoveryDependencies = {
-    storage: window.sessionStorage,
+    // Resolved on use: reading `window.sessionStorage` itself throws when the
+    // browser blocks storage, and that has to land in the try block below.
+    storage: {
+      getItem: (key) => window.sessionStorage.getItem(key),
+      setItem: (key, value) => window.sessionStorage.setItem(key, value),
+    },
     reload: () => window.location.reload(),
   },
 ): boolean {

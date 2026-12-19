@@ -39,41 +39,64 @@ function getSystemTheme(): "dark" | "light" {
   return "light";
 }
 
+const THEME_MODES: readonly ThemeMode[] = ["light", "dark", "mountain", "rocket"];
+
+function isThemeMode(value: string | null): value is ThemeMode {
+  return THEME_MODES.includes(value as ThemeMode);
+}
+
+// Storage throws when the browser blocks it (cookies disabled, some private
+// modes, a full quota). The theme then lasts for the visit instead of taking
+// the whole app down: nothing here is worth failing a render for.
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // The choice still applies to this page.
+  }
+}
+
+function removeStored(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Nothing to clean up when storage is unavailable.
+  }
+}
+
 function getInitialThemeMode(): ThemeMode {
   if (typeof window === "undefined") {
     return "light";
   }
 
-  const savedMode = localStorage.getItem("themeMode");
-  if (
-    savedMode === "dark" ||
-    savedMode === "light" ||
-    savedMode === "mountain" ||
-    savedMode === "rocket"
-  ) {
+  const savedMode = readStored("themeMode");
+  if (isThemeMode(savedMode)) {
     return savedMode;
   }
 
   if (savedMode === "system") {
     const migratedMode = getSystemTheme();
-    localStorage.setItem("themeMode", migratedMode);
+    writeStored("themeMode", migratedMode);
     return migratedMode;
   }
 
-  const oldTheme = localStorage.getItem("theme");
-  if (
-    oldTheme === "dark" ||
-    oldTheme === "light" ||
-    oldTheme === "mountain" ||
-    oldTheme === "rocket"
-  ) {
-    localStorage.setItem("themeMode", oldTheme);
-    localStorage.removeItem("theme");
+  const oldTheme = readStored("theme");
+  if (isThemeMode(oldTheme)) {
+    writeStored("themeMode", oldTheme);
+    removeStored("theme");
     return oldTheme;
   }
 
   const inferredMode = getSystemTheme();
-  localStorage.setItem("themeMode", inferredMode);
+  writeStored("themeMode", inferredMode);
   return inferredMode;
 }
 
@@ -82,7 +105,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
   const setThemeMode = useCallback((mode: ThemeMode) => {
     setThemeModeState(mode);
-    localStorage.setItem("themeMode", mode);
+    writeStored("themeMode", mode);
   }, []);
 
   useLayoutEffect(() => {
