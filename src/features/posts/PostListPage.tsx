@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { useTheme } from "../../app/providers/ThemeProvider";
+import { useScrollArrival } from "../../app/useScrollManagement";
+import { POST_LIST_ANCHOR } from "../../shared/routing";
 import {
   collectPostTags,
   defaultDiscoveryFilters,
@@ -37,6 +39,7 @@ type PostListPageProps = {
 export function PostListPage({ locale }: PostListPageProps) {
   const { t } = useTranslation();
   const location = useLocation();
+  const scrollArrival = useScrollArrival();
   const { appliedTheme, themeMode } = useTheme();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(
@@ -82,6 +85,22 @@ export function PostListPage({ locale }: PostListPageProps) {
       });
     }
   }, [appliedTheme, location.hash]);
+
+  // A link that carries the list anchor (a tag in an article header) opens
+  // the list itself, not the hero above it: in Trail and Space the hero is
+  // several screens tall. Coming back through the history, reloading or
+  // switching language returns the reader where they were instead, which the
+  // scroll manager has just done when it reports "kept".
+  useEffect(() => {
+    if (
+      location.hash === `#${POST_LIST_ANCHOR}` &&
+      scrollArrival.current === "top"
+    ) {
+      document.getElementById(POST_LIST_ANCHOR)?.scrollIntoView({
+        block: "start",
+      });
+    }
+  }, [location.hash, location.key, scrollArrival]);
 
   const updateFilters = (patch: Partial<PostDiscoveryFilters>) => {
     setSearchParams(
@@ -134,7 +153,11 @@ export function PostListPage({ locale }: PostListPageProps) {
       <main className="blog-content" id="main-content" tabIndex={-1}>
         <div className="container">
           <RocketLogbook locale={locale} posts={rocketPosts} />
-          <section className="post-controls" aria-label={t("ui.discovery")}>
+          <section
+            className="post-controls"
+            id={POST_LIST_ANCHOR}
+            aria-label={t("ui.discovery")}
+          >
             <div className="post-controls-header">
               <h2 className="post-list-title">{t("ui.latestPosts")}</h2>
               <div className="post-results">

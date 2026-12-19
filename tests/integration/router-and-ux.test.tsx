@@ -1,16 +1,29 @@
+import { useEffect } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
 import { MDXProvider } from "@mdx-js/react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, useNavigate } from "react-router-dom";
 import "../../src/i18n/config";
 import { ThemeProvider } from "../../src/app/providers/ThemeProvider";
 import { AppRouter } from "../../src/app/router";
 import { mdxComponents, preloadArticleFigures } from "../../src/app/mdxComponents";
 import { enhanceCodeBlocks } from "../../src/features/reading/enhanceCodeBlocks";
+import { getPost } from "../../src/features/posts/content";
 
 const lazyContentTimeout = 3_000;
+
+// The app has no back button of its own: this stands for the browser's.
+const browserHistory = { back: () => {} };
+
+function HistoryProbe() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    browserHistory.back = () => void navigate(-1);
+  }, [navigate]);
+  return null;
+}
 
 function renderApp(initialPath: string) {
   return render(
@@ -18,6 +31,7 @@ function renderApp(initialPath: string) {
       <ThemeProvider>
         <MDXProvider components={mdxComponents}>
           <MemoryRouter initialEntries={[initialPath]}>
+            <HistoryProbe />
             <AppRouter />
           </MemoryRouter>
         </MDXProvider>
@@ -52,9 +66,12 @@ async function findFirstPostCardLink(): Promise<HTMLAnchorElement> {
 // inside an assertion timeout, and React Router keeps the previous screen up
 // during the transition, so a slow CI runner times out on stale UI.
 beforeAll(async () => {
-  // Article figures are lazy as well; warm them for the same reason.
+  // Article figures and the post list are lazy as well; warm them for the
+  // same reason: a test that reaches the list from an article would
+  // otherwise pay its cold transform when it runs alone.
   await Promise.all([
     import("../../src/features/posts/PostPage"),
+    import("../../src/features/posts/PostListPage"),
     preloadArticleFigures(),
   ]);
 }, 30_000);
@@ -130,7 +147,7 @@ describe("routing and UX", () => {
     ).toBeInTheDocument();
   });
 
-  it("opens post when clicking anywhere on a post card", async () => {
+  it("makes the title the card's only link, and opens the post from it", async () => {
     renderApp("/en");
     const user = userEvent.setup();
 
@@ -154,6 +171,37 @@ describe("routing and UX", () => {
         name: /2017: When We Built the Future of Eyewear in Less Than a Second/i,
       }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps every post entry to one link named by its title, with decorative art", async () => {
+    // Each entry is a block with one link, its title; the stylesheet
+    // stretches that link over the entry. Covers and drawings repeat the
+    // title, so they are decoration and never an image with a name.
+    const expectEntries = (container: ParentNode, where: string) => {
+      const cards = [...container.querySelectorAll<HTMLElement>(".post-card")];
+      expect(cards.length, where).toBeGreaterThan(0);
+      for (const card of cards) {
+        expect(card.tagName, where).not.toBe("A");
+        const links = within(card).getAllByRole("link");
+        expect(links, where).toHaveLength(1);
+        const title = card.querySelector("h2, h3")?.textContent?.trim() ?? "";
+        expect(title.length, where).toBeGreaterThan(0);
+        expect(links[0], where).toHaveAccessibleName(title);
+        expect(within(card).queryAllByRole("img"), where).toEqual([]);
+      }
+    };
+
+    localStorage.setItem("themeMode", "rocket");
+    const home = renderApp("/en");
+    await findFirstPostCardLink();
+    const logbook = await screen.findByRole("region", { name: /logbook/i });
+    expectEntries(home.container, "home");
+    expectEntries(logbook, "logbook");
+    home.unmount();
+
+    const topic = renderApp("/en/topics/architecture");
+    await screen.findByRole("heading", { level: 1, name: "Architecture" });
+    expectEntries(topic.container, "topic page");
   });
 
   it("filters posts with local search", async () => {
@@ -289,25 +337,84 @@ describe("routing and UX", () => {
     const header = heading.closest("header");
     expect(header).not.toBeNull();
     const subtitle = header!.querySelector(".post-hero-subtitle");
-    expect(subtitle?.textContent?.trim().length).toBeGreaterThan(0);
+    // The article's own subtitle, in the language of the route.
+    expect(subtitle?.textContent?.trim()).toBe(
+      getPost("fr", "coros-apex-4", "public")?.subtitle,
+    );
     expect(subtitle?.textContent).not.toBe(heading.textContent);
 
     const tags = within(header!).getByRole("list", { name: "Tags" });
     const tagLinks = within(tags).getAllByRole("link");
     expect(tagLinks.length).toBeGreaterThan(0);
     for (const link of tagLinks) {
-      // The active locale, and the canonical form of the tag as its filter.
-      expect(link.getAttribute("href")).toMatch(/^\/fr\?tag=[a-z0-9%-]+$/);
+      // The active locale, the canonical form of the tag as its filter, and
+      // the anchor of the list.
+      expect(link.getAttribute("href")).toMatch(/^\/fr\?tag=[a-z0-9%-]+#posts$/);
     }
 
     // "course" is how the French article spells the canonical "running".
     const running = within(tags).getByRole("link", { name: "course" });
-    expect(running).toHaveAttribute("href", "/fr?tag=running");
+    expect(running).toHaveAttribute("href", "/fr?tag=running#posts");
 
     const user = userEvent.setup();
     await user.click(running);
     expect(await screen.findByText(/Derniers articles/i)).toBeInTheDocument();
     expect(screen.getByDisplayValue("course")).toBeInTheDocument();
+  });
+
+  it("opens the list itself from a tag, and returns the reader where they were on back", async () => {
+    // Record what this test scrolls into view, apart from the stub the setup
+    // file shares with every other test.
+    const sharedStub = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      "scrollIntoView",
+    );
+    const scrolledIntoView: Element[] = [];
+    Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
+      ...sharedStub,
+      value: function (this: HTMLElement) {
+        scrolledIntoView.push(this);
+      },
+    });
+    const listScrolls = () =>
+      scrolledIntoView.filter((element) => element.id === "posts").length;
+
+    try {
+      renderApp("/en/posts/coros-apex-4");
+      const heading = await screen.findByRole("heading", { level: 1 });
+      const tags = within(heading.closest("header")!).getByRole("list", {
+        name: "Tags",
+      });
+      const user = userEvent.setup();
+      await user.click(within(tags).getByRole("link", { name: "running" }));
+
+      // The reader lands on the list and its controls, not on the hero above.
+      expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+      const list = document.getElementById("posts");
+      expect(list).toContainElement(screen.getByText(/Latest Posts/i));
+      await waitFor(() => expect(listScrolls()).toBe(1));
+
+      // Away to an article and back: the scroll manager restores the
+      // position, and the list must not pull the reader to its top again.
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 2400 });
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      await user.click(await findFirstPostCardLink());
+      await screen.findByRole("heading", { level: 1 });
+      await waitFor(() => expect(document.getElementById("posts")).toBeNull());
+
+      act(() => {
+        browserHistory.back();
+      });
+      expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+      await findFirstPostCardLink();
+      expect(listScrolls()).toBe(1);
+    } finally {
+      Object.defineProperty(window, "scrollY", { configurable: true, value: 0 });
+      if (sharedStub) {
+        Object.defineProperty(HTMLElement.prototype, "scrollIntoView", sharedStub);
+      }
+    }
   });
 
   it("names each language by its own name and treats the code as its abbreviation", async () => {
@@ -445,9 +552,65 @@ describe("routing and UX", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
     expect(localStorage.getItem("themeMode")).toBe("rocket");
 
-    // `j` and `k` belong to the post list, not to a focused form control.
+    // A radio does nothing with a letter: `j` still enters the post list.
+    await findFirstPostCardLink();
     await user.keyboard("j");
-    expect(options[3]).toHaveFocus();
+    expect(document.activeElement).toHaveClass("post-card-title-link");
+  });
+
+  it("makes the theme group one tab stop, held together by a shared name", async () => {
+    localStorage.setItem("themeMode", "dark");
+    renderApp("/en");
+    const user = userEvent.setup();
+    const themes = await screen.findByRole("radiogroup", { name: "Appearance" });
+    const options = within(themes).getAllByRole("radio");
+
+    // Without a shared, non-empty name the four inputs would be four groups
+    // of one: four tab stops, and arrow keys that go nowhere.
+    const names = new Set(options.map((option) => option.getAttribute("name")));
+    expect(names.size).toBe(1);
+    expect([...names][0]).toBeTruthy();
+
+    // Tab enters the group on the selected theme, and the next Tab leaves it.
+    const dark = within(themes).getByRole("radio", { name: "Dark" });
+    let presses = 0;
+    while (document.activeElement !== dark && presses < 40) {
+      await user.tab();
+      presses += 1;
+    }
+    expect(dark).toHaveFocus();
+    await user.tab();
+    expect(themes).not.toContainElement(document.activeElement as HTMLElement);
+  });
+
+  it("does not leave the focus on a theme chosen with the pointer", async () => {
+    localStorage.setItem("themeMode", "light");
+    renderApp("/en");
+    const user = userEvent.setup();
+    const themes = await screen.findByRole("radiogroup", { name: "Appearance" });
+    const trail = within(themes).getByRole("radio", { name: "Trail" });
+
+    await user.click(trail);
+    expect(trail).toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
+    // With the focus left on the radio, the arrow key a reader presses next
+    // to scroll the page would select the neighbouring theme.
+    expect(themes).not.toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard("{ArrowDown}");
+    expect(trail).toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
+
+    // And the list shortcut still answers.
+    await findFirstPostCardLink();
+    await user.keyboard("j");
+    expect(document.activeElement).toHaveClass("post-card-title-link");
+
+    // Chosen from the keyboard, a radio keeps the focus as radios do.
+    trail.focus();
+    await user.keyboard("{ArrowRight}");
+    const space = within(themes).getByRole("radio", { name: "Space" });
+    expect(space).toBeChecked();
+    expect(space).toHaveFocus();
   });
 
   it("renders simple hero on home for light and dark themes", async () => {
@@ -648,7 +811,7 @@ describe("routing and UX", () => {
     expect(within(tags).getByText("astronomy")).toHaveClass("post-hero-tag-plain");
     // A tag public posts share still opens the filtered list.
     for (const link of within(tags).queryAllByRole("link")) {
-      expect(link.getAttribute("href")).toMatch(/^\/en\?tag=[a-z0-9%-]+$/);
+      expect(link.getAttribute("href")).toMatch(/^\/en\?tag=[a-z0-9%-]+#posts$/);
     }
   });
 
@@ -869,6 +1032,53 @@ describe("routing and UX", () => {
     const external = screen.getByRole("link", { name: "Unique Nulls Not Distinct" });
     expect(external).toHaveAttribute("target", "_blank");
     expect(external).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("names a code block that scrolls sideways in the language of the page", async () => {
+    // jsdom lays nothing out: make every pre scroll sideways, as a long line
+    // does on a phone.
+    const style = document.createElement("style");
+    style.textContent = "pre { overflow-x: auto; }";
+    document.head.append(style);
+    const geometry = (wide: number) =>
+      function (this: HTMLElement) {
+        return this.tagName === "PRE" ? wide : 0;
+      };
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get: geometry(900),
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: geometry(320),
+    });
+
+    try {
+      renderApp("/en/posts/jobify-workers-queues-nestjs");
+      const english = await screen.findAllByRole("group", {
+        name: "Code, scrolls sideways",
+      });
+      expect(english.length).toBeGreaterThan(0);
+      for (const block of english) {
+        expect(block.tagName).toBe("PRE");
+        expect(block).toHaveAttribute("tabindex", "0");
+      }
+
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "Français" }));
+      const french = await screen.findAllByRole("group", {
+        name: "Code, défile horizontalement",
+      });
+      expect(french.length).toBe(english.length);
+      expect(
+        screen.queryAllByRole("group", { name: "Code, scrolls sideways" }),
+      ).toEqual([]);
+    } finally {
+      style.remove();
+      // Back to the getters jsdom defines on Element.prototype.
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollWidth");
+      Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+    }
   });
 
   it("wraps article tables in a scrollable, focusable, named group", async () => {
