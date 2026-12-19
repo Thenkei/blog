@@ -29,17 +29,17 @@
     <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
     <!-- page-head:end -->
 
-    <meta name="theme-color" content="#0b1221" />
+    <meta name="theme-color" content="#f4f4f1" />
     <script>
       // Apply the saved theme before the first paint. Without this the page
       // renders with the default tokens until the app bundle has loaded, then
       // flips. Mirrors getInitialThemeMode in ThemeProvider.
       (function () {
         var themeColors = {
-          light: "#f6f9ff",
-          dark: "#0b1221",
-          mountain: "#0b1c1a",
-          rocket: "#040710",
+          light: "#f4f4f1",
+          dark: "#0e1826",
+          mountain: "#0d2126",
+          rocket: "#0a0b1d",
         };
         var theme = null;
         try {
@@ -60,12 +60,18 @@
     </script>
     <style>
       /* Matches --bg-color per theme, so the document is never white behind a
-         dark theme while the stylesheet loads. */
-      html { background: #0b1221; }
-      html[data-theme="light"] { background: #f6f9ff; }
-      html[data-theme="mountain"] { background: #0b1c1a; }
-      html[data-theme="rocket"] { background: #040710; }
+         dark theme while the stylesheet loads. Light is the default, as in
+         tokens.css. */
+      html { background: #f4f4f1; }
+      html[data-theme="dark"] { background: #0e1826; }
+      html[data-theme="mountain"] { background: #0d2126; }
+      html[data-theme="rocket"] { background: #0a0b1d; }
     </style>
+    <!-- The two font files every page sets text in (fonts.css): fetched with
+         the document instead of after the stylesheet. Same files as the
+         @font-face rules, so the build gives both the same hashed URL. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2" />
   </head>
   <body>
     <div id="root"></div>

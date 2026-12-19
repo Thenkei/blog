@@ -1,308 +1,523 @@
+/*
+ * Design tokens of the four themes. Every theme is one cool tonal field and
+ * one warm light; the layout, the type and the line language are the same in
+ * all four.
+ *
+ *   1. Type       families, scale (size, leading, weight, tracking), roles
+ *   2. Space      spacing scale
+ *   3. Grid       page width, padding, gutter, columns, measures, header
+ *   4. Lines      hairline, radius, focus
+ *   5. Motion
+ *   6. Scene inks text set over the Trail and Space scenes
+ *   7. Palettes   light (default), dark, mountain, rocket
+ *   8. Derived    rules, focus outline and diagram tokens, from the palette
+ *   9. Narrow viewports
+ *  10. Surface tokens (each step adds its own block)
+ *  11. Legacy aliases (the previous system, until every stylesheet is rewritten)
+ *
+ * A colour or a font family is never written outside this file, except the
+ * inks of a scene drawing, which live with the scene.
+ */
+
 :root {
-  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
-  color-scheme: dark;
-
-  /* Loaded in fonts.css. The rest of each stack is what shows while a font
+  /* 1. Type ─────────────────────────────────────────────────────────────────
+     Loaded in fonts.css. The rest of each stack is what shows while a font
      loads, or if it never does. */
-  --font-main: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SF Mono",
-    "Cascadia Mono", Menlo, Consolas, monospace;
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-main: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Fallback only: GlobalHeader publishes the measured height at runtime. */
-  --global-header-height: 3.5rem;
+  /* Sizes: few sizes, large differences. Desktop (1440) → phone (390) in px. */
+  --step-hero: clamp(3.25rem, 1.6rem + 7vw, 8rem);        /* 126 → 53 */
+  --step-h1: clamp(2.125rem, 1.3rem + 3.4vw, 3.75rem);    /* 60 → 34  */
+  --step-feature: clamp(2rem, 1.3rem + 2vw, 2.875rem);    /* 46 → 32  */
+  --step-h2: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);     /* 36 → 28  */
+  --step-quote: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);    /* 30 → 24  */
+  --step-card: 1.75rem;                                   /* 28 → 26  */
+  --step-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);  /* 26 → 20  */
+  --step-h3: 1.4375rem;                                   /* 23       */
+  --step-row: 1.375rem;                                   /* 22       */
+  --step-prose: 1.1875rem;                                /* 19 → 18  */
+  --step-body: 1.0625rem;                                 /* 17       */
+  --step-ui: 0.9375rem;                                   /* 15 → 16  */
+  --step-small: 0.8125rem;                                /* 13 → 16  */
+  --step-code: 0.875rem;                                  /* 14 → 16  */
 
+  /* Line heights. */
+  --leading-hero: 0.98;
+  --leading-h1: 1.06;
+  --leading-feature: 1.06;
+  --leading-h2: 1.14;
+  --leading-quote: 1.28;
+  --leading-card: 1.16;
+  --leading-lead: 1.3;
+  --leading-h3: 1.28;
+  --leading-row: 1.25;
+  --leading-prose: 1.7;
+  --leading-body: 1.6;
+  --leading-ui: 1.6;
+  --leading-label: 1.6;
+  --leading-code: 1.7;
+
+  /* Weights. Fraunces: 300 at display sizes, 350 for section titles, 400 to
+     450 under 30px. Hanken Grotesk: 400, 500 for navigation, text links and
+     controls, 600 for labels, 650 for bold in running text. */
+  --weight-hero: 300;
+  --weight-h1: 300;
+  --weight-feature: 300;
+  --weight-h2: 350;
+  --weight-quote: 300;
+  --weight-card: 400;
+  --weight-lead: 300;
+  --weight-h3: 450;
+  --weight-row: 400;
+  --weight-prose: 400;
+  --weight-body: 400;
+  --weight-ui: 400;
+  --weight-label: 600;
+  --weight-code: 400;
+  --weight-medium: 500;
+  --weight-strong: 650;
+
+  /* Tracking: tight on the large Fraunces sizes, close to zero under 24px,
+     open on the uppercase labels. */
+  --tracking-hero: -0.032em;
+  --tracking-h1: -0.026em;
+  --tracking-feature: -0.022em;
+  --tracking-h2: -0.018em;
+  --tracking-quote: -0.012em;
+  --tracking-card: -0.016em;
+  --tracking-lead: -0.005em;
+  --tracking-h3: -0.008em;
+  --tracking-row: -0.012em;
+  --tracking-prose: 0em;
+  --tracking-body: 0em;
+  --tracking-ui: 0em;
+  --tracking-label: 0.14em;
+  --tracking-code: 0em;
+
+  /* Roles: one `font` shorthand per role, to be followed by its tracking:
+       font: var(--type-h2);
+       letter-spacing: var(--tracking-h2);
+     `font` resets font-style and every font-variant-*, so write it first in
+     a rule. These are computed here from the tokens above: to change a role
+     in one place, set its properties after the shorthand. */
+  --type-hero: var(--weight-hero) var(--step-hero) / var(--leading-hero) var(--font-display);
+  --type-h1: var(--weight-h1) var(--step-h1) / var(--leading-h1) var(--font-display);
+  --type-feature: var(--weight-feature) var(--step-feature) / var(--leading-feature) var(--font-display);
+  --type-h2: var(--weight-h2) var(--step-h2) / var(--leading-h2) var(--font-display);
+  --type-quote: italic var(--weight-quote) var(--step-quote) / var(--leading-quote) var(--font-display);
+  --type-card: var(--weight-card) var(--step-card) / var(--leading-card) var(--font-display);
+  --type-lead: italic var(--weight-lead) var(--step-lead) / var(--leading-lead) var(--font-display);
+  --type-h3: var(--weight-h3) var(--step-h3) / var(--leading-h3) var(--font-display);
+  --type-row: var(--weight-row) var(--step-row) / var(--leading-row) var(--font-display);
+  --type-prose: var(--weight-prose) var(--step-prose) / var(--leading-prose) var(--font-main);
+  --type-body: var(--weight-body) var(--step-body) / var(--leading-body) var(--font-main);
+  --type-ui: var(--weight-ui) var(--step-ui) / var(--leading-ui) var(--font-main);
+  --type-label: var(--weight-label) var(--step-small) / var(--leading-label) var(--font-main);
+  --type-code: var(--weight-code) var(--step-code) / var(--leading-code) var(--font-mono);
+
+  /* 2. Space ──────────────────────────────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 10rem;
+
+  /* 3. Grid ─────────────────────────────────────────────────────────────────
+     Twelve columns in a 1200px page, 32px gutters. */
+  --page-max: 75rem;
+  --page-pad: clamp(1.25rem, 5vw, 4rem);
+  --gutter: 2rem;
+  --grid-columns: repeat(12, minmax(0, 1fr));
+  /* Distance from the edge of the window to the edge of the grid, for what is
+     positioned against the window and cannot sit in a .container. */
+  --page-edge: max(var(--page-pad), calc((100vw - var(--page-max)) / 2));
+  /* Running text: about 68 characters a line at the prose size. */
+  --measure: 39rem;
+  /* Eight columns: figures, code, tables, covers, the article column. */
+  --measure-wide: 49.3rem;
+
+  /* The height the header is designed at. GlobalHeader publishes the measured
+     height as --global-header-height at runtime; until it has, and wherever
+     it is not mounted, the designed height stands in. Anything pinned below
+     the header reads --global-header-height. */
+  --header-height: 4.75rem;
+  --global-header-height: var(--header-height);
+  /* scroll-margin-top of what is scrolled to under the sticky header. The
+     24px must stay under ACTIVE_HEADING_OFFSET_PX in TableOfContents.tsx. */
+  --scroll-offset: calc(var(--global-header-height) + 24px);
+
+  /* 4. Lines ────────────────────────────────────────────────────────────────
+     One line weight everywhere. Corners are almost square: 3px on prints
+     (covers, plates, menus), 2px on inline code and on the focus outline.
+     No pill, no rounded card. */
+  --hairline: 1px;
+  --radius: 3px;
+  --radius-small: 2px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* 5. Motion ───────────────────────────────────────────────────────────────
+     fast: colour changes. base: underlines, arrows, disclosures, the theme
+     cross-fade. zoom: the slow drift of a cover under the pointer. */
   --motion-fast: 0.18s;
-  --motion-base: 0.28s;
-  --motion-slow: 0.55s;
-  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-base: 0.32s;
+  --motion-zoom: 0.9s;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
-  /* Accent used as text. Same as the accent wherever it already passes
-     WCAG AA on the page background; the light theme overrides it. */
-  --accent-text: var(--accent-primary);
-
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
-
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
-
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
+  /* 6. Scene inks ───────────────────────────────────────────────────────────
+     Text and rules set over the Trail and Space scenes (hero copy, the header
+     while it floats over a scene). The same in both themes: the scenes are
+     dark where text sits. Each use must be checked against the pixels
+     actually behind it. */
+  --on-scene: #f6f1e8;
+  --on-scene-soft: rgba(246, 241, 232, 0.86);
+  --on-scene-muted: rgba(246, 241, 232, 0.82);
+  --on-scene-faint: rgba(246, 241, 232, 0.62);
+  --on-scene-rule: rgba(246, 241, 232, 0.34);
 }
 
+/* 7. Palettes ───────────────────────────────────────────────────────────────
+   --accent-primary is for lines and rules; text uses --accent-text.
+   --surface-1 is the plate (code, figures, cover placeholders); --surface-2
+   is one step further from the page. --ridge-1 to --ridge-4 are the tones of
+   the horizon ridges (light and dark masthead, the foot of every page) and
+   --horizon-light the warm light on that horizon. --code-* are the four inks
+   of a code block. */
+
+/* light: fog white. Also the default when no theme is set. */
+:root,
 [data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
   color-scheme: light;
 
-  --bg-color: #f6f9ff;
-  --surface-1: #ffffff;
-  --surface-2: #edf3ff;
-  --surface-3: #dfeaff;
-  --text-primary: #12243f;
-  --text-secondary: #486189;
-  /* 5.0:1 on the page background; #6480ab was 3.8:1. */
-  --text-muted: #526c96;
-  --accent-primary: #1d8fe1;
-  --accent-secondary: #17aa7b;
-  --accent-tertiary: #5e6ad2;
-  /* #1d8fe1 is 3.3:1 on this background: fine for rules and fills, too
-     light for links and labels. This one is 5.4:1. */
-  --accent-text: #0f69b0;
+  --bg-color: #f4f4f1;
+  --surface-1: #ecedea;
+  --surface-2: #e2e5e3;
+  --text-primary: #18222b;
+  --text-secondary: #44515c;
+  --text-muted: #5c6973;
+  --accent-primary: #b4532a;
+  /* #b4532a is 4.5:1 on the page and 4.2:1 on the plates: fine for a rule,
+     short for text. This one is 5.9:1 and 5.5:1. */
+  --accent-text: #9c4319;
+  --accent-cool: #2c666e;
+  --divider: rgba(24, 34, 43, 0.14);
+  --divider-strong: rgba(24, 34, 43, 0.32);
+  --cover-edge: rgba(24, 34, 43, 0.1);
+  --selection: rgba(180, 83, 42, 0.2);
+  --focus-ring: #9c4319;
 
-  --gradient-start: #f7fbff;
-  --gradient-end: #ecf4ff;
-  --hero-atmosphere: rgba(29, 143, 225, 0.12);
-  --hero-stars-opacity: 0.06;
-  --hero-grid-color: rgba(18, 36, 63, 0.05);
-  --hero-layer-filter: saturate(0.78) brightness(1.08);
+  --ridge-1: #e3e7e7;
+  --ridge-2: #d7dee0;
+  --ridge-3: #c9d3d7;
+  --ridge-4: #bcc8cd;
+  --horizon-light: rgba(180, 83, 42, 0);
 
-  --card-bg: rgb(255 255 255 / 0.9);
-  --card-border: rgba(18, 36, 63, 0.12);
-  --card-hover-bg: rgb(255 255 255 / 1);
-  --card-elevated-bg: rgb(248 251 255 / 0.96);
-  --code-bg: rgba(18, 36, 63, 0.08);
-  --surface-raised: rgb(255 255 255 / 0.98);
-  --surface-subtle: #f6f9ff;
-  --accent-soft: rgba(29, 143, 225, 0.1);
-  --divider: rgba(18, 36, 63, 0.12);
-  --content-width: 1120px;
-  --reading-width: 760px;
+  --code-ink: #18222b;
+  --code-muted: #5c6973;
+  --code-keyword: #9c4319;
+  --code-string: #2c666e;
 
-  --shadow-sm: 0 10px 20px rgb(13 41 75 / 0.08);
-  --shadow-md: 0 16px 36px rgb(13 41 75 / 0.12);
-  --shadow-lg: 0 24px 52px rgb(13 41 75 / 0.16);
-  --focus-ring: 0 0 0 3px rgb(29 143 225 / 0.24);
-
-  --progress-rail-bg: rgba(18, 36, 63, 0.12);
-  --progress-fill: linear-gradient(180deg, #1d8fe1 0%, #17aa7b 100%);
-  --progress-glow: 0 0 14px rgb(29 143 225 / 0.24);
-  --progress-marker-bg: #ffffff;
-  --progress-marker-shadow: 0 8px 20px rgb(29 143 225 / 0.2);
-
-  --switcher-bg: rgba(255, 255, 255, 0.92);
-  --switcher-border: rgba(18, 36, 63, 0.14);
-  --switcher-indicator: linear-gradient(135deg, rgba(29, 143, 225, 0.18), rgba(23, 170, 123, 0.2));
-
+  --visual-danger: #a8323f;
 }
 
+/* dark: blue hour. */
 [data-theme="dark"] {
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
+  color-scheme: dark;
 
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
+  --bg-color: #0e1826;
+  --surface-1: #152132;
+  --surface-2: #1c2a3e;
+  --text-primary: #e9ecef;
+  --text-secondary: #b6c0cc;
+  --text-muted: #8a98a8;
+  --accent-primary: #f0b48c;
+  --accent-text: #f0b48c;
+  --accent-cool: #93bbd9;
+  --divider: rgba(233, 236, 239, 0.14);
+  --divider-strong: rgba(233, 236, 239, 0.34);
+  --cover-edge: rgba(233, 236, 239, 0.1);
+  --selection: rgba(240, 180, 140, 0.26);
+  --focus-ring: #f0b48c;
 
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
+  --ridge-1: #1f3048;
+  --ridge-2: #1a293f;
+  --ridge-3: #162336;
+  --ridge-4: #121d2e;
+  --horizon-light: rgba(240, 180, 140, 0.15);
 
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
+  --code-ink: #e9ecef;
+  --code-muted: #8a98a8;
+  --code-keyword: #f0b48c;
+  --code-string: #93bbd9;
 
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
+  --visual-danger: #f08a8f;
 }
 
+/* mountain: dawn (the Trail theme). */
 [data-theme="mountain"] {
-  --bg-color: #0b1c1a;
-  --surface-1: #102623;
-  --surface-2: #17322e;
-  --surface-3: #22423d;
-  --text-primary: #ecf3ee;
-  --text-secondary: #b8d1c8;
-  --text-muted: #8cad9f;
-  --accent-primary: #7de0bf;
-  --accent-secondary: #f0c277;
-  --accent-tertiary: #82b8ff;
+  color-scheme: dark;
 
-  --gradient-start: #102622;
-  --gradient-end: #081211;
-  --hero-atmosphere: rgba(125, 224, 191, 0.2);
-  --hero-stars-opacity: 0.18;
-  --hero-grid-color: rgba(236, 243, 238, 0.03);
-  --hero-layer-filter: saturate(1.15) brightness(1.02);
+  --bg-color: #0d2126;
+  --surface-1: #132c32;
+  --surface-2: #1a383f;
+  --text-primary: #eef1ec;
+  --text-secondary: #b7c7c5;
+  --text-muted: #8aa3a3;
+  --accent-primary: #f5b99a;
+  --accent-text: #f5b99a;
+  --accent-cool: #9ecfc5;
+  --divider: rgba(238, 241, 236, 0.14);
+  --divider-strong: rgba(238, 241, 236, 0.34);
+  --cover-edge: rgba(238, 241, 236, 0.1);
+  --selection: rgba(245, 185, 154, 0.26);
+  --focus-ring: #f5b99a;
 
-  --card-bg: rgba(16, 38, 35, 0.76);
-  --card-border: rgba(184, 209, 200, 0.18);
-  --card-hover-bg: rgba(23, 50, 46, 0.92);
-  --card-elevated-bg: rgba(22, 49, 45, 0.9);
-  --code-bg: rgba(184, 209, 200, 0.12);
-  --surface-raised: rgba(24, 54, 49, 0.94);
-  --surface-subtle: #0b1c1a;
-  --accent-soft: rgba(125, 224, 191, 0.12);
-  --divider: rgba(184, 209, 200, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
+  --ridge-1: #2c4a53;
+  --ridge-2: #223d45;
+  --ridge-3: #19323a;
+  --ridge-4: #132a31;
+  --horizon-light: rgba(245, 185, 154, 0.28);
 
-  --shadow-sm: 0 10px 22px rgb(1 16 13 / 0.28);
-  --shadow-md: 0 22px 38px rgb(1 16 13 / 0.36);
-  --shadow-lg: 0 32px 56px rgb(1 16 13 / 0.42);
-  --focus-ring: 0 0 0 3px rgb(125 224 191 / 0.28);
+  --code-ink: #eef1ec;
+  --code-muted: #8aa3a3;
+  --code-keyword: #f5b99a;
+  --code-string: #9ecfc5;
 
-  --progress-rail-bg: rgba(236, 243, 238, 0.14);
-  --progress-fill: linear-gradient(180deg, #7de0bf 0%, #f0c277 100%);
-  --progress-glow: 0 0 20px rgb(125 224 191 / 0.3);
-  --progress-marker-bg: #f4f8f6;
-  --progress-marker-shadow: 0 8px 24px rgb(125 224 191 / 0.3);
-
-  --switcher-bg: rgba(16, 38, 35, 0.88);
-  --switcher-border: rgba(184, 209, 200, 0.2);
-  --switcher-indicator: linear-gradient(135deg, rgba(125, 224, 191, 0.24), rgba(240, 194, 119, 0.3));
-
+  --visual-danger: #f39a8c;
 }
 
+/* rocket: deep-space indigo (the Space theme). */
 [data-theme="rocket"] {
-  --bg-color: #040710;
-  --surface-1: #0b1020;
-  --surface-2: #11172c;
-  --surface-3: #1a2242;
-  --text-primary: #f5f7ff;
-  --text-secondary: #b2bedf;
-  --text-muted: #7f8aaf;
-  --accent-primary: #8be4ff;
-  --accent-secondary: #ff8f5e;
-  --accent-tertiary: #ca78ff;
+  color-scheme: dark;
 
-  --gradient-start: #060914;
-  --gradient-end: #050712;
-  --hero-atmosphere: rgba(202, 120, 255, 0.22);
-  --hero-stars-opacity: 0.85;
-  --hero-grid-color: rgba(245, 247, 255, 0.05);
-  --hero-layer-filter: saturate(1.2) brightness(1.08);
+  --bg-color: #0a0b1d;
+  --surface-1: #11132b;
+  --surface-2: #191b3b;
+  --text-primary: #eeeef6;
+  --text-secondary: #b9bbd4;
+  --text-muted: #8d90b3;
+  --accent-primary: #f2d4a0;
+  --accent-text: #f2d4a0;
+  --accent-cool: #adb7f1;
+  --divider: rgba(238, 238, 246, 0.14);
+  --divider-strong: rgba(238, 238, 246, 0.34);
+  --cover-edge: rgba(238, 238, 246, 0.1);
+  --selection: rgba(242, 212, 160, 0.26);
+  --focus-ring: #f2d4a0;
 
-  --card-bg: rgba(11, 16, 32, 0.78);
-  --card-border: rgba(178, 190, 223, 0.24);
-  --card-hover-bg: rgba(17, 23, 44, 0.94);
-  --card-elevated-bg: rgba(19, 26, 49, 0.9);
-  --code-bg: rgba(202, 120, 255, 0.14);
-  --surface-raised: rgba(16, 23, 45, 0.96);
-  --surface-subtle: #040710;
-  --accent-soft: rgba(202, 120, 255, 0.14);
-  --divider: rgba(178, 190, 223, 0.18);
-  --content-width: 1120px;
-  --reading-width: 760px;
+  --ridge-1: #1c1d48;
+  --ridge-2: #17183c;
+  --ridge-3: #121331;
+  --ridge-4: #0e0f27;
+  --horizon-light: rgba(242, 212, 160, 0.22);
 
-  --shadow-sm: 0 10px 24px rgb(0 3 12 / 0.35);
-  --shadow-md: 0 24px 44px rgb(0 3 12 / 0.45);
-  --shadow-lg: 0 36px 64px rgb(0 3 12 / 0.52);
-  --focus-ring: 0 0 0 3px rgb(202 120 255 / 0.35);
+  --code-ink: #eeeef6;
+  --code-muted: #8d90b3;
+  --code-keyword: #f2d4a0;
+  --code-string: #adb7f1;
 
-  --progress-rail-bg: rgba(245, 247, 255, 0.16);
-  --progress-fill: linear-gradient(180deg, #ca78ff 0%, #ff8f5e 100%);
-  --progress-glow: 0 0 24px rgb(202 120 255 / 0.42);
-  --progress-marker-bg: #f5f7ff;
-  --progress-marker-shadow: 0 10px 26px rgb(202 120 255 / 0.38);
-
-  --switcher-bg: rgba(11, 16, 32, 0.9);
-  --switcher-border: rgba(178, 190, 223, 0.24);
-  --switcher-indicator: linear-gradient(135deg, rgba(202, 120, 255, 0.28), rgba(255, 143, 94, 0.32));
-
+  --visual-danger: #f590a8;
 }
 
-:root {
+/* 8. Derived ────────────────────────────────────────────────────────────────
+   Computed from the palette of the theme in force. Declared on every element
+   that sets a theme, so a theme set on a subtree would recompute them. */
+
+:root,
+[data-theme] {
+  /* Rules, as border shorthands: `border-top: var(--rule)`.
+     hairline: between rows and blocks. strong: under a section title, around
+     a column head. accent: the warm trace. field: the line under a control
+     whose edge has to be seen (3:1 or more on every ground). */
+  --rule: var(--hairline) solid var(--divider);
+  --rule-strong: var(--hairline) solid var(--divider-strong);
+  --rule-accent: var(--hairline) solid var(--accent-primary);
+  --rule-field: var(--hairline) solid var(--text-muted);
+
+  /* Keyboard focus: `outline: var(--focus-outline); outline-offset: var(--focus-offset)`. */
+  --focus-outline: var(--focus-width) solid var(--focus-ring);
+
+  /* Diagrams and bespoke article scenes: the line language of the two home
+     scenes. line: the warm trace. line-secondary and ok: the cool line.
+     hot: what is active. surface: the plate. surface-strong: a node cut out
+     of the plate. First mapping; the figures step owns the final values. */
   --visual-line: var(--accent-primary);
-  --visual-line-secondary: var(--accent-secondary);
+  --visual-line-secondary: var(--accent-cool);
   --visual-ink: var(--text-primary);
-  --visual-muted: var(--text-secondary);
-  --visual-grid: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  --visual-surface: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  --visual-surface-strong: color-mix(in srgb, var(--surface-2) 86%, transparent);
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
-  /* "Correct outcome". Distinct from --visual-hot in every theme: in mountain
-     and rocket the secondary accent *is* the hot colour. */
-  --visual-ok: var(--accent-secondary);
+  --visual-muted: var(--text-muted);
+  --visual-grid: var(--divider);
+  --visual-surface: var(--surface-1);
+  --visual-surface-strong: var(--bg-color);
+  --visual-hot: var(--accent-primary);
+  --visual-ok: var(--accent-cool);
 }
 
-[data-theme="light"] {
-  --visual-grid: rgba(18, 36, 63, 0.08);
-  --visual-surface: #edf3ff;
-  --visual-surface-strong: #ffffff;
-  --visual-hot: #c86c18;
-  --visual-danger: #c63d58;
+/* 9. Narrow viewports ───────────────────────────────────────────────────────
+   The two breakpoints of the token scale. The roles in section 1 follow. */
+
+@media (max-width: 960px) {
+  :root {
+    --gutter: 1.5rem;
+  }
 }
 
-[data-theme="dark"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
+@media (max-width: 640px) {
+  :root {
+    /* Nothing under 16px on a phone. */
+    --step-prose: 1.125rem;
+    --step-ui: 1rem;
+    --step-small: 1rem;
+    --step-card: 1.625rem;
+    --step-code: 1rem;
+
+    --leading-h1: 1.08;
+    --leading-prose: 1.68;
+    --leading-code: 1.6;
+
+    --tracking-hero: -0.028em;
+    /* A label is 16px here: it needs less weight and less air. */
+    --tracking-label: 0.1em;
+    --weight-label: 500;
+
+    --space-9: 4.5rem;
+    --space-10: 5.5rem;
+    --space-11: 6.5rem;
+
+    /* The comp's one-row phone header. The site keeps two rows on a phone:
+       the shell step sets the height it designs. */
+    --header-height: 4rem;
+  }
 }
 
-[data-theme="mountain"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff9279;
-  --visual-ok: #b9e27a;
+/* 10. Surface tokens ────────────────────────────────────────────────────────
+   Each step adds the tokens of its surface here, under a comment naming the
+   surface, and above the legacy block. */
+
+/* ==========================================================================
+   11. LEGACY ALIASES
+   --------------------------------------------------------------------------
+   Names of the previous design system that stylesheets and components still
+   read, mapped onto the tokens above: old gradients, glows and glass become
+   flat tones. Nothing new may read them. A stylesheet stops reading them when
+   it is rewritten; a line goes away once nothing in src/ reads its name
+   (grep before deleting: several stylesheets share most of these).
+   ========================================================================== */
+
+:root,
+[data-theme] {
+  /* Three accents became one warm accent and its cool counterpart. The soft
+     accent tint (chips, table heads, hover grounds) is the plate: muted text
+     on --surface-2 would be under 4.5:1 in the light theme. */
+  --accent-secondary: var(--accent-cool);
+  --accent-tertiary: var(--accent-cool);
+  --accent-soft: var(--surface-1);
+
+  /* Glass cards, raised panels and their borders: flat plates and hairlines. */
+  --surface-3: var(--surface-2);
+  --surface-raised: var(--surface-1);
+  --card-bg: var(--surface-1);
+  --card-elevated-bg: var(--surface-1);
+  --card-border: var(--divider);
+  --code-bg: var(--surface-1);
+  --switcher-bg: var(--surface-1);
+  --switcher-indicator: var(--surface-2);
+
+  /* Hero atmosphere, grid and gradients: the flat page colour. */
+  --hero-atmosphere: transparent;
+  --hero-grid-color: transparent;
+  --gradient-start: var(--bg-color);
+  --gradient-end: var(--bg-color);
+
+  /* Shadows and glows: none. A zero shadow, not `none`: several rules use
+     these inside a comma-separated list, where `none` is invalid. */
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-md: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 0 transparent;
+  --progress-glow: 0 0 0 0 transparent;
+  --progress-marker-shadow: 0 0 0 0 transparent;
+
+  /* Reading progress (light and dark line, Trail rail). */
+  --progress-rail-bg: var(--divider);
+  --progress-fill: var(--accent-primary);
+  --progress-marker-bg: var(--bg-color);
+
+  /* Widths. The old containers pad themselves by 20px on each side, so their
+     content box lines up with the new grid. */
+  --content-width: calc(var(--page-max) + 40px);
+  --reading-width: var(--measure-wide);
+
+  /* Motion names of the old scale. */
+  --motion-slow: 0.55s;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: var(--motion-ease);
+  --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="rocket"] {
-  --visual-hot: #ff8f5e;
-  --visual-danger: #ff6f91;
-  --visual-ok: #7df0b4;
+/* Legacy keyframes: entrance animations that article.css, home.css,
+   scene-trail.css and shell.css still name. The new language has none. */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Legacy focus rings. --focus-ring used to be a whole box-shadow and is now
+   the colour of the focus outline. The rules below, in other stylesheets,
+   still write `outline: none; box-shadow: var(--focus-ring)`: that
+   declaration is no longer valid and the control would lose its focus
+   indicator. Until each rule is rewritten with `outline: var(--focus-outline)`
+   the selector stays here; the step that rewrites a rule removes its line.
+     shell.css        .footer-link
+     article.css      .toc-bubble, .copy-link-button
+     home.css         .post-card, .post-category, .post-filter-toggle,
+                      .post-reset-filters, .post-control-input, .post-control-select
+     scene-space.css  .hero-signal */
+
+.footer-link:focus-visible,
+.toc-bubble:focus-visible,
+.copy-link-button:focus-visible,
+.post-card:has(.post-card-title-link:focus-visible),
+.post-category:focus-visible,
+.post-filter-toggle:focus-visible,
+.post-reset-filters:focus-visible,
+.post-control-input:focus-visible,
+.post-control-select:focus-visible,
+.hero-signal:focus-visible {
+  outline: var(--focus-outline) !important;
+  outline-offset: var(--focus-offset) !important;
+}
+
+/* Legacy layout of the Space reading rail (reading-space.css): make room for
+   the rail while it is on screen. It was in base.css and is not a foundation
+   rule; the reading devices step removes it with the old rail. */
+
+@media (max-width: 1024px) {
+  .blog-content .container:has(> .rocket-progress) > article {
+    box-sizing: border-box;
+    padding-right: 6rem;
+  }
 }
