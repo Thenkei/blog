@@ -1,3 +1,4 @@
+import { topics, type PostCategorySlug } from "./topics";
 import type { PostLocale } from "./types";
 
 type LocalizedText = Record<PostLocale, string>;
@@ -80,60 +81,47 @@ export function getPostTagLabel(tag: string, locale: PostLocale): string {
 }
 
 export type PostCategory = {
-  slug: string;
+  slug: PostCategorySlug;
   title: LocalizedText;
   // Canonical tag slugs. A post belongs to the category when it carries one.
   tags: readonly string[];
 };
 
-export const postCategories: readonly PostCategory[] = [
+// Order of the filter. `extraTags` are tags that place an article in the
+// category without belonging to one of its topics: "engineering" alone says an
+// article is about the practice, not which part of it.
+const categoryDefinitions: readonly {
+  slug: PostCategorySlug;
+  title: LocalizedText;
+  extraTags?: readonly string[];
+}[] = [
   {
     slug: "engineering",
     title: { en: "Engineering", fr: "Ingénierie" },
-    tags: [
-      "engineering",
-      "architecture",
-      "backend",
-      "infrastructure",
-      "devops",
-      "security",
-      "database",
-      "nodejs",
-      "workers",
-      "ci-cd",
-      "serverless",
-      "product",
-    ],
+    extraTags: ["engineering"],
   },
-  {
-    slug: "data",
-    title: { en: "Data", fr: "Data" },
-    tags: [
-      "data",
-      "data-engineering",
-      "analytics",
-      "dagster",
-      "dbt",
-      "snowflake",
-      "airbyte",
-    ],
-  },
-  {
-    slug: "ai",
-    title: { en: "AI", fr: "IA" },
-    tags: ["ai", "agents", "llm", "context-engineering", "frontier-models"],
-  },
-  {
-    slug: "running",
-    title: { en: "Trail running", fr: "Trail" },
-    tags: ["running", "trail", "training", "gear", "race-report"],
-  },
-  {
-    slug: "career",
-    title: { en: "Career", fr: "Parcours" },
-    tags: ["career", "leadership", "reflection", "industry-4-0"],
-  },
+  { slug: "data", title: { en: "Data", fr: "Data" } },
+  { slug: "ai", title: { en: "AI", fr: "IA" } },
+  { slug: "running", title: { en: "Trail running", fr: "Trail" } },
+  { slug: "career", title: { en: "Career", fr: "Parcours" } },
 ];
+
+// A category holds every tag of its topics (topics.ts), so an article listed
+// on a topic page is always found under that topic's category.
+export const postCategories: readonly PostCategory[] = categoryDefinitions.map(
+  ({ slug, title, extraTags = [] }) => ({
+    slug,
+    title,
+    tags: [
+      ...new Set([
+        ...topics
+          .filter((topic) => topic.category === slug)
+          .flatMap((topic) => topic.tags),
+        ...extraTags,
+      ]),
+    ],
+  }),
+);
 
 export function getPostCategory(slug: string | null): PostCategory | null {
   return postCategories.find((category) => category.slug === slug) ?? null;
