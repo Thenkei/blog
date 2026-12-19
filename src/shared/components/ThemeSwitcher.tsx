@@ -136,14 +136,19 @@ export function ThemeSwitcher({
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={menuId}
-        aria-label={`${labels.appearance}: ${activeOption.label}`}
+        // The words shown on the button, in the same order: a reader using voice
+        // control says what they see (WCAG 2.5.3).
+        aria-label={`${labels.appearance} ${activeOption.label}`}
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="theme-menu-glyph" aria-hidden="true">
           {THEME_GLYPHS[themeMode]}
         </span>
-        <span className="theme-menu-trigger-copy">{labels.appearance}</span>
-        <span className="theme-menu-current">{activeOption.label}</span>
+        {/* The spaces separate the words for assistive technology; the flex
+            layout ignores them. */}
+        {" "}
+        <span className="theme-menu-trigger-copy">{labels.appearance}</span>{" "}
+        <span className="theme-menu-current">{activeOption.label}</span>{" "}
         <span className="theme-menu-chevron" aria-hidden="true">
           ▾
         </span>

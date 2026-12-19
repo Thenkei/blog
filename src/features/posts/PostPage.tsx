@@ -139,105 +139,109 @@ export function PostPage({ locale, slug }: PostPageProps) {
         image={getPostEditorialArt(post.slug)?.fallback}
       />
 
-      <PostHeader
-        backToHomeLabel={`${t("ui.backToHome")} / ${t("header.title")}`}
-        title={post.title}
-        locale={locale}
-        slug={post.slug}
-        visualId={post.visualId}
-        metaInfo={
-          <>
-            {post.visibility === "rocket" ? (
-              <>
-                <span className="rocket-post-badge">
-                  {t("ui.rocketTransmission", {
-                    count: String(post.seriesOrder ?? 0).padStart(3, "0"),
-                  })}
-                </span>
-                <span>•</span>
-              </>
-            ) : null}
-            <span>{formatPostDate(post.publishedAt, locale)}</span>
-            <span>•</span>
-            <span>{t("ui.readTime", { count: post.readTimeMinutes })}</span>
-          </>
-        }
-        homeHref={`/${locale}`}
-        headerPadRem={headerPadRem}
-      />
+      {/* The hero holds the h1, so it is part of the main landmark. Outside
+          it, the article header would also count as a second page banner. */}
+      <main id="main-content" tabIndex={-1}>
+        <PostHeader
+          backToHomeLabel={`${t("ui.backToHome")} / ${t("header.title")}`}
+          title={post.title}
+          locale={locale}
+          slug={post.slug}
+          visualId={post.visualId}
+          metaInfo={
+            <>
+              {post.visibility === "rocket" ? (
+                <>
+                  <span className="rocket-post-badge">
+                    {t("ui.rocketTransmission", {
+                      count: String(post.seriesOrder ?? 0).padStart(3, "0"),
+                    })}
+                  </span>
+                  <span>•</span>
+                </>
+              ) : null}
+              <span>{formatPostDate(post.publishedAt, locale)}</span>
+              <span>•</span>
+              <span>{t("ui.readTime", { count: post.readTimeMinutes })}</span>
+            </>
+          }
+          homeHref={`/${locale}`}
+          headerPadRem={headerPadRem}
+        />
 
-      <main className="blog-content" id="main-content" tabIndex={-1}>
-        <div className="container">
-          <ReadingProgressBar articleRef={articleRef} contentKey={contentKey} />
-          <article ref={articleRef}>
-            <TableOfContents articleRef={articleRef} contentKey={contentKey} />
-            <CopyLinkButtons articleRef={articleRef} contentKey={contentKey} />
-            {post ? (
-              <LoadErrorBoundary
-                resetKey={`${locale}:${slug}`}
-                fallback={<ArticleLoadError />}
-              >
-                <Suspense
-                  key={`${locale}:${slug}`}
-                  fallback={<div className="post-document-fallback" aria-busy="true" />}
+        <div className="blog-content">
+          <div className="container">
+            <ReadingProgressBar articleRef={articleRef} contentKey={contentKey} />
+            <article ref={articleRef}>
+              <TableOfContents articleRef={articleRef} contentKey={contentKey} />
+              <CopyLinkButtons articleRef={articleRef} contentKey={contentKey} />
+              {post ? (
+                <LoadErrorBoundary
+                  resetKey={`${locale}:${slug}`}
+                  fallback={<ArticleLoadError />}
                 >
-                  <div className="post-document">
-                    {createElement(PostContent, { onReady: markContentReady })}
-                  </div>
-                </Suspense>
-              </LoadErrorBoundary>
-            ) : null}
-            <div className="trail-line article-end-line" />
-            <section className="post-nav" aria-label={t("ui.seriesNavigation")}>
-              {adjacent.previous ? (
-                <Link
-                  className="post-nav-link"
-                  to={`/${locale}/posts/${adjacent.previous.slug}`}
-                >
-                  ← {adjacent.previous.title}
-                </Link>
-              ) : (
-                <span className="post-nav-placeholder" />
-              )}
-              {adjacent.next ? (
-                <Link
-                  className="post-nav-link"
-                  to={`/${locale}/posts/${adjacent.next.slug}`}
-                >
-                  {adjacent.next.title} →
-                </Link>
-              ) : (
-                <span className="post-nav-placeholder" />
-              )}
-            </section>
-            {recommended ? (
-              <section className="next-recommended" aria-label={t("ui.nextRecommended")}>
-                <p className="section-eyebrow">{t("ui.recommendedBecause")}</p>
-                <h2>{t("ui.nextRecommended")}</h2>
-                <Link className="next-recommended-link" to={`/${locale}/posts/${recommended.slug}`}>{recommended.title} →</Link>
+                  <Suspense
+                    key={`${locale}:${slug}`}
+                    fallback={<div className="post-document-fallback" aria-busy="true" />}
+                  >
+                    <div className="post-document">
+                      {createElement(PostContent, { onReady: markContentReady })}
+                    </div>
+                  </Suspense>
+                </LoadErrorBoundary>
+              ) : null}
+              <div className="trail-line article-end-line" />
+              <section className="post-nav" aria-label={t("ui.seriesNavigation")}>
+                {adjacent.previous ? (
+                  <Link
+                    className="post-nav-link"
+                    to={`/${locale}/posts/${adjacent.previous.slug}`}
+                  >
+                    ← {adjacent.previous.title}
+                  </Link>
+                ) : (
+                  <span className="post-nav-placeholder" />
+                )}
+                {adjacent.next ? (
+                  <Link
+                    className="post-nav-link"
+                    to={`/${locale}/posts/${adjacent.next.slug}`}
+                  >
+                    {adjacent.next.title} →
+                  </Link>
+                ) : (
+                  <span className="post-nav-placeholder" />
+                )}
               </section>
-            ) : null}
-            {moreRelated.length > 0 ? (
-              <section
-                className="related-posts"
-                aria-label={t("ui.moreRelatedPosts")}
-              >
-                <h2>{t("ui.moreRelatedPosts")}</h2>
-                <ul className="related-post-list">
-                  {moreRelated.map((item) => (
-                    <li key={item.slug}>
-                      <Link
-                        className="related-post-link"
-                        to={`/${locale}/posts/${item.slug}`}
-                      >
-                        {item.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-          </article>
+              {recommended ? (
+                <section className="next-recommended" aria-label={t("ui.nextRecommended")}>
+                  <p className="section-eyebrow">{t("ui.recommendedBecause")}</p>
+                  <h2>{t("ui.nextRecommended")}</h2>
+                  <Link className="next-recommended-link" to={`/${locale}/posts/${recommended.slug}`}>{recommended.title} →</Link>
+                </section>
+              ) : null}
+              {moreRelated.length > 0 ? (
+                <section
+                  className="related-posts"
+                  aria-label={t("ui.moreRelatedPosts")}
+                >
+                  <h2>{t("ui.moreRelatedPosts")}</h2>
+                  <ul className="related-post-list">
+                    {moreRelated.map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          className="related-post-link"
+                          to={`/${locale}/posts/${item.slug}`}
+                        >
+                          {item.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </article>
+          </div>
         </div>
       </main>
     </>

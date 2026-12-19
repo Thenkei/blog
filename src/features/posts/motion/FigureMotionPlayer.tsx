@@ -33,6 +33,9 @@ export default function FigureMotionPlayer({ imageSrc, scene }: {
       moveToBeginningWhenEnded={false}
       showVolumeControls={false}
       allowFullscreen
+      // Left on, the player focuses its play button whenever playback starts or
+      // stops: with autoPlay that takes focus on page load, ahead of the skip link.
+      spaceKeyToPlayOrPause={false}
       style={{ width: "100%", aspectRatio: compact ? "39 / 59" : "3 / 2" }}
     />
   );

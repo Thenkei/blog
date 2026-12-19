@@ -56,7 +56,7 @@ describe("routing and UX", () => {
     themeName: string,
   ) {
     await user.click(
-      screen.getByRole("button", { name: /Appearance:|Apparence:/i }),
+      screen.getByRole("button", { name: /^(Appearance|Apparence) /i }),
     );
     await user.click(
       screen.getByRole("menuitemradio", { name: themeName }),
@@ -86,7 +86,7 @@ describe("routing and UX", () => {
     expect(await waitForPostHeading("The Plot Twist")).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Français" }));
+    await user.click(screen.getByRole("button", { name: "FR, Français" }));
 
     expect(await waitForPostHeading("Le dénouement")).toBeInTheDocument();
     expect(
@@ -199,7 +199,7 @@ describe("routing and UX", () => {
     expect(screen.getByText(/Pourquoi j'ai remplacé mon Apple Watch/i)).toBeInTheDocument();
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.click(screen.getByRole("button", { name: "EN, English" }));
     expect(await screen.findByRole("button", { name: "Trail running", pressed: true })).toBeInTheDocument();
     expect(screen.getByDisplayValue("running")).toBeInTheDocument();
     expect(screen.getByText(/From Smart to Sport: Why I Traded My Apple Watch/i)).toBeInTheDocument();
@@ -327,7 +327,7 @@ describe("routing and UX", () => {
     const user = userEvent.setup();
 
     await user.click(
-      await screen.findByRole("button", { name: /Appearance:/i }),
+      await screen.findByRole("button", { name: /^Appearance /i }),
     );
     expect(
       await screen.findByRole("menuitemradio", { name: "Light" }),
@@ -347,14 +347,14 @@ describe("routing and UX", () => {
 
     expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
     expect(
-      screen.getByRole("button", { name: "Appearance: Mountain" }),
+      screen.getByRole("button", { name: "Appearance Mountain" }),
     ).toBeInTheDocument();
   });
 
   it("supports directional keyboard navigation and closes the appearance menu", async () => {
     renderApp("/en");
     const user = userEvent.setup();
-    const trigger = await screen.findByRole("button", { name: /Appearance:/i });
+    const trigger = await screen.findByRole("button", { name: /^Appearance /i });
 
     await user.click(trigger);
     const options = screen.getAllByRole("menuitemradio");
@@ -380,7 +380,7 @@ describe("routing and UX", () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await screen.findByRole("button", { name: /Appearance:/i });
+    await screen.findByRole("button", { name: /^Appearance /i });
     await selectTheme(user, "Light");
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(document.querySelector(".simple-theme-hero")).toBeTruthy();
@@ -394,7 +394,7 @@ describe("routing and UX", () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await screen.findByRole("button", { name: /Appearance:/i });
+    await screen.findByRole("button", { name: /^Appearance /i });
     await selectTheme(user, "Rocket");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
@@ -477,7 +477,7 @@ describe("routing and UX", () => {
       }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.click(screen.getByRole("button", { name: "EN, English" }));
 
     expect(
       await screen.findByRole("heading", {
@@ -521,7 +521,7 @@ describe("routing and UX", () => {
       "href",
       "/fr",
     );
-    expect(screen.getByRole("button", { name: /Apparence:/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Apparence /i })).toBeInTheDocument();
   });
 
   it("shows a not-found page for an address that matches nothing", async () => {
@@ -568,11 +568,11 @@ describe("routing and UX", () => {
     await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", "fr"));
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "English" }));
+    await user.click(screen.getByRole("button", { name: "EN, English" }));
 
     await screen.findByRole("heading", { level: 1, name: "About Morgan" });
     await waitFor(() => expect(document.documentElement).toHaveAttribute("lang", "en"));
-    expect(screen.getByRole("button", { name: "English" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "EN, English" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

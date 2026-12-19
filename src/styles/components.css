@@ -209,15 +209,17 @@
   box-shadow: var(--focus-ring), var(--shadow-md);
 }
 
-.post-card h3 {
+/* The card title is an h3 under the list's h2, and an h2 on a topic page,
+   where it comes straight after the h1. Same look either way. */
+.post-card :is(h2, h3) {
   font-size: clamp(1.35rem, 2.6vw, 1.72rem);
   margin: 0.35rem 0 0.55rem;
   color: var(--text-primary);
   line-height: 1.22;
 }
 
-.post-card:hover h3,
-.post-card:focus-visible h3 {
+.post-card:hover :is(h2, h3),
+.post-card:focus-visible :is(h2, h3) {
   color: var(--accent-text);
 }
 

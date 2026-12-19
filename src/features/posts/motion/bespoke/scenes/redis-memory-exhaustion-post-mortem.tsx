@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Box, Camera, Dot, ease, easeOut, enter, hash, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 
@@ -119,7 +120,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       </Box>
     </g>
 
-    <Pool frame={frame} compact={compact} fr={fr} bar={bar} shares={shares} offsets={offsets} used={used} pressure={pressure} />
+    <Pool frame={frame} fr={fr} bar={bar} shares={shares} offsets={offsets} used={used} pressure={pressure} />
 
     {/* Arrival lane (wide: right column, compact: below the instance). */}
     <g {...enter(frame, 8)} opacity={enter(frame, 8).opacity * (1 - laneOut)}>
@@ -185,9 +186,8 @@ function Resident({ rect, t, name, role, shade, tone, focus, scale, compact }: {
 }
 
 /** The shared memory pool: one bar, one limit, a slice per workload. */
-function Pool({ frame, compact, fr, bar, shares, offsets, used, pressure }: {
+function Pool({ frame, fr, bar, shares, offsets, used, pressure }: {
   frame: number;
-  compact: boolean;
   fr: boolean;
   bar: { x: number; y: number; w: number; h: number };
   shares: readonly number[];
@@ -195,6 +195,9 @@ function Pool({ frame, compact, fr, bar, shares, offsets, used, pressure }: {
   used: number;
   pressure: number;
 }) {
+  // The scene can be on the page twice (the film and its still), so a fixed
+  // id would be duplicated and the second clip would point at the first.
+  const clipId = `${useId().replaceAll(":", "")}-pool`;
   const free = 1 - used;
   const freeW = free * bar.w;
   return <g {...enter(frame, 10)}>
@@ -202,8 +205,8 @@ function Pool({ frame, compact, fr, bar, shares, offsets, used, pressure }: {
     <Text x={bar.x + bar.w} y={bar.y - 16} size={11} font="mono" weight={600} tone="danger" anchor="end" caps opacity={1 - pressure}>{fr ? "limite mémoire" : "memory limit"}</Text>
     <Tag x={bar.x + bar.w} y={bar.y - 16} anchor="end" size={11} tone="danger" text={fr ? "limite · presque plus de marge" : "limit · almost no headroom"} appear={pop(frame, T.grow + 60) * pressure} />
     <rect x={bar.x} y={bar.y} width={bar.w} height={bar.h} rx={bar.h / 2} style={{ fill: tint("ink", 8) }} />
-    <clipPath id={`pool-${compact ? "c" : "w"}`}><rect x={bar.x} y={bar.y} width={bar.w} height={bar.h} rx={bar.h / 2} /></clipPath>
-    <g clipPath={`url(#pool-${compact ? "c" : "w"})`}>
+    <clipPath id={clipId}><rect x={bar.x} y={bar.y} width={bar.w} height={bar.h} rx={bar.h / 2} /></clipPath>
+    <g clipPath={`url(#${clipId})`}>
       {shares.map((share, index) => {
         const segW = share * bar.w;
         if (segW <= .5) return null;

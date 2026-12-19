@@ -43,6 +43,9 @@ export default function BespokePlayer({ scene, locale }: { scene: BespokeScene; 
       moveToBeginningWhenEnded={false}
       showVolumeControls={false}
       allowFullscreen
+      // Left on, the player focuses its play button whenever playback starts or
+      // stops: with autoPlay that takes focus on page load, ahead of the skip link.
+      spaceKeyToPlayOrPause={false}
       style={{ width: "100%", aspectRatio: `${size.width} / ${size.height}` }}
     />
   );

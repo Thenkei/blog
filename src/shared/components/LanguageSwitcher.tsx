@@ -52,7 +52,9 @@ export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps)
             onClick={() => switchLocale(language.locale)}
             type="button"
             lang={language.locale}
-            aria-label={language.name}
+            // Starts with the code shown on the button, which is what a reader
+            // using voice control says (WCAG 2.5.3), then the full name.
+            aria-label={`${language.code}, ${language.name}`}
             aria-pressed={currentLocale === language.locale}
           >
             {language.code}
