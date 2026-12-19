@@ -17,6 +17,8 @@ type PostHeaderProps = {
   title: string;
   subtitle: string;
   tags: readonly string[];
+  /** Canonical tags the post list can filter on; any other tag is text. */
+  listedTags: ReadonlySet<string>;
   locale: PostLocale;
   slug: string;
   visualId?: PostVisualId | undefined;
@@ -30,6 +32,7 @@ export function PostHeader({
   title,
   subtitle,
   tags,
+  listedTags,
   locale,
   slug,
   visualId,
@@ -58,21 +61,31 @@ export function PostHeader({
             <div className="post-hero-meta">{metaInfo}</div>
             {tags.length > 0 ? (
               // Each tag opens the post list filtered on it. The filter works
-              // on canonical tags, so the link carries that form.
+              // on canonical tags, so the link carries that form. A tag the
+              // list does not know would open an empty page: it stays text.
               <ul className="post-hero-tags" aria-label={t("ui.tags")}>
-                {tags.map((tag) => (
-                  <li key={tag}>
-                    <Link
-                      className="post-hero-tag"
-                      to={{
-                        pathname: homeHref,
-                        search: `?tag=${encodeURIComponent(canonicalPostTag(tag))}`,
-                      }}
-                    >
-                      {tag}
-                    </Link>
-                  </li>
-                ))}
+                {tags.map((tag) => {
+                  const canonical = canonicalPostTag(tag);
+                  return (
+                    <li key={tag}>
+                      {listedTags.has(canonical) ? (
+                        <Link
+                          className="post-hero-tag"
+                          to={{
+                            pathname: homeHref,
+                            search: `?tag=${encodeURIComponent(canonical)}`,
+                          }}
+                        >
+                          {tag}
+                        </Link>
+                      ) : (
+                        <span className="post-hero-tag post-hero-tag-plain">
+                          {tag}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             ) : null}
           </div>

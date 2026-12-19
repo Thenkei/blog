@@ -138,7 +138,9 @@ function ArticleLink({ href, children, ...props }: ComponentProps<"a">) {
 /**
  * A table sizes itself to its content, so a few long cells push the whole page
  * sideways on a phone. The wrapper scrolls instead; it is a focusable, named
- * region so the overflow is reachable from the keyboard.
+ * group so the overflow is reachable from the keyboard. A group and not a
+ * region: an article with several tables would otherwise expose as many
+ * landmarks with the same name.
  */
 function ArticleTable(props: ComponentProps<"table">) {
   const { t } = useTranslation();
@@ -146,7 +148,7 @@ function ArticleTable(props: ComponentProps<"table">) {
   return (
     <div
       className="article-table-wrap"
-      role="region"
+      role="group"
       aria-label={t("ui.scrollableTable")}
       tabIndex={0}
     >

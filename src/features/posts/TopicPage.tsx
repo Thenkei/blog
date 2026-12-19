@@ -59,8 +59,7 @@ export function TopicPage({ locale, topicSlug }: TopicPageProps) {
                 <div className="meta meta-inline"><span>{formatPostDate(post.publishedAt, locale)}</span><span>{t("ui.readTime", { count: post.readTimeMinutes })}</span></div>
                 <h3>
                   <Link className="post-card-title-link" to={`/${locale}/posts/${post.slug}`}>
-                    {post.title}{" "}
-                    <span className="visually-hidden">- {t("ui.readPost")}</span>
+                    {post.title}
                   </Link>
                 </h3>
                 <p className="post-subtitle">{post.subtitle}</p>

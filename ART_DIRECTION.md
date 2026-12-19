@@ -385,7 +385,9 @@ Mobile :
 1. identité et actions sur la première ligne ;
 2. navigation sur la seconde ligne.
 
-Le sélecteur d’apparence présente les quatre thèmes en ligne, sous la forme d’un groupe de boutons radio natifs : Clair, Sombre, Trail, Espace (Light, Dark, Trail, Space en anglais). Il n’y a ni menu à ouvrir ni popover à fermer. Le groupe est un seul arrêt de tabulation, les flèches passent d’un thème à l’autre et le choix est conservé pendant la navigation. `Trail` et `Espace` sont les noms affichés ; les identifiants techniques restent `mountain` et `rocket`.
+Le sélecteur d’apparence présente les quatre thèmes en ligne, sous la forme d’un groupe de boutons radio natifs : Clair, Sombre, Trail, Espace (Light, Dark, Trail, Space en anglais). Il n’y a ni menu à ouvrir ni popover à fermer. Le groupe est un seul arrêt de tabulation, les flèches passent d’un thème à l’autre et le choix est conservé pendant la navigation. `Trail` et `Espace` sont les noms affichés ; les identifiants techniques restent `mountain` et `rocket`. Le thème sélectionné porte un signe qui ne dépend pas d’une teinte seule (un contour, un soulignement) et le focus est dessiné par un `outline`, pour que l’état et le focus restent visibles en mode de contraste forcé.
+
+Comme les flèches appliquent le thème, changer de thème ne doit jamais décharger la page : une transmission du thème Espace déjà affichée le reste quand le lecteur passe à un autre thème.
 
 Le sélecteur de langue nomme chaque langue dans sa propre langue (`English`, `Français`). Ce nom est le contenu réel du bouton ; le code (`EN`, `FR`) en est l’abréviation visuelle, et la feuille de style affiche l’un ou l’autre selon la place disponible.
 
@@ -586,7 +588,7 @@ Si le diagramme ne fait qu’illustrer le sujet sans structurer une idée, le fa
 | Adaptation mobile | dans la feuille de chaque surface |
 | Hero et grille topographique | `src/shared/components/ParallaxHero.tsx`, `src/styles/home.css`, `src/styles/scene-trail.css`, `src/styles/scene-space.css` |
 | Scène Montagne (dessin, géométrie, caméra) | `src/shared/components/parallax/MountainScene.tsx`, `scripts/generate-mountain-scene.mjs`, `src/shared/components/parallax/useMultiplaneCamera.ts` |
-| Menu Apparence | `src/shared/components/ThemeSwitcher.tsx` |
+| Sélecteur d’apparence | `src/shared/components/ThemeSwitcher.tsx`, `src/styles/shell.css` |
 | Scènes Remotion sur mesure | `src/features/posts/motion/bespoke/` |
 
 ## Invariant final

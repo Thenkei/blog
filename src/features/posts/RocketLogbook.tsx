@@ -72,10 +72,7 @@ export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
                     className="post-card-title-link"
                     to={`/${locale}/posts/${post.slug}`}
                   >
-                    {post.title}{" "}
-                    <span className="visually-hidden">
-                      {`- ${transmissionLabel} - ${t("ui.rocketOnly")} - ${t("ui.readPost")}`}
-                    </span>
+                    {post.title}
                   </Link>
                 </h3>
                 <p className="post-subtitle">{post.subtitle}</p>

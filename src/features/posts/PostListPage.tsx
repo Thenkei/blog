@@ -314,8 +314,7 @@ export function PostListPage({ locale }: PostListPageProps) {
                           cardRefs.current[index] = element;
                         }}
                       >
-                        {post.title}{" "}
-                        <span className="visually-hidden">- {t("ui.readPost")}</span>
+                        {post.title}
                       </Link>
                     </h3>
                     <p className="post-subtitle">{post.subtitle}</p>

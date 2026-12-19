@@ -112,7 +112,7 @@ describe("code blocks that scroll sideways", () => {
     return { article, pre, code };
   }
 
-  it("turns an overflowing block into a named, focusable region and undoes it", () => {
+  it("turns an overflowing block into a named, focusable group and undoes it", () => {
     const { article, pre, code } = buildBlock();
     layOut(pre, { scrollWidth: 900, clientWidth: 320 });
 
@@ -121,7 +121,8 @@ describe("code blocks that scroll sideways", () => {
     });
 
     expect(pre).toHaveAttribute("tabindex", "0");
-    expect(pre).toHaveAttribute("role", "region");
+    // A group, not a region: several blocks must not become landmarks.
+    expect(pre).toHaveAttribute("role", "group");
     expect(pre).toHaveAttribute("aria-label", "Code, scrolls sideways");
     expect(code).not.toHaveAttribute("tabindex");
 
@@ -139,6 +140,7 @@ describe("code blocks that scroll sideways", () => {
     enhanceCodeBlocks(article, { scrollRegionLabel: "Code, scrolls sideways" });
 
     expect(code).toHaveAttribute("tabindex", "0");
+    expect(code).toHaveAttribute("role", "group");
     expect(code).toHaveAttribute("aria-label", "Code, scrolls sideways");
     expect(pre).not.toHaveAttribute("tabindex");
   });

@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate } from "react-router-dom";
 import {
   getAdjacentPosts,
+  getAvailableTags,
   getPost,
   getRelatedPosts,
   hasPostSlug,
@@ -81,7 +82,23 @@ export function PostPage({ locale, slug }: PostPageProps) {
   const articleRef = useRef<HTMLElement | null>(null);
   const { t } = useTranslation();
   const { appliedTheme } = useTheme();
-  const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
+  const themeAccess: PostAccessScope =
+    appliedTheme === "rocket" ? "rocket" : "public";
+  // A Space-only article is opened from the Space theme. Once it is on
+  // screen it stays there when the reader moves to another theme: the theme
+  // control is a group of radios, which select on arrow keys, and unloading
+  // the page under a navigation key would be a change of context on input.
+  // Access is therefore decided when the article is opened, per slug.
+  const [openedInSpaceSlug, setOpenedInSpaceSlug] = useState<string | null>(
+    themeAccess === "rocket" ? slug : null,
+  );
+  if (themeAccess === "rocket" && openedInSpaceSlug !== slug) {
+    setOpenedInSpaceSlug(slug);
+  }
+  const postAccess: PostAccessScope =
+    themeAccess === "rocket" || openedInSpaceSlug === slug
+      ? "rocket"
+      : "public";
   const [readyContentKey, setReadyContentKey] = useState<string | null>(null);
   const postKey = `${locale}:${slug}`;
   const isContentReady = readyContentKey === postKey;
@@ -90,13 +107,33 @@ export function PostPage({ locale, slug }: PostPageProps) {
     () => getPost(locale, slug, postAccess),
     [locale, postAccess, slug],
   );
+  // What the article links to follows the theme on screen, not the access the
+  // article itself was opened with: outside Space, nothing points to another
+  // Space-only article.
   const related = useMemo(
-    () => getRelatedPosts(locale, slug, postAccess, 4),
-    [locale, postAccess, slug],
+    () =>
+      getRelatedPosts(locale, slug, postAccess, 4).filter(
+        (item) => themeAccess === "rocket" || item.visibility === "public",
+      ),
+    [locale, postAccess, slug, themeAccess],
   );
   const adjacent = useMemo(
-    () => getAdjacentPosts(locale, slug, postAccess),
-    [locale, postAccess, slug],
+    () => {
+      const { previous, next } = getAdjacentPosts(locale, slug, postAccess);
+      const reachable = (item: typeof previous) =>
+        item && (themeAccess === "rocket" || item.visibility === "public")
+          ? item
+          : null;
+      return { previous: reachable(previous), next: reachable(next) };
+    },
+    [locale, postAccess, slug, themeAccess],
+  );
+  // The tag filter of the home page lists public posts only. A tag that no
+  // public post carries (the Space-only articles have some) would open an
+  // empty list, so it is shown as text.
+  const listedTags = useMemo(
+    () => new Set(getAvailableTags(locale, "public")),
+    [locale],
   );
 
   useEffect(() => {
@@ -123,7 +160,14 @@ export function PostPage({ locale, slug }: PostPageProps) {
     );
   }
 
-  const PostContent = getPostContentComponent(locale, slug, postAccess);
+  // Keyed by the article's own visibility, not by the theme on screen: a
+  // public article must stay the same component when the reader passes
+  // through Space, or it would be mounted again without its enhancements.
+  const PostContent = getPostContentComponent(
+    locale,
+    slug,
+    post.visibility === "rocket" ? "rocket" : "public",
+  );
   const contentKey = `${locale}:${slug}:${isContentReady ? "ready" : "loading"}`;
   const [recommended, ...moreRelated] = related;
   const headerPadRem = Math.min(
@@ -146,6 +190,7 @@ export function PostPage({ locale, slug }: PostPageProps) {
         title={post.title}
         subtitle={post.subtitle}
         tags={post.tags}
+        listedTags={listedTags}
         locale={locale}
         slug={post.slug}
         visualId={post.visualId}

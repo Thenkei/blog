@@ -155,8 +155,11 @@
     border-color var(--motion-fast) var(--motion-ease-standard);
 }
 
-.post-hero-tag:hover,
-.post-hero-tag:focus-visible {
+/* Links only: a tag the post list cannot filter on is plain text in the same
+   chip (`.post-hero-tag-plain`) and must not answer to the pointer. */
+
+a.post-hero-tag:hover,
+a.post-hero-tag:focus-visible {
   border-color: color-mix(in srgb, var(--accent-primary) 58%, var(--divider));
   color: var(--text-primary);
 }
@@ -291,6 +294,25 @@ pre code {
   border-radius: 12px;
   background: transparent;
   font-size: 0.84em;
+}
+
+/* With the syntax theme it is the code that scrolls sideways and takes the
+   keyboard focus, and the pre clips whatever leaves its box: the shared focus
+   outline, drawn outside the code, would be cut off. The block shows it. */
+
+pre:has(> code:focus-visible) {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+pre > code:focus-visible {
+  outline: none;
+}
+
+/* Focus scrolls the block into view: keep its top clear of the sticky header. */
+
+pre > code[tabindex] {
+  scroll-margin-top: calc(var(--global-header-height, 5rem) + 1.25rem);
 }
 
 article table {

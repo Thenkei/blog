@@ -227,14 +227,33 @@
   color: var(--text-primary);
 }
 
+/* The tint alone is too faint to carry the state, above all where the name
+   of the selected theme is hidden: the selected face is ringed as well. */
+
 .theme-switcher-input:checked + .theme-switcher-face {
   background: var(--switcher-indicator);
+  box-shadow: inset 0 0 0 1.5px var(--accent-text);
   color: var(--text-primary);
 }
 
+/* An outline, not a shadow: shadows are dropped in forced-colors mode. */
+
 .theme-switcher-input:focus-visible + .theme-switcher-face {
-  box-shadow: var(--focus-ring);
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
   color: var(--text-primary);
+}
+
+@media (forced-colors: active) {
+  .theme-switcher-input:checked + .theme-switcher-face {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .theme-switcher-input:focus-visible + .theme-switcher-face {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
 }
 
 /* The selected option already names the theme in this layout. */

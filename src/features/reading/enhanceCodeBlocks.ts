@@ -181,8 +181,10 @@ function isScrolledSideways(element: HTMLElement): boolean {
  * A line of code longer than the column scrolls sideways instead of wrapping.
  * That scroll has to be reachable without a pointer, so the element that
  * really scrolls (the `pre`, or its `code` when the stylesheet scrolls that
- * one) becomes a named, focusable region. Only while it overflows: a block
- * that fits adds no tab stop.
+ * one) becomes a named, focusable group. Only while it overflows: a block
+ * that fits adds no tab stop. A group and not a region: an article can hold
+ * several, and each named region would be one more landmark with the same
+ * name.
  */
 function watchScrollableCodeBlocks(
   codeBlocks: HTMLElement[],
@@ -201,7 +203,7 @@ function watchScrollableCodeBlocks(
     marked.add(element);
     element.tabIndex = 0;
     if (label) {
-      element.setAttribute("role", "region");
+      element.setAttribute("role", "group");
       element.setAttribute("aria-label", label);
     }
   };

@@ -342,18 +342,27 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   off because it runs before lazy content exists.
 - **Unknown addresses** render `src/features/not-found/NotFoundPage.tsx`
   (`noindex`). An address without a locale (`/about`, `/posts/<slug>`) is
-  redirected to the same page in the reader's language. A Rocket transmission
-  opened outside Rocket still goes back to the listing.
+  redirected to the same page in the reader's language. A Space transmission
+  opened outside the Space theme still goes back to the listing. One that is
+  already on screen stays there when the reader changes theme (the theme
+  control selects on arrow keys, and the page must not unload under them);
+  it then links to public posts only.
 - **Keyboard**: `j` / `k` move focus through the post cards and Enter opens the
   focused one. Arrow keys are not intercepted. A skip link is the first tab
   stop, and the table of contents is a button-driven disclosure (Escape and an
   outside click close it; hovering opens it with a mouse).
 - **Post cards**: a card is a block whose title is its only link
   (`.post-card-title-link`); the stylesheet stretches that link over the card.
-  `j` / `k` focus the title link.
+  The link is named by the title alone, so the list of headings reads as a
+  list of titles. `j` / `k` focus the title link.
 - **Code blocks**: a block that overflows sideways becomes a focusable, named
-  region (`enhanceCodeBlocks`), so its scroll is reachable from the keyboard.
-  A block that fits adds no tab stop.
+  group (`enhanceCodeBlocks`), so its scroll is reachable from the keyboard.
+  A block that fits adds no tab stop. It is a group and not a region, so an
+  article with several of them does not gain as many landmarks. The syntax
+  theme makes the `code` the element that scrolls, inside a `pre` that clips:
+  the focus ring is drawn on the `pre`.
+- **Article tags** link to the post list filtered on that tag. A tag no
+  public post carries (some tags of the Space transmissions) is plain text.
 - **Links in articles** go through `src/app/mdxComponents.tsx`. Write links to
   another post as `../posts/<slug>`: they are routed inside the app in the
   active locale. A link to a scheduled article shows as text until it is
@@ -369,8 +378,8 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
 - **Embedded games** run in a sandboxed frame without `allow-same-origin`:
   they are hosted on this site's origin and would otherwise share its storage.
   Scores are only kept in the full game, opened from the link under the frame.
-- **Tables in articles** are wrapped in a scrollable region automatically, so a
-  wide table never widens the page on a phone.
+- **Tables in articles** are wrapped in a scrollable, focusable, named group
+  automatically, so a wide table never widens the page on a phone.
 - **Article figures** (diagrams, motion scenes) are loaded on demand from
   `mdxComponents.tsx`; the home, topic and about pages do not download them.
 
@@ -387,7 +396,7 @@ Locale files:
 - `src/i18n/locales/en.json`
 - `src/i18n/locales/fr.json`
 
-Theme labels include `lightTheme`, `darkTheme`, `mountainTheme`, `rocketTheme`, and `themeSwitcher`.
+Theme labels are `lightTheme`, `darkTheme`, `mountainTheme` and `rocketTheme`; the control itself is named by `appearance`.
 
 A first visit without a locale in the address follows the browser language,
 regional variants included (`fr-FR`, `fr-CA` open `/fr`); anything else opens
