@@ -1,9 +1,16 @@
 /* Page foundations: reset, document, focus, shared primitives used by every surface. */
 
+/* ------------------------------------------------------------------- Reset */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html,
@@ -12,30 +19,166 @@ body,
   min-height: 100%;
 }
 
-body {
-  background:
-    radial-gradient(
-      circle at 15% -10%,
-      var(--hero-atmosphere),
-      transparent 38%
-    ),
-    var(--bg-color);
-  color: var(--text-primary);
-  font-family: var(--font-main);
-  line-height: 1.65;
-  overflow-x: hidden;
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard);
+/* ---------------------------------------------------------------- Document */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Native checkboxes, radios and range inputs take the accent. */
+  accent-color: var(--accent);
+  /* Nothing is faked: the serif has every weight and a true italic, and the
+     family has no small capitals (labels are spaced capitals). Monospace
+     heavier than 500 is not loaded, so it renders at 500 instead of smeared. */
+  font-synthesis: none;
 }
 
-/* One visible keyboard focus style everywhere. Zero specificity, so a
-   component that draws its own ring (cards, fields, pills) still wins. */
+/* Interface text is the default; long-form reading sets --fs-body itself. */
+
+body {
+  background: var(--bg-color);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  font-weight: var(--fw-ui);
+  font-variant-numeric: lining-nums;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Headings: the display cut, light and large, then regular. Each surface
+   picks the role it needs from the scale; these are the defaults. */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  font-weight: var(--fw-h1);
+  letter-spacing: var(--ls-h1);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: var(--fw-h2);
+  letter-spacing: var(--ls-h2);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: var(--ls-h3);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  font-weight: var(--fw-strong);
+}
+
+b,
+strong {
+  font-weight: var(--fw-strong);
+}
+
+/* Monospace is for code and true measurements. Set inside serif text it is
+   scaled down so its wide glyphs do not look larger than their neighbours. */
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-inline);
+}
+
+/* A block of code: the family and the tab width only. Its size and leading
+   (--fs-code, --lh-code) are set where the block is styled: a size here would
+   be scaled a second time by a surface that sizes the code inside in em. */
+
+pre {
+  font-family: var(--font-mono);
+  tab-size: 2;
+}
+
+pre :where(code, kbd, samp) {
+  font-size: inherit;
+}
+
+/* Form controls speak the page's language instead of the system's. */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::placeholder {
+  color: var(--ink-3);
+  font-style: italic;
+  opacity: 1;
+}
+
+/* A text link: ink, with the accent as a hairline underline that thickens on
+   hover. A navigational link (brand, menu, entry title) turns the line off
+   with `text-decoration-line: none` and back on for hover or the current
+   item; colour, thickness and offset then come from here. */
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: var(--underline-offset);
+}
+
+a:hover {
+  text-decoration-thickness: var(--mark-w);
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+mark {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+/* A hairline. */
+
+hr {
+  border: 0;
+  border-top: var(--hairline);
+}
+
+/* ------------------------------------------------------------------- Focus */
+
+/* One visible keyboard focus style everywhere: the accent, two pixels, three
+   pixels away. Zero specificity, so a component that shows focus another way
+   (a field that thickens its underline) still wins. */
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+  border-radius: 1px;
 }
 
 /* Focus moved here by the skip link or a route change, not by the reader. */
@@ -43,6 +186,8 @@ body {
 main:focus {
   outline: none;
 }
+
+/* -------------------------------------------------------------- Primitives */
 
 /* Text for assistive technology only: out of sight, still in the
    accessibility tree, still part of its parent's accessible name. */
@@ -56,12 +201,76 @@ main:focus {
   white-space: nowrap;
 }
 
-/* Placeholders for lazy chunks: they keep the footer below the fold while a
-   route or an article body loads. */
+/* The label: spaced capitals in the serif. Every kicker, eyebrow and column
+   head is set this way; never in monospace, never as faked small capitals. */
 
-.route-fallback {
-  min-height: 100vh;
+.section-eyebrow {
+  margin-bottom: var(--s3);
+  color: var(--ink-2);
+  font-family: var(--font-main);
+  font-size: var(--fs-label);
+  font-style: normal;
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
+
+/* Metadata: date, reading time, counts. Tabular figures so columns of dates
+   align from one entry to the next. */
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  line-height: var(--lh-note);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Items of a line of metadata, separated by a centred dot. The dot is drawn
+   before each item and the left edge is clipped, so a wrapped line never
+   starts or ends with a stray separator. */
+
+.meta-inline {
+  --meta-separator: 1.35em;
+
+  margin-left: calc(-1 * var(--meta-separator));
+  clip-path: inset(0 0 0 var(--meta-separator));
+}
+
+.meta-inline > span {
+  position: relative;
+  padding-left: var(--meta-separator);
+  white-space: nowrap;
+}
+
+.meta-inline > span::before {
+  position: absolute;
+  left: 0;
+  width: var(--meta-separator);
+  color: var(--ink-3);
+  content: "·";
+  text-align: center;
+}
+
+/* The rule. On its own it is the strong rule that opens or closes a block,
+   across the width of its container; the small one is the short accent tick
+   set above a caption or under a heading. */
+
+.trail-line {
+  height: var(--rule-w);
+  margin-block: var(--s5);
+  background: var(--rule-strong);
+}
+
+.trail-line-small {
+  width: var(--s4);
+  margin-block: var(--s3) 0;
+  background: var(--accent);
+}
+
+/* -------------------------------------------------------------------- Page */
 
 .app {
   min-height: 100vh;
@@ -78,109 +287,52 @@ main:focus {
   min-width: 0;
 }
 
+/* A page fades in when the route changes. Opacity only: a transform here
+   would re-anchor every fixed element of the page while it runs. */
+
 .view-transition {
   position: relative;
   z-index: 1;
+  animation: viewSwap var(--motion-base) var(--motion-ease-standard);
 }
+
+/* Placeholders for lazy chunks: they keep the footer below the fold while a
+   route or an article body loads. */
+
+.route-fallback {
+  min-height: 100vh;
+}
+
+/* The main content of every page, on the page colour. The space above its
+   first block and below its last one is set by --page-top and --page-bottom. */
 
 .blog-content {
   position: relative;
   z-index: 4;
-  background:
-    radial-gradient(
-      circle at 20% -20%,
-      rgba(255, 255, 255, 0.03),
-      transparent 40%
-    ),
-    var(--surface-subtle, var(--bg-color));
-  padding: clamp(2.5rem, 6vw, 5.5rem) 0 6rem;
+  background: var(--bg-color);
+  padding-block: var(--page-top) var(--page-bottom);
 }
+
+/* The column block: 1200px, or the window less the page gutters. The twelve
+   columns of a surface are laid inside it. */
 
 .container {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0 20px;
+  width: min(100% - 2 * var(--pad), var(--container));
+  margin-inline: auto;
 }
 
-.meta {
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  margin-bottom: 2.4rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.86rem;
-}
+/* ------------------------------------------------------------------ Motion */
 
-.trail-line {
-  height: 3px;
-  width: 120px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  margin: 2rem 0;
-  box-shadow: 0 0 16px rgb(0 0 0 / 0.15);
-}
-
-.view-transition {
-  animation: viewSwap var(--motion-slow) var(--motion-ease-enter);
-}
-
-.trail-line-small {
-  width: 44px;
-  height: 2px;
-  margin: 0.85rem 0 0;
-}
-
-/* Date and read time on a card. The separator is drawn before each item and
-   the left edge is clipped, so a wrapped line never starts or ends with a
-   stray bullet. */
-
-.meta-inline {
-  --meta-separator: 1.9em;
-
-  gap: 0.1rem 0;
-  margin-left: calc(-1 * var(--meta-separator));
-  clip-path: inset(0 0 0 var(--meta-separator));
-}
-
-.meta-inline > span {
-  position: relative;
-  padding-left: var(--meta-separator);
-  white-space: nowrap;
-}
-
-.meta-inline > span::before {
-  position: absolute;
-  left: 0;
-  width: var(--meta-separator);
-  content: "•";
-  text-align: center;
-}
-
-.section-eyebrow {
-  margin-bottom: 0.65rem;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-}
-
-@keyframes fadeInUp {
+@keyframes viewSwap {
   from {
     opacity: 0;
-    transform: translateY(24px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
+
+/* Entrances still named by the stylesheets of the previous design. */
 
 @keyframes fadeIn {
   from {
@@ -191,24 +343,15 @@ main:focus {
   }
 }
 
-@keyframes viewSwap {
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-body,
-.blog-content {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -219,22 +362,5 @@ body,
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-@media (max-width: 1024px) {
-
-  /* Make room for the rail only while it is on screen: it is not rendered on
-     phones, where the article keeps its full width. */
-  .blog-content .container:has(> .rocket-progress) > article {
-    box-sizing: border-box;
-    padding-right: 6rem;
-  }
-}
-
-@media (max-width: 720px) {
-
-  .blog-content {
-    padding-top: 3rem;
   }
 }

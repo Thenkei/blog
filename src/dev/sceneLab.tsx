@@ -2,6 +2,7 @@
 //   /blog/scene-lab.html?id=<scene>&frame=<n|all>&theme=<light|dark|mountain|rocket>&compact=1&locale=fr&play=1
 import { StrictMode, use, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import "../styles/fonts.css";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/article.css";
