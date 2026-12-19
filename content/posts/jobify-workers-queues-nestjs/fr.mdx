@@ -31,6 +31,10 @@ Ce post fait le lien architectural entre les deux autres articles de la série :
 <ArticleDiagram visualId="jobify-workers-queues-nestjs" />
 
 ```typescript
+import { Injectable } from "@nestjs/common";
+import { InjectQueue, Processor, WorkerHost } from "@nestjs/bullmq";
+import { Queue, Job } from "bullmq";
+
 @Injectable()
 export class ExportsService {
   constructor(@InjectQueue("exports") private readonly queue: Queue) {}
@@ -41,6 +45,15 @@ export class ExportsService {
       removeOnComplete: true,
       removeOnFail: true,
     });
+  }
+}
+
+@Processor("exports")
+export class ExportsProcessor extends WorkerHost {
+  async process(job: Job<ExportPayload>) {
+    if (job.name === "activity-export") {
+      await this.runActivityExport(job.data);
+    }
   }
 }
 ```

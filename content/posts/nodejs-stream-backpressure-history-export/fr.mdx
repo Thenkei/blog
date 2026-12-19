@@ -37,7 +37,7 @@ Ce post ouvre une série en trois parties :
 - **Risque de starvation worker :** un export de 15 minutes occupe un worker pendant 15 minutes, et vos petits jobs critiques font la queue derrière lui.
 - **Risque de retry tardif :** si un upload de 3 Go plante à 99 %, un retry naïf signifie tout recommencer : re-scroller Elasticsearch, ré-enrichir chaque événement, ré-uploader chaque part.
 
-## Approche A : pipeline de streams + Transform
+## Approche A : les streams Node classiques avec des étapes Transform
 
 C'est le modèle le plus proche de ce que vous trouverez dans un code de production qui a déjà traversé quelques incidents. On utilise `Readable.from(asyncIterator)`, des étapes Transform explicites, puis un writable multipart S3. C'est verbeux et ce n'est pas le plus beau code du monde, mais son comportement en production est prévisible.
 
@@ -48,35 +48,105 @@ import { promisify } from "node:util";
 const pipelineAsync = promisify(pipeline);
 
 await pipelineAsync([
-  Readable.from(activityIterator, { objectMode: true, highWaterMark: 64 }),
-  mapperTransform,
-  csvTransform,
-  s3UploadWritable,
+  Readable.from(
+    activityLogElasticStore.scrollActivityLogsByRenderingIdsAndDates({
+      renderingIds,
+      from,
+      to,
+      timezone,
+    }),
+    { objectMode: true, highWaterMark: 64 },
+  ),
+  new Transform({
+    objectMode: true,
+    transform(activityLog, _encoding, cb) {
+      cb(null, {
+        timestamp: activityLog.createdAt.toISOString(),
+        user: mapper.mapEmail(cache, activityLog, "userId"),
+        targetUser: mapper.mapEmail(cache, activityLog, "targetUserId"),
+        team: mapper.mapTeam(cache, activityLog),
+        collection: mapper.mapCollection(cache, activityLog),
+        action: activityLog.action,
+        label: activityLog.label,
+        records: mapper.mapRecords(activityLog),
+      });
+    },
+  }),
+  csvStringify({
+    columns: [
+      "timestamp",
+      "user",
+      "targetUser",
+      "team",
+      "collection",
+      "action",
+      "label",
+      "records",
+    ],
+    header: true,
+  }),
+  s3UploadWritable.createUploadWritable({
+    folder: "activity-logs",
+    fileName,
+    minSizeToUploadInBytes: 50 * 1024 * 1024,
+  }),
 ]);
 ```
 
-**Pourquoi ça marche :** chaque étape peut ralentir la précédente lorsqu'elle est saturée. La pression remonte jusqu'au lecteur Elasticsearch.
+**Pourquoi ça marche :** chaque étape peut refuser de nouvelles données lorsqu'elle est pleine. Cette pression remonte jusqu'à l'itérateur Elasticsearch, si bien que les lectures sont naturellement régulées par le débit en aval.
 
-## Approche B : générateurs async
+## Approche B : pipeline de générateurs async (une logique métier plus composable)
 
-Les générateurs async sont souvent plus simples à tester pour la logique métier. On conserve la backpressure avec `Readable.from` à la frontière du pipeline.
+Les générateurs async sont souvent plus simples à tester et à comprendre que des classes Transform sur mesure. On conserve la pression du stream en faisant le pont avec `Readable.from` à la frontière du pipeline.
 
 ```typescript
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
+async function* scrollFromEs(params) {
+  let cursor;
+  while (true) {
+    const page = await es.search({
+      ...params,
+      search_after: cursor,
+      size: 500,
+    });
+    const hits = page.hits.hits;
+    if (!hits.length) return;
+
+    for (const hit of hits) yield hit._source;
+    cursor = hits[hits.length - 1].sort;
+  }
+}
+
 async function* enrich(source) {
   for await (const event of source) {
     const extra = await db.getMetadata(event.userId);
-    yield { ...event, ...extra };
+    yield {
+      timestamp: event.createdAt.toISOString(),
+      ...event,
+      ...extra,
+    };
+  }
+}
+
+async function* toCsvLines(source) {
+  yield "timestamp,user,targetUser,team,collection,action,label,records\n";
+
+  for await (const row of source) {
+    yield serializeCsvLine(row);
   }
 }
 
 await pipeline(
-  Readable.from(toCsvLines(enrich(scrollFromEs(params)))),
+  Readable.from(toCsvLines(enrich(scrollFromEs(params))), {
+    highWaterMark: 32,
+  }),
   s3UploadWritable,
 );
 ```
+
+**Compromis :** une lisibilité et une testabilité excellentes, mais il faut de la discipline sur les cas limites de sérialisation et l'échappement CSV.
 
 ## Approche C : enrichissement parallèle borné (attendre les lignes une par une est facultatif)
 
@@ -117,13 +187,13 @@ const enriched = parallelMapOrdered(events, 8, async (event) => {
 
 <MotionScene id="parallel-map-ordered" />
 
-**Règle :** ne jamais dépasser ce que le pool DB et le serializer aval peuvent absorber.
+**Règle :** ne paralléliser l'enrichissement que jusqu'à ce que votre pool DB et le serializer en aval peuvent absorber.
 
-## S3 multipart : deux patterns valides
+## S3 multipart : deux patterns d'implémentation viables
 
-- **Writable custom :** contrôle fin des parts, retries, métriques.
-- **Upload géré par le SDK :** moins de code applicatif, mais vigilance sur `partSize` et `queueSize`.
+**Pattern 1 (writable custom) :** le design actuel. Il donne un contrôle précis sur le flush des parts, les retries et les métriques.
 
+**Pattern 2 (upload géré par le SDK) :** un stream `PassThrough` avec l'`Upload` de `@aws-sdk/lib-storage`.
 
 ```typescript
 import { PassThrough } from "node:stream";
@@ -147,12 +217,13 @@ const upload = new Upload({
 await Promise.all([pipeline(Readable.from(csvLines), body), upload.done()]);
 ```
 
+L'upload géré réduit le code sur mesure, mais `partSize` et `queueSize` se règlent avec soin : leur produit pilote directement la mémoire.
+
 <ArticleMedia mediaId="backpressure-propagation" />
 
-## Isolation BullMQ pour protéger la capacité worker
+## Isolation de queue avec BullMQ (protéger la capacité worker)
 
-Les exports ne doivent pas concurrencer les jobs sensibles à la latence. Queue dédiée, concurrence de 2 à 3 et `jobId` déterministe.
-
+Les exports ne doivent pas concurrencer les jobs sensibles à la latence. On isole la queue, on plafonne la concurrence à 2 ou 3 workers et on déduplique par `jobId` déterministe.
 
 ```typescript
 const queueName = "activity-log-export";
@@ -174,12 +245,12 @@ new Worker(queueName, processExport, {
 });
 ```
 
-## Contrôles opérationnels critiques
+## Les contrôles opérationnels qui ont compté en production
 
-- **Idempotence :** clé déterministe tenant/environment/date-range/timezone.
-- **Budgets de timeout :** séparer ES, DB et commit multipart.
-- **Telemetry structurée :** attente queue, lignes/s, bytes/s, watermark mémoire, retries.
-- **Support :** checkpoints de progression + URL signée TTL (24 heures dans cette implémentation).
+- **Idempotence :** clé déterministe sur tenant, environnement, plage de dates et fuseau horaire.
+- **Budgets de timeout :** des timeouts séparés pour la récupération d'une page ES, les IO d'enrichissement et le commit d'une part multipart.
+- **Télémétrie structurée :** temps d'attente en queue, lignes/s, octets/s, pic mémoire, retries par étape.
+- **Supportabilité :** checkpoints de progression persistants et TTL de l'URL signée finale (24 heures dans cette implémentation).
 
 ## Profil de benchmark et écarts observés
 
@@ -192,6 +263,26 @@ Ces chiffres ne sont pas universels, mais ils sont utiles pour analyser le compo
 | A - Transform stream (mapping séquentiel)     | 1.00x (baseline) | 1.00x (baseline) | Faible et stable | Le plus prévisible en production          |
 | B - Générateurs async (mapping séquentiel)    | 1.03x            | 0.97x            | Faible et stable | Meilleure lisibilité et testabilité       |
 | C - Mapping parallèle borné (concurrence = 8) | 0.62x            | 1.18x            | Modérée à forte  | Meilleur débit, coût de tuning plus élevé |
+
+```typescript
+const t0 = process.hrtime.bigint();
+let rows = 0;
+
+for await (const _ of pipelineOutputProbe) {
+  rows += 1;
+}
+
+const durationMs = Number(process.hrtime.bigint() - t0) / 1e6;
+const mem = process.memoryUsage();
+
+logger.info({
+  rows,
+  durationMs,
+  rowsPerSec: Math.round((rows / durationMs) * 1000),
+  rssMb: Math.round(mem.rss / 1024 / 1024),
+  heapUsedMb: Math.round(mem.heapUsed / 1024 / 1024),
+});
+```
 
 ## Matrice de décision (choix rapide)
 
