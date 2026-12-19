@@ -80,3 +80,92 @@ describe("code highlighting", () => {
     expect(unknown.textContent).toBe("+++.");
   });
 });
+
+describe("code blocks that scroll sideways", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+  });
+
+  // jsdom lays nothing out: give an element the geometry and the overflow
+  // style a real browser would report.
+  function layOut(
+    element: HTMLElement,
+    { scrollWidth, clientWidth, overflowX = "auto" }: {
+      scrollWidth: number;
+      clientWidth: number;
+      overflowX?: string;
+    },
+  ) {
+    Object.defineProperty(element, "scrollWidth", { configurable: true, value: scrollWidth });
+    Object.defineProperty(element, "clientWidth", { configurable: true, value: clientWidth });
+    element.style.overflowX = overflowX;
+  }
+
+  function buildBlock(): { article: HTMLElement; pre: HTMLElement; code: HTMLElement } {
+    const article = document.createElement("article");
+    const pre = document.createElement("pre");
+    const code = document.createElement("code");
+    code.textContent = "const answer = 42;";
+    pre.append(code);
+    article.append(pre);
+    document.body.append(article);
+    return { article, pre, code };
+  }
+
+  it("turns an overflowing block into a named, focusable region and undoes it", () => {
+    const { article, pre, code } = buildBlock();
+    layOut(pre, { scrollWidth: 900, clientWidth: 320 });
+
+    const stop = enhanceCodeBlocks(article, {
+      scrollRegionLabel: "Code, scrolls sideways",
+    });
+
+    expect(pre).toHaveAttribute("tabindex", "0");
+    expect(pre).toHaveAttribute("role", "region");
+    expect(pre).toHaveAttribute("aria-label", "Code, scrolls sideways");
+    expect(code).not.toHaveAttribute("tabindex");
+
+    stop();
+    expect(pre).not.toHaveAttribute("tabindex");
+    expect(pre).not.toHaveAttribute("role");
+    expect(pre).not.toHaveAttribute("aria-label");
+  });
+
+  it("marks the element that really scrolls when the stylesheet scrolls the code", () => {
+    const { article, pre, code } = buildBlock();
+    layOut(pre, { scrollWidth: 320, clientWidth: 320, overflowX: "visible" });
+    layOut(code, { scrollWidth: 900, clientWidth: 320 });
+
+    enhanceCodeBlocks(article, { scrollRegionLabel: "Code, scrolls sideways" });
+
+    expect(code).toHaveAttribute("tabindex", "0");
+    expect(code).toHaveAttribute("aria-label", "Code, scrolls sideways");
+    expect(pre).not.toHaveAttribute("tabindex");
+  });
+
+  it("adds no tab stop to a block that fits or that clips instead of scrolling", () => {
+    const fits = buildBlock();
+    layOut(fits.pre, { scrollWidth: 320, clientWidth: 320 });
+    const clipped = buildBlock();
+    layOut(clipped.pre, { scrollWidth: 900, clientWidth: 320, overflowX: "hidden" });
+
+    enhanceCodeBlocks(fits.article, { scrollRegionLabel: "Code, scrolls sideways" });
+    enhanceCodeBlocks(clipped.article, { scrollRegionLabel: "Code, scrolls sideways" });
+
+    for (const element of [fits.pre, fits.code, clipped.pre, clipped.code]) {
+      expect(element).not.toHaveAttribute("tabindex");
+      expect(element).not.toHaveAttribute("role");
+    }
+  });
+
+  it("stays focusable without a label, but claims no region role", () => {
+    const { article, pre } = buildBlock();
+    layOut(pre, { scrollWidth: 900, clientWidth: 320, overflowX: "scroll" });
+
+    enhanceCodeBlocks(article);
+
+    expect(pre).toHaveAttribute("tabindex", "0");
+    expect(pre).not.toHaveAttribute("role");
+    expect(pre).not.toHaveAttribute("aria-label");
+  });
+});

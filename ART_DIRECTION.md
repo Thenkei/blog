@@ -385,7 +385,11 @@ Mobile :
 1. identité et actions sur la première ligne ;
 2. navigation sur la seconde ligne.
 
-Le sélecteur d’apparence est un bouton ouvrant un menu de quatre choix. Il doit rester navigable au clavier, se fermer avec `Escape` ou un clic extérieur et conserver le choix pendant la navigation.
+Le sélecteur d’apparence présente les quatre thèmes en ligne, sous la forme d’un groupe de boutons radio natifs : Clair, Sombre, Trail, Espace (Light, Dark, Trail, Space en anglais). Il n’y a ni menu à ouvrir ni popover à fermer. Le groupe est un seul arrêt de tabulation, les flèches passent d’un thème à l’autre et le choix est conservé pendant la navigation. `Trail` et `Espace` sont les noms affichés ; les identifiants techniques restent `mountain` et `rocket`.
+
+Le sélecteur de langue nomme chaque langue dans sa propre langue (`English`, `Français`). Ce nom est le contenu réel du bouton ; le code (`EN`, `FR`) en est l’abréviation visuelle, et la feuille de style affiche l’un ou l’autre selon la place disponible.
+
+Une carte d’article est un bloc dont le titre est le seul lien. La feuille de style étend ce lien à toute la carte : le nom accessible du lien reste le titre visible, et toute la surface reste cliquable.
 
 Tous les liens sont construits depuis la locale active. Une page française ne doit jamais introduire silencieusement un lien `/en`.
 

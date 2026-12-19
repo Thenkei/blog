@@ -100,6 +100,14 @@
 }
 
 .post-hero-subtitle {
+  max-width: 58ch;
+  margin-bottom: 1.1rem;
+  color: var(--text-secondary);
+  font-size: clamp(1.02rem, 1.6vw, 1.16rem);
+  line-height: 1.5;
+}
+
+.post-hero-meta {
   font-size: 0.95rem;
   color: var(--text-secondary);
   font-family: var(--font-mono);
@@ -108,6 +116,43 @@
   flex-wrap: wrap;
   gap: 14px;
   align-items: center;
+}
+
+.post-hero-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.48rem;
+  /* Shorthand on purpose: the global list rule indents every list. */
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-hero-tags li {
+  margin: 0;
+}
+
+.post-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-decoration: none;
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    border-color var(--motion-fast) var(--motion-ease-standard);
+}
+
+.post-hero-tag:hover,
+.post-hero-tag:focus-visible {
+  border-color: color-mix(in srgb, var(--accent-primary) 58%, var(--divider));
+  color: var(--text-primary);
 }
 
 .rocket-post-badge {
@@ -674,9 +719,5 @@ article th {
     gap: 1.1rem;
     /* The links' own padding already separates the two rows. */
     margin-block: -0.35rem;
-  }
-
-  .theme-menu-trigger-copy {
-    display: none;
   }
 }

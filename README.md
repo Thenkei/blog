@@ -294,7 +294,9 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
 
 ## UI Components Updated for Themes
 - `src/shared/components/ThemeSwitcher.tsx`
-  - accessible appearance button opening a 4-option radio menu
+  - the four themes inline, as one group of native radio inputs labelled
+    Light, Dark, Trail and Space (theme ids stay `light`, `dark`, `mountain`,
+    `rocket`); one tab stop, arrow keys move between themes
 - `src/shared/components/PostVisual.tsx`
   - localized technical SVG system for card, header, and inline article diagrams
 - `src/shared/components/PostEditorialArt.tsx`
@@ -321,6 +323,12 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   focused one. Arrow keys are not intercepted. A skip link is the first tab
   stop, and the table of contents is a button-driven disclosure (Escape and an
   outside click close it; hovering opens it with a mouse).
+- **Post cards**: a card is a block whose title is its only link
+  (`.post-card-title-link`); the stylesheet stretches that link over the card.
+  `j` / `k` focus the title link.
+- **Code blocks**: a block that overflows sideways becomes a focusable, named
+  region (`enhanceCodeBlocks`), so its scroll is reachable from the keyboard.
+  A block that fits adds no tab stop.
 - **Links in articles** go through `src/app/mdxComponents.tsx`. Write links to
   another post as `../posts/<slug>`: they are routed inside the app in the
   active locale. A link to a scheduled article shows as text until it is

@@ -271,13 +271,11 @@ export function PostListPage({ locale }: PostListPageProps) {
               const isFeatured = showFeaturedPost && index === 0;
 
               return (
-                <Link
+                // The card is a plain block and its title is the link: the
+                // link's name is the title a reader sees, and the stylesheet
+                // stretches that link over the whole card.
+                <div
                   key={post.slug}
-                  to={`/${locale}/posts/${post.slug}`}
-                  aria-label={`${post.title} - ${t("ui.readPost")}`}
-                  ref={(element) => {
-                    cardRefs.current[index] = element;
-                  }}
                   className={`post-card ${isFeatured ? "post-card-featured" : "post-card-compact"}`}
                 >
                   {hasPostEditorialArt(post.slug) ? (
@@ -286,6 +284,7 @@ export function PostListPage({ locale }: PostListPageProps) {
                       slug={post.slug}
                       variant="card"
                       featured={isFeatured}
+                      decorative
                     />
                   ) : (
                     <PostVisual
@@ -307,7 +306,18 @@ export function PostListPage({ locale }: PostListPageProps) {
                         {t("ui.readTime", { count: post.readTimeMinutes })}
                       </span>
                     </div>
-                    <h3>{post.title}</h3>
+                    <h3>
+                      <Link
+                        className="post-card-title-link"
+                        to={`/${locale}/posts/${post.slug}`}
+                        ref={(element) => {
+                          cardRefs.current[index] = element;
+                        }}
+                      >
+                        {post.title}{" "}
+                        <span className="visually-hidden">- {t("ui.readPost")}</span>
+                      </Link>
+                    </h3>
                     <p className="post-subtitle">{post.subtitle}</p>
                     <ul className="post-tag-list" aria-label={t("ui.tags")}>
                       {visibleTags.map((tag) => (
@@ -324,9 +334,11 @@ export function PostListPage({ locale }: PostListPageProps) {
                         </li>
                       ) : null}
                     </ul>
-                    <span className="post-card-link">{t("ui.readPost")} →</span>
+                    <span className="post-card-link" aria-hidden="true">
+                      {t("ui.readPost")} →
+                    </span>
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>

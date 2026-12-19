@@ -90,6 +90,17 @@ describe("PostEditorialArt", () => {
     expect(container.querySelector("img")).toHaveAttribute("alt");
   });
 
+  it("hides card artwork from assistive technology when it only illustrates the title", () => {
+    const { container } = render(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" decorative />,
+    );
+
+    // An empty alt, not a missing one: the image is skipped instead of being
+    // announced by its file name.
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("renders responsive sources for cards and headers", () => {
     const { container, rerender } = render(
       <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" />,

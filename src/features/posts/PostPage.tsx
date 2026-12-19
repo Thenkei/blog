@@ -104,8 +104,10 @@ export function PostPage({ locale, slug }: PostPageProps) {
       return;
     }
 
-    return enhanceCodeBlocks(articleRef.current);
-  }, [isContentReady, post]);
+    return enhanceCodeBlocks(articleRef.current, {
+      scrollRegionLabel: t("ui.scrollableCode"),
+    });
+  }, [isContentReady, post, t]);
 
   const markContentReady = useCallback(() => {
     setReadyContentKey(postKey);
@@ -142,6 +144,8 @@ export function PostPage({ locale, slug }: PostPageProps) {
       <PostHeader
         backToHomeLabel={`${t("ui.backToHome")} / ${t("header.title")}`}
         title={post.title}
+        subtitle={post.subtitle}
+        tags={post.tags}
         locale={locale}
         slug={post.slug}
         visualId={post.visualId}

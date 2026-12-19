@@ -163,7 +163,108 @@ async function highlightCodeBlocks(
   });
 }
 
-export function enhanceCodeBlocks(article: HTMLElement): () => void {
+type EnhanceCodeBlocksOptions = {
+  /** Accessible name of a code block that scrolls sideways. */
+  scrollRegionLabel?: string | undefined;
+};
+
+const SCROLLING_OVERFLOW = new Set(["auto", "scroll"]);
+
+function isScrolledSideways(element: HTMLElement): boolean {
+  return (
+    SCROLLING_OVERFLOW.has(window.getComputedStyle(element).overflowX) &&
+    element.scrollWidth > element.clientWidth + 1
+  );
+}
+
+/**
+ * A line of code longer than the column scrolls sideways instead of wrapping.
+ * That scroll has to be reachable without a pointer, so the element that
+ * really scrolls (the `pre`, or its `code` when the stylesheet scrolls that
+ * one) becomes a named, focusable region. Only while it overflows: a block
+ * that fits adds no tab stop.
+ */
+function watchScrollableCodeBlocks(
+  codeBlocks: HTMLElement[],
+  label: string | undefined,
+): () => void {
+  if (codeBlocks.length === 0) {
+    return () => {};
+  }
+
+  const marked = new Set<HTMLElement>();
+
+  const mark = (element: HTMLElement) => {
+    if (marked.has(element)) {
+      return;
+    }
+    marked.add(element);
+    element.tabIndex = 0;
+    if (label) {
+      element.setAttribute("role", "region");
+      element.setAttribute("aria-label", label);
+    }
+  };
+
+  const unmark = (element: HTMLElement) => {
+    if (!marked.delete(element)) {
+      return;
+    }
+    element.removeAttribute("tabindex");
+    if (label) {
+      element.removeAttribute("role");
+      element.removeAttribute("aria-label");
+    }
+  };
+
+  const update = () => {
+    for (const code of codeBlocks) {
+      const candidates = [code, code.parentElement].filter(
+        (element): element is HTMLElement => element instanceof HTMLElement,
+      );
+      const scroller = candidates.find(isScrolledSideways);
+      for (const candidate of candidates) {
+        if (candidate === scroller) {
+          mark(candidate);
+        } else {
+          unmark(candidate);
+        }
+      }
+    }
+  };
+
+  update();
+
+  let stopped = false;
+  // The code font is narrower or wider than its fallback.
+  void document.fonts?.ready.then(() => {
+    if (!stopped) {
+      update();
+    }
+  });
+
+  const observer =
+    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+  if (observer) {
+    for (const code of codeBlocks) {
+      observer.observe(code);
+      if (code.parentElement) {
+        observer.observe(code.parentElement);
+      }
+    }
+  }
+
+  return () => {
+    stopped = true;
+    observer?.disconnect();
+    [...marked].forEach(unmark);
+  };
+}
+
+export function enhanceCodeBlocks(
+  article: HTMLElement,
+  { scrollRegionLabel }: EnhanceCodeBlocksOptions = {},
+): () => void {
   let cancelled = false;
   const codeBlocks = Array.from(article.querySelectorAll<HTMLElement>("pre code"));
 
@@ -174,7 +275,10 @@ export function enhanceCodeBlocks(article: HTMLElement): () => void {
     }
   });
 
+  const stopWatching = watchScrollableCodeBlocks(codeBlocks, scrollRegionLabel);
+
   return () => {
     cancelled = true;
+    stopWatching();
   };
 }

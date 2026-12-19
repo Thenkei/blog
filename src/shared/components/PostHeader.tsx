@@ -5,13 +5,18 @@ import type {
   PostLocale,
   PostVisualId,
 } from "../../features/posts/content";
-import { isPostDiagramVisualId } from "../../features/posts/content";
+import {
+  canonicalPostTag,
+  isPostDiagramVisualId,
+} from "../../features/posts/content";
 import { LazyPostVisual as PostVisual } from "./LazyPostVisual";
 import { PostEditorialArt, hasPostEditorialArt } from "./PostEditorialArt";
 
 type PostHeaderProps = {
   backToHomeLabel: string;
   title: string;
+  subtitle: string;
+  tags: readonly string[];
   locale: PostLocale;
   slug: string;
   visualId?: PostVisualId | undefined;
@@ -23,6 +28,8 @@ type PostHeaderProps = {
 export function PostHeader({
   backToHomeLabel,
   title,
+  subtitle,
+  tags,
   locale,
   slug,
   visualId,
@@ -47,7 +54,27 @@ export function PostHeader({
         <div className="post-header-grid">
           <div className="post-header-title">
             <h1 className="post-hero-title">{title}</h1>
-            <div className="post-hero-subtitle">{metaInfo}</div>
+            <p className="post-hero-subtitle">{subtitle}</p>
+            <div className="post-hero-meta">{metaInfo}</div>
+            {tags.length > 0 ? (
+              // Each tag opens the post list filtered on it. The filter works
+              // on canonical tags, so the link carries that form.
+              <ul className="post-hero-tags" aria-label={t("ui.tags")}>
+                {tags.map((tag) => (
+                  <li key={tag}>
+                    <Link
+                      className="post-hero-tag"
+                      to={{
+                        pathname: homeHref,
+                        search: `?tag=${encodeURIComponent(canonicalPostTag(tag))}`,
+                      }}
+                    >
+                      {tag}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
           {hasPostEditorialArt(slug) ? (
             <PostEditorialArt locale={locale} slug={slug} variant="header" />

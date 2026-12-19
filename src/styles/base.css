@@ -40,6 +40,17 @@ main:focus {
   outline: none;
 }
 
+/* Text for assistive technology only: out of sight, still in the
+   accessibility tree, still part of its parent's accessible name. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: fixed;
   top: 0.6rem;

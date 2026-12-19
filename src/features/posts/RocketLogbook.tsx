@@ -41,14 +41,14 @@ export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
           });
 
           return (
-            <Link
-              key={post.slug}
-              className="post-card rocket-logbook-card"
-              to={`/${locale}/posts/${post.slug}`}
-              aria-label={`${post.title} - ${transmissionLabel} - ${t("ui.rocketOnly")} - ${t("ui.readPost")}`}
-            >
+            <div key={post.slug} className="post-card rocket-logbook-card">
               {hasPostEditorialArt(post.slug) ? (
-                <PostEditorialArt locale={locale} slug={post.slug} variant="card" />
+                <PostEditorialArt
+                  locale={locale}
+                  slug={post.slug}
+                  variant="card"
+                  decorative
+                />
               ) : (
                 <PostVisual
                   locale={locale}
@@ -67,11 +67,23 @@ export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
                   <span aria-hidden="true">·</span>
                   <span>{t("ui.rocketOnly")}</span>
                 </div>
-                <h3>{post.title}</h3>
+                <h3>
+                  <Link
+                    className="post-card-title-link"
+                    to={`/${locale}/posts/${post.slug}`}
+                  >
+                    {post.title}{" "}
+                    <span className="visually-hidden">
+                      {`- ${transmissionLabel} - ${t("ui.rocketOnly")} - ${t("ui.readPost")}`}
+                    </span>
+                  </Link>
+                </h3>
                 <p className="post-subtitle">{post.subtitle}</p>
-                <span className="post-card-link">{t("ui.readPost")} →</span>
+                <span className="post-card-link" aria-hidden="true">
+                  {t("ui.readPost")} →
+                </span>
               </div>
-            </Link>
+            </div>
           );
         })}
       </div>

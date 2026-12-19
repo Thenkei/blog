@@ -54,19 +54,24 @@ export function TopicPage({ locale, topicSlug }: TopicPageProps) {
         <p className="topic-index-intro">{topic.description[locale]}</p>
         <div className="post-list">
           {posts.map((post) => (
-            <Link key={post.slug} className="post-card" to={`/${locale}/posts/${post.slug}`} aria-label={`${post.title} - ${t("ui.readPost")}`}>
+            <div key={post.slug} className="post-card">
               <div className="post-card-body">
                 <div className="meta meta-inline"><span>{formatPostDate(post.publishedAt, locale)}</span><span>{t("ui.readTime", { count: post.readTimeMinutes })}</span></div>
-                <h3>{post.title}</h3>
+                <h3>
+                  <Link className="post-card-title-link" to={`/${locale}/posts/${post.slug}`}>
+                    {post.title}{" "}
+                    <span className="visually-hidden">- {t("ui.readPost")}</span>
+                  </Link>
+                </h3>
                 <p className="post-subtitle">{post.subtitle}</p>
                 <p className="post-summary">{post.summary}</p>
                 <ul className="post-tag-list" aria-label={t("ui.tags")}>
                   {post.tags.map((tag) => <li key={tag} className="post-tag-item">{tag}</li>)}
                 </ul>
-                <span className="post-card-link">{t("ui.readPost")}</span>
+                <span className="post-card-link" aria-hidden="true">{t("ui.readPost")}</span>
                 <div className="trail-line trail-line-small" />
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </div>

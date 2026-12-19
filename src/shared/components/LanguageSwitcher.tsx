@@ -52,10 +52,15 @@ export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps)
             onClick={() => switchLocale(language.locale)}
             type="button"
             lang={language.locale}
-            aria-label={language.name}
             aria-pressed={currentLocale === language.locale}
           >
-            {language.code}
+            {/* The button's name is the language's own name, as real content.
+                The code is its abbreviation for narrow layouts; the
+                stylesheet shows one of the two. */}
+            <span className="lang-code" aria-hidden="true">
+              {language.code}
+            </span>
+            <span className="lang-name">{language.name}</span>
           </button>
         </span>
       ))}

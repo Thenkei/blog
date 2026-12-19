@@ -55,12 +55,7 @@ describe("routing and UX", () => {
     user: ReturnType<typeof userEvent.setup>,
     themeName: string,
   ) {
-    await user.click(
-      screen.getByRole("button", { name: /Appearance:|Apparence:/i }),
-    );
-    await user.click(
-      screen.getByRole("menuitemradio", { name: themeName }),
-    );
+    await user.click(screen.getByRole("radio", { name: themeName }));
   }
 
   it("resolves /en route", async () => {
@@ -101,7 +96,8 @@ describe("routing and UX", () => {
     const [firstPostCard] = await screen.findAllByRole("link", {
       name: / - Read post/i,
     });
-    const firstCardLabel = firstPostCard?.getAttribute("aria-label") ?? "";
+    // The link's name is the title a reader sees, followed by the action.
+    const firstCardLabel = firstPostCard?.textContent ?? "";
     const expectedPostTitle = firstCardLabel.replace(
       /\s*-\s*Read post\s*$/i,
       "",
@@ -129,8 +125,13 @@ describe("routing and UX", () => {
       name: /2017: When We Built the Future of Eyewear in Less Than a Second - Read post/i,
     });
 
-    expect(cardLink).toHaveClass("post-card");
-    expect(within(cardLink).getByRole("list", { name: "Tags" })).toBeInTheDocument();
+    // The title is the card's link; the stylesheet stretches it over the card.
+    expect(cardLink).toHaveClass("post-card-title-link");
+    const card = cardLink.closest<HTMLElement>(".post-card");
+    expect(card).not.toBeNull();
+    expect(card?.tagName).not.toBe("A");
+    expect(within(card!).getAllByRole("link")).toEqual([cardLink]);
+    expect(within(card!).getByRole("list", { name: "Tags" })).toBeInTheDocument();
 
     await user.click(cardLink);
 
@@ -176,9 +177,11 @@ describe("routing and UX", () => {
   it("features the latest post once and returns to a regular grid when filtering", async () => {
     const view = renderApp("/en");
     const featured = await screen.findByText("Featured");
-    const featuredCard = featured.closest("a");
+    const featuredCard = featured.closest(".post-card");
     expect(featuredCard).toHaveClass("post-card-featured");
-    expect(view.container.querySelectorAll(`a[href="${featuredCard?.getAttribute("href")}"]`)).toHaveLength(1);
+    const featuredHref = featuredCard?.querySelector("a")?.getAttribute("href");
+    expect(featuredHref).toMatch(/^\/en\/posts\//);
+    expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Trail running" }));
@@ -266,6 +269,49 @@ describe("routing and UX", () => {
     expect((await screen.findAllByRole("button", { name: "Copy code" })).length).toBeGreaterThan(0);
   });
 
+  it("introduces an article with its subtitle and links each tag to the filtered list", async () => {
+    renderApp("/fr/posts/coros-apex-4");
+
+    const heading = await screen.findByRole("heading", { level: 1 });
+    const header = heading.closest("header");
+    expect(header).not.toBeNull();
+    const subtitle = header!.querySelector(".post-hero-subtitle");
+    expect(subtitle?.textContent?.trim().length).toBeGreaterThan(0);
+    expect(subtitle?.textContent).not.toBe(heading.textContent);
+
+    const tags = within(header!).getByRole("list", { name: "Tags" });
+    const tagLinks = within(tags).getAllByRole("link");
+    expect(tagLinks.length).toBeGreaterThan(0);
+    for (const link of tagLinks) {
+      // The active locale, and the canonical form of the tag as its filter.
+      expect(link.getAttribute("href")).toMatch(/^\/fr\?tag=[a-z0-9%-]+$/);
+    }
+
+    // "course" is how the French article spells the canonical "running".
+    const running = within(tags).getByRole("link", { name: "course" });
+    expect(running).toHaveAttribute("href", "/fr?tag=running");
+
+    const user = userEvent.setup();
+    await user.click(running);
+    expect(await screen.findByText(/Derniers articles/i)).toBeInTheDocument();
+    expect(screen.getByDisplayValue("course")).toBeInTheDocument();
+  });
+
+  it("names each language by its own name and treats the code as its abbreviation", async () => {
+    renderApp("/en");
+    const languages = await screen.findByRole("group", { name: "Language" });
+    const english = within(languages).getByRole("button", { name: "English" });
+    const french = within(languages).getByRole("button", { name: "Français" });
+
+    expect(english).toHaveAttribute("aria-pressed", "true");
+    expect(french).toHaveAttribute("aria-pressed", "false");
+    // The name is real content, not an aria-label laid over other text.
+    expect(english).not.toHaveAttribute("aria-label");
+    expect(english.querySelector(".lang-name")?.textContent).toBe("English");
+    expect(english.querySelector(".lang-code")).toHaveAttribute("aria-hidden", "true");
+    expect(french.querySelector(".lang-code")?.textContent).toBe("FR");
+  });
+
   it("renders accessible article media figures", async () => {
     renderApp("/en/posts/engineering-documents-age-poorly");
 
@@ -326,18 +372,26 @@ describe("routing and UX", () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await user.click(
-      await screen.findByRole("button", { name: /Appearance:/i }),
-    );
+    const themes = await screen.findByRole("radiogroup", { name: "Appearance" });
     expect(
-      await screen.findByRole("menuitemradio", { name: "Light" }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("menuitemradio", { name: "Dark" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitemradio", { name: "Mountain" })).toBeInTheDocument();
-    expect(screen.getByRole("menuitemradio", { name: "Rocket" })).toBeInTheDocument();
+      within(themes)
+        .getAllByRole("radio")
+        .map((option) => option.getAttribute("value")),
+    ).toEqual(["light", "dark", "mountain", "rocket"]);
+    expect(within(themes).getByRole("radio", { name: "Light" })).toBeInTheDocument();
+    expect(within(themes).getByRole("radio", { name: "Dark" })).toBeInTheDocument();
+    expect(within(themes).getByRole("radio", { name: "Trail" })).toBeInTheDocument();
+    expect(within(themes).getByRole("radio", { name: "Space" })).toBeInTheDocument();
+    // Always exactly one theme is selected.
+    expect(
+      within(themes)
+        .getAllByRole("radio")
+        .filter((option) => (option as HTMLInputElement).checked),
+    ).toHaveLength(1);
 
-    await user.click(screen.getByRole("menuitemradio", { name: "Mountain" }));
+    await user.click(within(themes).getByRole("radio", { name: "Trail" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
+    expect(localStorage.getItem("themeMode")).toBe("mountain");
     expect(document.querySelector(".mountain-camera-shell")).toBeTruthy();
 
     const cardLink = await screen.findByRole("link", {
@@ -346,41 +400,48 @@ describe("routing and UX", () => {
     await user.click(cardLink);
 
     expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
-    expect(
-      screen.getByRole("button", { name: "Appearance: Mountain" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Trail" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Light" })).not.toBeChecked();
   });
 
-  it("supports directional keyboard navigation and closes the appearance menu", async () => {
+  it("offers the themes inline, as one radio group driven by the arrow keys", async () => {
+    localStorage.setItem("themeMode", "light");
     renderApp("/en");
     const user = userEvent.setup();
-    const trigger = await screen.findByRole("button", { name: /Appearance:/i });
+    const themes = await screen.findByRole("radiogroup", { name: "Appearance" });
+    const options = within(themes).getAllByRole("radio");
 
-    await user.click(trigger);
-    const options = screen.getAllByRole("menuitemradio");
-    const selectedIndex = options.findIndex(
-      (option) => option.getAttribute("aria-checked") === "true",
-    );
-    expect(selectedIndex).toBeGreaterThanOrEqual(0);
-    expect(options[selectedIndex]).toHaveFocus();
-
-    await user.keyboard("{ArrowDown}");
-    expect(options[(selectedIndex + 1) % options.length]).toHaveFocus();
-
-    await user.keyboard("{Escape}");
+    // No trigger to open, no popover to dismiss.
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    expect(screen.queryByRole("button", { name: /Appearance/i })).not.toBeInTheDocument();
+    expect(new Set(options.map((option) => option.getAttribute("name"))).size).toBe(1);
 
-    await user.click(trigger);
-    await user.click(document.body);
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    // The group is a single tab stop, entered on the selected theme.
+    options[0]!.focus();
+    expect(options[0]).toBeChecked();
+
+    await user.keyboard("{ArrowRight}");
+    expect(options[1]).toHaveFocus();
+    expect(options[1]).toBeChecked();
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+
+    await user.keyboard("{ArrowLeft}");
+    await user.keyboard("{ArrowLeft}");
+    // From the first option, the previous one is the last.
+    expect(options[3]).toHaveFocus();
+    expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
+    expect(localStorage.getItem("themeMode")).toBe("rocket");
+
+    // `j` and `k` belong to the post list, not to a focused form control.
+    await user.keyboard("j");
+    expect(options[3]).toHaveFocus();
   });
 
   it("renders simple hero on home for light and dark themes", async () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await screen.findByRole("button", { name: /Appearance:/i });
+    await screen.findByRole("radiogroup", { name: "Appearance" });
     await selectTheme(user, "Light");
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
     expect(document.querySelector(".simple-theme-hero")).toBeTruthy();
@@ -394,8 +455,8 @@ describe("routing and UX", () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await screen.findByRole("button", { name: /Appearance:/i });
-    await selectTheme(user, "Rocket");
+    await screen.findByRole("radiogroup", { name: "Appearance" });
+    await selectTheme(user, "Space");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
     expect(document.querySelector(".rocket-camera-shell")).toBeTruthy();
@@ -411,7 +472,7 @@ describe("routing and UX", () => {
       screen.queryByRole("link", { name: /Signal detected/i }),
     ).not.toBeInTheDocument();
 
-    await selectTheme(user, "Rocket");
+    await selectTheme(user, "Space");
 
     expect(
       await screen.findByRole("link", {
@@ -521,7 +582,12 @@ describe("routing and UX", () => {
       "href",
       "/fr",
     );
-    expect(screen.getByRole("button", { name: /Apparence:/i })).toBeInTheDocument();
+    const themes = screen.getByRole("radiogroup", { name: "Apparence" });
+    expect(
+      within(themes)
+        .getAllByRole("radio")
+        .map((option) => (option as HTMLInputElement).labels?.[0]?.textContent),
+    ).toEqual(["Clair", "Sombre", "Trail", "Espace"]);
   });
 
   it("shows a not-found page for an address that matches nothing", async () => {

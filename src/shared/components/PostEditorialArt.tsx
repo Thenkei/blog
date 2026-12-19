@@ -455,12 +455,18 @@ export function PostEditorialArt({
   slug,
   variant,
   featured = false,
+  decorative = false,
 }: {
   locale: PostLocale;
   slug: string;
   variant: PostEditorialArtVariant;
   /** The large first card of the post list. */
   featured?: boolean;
+  /**
+   * The artwork sits next to the title it illustrates (a post card): it says
+   * nothing the title does not, so assistive technology skips it.
+   */
+  decorative?: boolean;
 }) {
   const art = getPostEditorialArt(slug);
   if (!art) {
@@ -493,7 +499,7 @@ export function PostEditorialArt({
         />
         <img
           src={art.fallback}
-          alt={art.alt[locale]}
+          alt={decorative ? "" : art.alt[locale]}
           loading={isCard ? "lazy" : "eager"}
           // The header artwork is the largest paint of an article page.
           fetchPriority={isCard ? "auto" : "high"}

@@ -80,7 +80,6 @@ export function GlobalHeader() {
               darkTheme: t("ui.darkTheme"),
               mountainTheme: t("ui.mountainTheme"),
               rocketTheme: t("ui.rocketTheme"),
-              themeSwitcher: t("ui.themeSwitcher"),
             }}
             variant="compact"
           />
