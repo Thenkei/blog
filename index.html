@@ -29,17 +29,23 @@
     <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
     <!-- page-head:end -->
 
-    <meta name="theme-color" content="#0b1221" />
+    <!-- The two font files every page sets text in, fetched while the app
+         bundle loads so the first text is already in them. The paths are the
+         ones fonts.css names: the build emits each file once. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
+
+    <meta name="theme-color" content="#F6F5F1" />
     <script>
       // Apply the saved theme before the first paint. Without this the page
       // renders with the default tokens until the app bundle has loaded, then
       // flips. Mirrors getInitialThemeMode in ThemeProvider.
       (function () {
         var themeColors = {
-          light: "#f6f9ff",
-          dark: "#0b1221",
-          mountain: "#0b1c1a",
-          rocket: "#040710",
+          light: "#F6F5F1",
+          dark: "#101112",
+          mountain: "#0F1A17",
+          rocket: "#070A12",
         };
         var theme = null;
         try {
@@ -60,11 +66,12 @@
     </script>
     <style>
       /* Matches --bg-color per theme, so the document is never white behind a
-         dark theme while the stylesheet loads. */
-      html { background: #0b1221; }
-      html[data-theme="light"] { background: #f6f9ff; }
-      html[data-theme="mountain"] { background: #0b1c1a; }
-      html[data-theme="rocket"] { background: #040710; }
+         dark theme while the stylesheet loads. Light is also the default of
+         tokens.css. */
+      html { background: #F6F5F1; }
+      html[data-theme="dark"] { background: #101112; }
+      html[data-theme="mountain"] { background: #0F1A17; }
+      html[data-theme="rocket"] { background: #070A12; }
     </style>
   </head>
   <body>
