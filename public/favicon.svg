@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="100%" stop-color="#7cfc9a"/>
-    </linearGradient>
-  </defs>
-  <rect x="4" y="4" width="56" height="56" rx="12" fill="#0f172a"/>
-  <path d="M18 44V20h6l8 12 8-12h6v24h-6V30l-8 11-8-11v14z" fill="url(#g)"/>
+  <!-- The notebook's mark, cut for 16 pixels: a ring and its point on a
+       square of paper, in the paper, ink and spot colour of the light theme
+       (tokens.css). -->
+  <rect width="64" height="64" fill="#faf8f2"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#1d1f24" stroke-width="6"/>
+  <circle cx="37" cy="27" r="9" fill="#1f4690"/>
 </svg>

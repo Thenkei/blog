@@ -1,9 +1,21 @@
 /* Page foundations: reset, document, focus, shared primitives used by every surface. */
 
-* {
+/* ---- Reset -----------------------------------------------------------------
+   Nothing keeps a browser margin or padding: every space on a page comes from
+   the spacing scale. Lists keep their markers and images their natural box;
+   a surface that wants neither says so itself. */
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html,
@@ -12,30 +24,127 @@ body,
   min-height: 100%;
 }
 
+/* ---- Document --------------------------------------------------------------
+   Paper, ink, and one serif at its text size. The optical-size axis follows
+   the font size on its own. Synthesis is off: a weight or a style that
+   fonts.css does not declare is never faked. Figures are lining (the font
+   files carry no old-style set); dates, numerals and tables ask for
+   tabular-nums where they need columns. */
+
 body {
-  background:
-    radial-gradient(
-      circle at 15% -10%,
-      var(--hero-atmosphere),
-      transparent 38%
-    ),
-    var(--bg-color);
-  color: var(--text-primary);
-  font-family: var(--font-main);
-  line-height: 1.65;
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--type-body);
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  accent-color: var(--spot);
   overflow-x: hidden;
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard);
 }
 
-/* One visible keyboard focus style everywhere. Zero specificity, so a
-   component that draws its own ring (cards, fields, pills) still wins. */
+/* Form controls speak with the page's voice, not the system's. */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:where(button, input, select, textarea) {
+  border-radius: 0;
+}
+
+:where(button) {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* ---- Headings --------------------------------------------------------------
+   The article scale, for any heading a surface does not set itself. */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-wrap: balance;
+}
+
+h1 {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
+}
+
+h2 {
+  font: var(--type-h2);
+  letter-spacing: var(--track-h2);
+}
+
+h3 {
+  font: var(--type-h3);
+  letter-spacing: var(--track-h3);
+}
+
+h4,
+h5,
+h6 {
+  font: 600 var(--fs-body) / 1.3 var(--font-display);
+}
+
+strong,
+b {
+  font-weight: var(--fw-strong);
+}
+
+/* ---- Links -----------------------------------------------------------------
+   A link is written in the ink of its text and underlined in the spot
+   colour; it takes the spot colour under the pointer. Zero specificity:
+   navigation, titles and anything else that is a link but not a text link
+   drops the underline with a plain class rule. */
+
+:where(a) {
+  color: inherit;
+  text-decoration-color: var(--spot);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+}
+
+:where(a:hover) {
+  color: var(--spot);
+}
+
+:where(a, button, .ring) {
+  transition:
+    color var(--motion-fast) var(--motion-ease-standard),
+    background-color var(--motion-fast) var(--motion-ease-standard);
+}
+
+::selection {
+  background: var(--selection);
+}
+
+:where(hr) {
+  height: 0;
+  border: 0;
+  border-top: var(--line);
+}
+
+/* ---- Focus -----------------------------------------------------------------
+   One visible keyboard focus style everywhere: a 2px outline in the spot
+   colour, 3px away from the element. Zero specificity, so a component that
+   draws its own indicator still wins. On a spot-coloured fill or over a
+   drawing, set --focus-color on the element. */
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: var(--focus-width) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-s);
 }
 
 /* Focus moved here by the skip link or a route change, not by the reader. */
@@ -56,15 +165,11 @@ main:focus {
   white-space: nowrap;
 }
 
-/* Placeholders for lazy chunks: they keep the footer below the fold while a
-   route or an article body loads. */
-
-.route-fallback {
-  min-height: 100vh;
-}
+/* ---- Page frame ------------------------------------------------------------ */
 
 .app {
   min-height: 100vh;
+  min-height: 100svh;
   position: relative;
   isolation: isolate;
   /* A short page (404, an empty topic) still ends with the footer at the
@@ -78,71 +183,120 @@ main:focus {
   min-width: 0;
 }
 
+/* Everything below the header. It appears once, when the application
+   mounts, with a short fade and no movement. Its z-index makes it a stacking
+   context: nothing inside a page can paint above the header. */
+
 .view-transition {
   position: relative;
   z-index: 1;
+  animation: viewSwap var(--motion-base) var(--motion-ease-standard);
 }
+
+/* Placeholders for lazy chunks: they keep the footer below the fold while a
+   route or an article body loads. */
+
+.route-fallback {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* The main landmark of every page. It carries the space above the first
+   block and below the last one, so neither the header nor the footer adds
+   its own. */
 
 .blog-content {
   position: relative;
   z-index: 4;
-  background:
-    radial-gradient(
-      circle at 20% -20%,
-      rgba(255, 255, 255, 0.03),
-      transparent 40%
-    ),
-    var(--surface-subtle, var(--bg-color));
-  padding: clamp(2.5rem, 6vw, 5.5rem) 0 6rem;
+  background: var(--paper);
+  padding-block: var(--page-top) var(--page-bottom);
 }
+
+/* The page: 1120px between two gutters. */
 
 .container {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0 20px;
+  max-width: calc(var(--page) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
+
+/* The margin column and the main column beside it. On phones the margin
+   content simply comes first. */
+
+.spread {
+  display: grid;
+  grid-template-columns: var(--col-margin) minmax(0, 1fr);
+  column-gap: var(--col-gap);
+}
+
+/* ---- Shared marks ----------------------------------------------------------- */
+
+/* The label: tracked capitals standing in for small caps. It names a
+   section, a figure, a field. */
+
+.label,
+.section-eyebrow {
+  color: var(--ink-2);
+  font: var(--type-label);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+.section-eyebrow {
+  margin-bottom: var(--s2);
+}
+
+/* The note: what is said in the margin. */
+
+.note {
+  color: var(--ink-2);
+  font: var(--type-note);
+}
+
+/* The readout: a number that was measured rather than written. */
+
+.readout {
+  color: var(--ink-2);
+  font: var(--type-readout);
+  letter-spacing: var(--track-readout);
+}
+
+/* The numbered ring: checkpoint on the map, fix on the chart, section number
+   in the margin, stop on the reading device. */
+
+.ring {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border: var(--ring-border) solid var(--spot);
+  border-radius: var(--radius-round);
+  background: var(--paper);
+  color: var(--spot);
+  font: var(--type-ring);
+  letter-spacing: 0;
+}
+
+/* A line of facts about a post: its date, its reading time. */
 
 .meta {
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  margin-bottom: 2.4rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 14px;
-  font-size: 0.86rem;
+  column-gap: var(--s4);
+  color: var(--ink-2);
+  font: 400 var(--fs-note) / var(--lh-note) var(--font-main);
 }
 
-.trail-line {
-  height: 3px;
-  width: 120px;
-  border-radius: 999px;
-  background: linear-gradient(
-    to right,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  margin: 2rem 0;
-  box-shadow: 0 0 16px rgb(0 0 0 / 0.15);
-}
-
-.view-transition {
-  animation: viewSwap var(--motion-slow) var(--motion-ease-enter);
-}
-
-.trail-line-small {
-  width: 44px;
-  height: 2px;
-  margin: 0.85rem 0 0;
-}
-
-/* Date and read time on a card. The separator is drawn before each item and
-   the left edge is clipped, so a wrapped line never starts or ends with a
-   stray bullet. */
+/* The same facts on one line, separated by a middle dot. The dot is drawn
+   before each item and the left edge is clipped, so a wrapped line never
+   starts or ends with a stray separator. */
 
 .meta-inline {
-  --meta-separator: 1.9em;
+  --meta-separator: 1.1em;
 
-  gap: 0.1rem 0;
+  column-gap: 0;
   margin-left: calc(-1 * var(--meta-separator));
   clip-path: inset(0 0 0 var(--meta-separator));
 }
@@ -157,28 +311,35 @@ main:focus {
   position: absolute;
   left: 0;
   width: var(--meta-separator);
-  content: "•";
+  content: "\00b7";
   text-align: center;
 }
 
-.section-eyebrow {
-  margin-bottom: 0.65rem;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+/* The rule: an ink line as wide as its column, which closes what precedes
+   it. The small one is a short strong rule under an item. */
+
+.trail-line {
+  height: 0;
+  margin-block: var(--s6);
+  border-top: var(--line-ink);
 }
 
-@keyframes fadeInUp {
+.trail-line-small {
+  width: var(--s7);
+  margin-block: var(--s3) 0;
+  border-top: var(--line-strong);
+}
+
+/* ---- Motion ------------------------------------------------------------------
+   Opacity only. `fadeInUp` no longer rises: the name survives for the old
+   stylesheets that still animate with it and goes with them. */
+
+@keyframes viewSwap {
   from {
     opacity: 0;
-    transform: translateY(24px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -191,24 +352,13 @@ main:focus {
   }
 }
 
-@keyframes viewSwap {
+@keyframes fadeInUp {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
-}
-
-body,
-.blog-content {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -222,19 +372,29 @@ body,
   }
 }
 
-@media (max-width: 1024px) {
+/* ---- Compact ---------------------------------------------------------------- */
 
-  /* Make room for the rail only while it is on screen: it is not rendered on
-     phones, where the article keeps its full width. */
-  .blog-content .container:has(> .rocket-progress) > article {
-    box-sizing: border-box;
-    padding-right: 6rem;
+@media (max-width: 760px) {
+  .spread {
+    display: block;
+  }
+
+  /* With no margin column to sit in, the facts of a post are said in the
+     note's italic. */
+  .meta {
+    font-style: italic;
   }
 }
 
-@media (max-width: 720px) {
+/* ---- Temporary ----------------------------------------------------------------
+   A rule of the old Space reading rail, which belongs to the reading devices.
+   It is kept until that device is rebuilt: it makes room for the rail while
+   it is on screen (the rail is not rendered on phones, where the article
+   keeps its full width). Delete it with the old rail. */
 
-  .blog-content {
-    padding-top: 3rem;
+@media (max-width: 1024px) {
+  .blog-content .container:has(> .rocket-progress) > article {
+    box-sizing: border-box;
+    padding-right: 6rem;
   }
 }

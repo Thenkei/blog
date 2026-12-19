@@ -1,308 +1,543 @@
+/*
+ * Design tokens. One notebook printed on four papers: plain writing paper
+ * (light), the same page in ink-black (dark), a buff map sheet (mountain,
+ * shown as "Trail") and an indigo star chart (rocket, shown as "Space").
+ *
+ * In this order:
+ *   1. what every theme shares: families, type scale, spacing, grid, lines,
+ *      radius, focus, motion;
+ *   2. the four palettes, in one vocabulary: paper, ink, rule, spot;
+ *   3. the inks of the diagrams (--visual-*);
+ *   4. tokens added by a surface, each under a comment naming that surface;
+ *   5. "Legacy aliases": the names of the previous design, kept only while a
+ *      stylesheet that has not been rewritten still reads them.
+ *
+ * The theme is always set on the root element (data-theme on <html>), so a
+ * token defined from another token sees the current theme. A token defined
+ * here from var() is resolved on the root: overriding one of its parts on a
+ * descendant does not change it there.
+ */
+
 :root {
-  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
-  color-scheme: dark;
+  /* ---- Families ---------------------------------------------------------
+     Loaded in fonts.css. One serif does titles, text and interface (its
+     optical-size axis draws a 92px title finer than 19px text); the mono is
+     for code and for every measured number. "Literata Fallback" is Georgia
+     scaled to Literata's metrics: what shows while the font loads. */
+  --font-main: "Literata", "Literata Fallback", Georgia, "Iowan Old Style",
+    "Palatino Linotype", "Noto Serif", serif;
+  --font-display: var(--font-main);
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono",
+    Consolas, monospace;
 
-  /* Loaded in fonts.css. The rest of each stack is what shows while a font
-     loads, or if it never does. */
-  --font-main: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SF Mono",
-    "Cascadia Mono", Menlo, Consolas, monospace;
+  /* ---- Type scale -------------------------------------------------------
+     One row per role: size, line height, weight, tracking. Sizes change at
+     the two breakpoints below (1180px and 760px). Use the --type-* shorthands
+     further down rather than these parts. */
 
-  /* Fallback only: GlobalHeader publishes the measured height at runtime. */
-  --global-header-height: 3.5rem;
+  /* Titles. */
+  --fs-hero: 92px;      --lh-hero: 0.98;      --fw-hero: 370;      --track-hero: -0.024em;
+  --fs-masthead: 78px;  --lh-masthead: 0.98;  --fw-masthead: 370;  --track-masthead: -0.024em;
+  --fs-h1: 40px;        --lh-h1: 1.14;        --fw-h1: 450;        --track-h1: -0.016em;
+  --fs-featured: 40px;  --lh-featured: 1.12;  --fw-featured: 450;  --track-featured: -0.012em;
+  --fs-next: 32px;      --lh-next: 1.16;      --fw-next: 450;      --track-next: -0.01em;
+  --fs-h2: 30px;        --lh-h2: 1.2;         --fw-h2: 500;        --track-h2: -0.01em;
+  --fs-h3: 22px;        --lh-h3: 1.3;         --fw-h3: 600;        --track-h3: -0.004em;
+  --fs-entry: 22px;     --lh-entry: 30px;     --fw-entry: 500;     --track-entry: -0.004em;
+  --fs-numeral: 27px;   --lh-numeral: 30px;   --fw-numeral: 400;   --track-numeral: -0.01em;
 
-  --motion-fast: 0.18s;
+  /* Text. Roman for the body, the interface and tables; italic for
+     everything said beside the text: taglines, subtitles, summaries, notes,
+     captions. */
+  --fs-body: 19px;          --lh-body: 1.62;
+  --fs-tagline: 24px;       --lh-tagline: 1.35;
+  --fs-tagline-hero: 25px;
+  --fs-subtitle: 23px;      --lh-subtitle: 1.4;
+  --fs-lede: 22px;          --lh-lede: 1.4;
+  --fs-quote: 25px;         --lh-quote: 1.4;       --track-quote: -0.004em;
+  --fs-summary: 17px;       --lh-summary: 1.45;
+  --fs-note: 15px;          --lh-note: 1.5;
+  --fs-caption: 14px;       --lh-caption: 1.45;
+  --fs-ui: 17px;            --lh-ui: 1.5;
+  --fs-nav: 16px;
+  --fs-table: 16.5px;       --lh-table: 1.42;
+  --fs-toc: 14.5px;         --lh-toc: 1.38;
+  --fs-toc-sub: 13.5px;
+  --fw-medium: 500;
+  --fw-strong: 650;
+
+  /* Labels are tracked capitals (the font files carry no small caps);
+     readouts and code are the mono. --track is the tracking of a label. */
+  --fs-label: 12px;         --lh-label: 1.4;       --fw-label: 600;    --track: 0.14em;
+  --track-label: var(--track);
+  --fs-readout: 12px;       --lh-readout: 1.4;     --track-readout: 0.02em;
+  --fs-code: 14px;          --lh-code: 1.66;
+  --fs-code-inline: 0.84em;
+
+  /* The numbered ring: checkpoint, fix, section number, stop on a device. */
+  --ring-size: 22px;
+  --ring-border: 1.5px;
+  --fs-ring: 12px;          --fw-ring: 700;
+
+  /* One declaration per role: `font: var(--type-h2)`, then the role's
+     `letter-spacing: var(--track-h2)` when it has one. The shorthand resets
+     font-variant-numeric: declare tabular-nums after it, never before. */
+  --type-hero: var(--fw-hero) var(--fs-hero) / var(--lh-hero) var(--font-display);
+  --type-masthead: var(--fw-masthead) var(--fs-masthead) / var(--lh-masthead) var(--font-display);
+  --type-h1: var(--fw-h1) var(--fs-h1) / var(--lh-h1) var(--font-display);
+  --type-featured: var(--fw-featured) var(--fs-featured) / var(--lh-featured) var(--font-display);
+  --type-next: var(--fw-next) var(--fs-next) / var(--lh-next) var(--font-display);
+  --type-h2: var(--fw-h2) var(--fs-h2) / var(--lh-h2) var(--font-display);
+  --type-h3: var(--fw-h3) var(--fs-h3) / var(--lh-h3) var(--font-display);
+  --type-entry: var(--fw-entry) var(--fs-entry) / var(--lh-entry) var(--font-display);
+  --type-numeral: var(--fw-numeral) var(--fs-numeral) / var(--lh-numeral) var(--font-display);
+  --type-body: 400 var(--fs-body) / var(--lh-body) var(--font-main);
+  --type-tagline: italic 400 var(--fs-tagline) / var(--lh-tagline) var(--font-main);
+  --type-tagline-hero: italic 400 var(--fs-tagline-hero) / var(--lh-tagline) var(--font-main);
+  --type-subtitle: italic 400 var(--fs-subtitle) / var(--lh-subtitle) var(--font-main);
+  --type-lede: italic 400 var(--fs-lede) / var(--lh-lede) var(--font-main);
+  --type-quote: italic 400 var(--fs-quote) / var(--lh-quote) var(--font-main);
+  --type-summary: italic 400 var(--fs-summary) / var(--lh-summary) var(--font-main);
+  --type-note: italic 400 var(--fs-note) / var(--lh-note) var(--font-main);
+  --type-caption: italic 400 var(--fs-caption) / var(--lh-caption) var(--font-main);
+  --type-ui: 400 var(--fs-ui) / var(--lh-ui) var(--font-main);
+  --type-table: 400 var(--fs-table) / var(--lh-table) var(--font-main);
+  --type-toc: 400 var(--fs-toc) / var(--lh-toc) var(--font-main);
+  --type-toc-sub: italic 400 var(--fs-toc-sub) / var(--lh-toc) var(--font-main);
+  --type-label: var(--fw-label) var(--fs-label) / var(--lh-label) var(--font-main);
+  --type-readout: 400 var(--fs-readout) / var(--lh-readout) var(--font-mono);
+  --type-code: 400 var(--fs-code) / var(--lh-code) var(--font-mono);
+  --type-ring: var(--fw-ring) var(--fs-ring) / 1 var(--font-main);
+
+  /* ---- Spacing ---------------------------------------------------------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  /* ---- Grid ---------------------------------------------------------------
+     A 1120px page between two gutters. Home and index pages: a margin column
+     for labels and notes, a gap, the main column. Articles: the same margin
+     column, the text measure, an aside. */
+  --page: 1120px;
+  --gutter: 40px;
+  --col-margin: 168px;
+  --col-gap: 48px;
+  --col-main: calc(var(--page) - var(--col-margin) - var(--col-gap));
+  --col-text: 648px;
+  --col-aside: 200px;
+
+  /* Space above the first block of a page and below its last one. */
+  --page-top: 40px;
+  --page-bottom: var(--s9);
+
+  /* The designed height of the header: one 64px row, two 48px rows on
+     phones. GlobalHeader publishes the measured height at runtime as
+     --global-header-height; this is what holds before it has run. */
+  --header-h: 64px;
+  --global-header-height: var(--header-h);
+
+  /* Smallest height of anything a finger has to hit, and of a form field. */
+  --control-h: 44px;
+
+  /* ---- Lines ------------------------------------------------------------
+     Hairlines instead of boxes. The ink rule opens a section or a block, the
+     strong rule closes one and underlines a field, the hairline separates
+     the items inside. */
+  --line: 1px solid var(--rule);
+  --line-strong: 1px solid var(--rule-strong);
+  --line-ink: 1px solid var(--ink);
+  --line-plate: 1px solid var(--plate-edge);
+
+  /* A cover is a plate: the image, a mat this wide, a thin frame. */
+  --plate-pad: 5px;
+  --plate-pad-s: 3px;
+
+  /* Line icons: drawn on a 16px grid, stroked with the text colour. */
+  --icon-size: 16px;
+  --icon-stroke: 1.3;
+
+  /* ---- Radius -------------------------------------------------------------
+     Square corners everywhere: plates, fields, buttons, code, tables. The
+     two exceptions are below. */
+  --radius-s: 2px; /* the focus outline, the tint behind inline code */
+  --radius-round: 50%; /* rings and dots */
+
+  /* ---- Focus, selection, links ------------------------------------------ */
+  --focus-color: var(--spot);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --selection: color-mix(in srgb, var(--spot) 24%, transparent);
+  --underline-thickness: 1px;
+  --underline-offset: 4px;
+
+  /* ---- Motion -------------------------------------------------------------
+     Colour changes on hover use the fast duration; nothing moves except the
+     two hero scenes and the reading devices. */
+  --motion-fast: 0.15s;
   --motion-base: 0.28s;
   --motion-slow: 0.55s;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
 
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
-  /* Accent used as text. Same as the accent wherever it already passes
-     WCAG AA on the page background; the light theme overrides it. */
-  --accent-text: var(--accent-primary);
-
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
-
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
-
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
+  /* The page background keeps its historical name (index.html and
+     ThemeProvider.tsx mirror it); the palette calls it paper. */
+  --paper: var(--bg-color);
 }
 
+/* Medium widths: the article's aside folds away and the two big titles
+   step down. */
+@media (max-width: 1180px) {
+  :root {
+    --fs-hero: 80px;
+    --fs-masthead: 68px;
+  }
+}
+
+/* Compact: one column, 20px gutters, a two-row header. Labels, notes,
+   captions, readouts and code all come up to 16px. */
+@media (max-width: 760px) {
+  :root {
+    --fs-hero: 50px;
+    --fs-masthead: 50px;
+    --fs-h1: 32px;
+    --fs-featured: 32px;
+    --fs-next: 26px;
+    --fs-h2: 26px;
+    --fs-h3: 21px;
+    --fs-entry: 20px;         --lh-entry: 1.28;
+
+    --fs-body: 18px;
+    --fs-tagline: 19px;
+    --fs-tagline-hero: 19px;
+    --fs-subtitle: 20px;
+    --fs-lede: 19px;
+    --fs-quote: 22px;
+    --fs-summary: 16px;       --lh-summary: 1.42;
+    --fs-note: 16px;
+    --fs-caption: 16px;
+    --fs-nav: 17px;
+    --fs-table: 17px;
+    --fs-toc: 17px;           --lh-toc: 1.3;
+    --fs-toc-sub: 16px;
+
+    --fs-label: 16px;         --fw-label: 500;       --track: 0.09em;
+    --fs-readout: 16px;       --track-readout: 0em;
+    --fs-code: 16px;          --lh-code: 1.6;
+    --fs-code-inline: 0.9em;
+
+    --ring-size: 28px;
+    --fs-ring: 16px;
+
+    --gutter: 20px;
+    --page-top: var(--s4);
+    --page-bottom: var(--s8);
+    --header-h: 96px;
+    --control-h: 48px;
+  }
+}
+
+/* ==========================================================================
+   Palettes
+   --bg-color (= --paper)  the page
+   --paper-2               a tint of the page: inline code, a chosen row
+   --ink                   text, titles, the ink rule
+   --ink-2                 secondary text, notes, labels (passes AA as text)
+   --ink-3                 drawing only: never text (about 3:1)
+   --rule                  the hairline (decorative, about 1.3:1)
+   --rule-strong           a rule that bounds something; 3:1 on --paper only
+   --spot                  the one accent: links' underline, rings, the route
+   --on-spot               text on a --spot fill
+   --second                a second ink for code strings and drawings
+   --plate-edge, -mat      the frame and the mat of a cover
+   ========================================================================== */
+
+/* Plain writing paper, writing ink, a fountain-pen blue. */
+:root,
 [data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
   color-scheme: light;
 
-  --bg-color: #f6f9ff;
-  --surface-1: #ffffff;
-  --surface-2: #edf3ff;
-  --surface-3: #dfeaff;
-  --text-primary: #12243f;
-  --text-secondary: #486189;
-  /* 5.0:1 on the page background; #6480ab was 3.8:1. */
-  --text-muted: #526c96;
-  --accent-primary: #1d8fe1;
-  --accent-secondary: #17aa7b;
-  --accent-tertiary: #5e6ad2;
-  /* #1d8fe1 is 3.3:1 on this background: fine for rules and fills, too
-     light for links and labels. This one is 5.4:1. */
-  --accent-text: #0f69b0;
+  --bg-color: #faf8f2;
+  --paper-2: #f1ede3;
+  --ink: #1d1f24;
+  --ink-2: #565962;
+  --ink-3: #8a8c92;
+  --rule: #dddbd4;
+  --rule-strong: #8a8c92;
+  --spot: #1f4690;
+  --on-spot: #faf8f2;
+  --second: #7a5b2e;
+  --plate-edge: #c9c6be;
+  --plate-mat: #ffffff;
+}
 
-  --gradient-start: #f7fbff;
-  --gradient-end: #ecf4ff;
-  --hero-atmosphere: rgba(29, 143, 225, 0.12);
-  --hero-stars-opacity: 0.06;
-  --hero-grid-color: rgba(18, 36, 63, 0.05);
-  --hero-layer-filter: saturate(0.78) brightness(1.08);
+/* The same notebook written on ink-black paper. */
+[data-theme="dark"] {
+  color-scheme: dark;
 
-  --card-bg: rgb(255 255 255 / 0.9);
-  --card-border: rgba(18, 36, 63, 0.12);
-  --card-hover-bg: rgb(255 255 255 / 1);
-  --card-elevated-bg: rgb(248 251 255 / 0.96);
-  --code-bg: rgba(18, 36, 63, 0.08);
-  --surface-raised: rgb(255 255 255 / 0.98);
-  --surface-subtle: #f6f9ff;
-  --accent-soft: rgba(29, 143, 225, 0.1);
-  --divider: rgba(18, 36, 63, 0.12);
-  --content-width: 1120px;
-  --reading-width: 760px;
+  --bg-color: #191b1f;
+  --paper-2: #212429;
+  --ink: #ece8df;
+  --ink-2: #a9a69e;
+  --ink-3: #74736f;
+  --rule: #33363b;
+  --rule-strong: #74736f;
+  --spot: #a9c0ea;
+  --on-spot: #191b1f;
+  --second: #d2b48c;
+  --plate-edge: #4a4d53;
+  --plate-mat: #23262b;
+}
 
-  --shadow-sm: 0 10px 20px rgb(13 41 75 / 0.08);
-  --shadow-md: 0 16px 36px rgb(13 41 75 / 0.12);
-  --shadow-lg: 0 24px 52px rgb(13 41 75 / 0.16);
-  --focus-ring: 0 0 0 3px rgb(29 143 225 / 0.24);
+/* Trail: buff map paper, sepia ink, route red. A light theme. */
+[data-theme="mountain"] {
+  color-scheme: light;
 
-  --progress-rail-bg: rgba(18, 36, 63, 0.12);
-  --progress-fill: linear-gradient(180deg, #1d8fe1 0%, #17aa7b 100%);
-  --progress-glow: 0 0 14px rgb(29 143 225 / 0.24);
-  --progress-marker-bg: #ffffff;
-  --progress-marker-shadow: 0 8px 20px rgb(29 143 225 / 0.2);
+  --bg-color: #f0e8d5;
+  --paper-2: #e7ddc6;
+  --ink: #2b2219;
+  --ink-2: #5f5446;
+  --ink-3: #8c7f6e;
+  --rule: #d6ccb6;
+  --rule-strong: #8c7f6e;
+  --spot: #ae2a1a;
+  --on-spot: #f7f1e2;
+  --second: #3c6638;
+  --plate-edge: #bdb199;
+  --plate-mat: #f8f2e3;
 
-  --switcher-bg: rgba(255, 255, 255, 0.92);
-  --switcher-border: rgba(18, 36, 63, 0.14);
-  --switcher-indicator: linear-gradient(135deg, rgba(29, 143, 225, 0.18), rgba(23, 170, 123, 0.2));
+  /* The printing inks of the map. This theme only; for the hero scene and
+     the drawings derived from it. */
+  --map-contour: #b58a58;
+  --map-contour-index: #9a6b38;
+  --map-rock: #7b7067;
+  --map-water: #447ca3;
+  --map-water-fill: #cadbdd;
+  --map-ice: #f8f7f1;
+  --map-forest: #d3dbb0;
+  --map-shadow: #5a6f9c;
+}
 
+/* Space: indigo chart paper, white ink, gold. */
+[data-theme="rocket"] {
+  color-scheme: dark;
+
+  --bg-color: #14183d;
+  --paper-2: #1b2050;
+  --ink: #f0eee8;
+  --ink-2: #aeb1cf;
+  --ink-3: #7479a6;
+  --rule: #2c315c;
+  --rule-strong: #7479a6;
+  --spot: #d9b15e;
+  --on-spot: #14183d;
+  --second: #b8c4f0;
+  --plate-edge: #454a7a;
+  --plate-mat: #1b2050;
+}
+
+/* ==========================================================================
+   Figures: the inks of the diagrams
+   A first mapping onto the palette; the figures step owns the final values.
+   A diagram is drawn on the page between two rules, its nodes on the mat.
+   The three semantic inks pass 4.5:1 on --paper, --paper-2 and --plate-mat
+   in their theme.
+   ========================================================================== */
+
+:root {
+  --visual-ink: var(--ink);
+  --visual-muted: var(--ink-2);
+  /* The hairline, as a tint of the ink rather than a flat colour: on paper it
+     is the colour of --rule in the four themes, and it stays a hairline on
+     the mat, on a tint, and over the old hero scenes that still draw their
+     contour field with it. */
+  --visual-grid: color-mix(in srgb, var(--ink) 13%, transparent);
+  --visual-surface: var(--paper);
+  --visual-surface-strong: var(--plate-mat);
+  --visual-line: var(--spot);
+  /* The second series. It is the "correct outcome" green, as it was in the
+     previous design's default: a diagram never needs both at once. */
+  --visual-line-secondary: var(--visual-ok);
+}
+
+:root,
+[data-theme="light"] {
+  --visual-ok: #2f6b4a;
+  --visual-hot: var(--second);
+  --visual-danger: #a3282c;
 }
 
 [data-theme="dark"] {
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
-
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
-
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
-
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
+  --visual-ok: #9ccba4;
+  --visual-hot: var(--second);
+  --visual-danger: #e8958c;
 }
 
+/* Red is the route on this sheet, so danger is a plum and the warm ink a
+   brown; the forest green of the palette says "correct". */
 [data-theme="mountain"] {
-  --bg-color: #0b1c1a;
-  --surface-1: #102623;
-  --surface-2: #17322e;
-  --surface-3: #22423d;
-  --text-primary: #ecf3ee;
-  --text-secondary: #b8d1c8;
-  --text-muted: #8cad9f;
-  --accent-primary: #7de0bf;
-  --accent-secondary: #f0c277;
-  --accent-tertiary: #82b8ff;
-
-  --gradient-start: #102622;
-  --gradient-end: #081211;
-  --hero-atmosphere: rgba(125, 224, 191, 0.2);
-  --hero-stars-opacity: 0.18;
-  --hero-grid-color: rgba(236, 243, 238, 0.03);
-  --hero-layer-filter: saturate(1.15) brightness(1.02);
-
-  --card-bg: rgba(16, 38, 35, 0.76);
-  --card-border: rgba(184, 209, 200, 0.18);
-  --card-hover-bg: rgba(23, 50, 46, 0.92);
-  --card-elevated-bg: rgba(22, 49, 45, 0.9);
-  --code-bg: rgba(184, 209, 200, 0.12);
-  --surface-raised: rgba(24, 54, 49, 0.94);
-  --surface-subtle: #0b1c1a;
-  --accent-soft: rgba(125, 224, 191, 0.12);
-  --divider: rgba(184, 209, 200, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 10px 22px rgb(1 16 13 / 0.28);
-  --shadow-md: 0 22px 38px rgb(1 16 13 / 0.36);
-  --shadow-lg: 0 32px 56px rgb(1 16 13 / 0.42);
-  --focus-ring: 0 0 0 3px rgb(125 224 191 / 0.28);
-
-  --progress-rail-bg: rgba(236, 243, 238, 0.14);
-  --progress-fill: linear-gradient(180deg, #7de0bf 0%, #f0c277 100%);
-  --progress-glow: 0 0 20px rgb(125 224 191 / 0.3);
-  --progress-marker-bg: #f4f8f6;
-  --progress-marker-shadow: 0 8px 24px rgb(125 224 191 / 0.3);
-
-  --switcher-bg: rgba(16, 38, 35, 0.88);
-  --switcher-border: rgba(184, 209, 200, 0.2);
-  --switcher-indicator: linear-gradient(135deg, rgba(125, 224, 191, 0.24), rgba(240, 194, 119, 0.3));
-
+  --visual-ok: var(--second);
+  --visual-hot: #7f521c;
+  --visual-danger: #742c62;
 }
 
 [data-theme="rocket"] {
-  --bg-color: #040710;
-  --surface-1: #0b1020;
-  --surface-2: #11172c;
-  --surface-3: #1a2242;
-  --text-primary: #f5f7ff;
-  --text-secondary: #b2bedf;
-  --text-muted: #7f8aaf;
-  --accent-primary: #8be4ff;
-  --accent-secondary: #ff8f5e;
-  --accent-tertiary: #ca78ff;
-
-  --gradient-start: #060914;
-  --gradient-end: #050712;
-  --hero-atmosphere: rgba(202, 120, 255, 0.22);
-  --hero-stars-opacity: 0.85;
-  --hero-grid-color: rgba(245, 247, 255, 0.05);
-  --hero-layer-filter: saturate(1.2) brightness(1.08);
-
-  --card-bg: rgba(11, 16, 32, 0.78);
-  --card-border: rgba(178, 190, 223, 0.24);
-  --card-hover-bg: rgba(17, 23, 44, 0.94);
-  --card-elevated-bg: rgba(19, 26, 49, 0.9);
-  --code-bg: rgba(202, 120, 255, 0.14);
-  --surface-raised: rgba(16, 23, 45, 0.96);
-  --surface-subtle: #040710;
-  --accent-soft: rgba(202, 120, 255, 0.14);
-  --divider: rgba(178, 190, 223, 0.18);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 10px 24px rgb(0 3 12 / 0.35);
-  --shadow-md: 0 24px 44px rgb(0 3 12 / 0.45);
-  --shadow-lg: 0 36px 64px rgb(0 3 12 / 0.52);
-  --focus-ring: 0 0 0 3px rgb(202 120 255 / 0.35);
-
-  --progress-rail-bg: rgba(245, 247, 255, 0.16);
-  --progress-fill: linear-gradient(180deg, #ca78ff 0%, #ff8f5e 100%);
-  --progress-glow: 0 0 24px rgb(202 120 255 / 0.42);
-  --progress-marker-bg: #f5f7ff;
-  --progress-marker-shadow: 0 10px 26px rgb(202 120 255 / 0.38);
-
-  --switcher-bg: rgba(11, 16, 32, 0.9);
-  --switcher-border: rgba(178, 190, 223, 0.24);
-  --switcher-indicator: linear-gradient(135deg, rgba(202, 120, 255, 0.28), rgba(255, 143, 94, 0.32));
-
+  --visual-ok: #93d8b1;
+  --visual-hot: #f09a78;
+  --visual-danger: #f08ca8;
 }
+
+/* ==========================================================================
+   Surface tokens
+   A step that needs a token of its own adds it here, under a comment naming
+   its surface (home, shell, article, trail, space, figures, devices).
+   ========================================================================== */
+
+/* ==========================================================================
+   Legacy aliases
+   The token names of the previous design, mapped onto the palette above so a
+   stylesheet that has not been rewritten yet stays legible: gradients, glows
+   and glass panels become flat paper, the three accents become the spot
+   colour, the second ink and a grey. Nothing new may use these names. A
+   step removes them from its own files; an alias is deleted once nothing in
+   src/ reads it (see NOTES.md).
+   ========================================================================== */
 
 :root {
-  --visual-line: var(--accent-primary);
-  --visual-line-secondary: var(--accent-secondary);
-  --visual-ink: var(--text-primary);
-  --visual-muted: var(--text-secondary);
-  --visual-grid: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  --visual-surface: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  --visual-surface-strong: color-mix(in srgb, var(--surface-2) 86%, transparent);
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
-  /* "Correct outcome". Distinct from --visual-hot in every theme: in mountain
-     and rocket the secondary accent *is* the hot colour. */
-  --visual-ok: var(--accent-secondary);
+  /* Text. --ink-3 is too light for text, so "muted" is the secondary ink. */
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-2);
+
+  /* Accents. */
+  --accent-primary: var(--spot);
+  --accent-text: var(--spot);
+  --accent-secondary: var(--second);
+  --accent-tertiary: var(--ink-2);
+  --accent-soft: var(--paper-2);
+
+  /* Surfaces: no panel is lighter or darker than the page any more. The old
+     --surface-1 is only ever read as the text colour of a filled control. */
+  --surface-1: var(--on-spot);
+  --surface-2: var(--paper-2);
+  --surface-3: var(--rule);
+  --surface-raised: var(--paper);
+  --card-bg: var(--paper);
+  --card-elevated-bg: var(--paper);
+  --card-border: var(--rule);
+  --code-bg: var(--paper-2);
+  --divider: var(--rule);
+  --switcher-bg: transparent;
+  --switcher-indicator: var(--paper-2);
+
+  /* Gradients and atmospheres are flat. */
+  --gradient-start: var(--paper);
+  --gradient-end: var(--paper);
+  --hero-atmosphere: transparent;
+  --hero-grid-color: transparent;
+
+  /* Shadows and glows are gone. A zero shadow rather than `none`: these are
+     read inside comma-separated box-shadow lists. */
+  --shadow-sm: 0 0 0 0 transparent;
+  --shadow-md: 0 0 0 0 transparent;
+  --shadow-lg: 0 0 0 0 transparent;
+  --progress-glow: 0 0 0 0 transparent;
+  --progress-marker-shadow: 0 0 0 0 transparent;
+
+  /* The old focus ring was a box-shadow on controls that remove their
+     outline: a gap of paper, then the spot colour, as the outline does. */
+  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--spot);
+
+  /* Reading progress. */
+  --progress-rail-bg: var(--rule);
+  --progress-fill: var(--spot);
+  --progress-marker-bg: var(--paper);
+
+  /* Widths. The old boxes pad 20px a side inside --content-width, so their
+     content is as wide as the page. */
+  --content-width: calc(var(--page) + 40px);
+  --reading-width: var(--col-text);
 }
 
-[data-theme="light"] {
-  --visual-grid: rgba(18, 36, 63, 0.08);
-  --visual-surface: #edf3ff;
-  --visual-surface-strong: #ffffff;
+/* ---- End of legacy aliases ---------------------------------------------- */
+
+/* ==========================================================================
+   Temporary: old drawings whose ground is not the new paper
+   Three old surfaces are still in place and were drawn for other inks than
+   the palette above. Until each is redrawn, what is written on it keeps the
+   inks it was designed with:
+     - Trail is a light theme now, but the night scene of its home hero and
+       the dark frame of its animated article scenes are still dark;
+     - the animated scenes of the light theme print the same inks on white
+       cards and on dark code panels, which the palette's dark inks cannot do.
+   And the old header is translucent: with that night scene behind it, or a
+   pale cover in the dark theme, its secondary text drops under 4.5:1, so it
+   takes the primary ink in those two themes.
+   Each rule belongs to the step that owns the surface and is deleted by that
+   step, with the surface:
+     .mountain-camera-stage   the trail step (scene-trail.css)
+     .bespoke-scene           the figures step (article-scenes.css)
+     .global-header           the shell step (shell.css)
+   ========================================================================== */
+
+[data-theme="mountain"] .mountain-camera-stage {
+  /* The old names, read by the old scene and the old hero copy. */
+  --text-primary: #ecf3ee;
+  --text-secondary: #b8d1c8;
+  --accent-primary: #7de0bf;
+  --accent-secondary: #f0c277;
+  --accent-tertiary: #82b8ff;
+  --gradient-end: #081211;
+
+  /* The same inks under the names of the palette: the hero copy is restyled
+     (home step) before the scene under it is redrawn (trail step), and must
+     stay legible on the night scene in between. This half does not expire on
+     its own: once the scene is a map on buff paper it would print the copy
+     in pale ink, so the trail step deletes the whole rule. */
+  --ink: #ecf3ee;
+  --ink-2: #b8d1c8;
+  --spot: #7de0bf;
+  --line-ink: 1px solid var(--ink);
+  --focus-color: var(--spot);
+  /* Text that sets no colour of its own inherits the page's ink. */
+  color: var(--ink);
+}
+
+[data-theme="mountain"] .bespoke-scene {
+  --text-primary: #ecf3ee;
+  --text-secondary: #b8d1c8;
+  --accent-primary: #7de0bf;
+  --accent-secondary: #f0c277;
+  --accent-tertiary: #82b8ff;
+  --visual-ok: #b9e27a;
+  --visual-hot: #f0c277;
+  --visual-danger: #ff9279;
+}
+
+/* The mid tones the light scenes were drawn with: each one is printed both
+   on their white cards and on their dark code panels, where the dark inks of
+   the palette fall under 3:1. */
+[data-theme="light"] .bespoke-scene {
+  --accent-primary: #1d8fe1;
+  --accent-secondary: #17aa7b;
+  --accent-tertiary: #5e6ad2;
+  --visual-ok: #17aa7b;
   --visual-hot: #c86c18;
   --visual-danger: #c63d58;
 }
 
-[data-theme="dark"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
-}
-
-[data-theme="mountain"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff9279;
-  --visual-ok: #b9e27a;
-}
-
-[data-theme="rocket"] {
-  --visual-hot: #ff8f5e;
-  --visual-danger: #ff6f91;
-  --visual-ok: #7df0b4;
+/* Only the old names: this stops doing anything the day the header no longer
+   reads them. */
+[data-theme="dark"] .global-header,
+[data-theme="mountain"] .global-header {
+  --text-secondary: var(--ink);
+  --text-muted: var(--ink);
 }

@@ -21,10 +21,10 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /** `--bg-color` of each theme. Keep in sync with tokens.css and index.html. */
 const THEME_COLORS: Record<ThemeMode, string> = {
-  light: "#f6f9ff",
-  dark: "#0b1221",
-  mountain: "#0b1c1a",
-  rocket: "#040710",
+  light: "#faf8f2",
+  dark: "#191b1f",
+  mountain: "#f0e8d5",
+  rocket: "#14183d",
 };
 
 function getSystemTheme(): "dark" | "light" {

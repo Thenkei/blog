@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The roman of the text face: every page sets its first screen in it
+         (fonts.css). Fetched with the stylesheet instead of after it. The
+         build points this at the same hashed file the stylesheet uses. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2" />
 
     <meta name="keywords" content="backend engineering, distributed systems, nodejs, postgresql, ai engineering, architecture" />
     <meta name="author" content="Morgan Perre" />
@@ -29,17 +33,17 @@
     <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
     <!-- page-head:end -->
 
-    <meta name="theme-color" content="#0b1221" />
+    <meta name="theme-color" content="#faf8f2" />
     <script>
       // Apply the saved theme before the first paint. Without this the page
       // renders with the default tokens until the app bundle has loaded, then
       // flips. Mirrors getInitialThemeMode in ThemeProvider.
       (function () {
         var themeColors = {
-          light: "#f6f9ff",
-          dark: "#0b1221",
-          mountain: "#0b1c1a",
-          rocket: "#040710",
+          light: "#faf8f2",
+          dark: "#191b1f",
+          mountain: "#f0e8d5",
+          rocket: "#14183d",
         };
         var theme = null;
         try {
@@ -59,12 +63,13 @@
       })();
     </script>
     <style>
-      /* Matches --bg-color per theme, so the document is never white behind a
-         dark theme while the stylesheet loads. */
-      html { background: #0b1221; }
-      html[data-theme="light"] { background: #f6f9ff; }
-      html[data-theme="mountain"] { background: #0b1c1a; }
-      html[data-theme="rocket"] { background: #040710; }
+      /* Matches --bg-color per theme, so the document already has the colour
+         of its paper while the stylesheet loads. Light is the default, as in
+         tokens.css. */
+      html { background: #faf8f2; }
+      html[data-theme="dark"] { background: #191b1f; }
+      html[data-theme="mountain"] { background: #f0e8d5; }
+      html[data-theme="rocket"] { background: #14183d; }
     </style>
   </head>
   <body>
