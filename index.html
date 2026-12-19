@@ -5,34 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
-    <title>Morgan's Blog</title>
-    <meta name="title" content="Morgan's Blog" />
-    <meta
-      name="description"
-      content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development."
-    />
-    <meta
-      name="keywords"
-      content="backend engineering, distributed systems, nodejs, postgresql, ai engineering, architecture"
-    />
+    <meta name="keywords" content="backend engineering, distributed systems, nodejs, postgresql, ai engineering, architecture" />
     <meta name="author" content="Morgan Perre" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://thenkei.github.io/blog/" />
-    <meta property="og:title" content="Morgan's Blog" />
-    <meta
-      property="og:description"
-      content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development."
-    />
-    <meta property="og:site_name" content="Morgan's Blog" />
+    <link rel="alternate" type="application/rss+xml" title="Morgan's Blog" hreflang="en" href="%BASE_URL%rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Le blog de Morgan" hreflang="fr" href="%BASE_URL%rss.fr.xml" />
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Morgan's Blog" />
-    <meta
-      name="twitter:description"
-      content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development."
-    />
+    <!-- Head of the page, for crawlers that do not run JavaScript. The build
+         writes one copy of this file per route and replaces this block with
+         that route's own tags (scripts/postbuild.mjs). The app removes every
+         [data-page-head] tag as it renders its own (PageMeta), so a
+         page never carries two canonicals or two descriptions. -->
+    <!-- page-head:start -->
+    <title data-page-head>Morgan's Blog</title>
+    <meta name="description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
+    <link rel="canonical" href="https://thenkei.github.io/blog/" data-page-head />
+    <meta property="og:title" content="Morgan's Blog" data-page-head />
+    <meta property="og:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
+    <meta property="og:url" content="https://thenkei.github.io/blog/" data-page-head />
+    <meta property="og:site_name" content="Morgan's Blog" data-page-head />
+    <meta property="og:type" content="website" data-page-head />
+    <meta name="twitter:card" content="summary" data-page-head />
+    <meta name="twitter:title" content="Morgan's Blog" data-page-head />
+    <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
+    <!-- page-head:end -->
 
-    <link rel="canonical" href="https://thenkei.github.io/blog/" />
     <meta name="theme-color" content="#0b1221" />
     <script>
       // Apply the saved theme before the first paint. Without this the page

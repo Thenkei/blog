@@ -1,9 +1,82 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<title>Morgan's Blog</title>
-<link>https://thenkei.github.io/blog</link>
+<title>Morgan&apos;s Blog</title>
+<link>https://thenkei.github.io/blog/en</link>
 <description>Engineering deep dives, architecture notes, and backend lessons.</description>
+<language>en</language>
+<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<atom:link href="https://thenkei.github.io/blog/rss.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>Short film: the doorman who can&apos;t tell NULLs apart</title>
+<link>https://thenkei.github.io/blog/en/posts/short-film-postgresql-nulls</link>
+<guid>https://thenkei.github.io/blog/en/posts/short-film-postgresql-nulls</guid>
+<description>Second episode of the short films: a unique index lets duplicates through because, by default, PostgreSQL considers that NULL ≠ NULL. NULLS NOT DISTINCT fixes it.</description>
+<pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Short film: one Redis instance for everything</title>
+<link>https://thenkei.github.io/blog/en/posts/short-film-redis-memory</link>
+<guid>https://thenkei.github.io/blog/en/posts/short-film-redis-memory</guid>
+<description>First episode of the short films: the cache, the job queues, the sessions and the anti brute-force guard share one Redis instance, until the weekend the cache fills the memory.</description>
+<pubDate>Wed, 16 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Short films: older articles in under a minute</title>
+<link>https://thenkei.github.io/blog/en/posts/short-films-series</link>
+<guid>https://thenkei.github.io/blog/en/posts/short-films-series</guid>
+<description>After the Software Factory film, I take older articles from this blog and tell each one in under a minute, with the same characters. What stays the same from one episode to the next, how the films are made, and the first three episodes.</description>
+<pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>What I Call a Software Factory</title>
+<link>https://thenkei.github.io/blog/en/posts/software-factory-loops</link>
+<guid>https://thenkei.github.io/blog/en/posts/software-factory-loops</guid>
+<description>To me, Software Factory is a word that gathers the good practices that appeared over the last two years with agents: agents, skills and small loops in every step of development. The main loop, the loops around it, and the moments where a human has to decide.</description>
+<pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>LaTeX, WeasyPrint, reasyprint: comparing three PDF renderers</title>
+<link>https://thenkei.github.io/blog/en/posts/weasyprint-latex-reasyprint-benchmarks</link>
+<guid>https://thenkei.github.io/blog/en/posts/weasyprint-latex-reasyprint-benchmarks</guid>
+<description>How I compared the LaTeX rendering of a Lambda with WeasyPrint, then started a renderer in Rust: what &apos;same output&apos; means, the timing protocol and its limits, the variants tested by sub-agents, and what has not been measured.</description>
+<pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Compacting a Long Agent Conversation Without Breaking It</title>
+<link>https://thenkei.github.io/blog/en/posts/compacting-long-agent-conversations</link>
+<guid>https://thenkei.github.io/blog/en/posts/compacting-long-agent-conversations</guid>
+<description>The mechanism I wrote to summarize the history of an assistant used by financial advisors: an estimated budget, cuts at exchange boundaries, reused notes, a check at every tool step. Tested offline on synthetic data first, then measured with the real model.</description>
+<pubDate>Fri, 04 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>29 stacked pull requests, closed and redone as 11</title>
+<link>https://thenkei.github.io/blog/en/posts/stacked-prs-29-to-11</link>
+<guid>https://thenkei.github.io/blog/en/posts/stacked-prs-29-to-11</guid>
+<description>In November I opened a NestJS refactor as 29 stacked pull requests. I closed them the next day and reopened the work as 11, merged the day after. Lines to read, files created then deleted, order of the PRs: what changed between the two.</description>
+<pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>dbt CI: validate only what a pull request affects</title>
+<link>https://thenkei.github.io/blog/en/posts/dbt-ci-affected-models</link>
+<guid>https://thenkei.github.io/blog/en/posts/dbt-ci-affected-models</guid>
+<description>How the dbt validation of a pull request went from the whole project to the affected models: filename-based selection, then state:modified without defer, the owning models of YAML entries for unit tests, and full validation for the changes the selection cannot read.</description>
+<pubDate>Fri, 27 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>Show what permissions refuse as locked</title>
+<link>https://thenkei.github.io/blog/en/posts/locked-not-hidden-permissions</link>
+<guid>https://thenkei.github.io/blog/en/posts/locked-not-hidden-permissions</guid>
+<description>In our back office, what a user is not allowed to do disappears from the page. A pull request proposes showing it locked, with the reason and the groups concerned. What it changes, what stays hidden, and what it does not solve for keyboard and screen-reader users.</description>
+<pubDate>Tue, 24 Nov 2026 00:00:00 GMT</pubDate>
+</item>
+<item>
+<title>60 frames per second in Chromium, 11 in WebKit</title>
+<link>https://thenkei.github.io/blog/en/posts/webkit-svg-filters-hero-performance</link>
+<guid>https://thenkei.github.io/blog/en/posts/webkit-svg-filters-hero-performance</guid>
+<description>This blog&apos;s Rocket hero stuttered while scrolling on phones, and the Mountain hero showed an empty background on first load. The Chromium measurement showed nothing. In WebKit, the cause was an SVG blur recomputed on every frame.</description>
+<pubDate>Fri, 20 Nov 2026 00:00:00 GMT</pubDate>
+</item>
 <item>
 <title>Three little games and a return to Jokarikara</title>
 <link>https://thenkei.github.io/blog/en/posts/a-week-of-browser-games</link>

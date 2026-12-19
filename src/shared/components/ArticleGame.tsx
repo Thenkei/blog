@@ -6,8 +6,8 @@ import { normalizeLocale } from "../routing";
 // Playable games embedded in an article: `<ArticleGame id="…" />`.
 // The frame source comes from this allow-list, never from the MDX, so an article
 // cannot embed an arbitrary page. The game only loads once the reader presses play:
-// it brings its own bundle, audio context and service worker, none of which a reader
-// who only scrolls past should pay for.
+// it brings its own bundle and audio context, which a reader who only scrolls
+// past should not pay for.
 
 type ArticleGameCopy = {
   /** Page that runs the game. */
@@ -59,8 +59,13 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
           <iframe
             src={game.src}
             title={game.title}
-            // Scripts for the game, same-origin for its storage and service worker.
-            sandbox="allow-scripts allow-same-origin"
+            // Scripts only. The games are served from this site's own origin,
+            // where allow-same-origin would let the frame reach the blog's
+            // storage and remove its own sandbox. Without it the game runs in
+            // an origin of its own: it plays the same, but keeps no scores or
+            // settings and installs no service worker. The link below opens
+            // the full game.
+            sandbox="allow-scripts"
             allow="autoplay; fullscreen"
             referrerPolicy="no-referrer"
           />

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   getAdjacentPosts,
+  getPostSummaries,
   getRelatedPosts,
   getTopicPosts,
   loadPostComponent,
@@ -91,5 +92,32 @@ describe("loadPostComponent", () => {
         "public",
       ),
     ).rejects.toThrow(/not accessible/);
+  });
+});
+
+describe("getAdjacentPosts", () => {
+  const publicPosts = getPostSummaries("en", "public");
+
+  it("offers nothing newer than the newest post instead of wrapping to the oldest", () => {
+    const newest = publicPosts[0];
+    const adjacent = getAdjacentPosts("en", newest?.slug ?? "", "public");
+
+    expect(adjacent.next).toBeNull();
+    expect(adjacent.previous?.slug).toBe(publicPosts[1]?.slug);
+  });
+
+  it("offers nothing older than the oldest post", () => {
+    const oldest = publicPosts.at(-1);
+    const adjacent = getAdjacentPosts("en", oldest?.slug ?? "", "public");
+
+    expect(adjacent.previous).toBeNull();
+    expect(adjacent.next?.slug).toBe(publicPosts.at(-2)?.slug);
+  });
+
+  it("ends the Rocket logbook at its last transmission", () => {
+    const adjacent = getAdjacentPosts("en", "heavencraft-first-systems", "rocket");
+
+    expect(adjacent.next).toBeNull();
+    expect(adjacent.previous?.slug).toBe("spacex-engineering-ambivalence");
   });
 });

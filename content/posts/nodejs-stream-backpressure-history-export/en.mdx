@@ -131,7 +131,7 @@ async function* enrich(source) {
 }
 
 async function* toCsvLines(source) {
-  yield "timestamp,user,targetUser,team,collection,action,label,records\\n";
+  yield "timestamp,user,targetUser,team,collection,action,label,records\n";
 
   for await (const row of source) {
     yield serializeCsvLine(row);

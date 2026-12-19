@@ -2,6 +2,8 @@ import { lazy, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { normalizeLocale } from "../shared/routing";
+import { getPostLinkState } from "../features/posts/content";
+import { useTheme } from "./providers/ThemeProvider";
 
 // Article figures bring the diagram system and the motion runtime with them,
 // several hundred kilobytes that only an article with a figure needs. Loading
@@ -85,9 +87,35 @@ export function resolveArticleLink(
 
 function ArticleLink({ href, children, ...props }: ComponentProps<"a">) {
   const params = useParams();
-  const internalRoute = resolveArticleLink(href, normalizeLocale(params.locale));
+  const { t } = useTranslation();
+  const { appliedTheme } = useTheme();
+  const locale = normalizeLocale(params.locale);
+  const internalRoute = resolveArticleLink(href, locale);
 
   if (internalRoute) {
+    const slug = POST_LINK_PATTERN.exec(href ?? "")?.[1] ?? "";
+    const state = getPostLinkState(
+      locale,
+      slug,
+      appliedTheme === "rocket" ? "rocket" : "public",
+    );
+
+    // Not published yet, or not visible from this theme: following the link
+    // would land on "Page not found". The text stays, without the link.
+    if (state !== "available") {
+      return (
+        <span className="article-link-pending" data-post-link={state}>
+          {children}
+          {state === "scheduled" ? (
+            <span className="article-link-pending-note">
+              {" "}
+              ({t("ui.comingSoon")})
+            </span>
+          ) : null}
+        </span>
+      );
+    }
+
     return (
       <Link {...props} to={internalRoute}>
         {children}

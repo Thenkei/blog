@@ -62,14 +62,19 @@
     "breadcrumb": "Fil d'Ariane",
     "scrollableTable": "Tableau, défile horizontalement",
     "playGame": "Jouer ici",
-    "openGameInNewTab": "Ouvrir le jeu dans un nouvel onglet",
+    "openGameInNewTab": "Ouvrir le jeu dans un nouvel onglet pour garder vos scores",
     "notFoundTitle": "Page introuvable",
     "notFoundText": "Cette adresse ne correspond à aucune page du blog.",
     "notFoundHome": "Voir tous les articles",
+    "loadErrorTitle": "Cette page ne s'est pas chargée",
+    "loadErrorText": "Une partie de la page n'a pas pu être téléchargée. La connexion a peut-être été coupée, ou le blog a été mis à jour pendant que cet onglet était ouvert.",
+    "loadErrorRetry": "Recharger la page",
+    "comingSoon": "à paraître",
     "footer": {
       "copyright": "© {{year}} Le blog de Morgan.",
       "github": "GitHub",
-      "linkedin": "LinkedIn"
+      "linkedin": "LinkedIn",
+      "rss": "Flux RSS"
     }
   },
   "about": {

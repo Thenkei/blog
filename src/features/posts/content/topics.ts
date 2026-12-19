@@ -2,8 +2,14 @@ import type { PostLocale } from "./types";
 
 type LocalizedText = Record<PostLocale, string>;
 
+// The filter on the article list. A category is the sum of its topics, so the
+// two cannot disagree about where an article belongs.
+export type PostCategorySlug = "engineering" | "data" | "ai" | "running" | "career";
+
 export type TopicDefinition = {
   slug: string;
+  category: PostCategorySlug;
+  // Canonical tag slugs. An article belongs to the topic when it carries one.
   tags: string[];
   title: LocalizedText;
   description: LocalizedText;
@@ -12,16 +18,18 @@ export type TopicDefinition = {
 export const topics: TopicDefinition[] = [
   {
     slug: "architecture",
-    tags: ["architecture", "backend", "workers", "bullmq", "nodejs", "nestjs", "sse", "websockets", "streams", "idempotency", "database", "postgresql", "redis"],
+    category: "engineering",
+    tags: ["architecture", "backend", "workers", "bullmq", "nodejs", "nestjs", "sse", "websockets", "networking", "graphql", "streams", "idempotency", "distributed-systems", "database", "postgresql", "redis", "frontend", "performance"],
     title: { en: "Architecture", fr: "Architecture" },
     description: {
-      en: "Backend systems, data consistency, asynchronous workflows, and the trade-offs behind reliable software.",
-      fr: "Systèmes backend, cohérence des données, workflows asynchrones et compromis d'un logiciel fiable.",
+      en: "Backend systems, data consistency, asynchronous workflows, performance, and the trade-offs behind reliable software.",
+      fr: "Systèmes backend, cohérence des données, workflows asynchrones, performance et compromis d'un logiciel fiable.",
     },
   },
   {
     slug: "platform",
-    tags: ["aws", "serverless", "lambda", "s3", "scaling", "ci-cd", "github-actions", "devops", "elasticsearch"],
+    category: "engineering",
+    tags: ["aws", "serverless", "lambda", "s3", "scaling", "ci-cd", "github-actions", "devops", "terraform", "elasticsearch"],
     title: { en: "Platform", fr: "Plateforme" },
     description: {
       en: "Cloud infrastructure, delivery systems, and operating services at scale.",
@@ -30,6 +38,7 @@ export const topics: TopicDefinition[] = [
   },
   {
     slug: "security",
+    category: "engineering",
     tags: ["security", "identity", "authentication", "identity-federation", "oidc", "oauth2", "saml", "scim", "enterprise"],
     title: { en: "Security", fr: "Sécurité" },
     description: {
@@ -38,8 +47,19 @@ export const topics: TopicDefinition[] = [
     },
   },
   {
+    slug: "data",
+    category: "data",
+    tags: ["data", "data-engineering", "analytics", "dagster", "dbt", "snowflake", "airbyte", "reverse-etl"],
+    title: { en: "Data", fr: "Data" },
+    description: {
+      en: "Data platforms from ingestion to analytics: pipelines, contracts, freshness, and governance.",
+      fr: "Plateformes data, de l'ingestion à l'analytique : pipelines, contrats, fraîcheur et gouvernance.",
+    },
+  },
+  {
     slug: "ai",
-    tags: ["ai", "developer-tools", "operations", "leadership", "reflection"],
+    category: "ai",
+    tags: ["ai", "agents", "llm", "context-engineering", "frontier-models"],
     title: { en: "AI and engineering", fr: "IA et ingénierie" },
     description: {
       en: "How AI is changing software delivery, engineering judgment, and team operating models.",
@@ -48,16 +68,18 @@ export const topics: TopicDefinition[] = [
   },
   {
     slug: "career",
-    tags: ["career", "engineering", "wealth-tech", "rockfi", "data-engineering", "dagster", "onboarding", "dx"],
+    category: "career",
+    tags: ["career", "wealth-tech", "leadership", "reflection", "startup"],
     title: { en: "Career and craft", fr: "Carrière et pratique" },
     description: {
-      en: "Career decisions, engineering practice, and building useful systems in wealth tech.",
-      fr: "Décisions de carrière, pratique de l'ingénierie et construction de systèmes utiles dans la wealth tech.",
+      en: "Career decisions, leadership, and looking back on what the engineering job is becoming.",
+      fr: "Décisions de carrière, leadership et regard sur ce que devient le métier d'ingénieur.",
     },
   },
   {
     slug: "running",
-    tags: ["running", "gear", "training"],
+    category: "running",
+    tags: ["running", "trail", "training", "gear", "race-report"],
     title: { en: "Running", fr: "Course à pied" },
     description: {
       en: "Training, equipment, and the routines that make endurance sustainable.",
@@ -66,11 +88,12 @@ export const topics: TopicDefinition[] = [
   },
   {
     slug: "product",
-    tags: ["3d", "ar-vr", "biometrics", "industry-4-0", "startup", "strategy"],
+    category: "engineering",
+    tags: ["product", "dx", "onboarding", "strategy", "startup", "industry-4-0", "3d", "ar-vr", "biometrics"],
     title: { en: "Product", fr: "Produit" },
     description: {
-      en: "Product building at the intersection of technology, experience, and strategy.",
-      fr: "Construire des produits au croisement de la technologie, de l'expérience et de la stratégie.",
+      en: "Product building at the intersection of technology, developer experience, and strategy.",
+      fr: "Construire des produits au croisement de la technologie, de l'expérience développeur et de la stratégie.",
     },
   },
 ];

@@ -34,7 +34,8 @@ describe("ArticleGame", () => {
 
     const frame = container.querySelector("iframe");
     expect(frame).toHaveAttribute("src", "https://thenkei.github.io/jokarikara/");
-    expect(frame).toHaveAttribute("sandbox", "allow-scripts allow-same-origin");
+    // The game shares this site's origin: allow-same-origin would undo the sandbox.
+    expect(frame).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.queryByRole("button", { name: /play here/i })).toBeNull();
   });
 });

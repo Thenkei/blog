@@ -102,6 +102,56 @@ describe("categories", () => {
     },
   );
 
+  it.each(["en", "fr"] as const)(
+    "places every public %s post in at least one topic",
+    (locale) => {
+      const listed = new Set(
+        topics.flatMap((topic) =>
+          getTopicPosts(locale, topic.slug, "public").map((summary) => summary.slug),
+        ),
+      );
+
+      expect(
+        getPostSummaries(locale, "public")
+          .map((summary) => summary.slug)
+          .filter((slug) => !listed.has(slug)),
+      ).toEqual([]);
+    },
+  );
+
+  it.each(topics.map((topic) => [topic.slug, topic.category] as const))(
+    "finds every post of the %s topic under its %s category",
+    (topicSlug, categorySlug) => {
+      const category = postCategories.find((entry) => entry.slug === categorySlug);
+      expect(category).toBeDefined();
+
+      const outside = getTopicPosts("en", topicSlug, "public")
+        .filter((summary) => !category || !matchesPostCategory(summary.tags, category))
+        .map((summary) => summary.slug);
+
+      expect(outside).toEqual([]);
+    },
+  );
+
+  it("keeps a topic a subject, not a list of everything", () => {
+    const total = getPostSummaries("en", "public").length;
+
+    for (const topic of topics) {
+      const share = getTopicPosts("en", topic.slug, "public").length / total;
+      expect(share, topic.slug).toBeGreaterThan(0);
+      // Architecture is the subject of half this blog; nothing else comes close.
+      expect(share, topic.slug).toBeLessThanOrEqual(topic.slug === "architecture" ? 0.6 : 0.4);
+    }
+  });
+
+  it("only uses canonical tags in topics", () => {
+    for (const topic of topics) {
+      for (const tag of topic.tags) {
+        expect(canonicalPostTag(tag), `${topic.slug}/${tag}`).toBe(tag);
+      }
+    }
+  });
+
   it.each(postCategories.map((category) => category.slug))(
     "shows the same posts in the %s category in both languages",
     (category) => {

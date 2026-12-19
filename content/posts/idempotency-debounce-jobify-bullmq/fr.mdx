@@ -32,7 +32,7 @@ Ce post clôt une série en trois parties :
 
 <ArticleDiagram visualId="idempotency-debounce-jobify-bullmq" />
 
-Le pattern classique NestJS via `@InjectQueue` est rapide à mettre en place, mais fragile lorsque le nombre de jobs augmente.
+Dans une configuration NestJS classique, les jobs sont ajoutés directement via `@InjectQueue`. C'est rapide à mettre en place, mais fragile pour la cohérence dès que le nombre de jobs augmente.
 
 ```typescript
 await queue.add(
@@ -46,58 +46,96 @@ await queue.add(
 );
 ```
 
+Le problème n'est pas BullMQ lui-même. Le problème, c'est la dérive des options et l'absence d'invariants aux points d'appel.
+
 ## Ce que make-jobify.ts impose
 
-- debounce impose `delayInMs`, `makeJobId` et `name`.
-- enregistrement des processors uniquement sur les instances worker.
-- un seul chemin d'enqueue et de monitoring pour tous les jobs.
+`make-jobify.ts` centralise la sémantique des jobs : processors nommés, configuration de timeout et de priorité, priorité dynamique optionnelle et configuration de debounce encadrée.
 
-## Deux modes debounce, deux comportements
+- le debounce impose `delayInMs`, `makeJobId` et `name`.
+- l'enregistrement des processors se fait uniquement sur les instances worker, et une seule fois par clé de processor.
+- chaque appel de runner passe par la même API de queue et les mêmes hooks de monitoring.
+
+## Deux modes debounce, deux sémantiques
 
 ### 1) time-frame
 
-Utilisé notamment dans `action-approvers-notifier-service.ts` et `self-hosted-agent-config-change-service.ts`. Les déclencheurs fréquents sur la même clé sont regroupés dans une fenêtre de temps fixe.
+Utilisé dans `action-approvers-notifier-service.ts` et `self-hosted-agent-config-change-service.ts`. Le système regroupe les déclencheurs fréquents qui partagent la même clé de verrou déterministe sur une fenêtre de délai fixe.
+
+```typescript
+const debouncedNotify = jobify(queuedNotifyApproversForAction, {
+  debounce: "time-frame",
+  name: "debouncedNotifyApproversForAction",
+  delayInMs: 60_000,
+  makeJobId: ({ environmentId, roleIdsAllowedToApprove }) =>
+    environmentId + "-" + roleIdsAllowedToApprove.join("-"),
+});
+```
+
+En pratique : dans la fenêtre de délai, les déclencheurs répétés avec la même clé se réduisent à une seule unité de travail en queue.
 
 ### 2) reschedule
 
-Utilisé dans `cloud-synchronize-data-service.ts`. Si un job delayed existe déjà, on prolonge son délai via `changeDelay` au lieu d'ajouter un nouveau job.
+Utilisé dans `cloud-synchronize-data-service.ts`. Si un job delayed existe déjà, son délai est repoussé au lieu d'ajouter un nouveau job dans la queue.
+
+```typescript
+const debouncedSynchronize = jobify(queueSynchronizeAgentData, {
+  debounce: "reschedule",
+  name: "debouncedSynchronizeAgentData",
+  delayInMs: 7_000,
+  makeJobId: (environmentId) =>
+    "debounced-synchronize-agent-data-" + environmentId,
+});
+```
+
+Dans `queue-service.ts`, cela se traduit par : retrouver le job par `jobId`, appeler `changeDelay` si son état est delayed, puis renvoyer l'identifiant existant.
 
 <ArticleMedia mediaId="debounce-trigger-storm" />
 
 ## Nuance critique : fraîcheur du payload
 
-Les deux modes peuvent conserver le payload initial lorsqu'un job existe déjà pour la même clé. Si les nouveaux déclencheurs portent des arguments différents, vous pouvez exécuter des données obsolètes.
+Les deux modes peuvent conserver le payload initial lorsqu'un job existe déjà pour la même clé. Si les déclencheurs suivants portent des arguments sémantiquement différents, vous pouvez exécuter des données obsolètes.
 
 <MotionScene id="jobify-payload-freshness" />
 
 **Règle : inclure tous les arguments qui changent le comportement dans `makeJobId`, ou relire l'état le plus récent dans le processor.**
 
-## Patterns d'idempotence robustes
+## Les patterns d'idempotence qui ont survécu à la production
 
-- schéma de clé déterministe `<job-name>:<tenant>:<entity>:<time-range>:<mode>` ;
-- éviter les horodatages aléatoires et les UUID dans `makeJobId` ;
-- trier et canoniser les listes avant de composer la clé ;
-- toujours inclure le scope tenant/environment.
+- **Forme de clé déterministe :** `<job-name>:<tenant>:<entity>:<time-range>:<mode>`
+- **Éviter les champs instables :** les horodatages et les UUID aléatoires dans `makeJobId` détruisent en général toute la valeur de la déduplication.
+- **Canonicalisation :** trier les tableaux avant de joindre les identifiants (les identifiants de rôles, par exemple).
+- **Isolation du scope :** toujours inclure le tenant ou l'environnement pour éviter les collisions entre tenants.
 
 ## Modes de panne (et comment éviter de réveiller l'équipe d'astreinte)
 
-| Mode de panne                   | Cause                                    | Garde-fou                                          |
-| :------------------------------ | :--------------------------------------- | :------------------------------------------------- |
-| Doublons de jobs coûteux        | jobId absent ou instable                 | makeJobId déterministe + tests de contrat          |
-| Payload obsolète                | job debounce avec anciennes données      | clé plus fine ou lecture de l'état récent à l'exécution |
-| Croissance silencieuse de queue | absence de removeOnComplete/removeOnFail | centraliser addJob dans QueueService               |
-| Shutdown worker bloqué          | pas de policy de timeout                 | wrapper worker avec timeout par défaut             |
+| Mode de panne                   | Cause                                         | Garde-fou                                                        |
+| :------------------------------ | :-------------------------------------------- | :--------------------------------------------------------------- |
+| Doublons de jobs coûteux        | jobId absent ou instable                      | makeJobId déterministe + tests de contrat                        |
+| Payload d'exécution obsolète    | le job debouncé a réutilisé d'anciennes données | encoder les arguments dans la clé ou relire l'état récent dans le processor |
+| Croissance silencieuse de queue | pas de removeOnComplete/removeOnFail par défaut | centraliser les options d'addJob dans le service de queue        |
+| Shutdown worker bloqué          | pas de politique de timeout                   | wrapper worker qui impose un timeout par défaut                  |
 
-## Où placer make-jobify-sequential
+## Où placer le jobify séquentiel
 
-Ce n'est pas du debounce. C'est de l'ordre strict par entité lorsque la concurrence est interdite pour la même lane logique.
+`make-jobify-sequential.ts` n'est pas du debounce. C'est de l'ordonnancement par entité. À utiliser quand les écritures d'une même entité logique ne doivent jamais s'exécuter en parallèle.
 
-## Guide de choix
+- le debounce réduit le bruit avant l'exécution ;
+- le séquentiel garantit l'ordre de traitement pendant l'exécution.
 
-- **time-frame :** une exécution par fenêtre en cas de burst.
-- **reschedule :** exécution après une période de calme.
+## Les signaux d'observabilité à ajouter dès le premier jour
 
-Le résultat attendu est un runtime asynchrone plus déterministe : moins de doublons, une pression limitée sur la queue et des workers stables sous charge.
+- tentatives d'enqueue vs jobs acceptés (ratio de déduplication),
+- nombre de prolongations de délai pour les jobs replanifiés,
+- durée des jobs en p50/p95/p99 par processor,
+- profondeur de queue répartie entre waiting, delayed, active et failed.
+
+## Guide de décision : time-frame ou reschedule ?
+
+- **time-frame :** une exécution par fenêtre pour des événements en rafale, quand l'heure exacte du dernier déclencheur n'est pas critique.
+- **reschedule :** une exécution après une période de calme, quand le travail ne doit se faire qu'une fois que les changements ont cessé d'arriver.
+
+Le résultat clé est un comportement asynchrone prévisible : moins de doublons, une pression bornée sur la queue et un runtime worker stable pendant les tempêtes de déclencheurs.
 
 ## Navigation dans la série
 

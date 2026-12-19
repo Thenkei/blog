@@ -1,153 +1,107 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import matter from "gray-matter";
-import { z } from "zod";
-import { isPublished, isScheduled, utcToday } from "../src/features/posts/content/publication.ts";
+import { pathToFileURL } from "node:url";
+import {
+  LOCALES,
+  escapeXml,
+  listStaticRoutes,
+  loadEntries,
+  loadTranslations,
+  publicationDay,
+  publishedEntries,
+  scheduledEntries,
+  siteUrl,
+} from "./lib/site.mjs";
 
-const root = process.cwd();
-const contentDir = path.join(root, "content", "posts");
-const publicDir = path.join(root, "public");
-const siteUrl = (process.env.SITE_URL || "https://thenkei.github.io/blog").replace(/\/$/, "");
-// PUBLISH_DATE (YYYY-MM-DD) pins the clock for previews and reproducible builds.
-const today = process.env.PUBLISH_DATE || utcToday();
-const topicSlugs = ["architecture", "platform", "security", "ai", "career", "running", "product"];
+const FEED_FILES = { en: "rss.xml", fr: "rss.fr.xml" };
+const FEED_DESCRIPTIONS = {
+  en: "Engineering deep dives, architecture notes, and backend lessons.",
+  fr: "Analyses techniques, notes d'architecture et retours d'expérience backend.",
+};
 
-const frontmatterSchema = z.object({
-  title: z.string().min(1),
-  subtitle: z.string().min(1),
-  summary: z.string().min(1),
-  publishedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  updatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  readTimeMinutes: z.number().int().positive(),
-  tags: z.array(z.string().min(1)).min(1),
-  seriesId: z.string().min(1).optional(),
-  seriesOrder: z.number().int().positive().optional(),
-  visibility: z.enum(["public", "rocket"]).default("public"),
-  draft: z.boolean().optional(),
-});
+export function buildSitemap(routes) {
+  const urls = routes.map((route) => {
+    const lastmod = route.lastmod ? `<lastmod>${route.lastmod}</lastmod>` : "";
+    return `<url><loc>${escapeXml(`${siteUrl}${route.path}`)}</loc>${lastmod}</url>`;
+  });
 
-function escapeXml(value) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&apos;");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
-async function loadEntries() {
-  const slugDirs = await fs.readdir(contentDir, { withFileTypes: true });
-  const entries = [];
-
-  for (const dirent of slugDirs) {
-    if (!dirent.isDirectory()) {
-      continue;
-    }
-
-    const slug = dirent.name;
-    const localeFiles = {
-      en: path.join(contentDir, slug, "en.mdx"),
-      fr: path.join(contentDir, slug, "fr.mdx"),
-    };
-
-    for (const locale of ["en", "fr"]) {
-      try {
-        await fs.access(localeFiles[locale]);
-      } catch {
-        throw new Error(`Missing locale file for ${slug}: ${locale}.mdx`);
-      }
-    }
-
-    const localizedEntries = {};
-    for (const locale of ["en", "fr"]) {
-      const filePath = localeFiles[locale];
-      const source = await fs.readFile(filePath, "utf8");
-      const parsed = matter(source);
-      const meta = frontmatterSchema.parse(parsed.data);
-
-      if (meta.updatedAt && meta.updatedAt < meta.publishedAt) {
-        throw new Error(`updatedAt cannot be before publishedAt for ${slug}/${locale}`);
-      }
-
-      localizedEntries[locale] = {
-        slug,
-        locale,
-        ...meta,
-      };
-    }
-
-    if (localizedEntries.en.visibility !== localizedEntries.fr.visibility) {
-      throw new Error(`Locale variants must share visibility for slug ${slug}`);
-    }
-
-    if (Boolean(localizedEntries.en.draft) !== Boolean(localizedEntries.fr.draft)) {
-      throw new Error(`Locale variants must share draft status for slug ${slug}`);
-    }
-
-    entries.push(localizedEntries.en, localizedEntries.fr);
-  }
-
-  // Feeds are built once per deploy: scheduled posts join them on the first
-  // build on or after their date (see the daily run in deploy.yml).
-  const scheduled = entries.filter((entry) => !entry.draft && entry.locale === "en" && isScheduled(entry, today));
-  if (scheduled.length > 0) {
-    console.log(`Scheduled after ${today}: ${scheduled.map((entry) => `${entry.slug} (${entry.publishedAt})`).join(", ")}`);
-  }
-
-  return entries.filter(
-    (entry) => isPublished(entry, { today, includeScheduled: false }) && entry.visibility === "public",
-  );
+function rfc822(date) {
+  return new Date(`${date}T00:00:00.000Z`).toUTCString();
 }
 
-function buildSitemap(entries) {
-  const staticUrls = ["en", "fr"].flatMap((locale) => [
-    `<url><loc>${escapeXml(`${siteUrl}/${locale}/about`)}</loc></url>`,
-    `<url><loc>${escapeXml(`${siteUrl}/${locale}/topics`)}</loc></url>`,
-    ...topicSlugs.map(
-      (topic) => `<url><loc>${escapeXml(`${siteUrl}/${locale}/topics/${topic}`)}</loc></url>`,
-    ),
-  ]);
-  const postUrls = entries
+export function buildRss(entries, locale, siteName) {
+  const localeEntries = entries
+    .filter((entry) => entry.locale === locale)
+    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt) || a.slug.localeCompare(b.slug));
+
+  const items = localeEntries
     .map((entry) => {
-      const loc = `${siteUrl}/${entry.locale}/posts/${entry.slug}`;
-      const lastmod = entry.updatedAt || entry.publishedAt;
-      return `<url><loc>${escapeXml(loc)}</loc><lastmod>${lastmod}</lastmod></url>`;
-    });
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...staticUrls, ...postUrls].join("\n")}\n</urlset>\n`;
-}
-
-function buildRss(entries) {
-  const enEntries = entries
-    .filter((entry) => entry.locale === "en")
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-
-  const items = enEntries
-    .map((entry) => {
-      const link = `${siteUrl}/en/posts/${entry.slug}`;
-      return `<item>\n<title>${escapeXml(entry.title)}</title>\n<link>${escapeXml(link)}</link>\n<guid>${escapeXml(link)}</guid>\n<description>${escapeXml(entry.summary)}</description>\n<pubDate>${new Date(`${entry.publishedAt}T00:00:00.000Z`).toUTCString()}</pubDate>\n</item>`;
+      const link = `${siteUrl}/${locale}/posts/${entry.slug}`;
+      return `<item>\n<title>${escapeXml(entry.title)}</title>\n<link>${escapeXml(link)}</link>\n<guid>${escapeXml(link)}</guid>\n<description>${escapeXml(entry.summary)}</description>\n<pubDate>${rfc822(entry.publishedAt)}</pubDate>\n</item>`;
     })
     .join("\n");
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0">\n<channel>\n<title>Morgan's Blog</title>\n<link>${escapeXml(siteUrl)}</link>\n<description>Engineering deep dives, architecture notes, and backend lessons.</description>\n${items}\n</channel>\n</rss>\n`;
+  // The newest article, not the build time: the daily rebuild then leaves the
+  // file untouched on days nothing is published.
+  const newest = localeEntries[0]?.publishedAt;
+  const channel = [
+    `<title>${escapeXml(siteName)}</title>`,
+    `<link>${escapeXml(`${siteUrl}/${locale}`)}</link>`,
+    `<description>${escapeXml(FEED_DESCRIPTIONS[locale])}</description>`,
+    `<language>${locale}</language>`,
+    newest ? `<lastBuildDate>${rfc822(newest)}</lastBuildDate>` : null,
+    `<atom:link href="${escapeXml(`${siteUrl}/${FEED_FILES[locale]}`)}" rel="self" type="application/rss+xml" />`,
+  ].filter(Boolean);
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n${channel.join("\n")}\n${items}\n</channel>\n</rss>\n`;
 }
 
+// Crawlers only read robots.txt at the root of a host, and this site is served
+// from the "/blog/" path of one. The file is kept for a custom domain; until
+// then the sitemap has to be submitted to the search consoles by hand.
 function buildRobots() {
   return `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`;
 }
 
 async function main() {
-  const entries = await loadEntries();
+  const today = publicationDay();
+  const allEntries = await loadEntries();
+  const translations = await loadTranslations();
+
+  // Feeds are built once per deploy: scheduled posts join them on the first
+  // build on or after their date (see the daily run in deploy.yml).
+  const scheduled = scheduledEntries(allEntries, today);
+  if (scheduled.length > 0) {
+    console.log(`Scheduled after ${today}: ${scheduled.map((entry) => `${entry.slug} (${entry.publishedAt})`).join(", ")}`);
+  }
+
+  const entries = publishedEntries(allEntries, today);
+  const publicDir = path.join(process.cwd(), "public");
 
   await fs.mkdir(publicDir, { recursive: true });
-  await fs.writeFile(path.join(publicDir, "sitemap.xml"), buildSitemap(entries), "utf8");
-  await fs.writeFile(path.join(publicDir, "rss.xml"), buildRss(entries), "utf8");
+  await fs.writeFile(
+    path.join(publicDir, "sitemap.xml"),
+    buildSitemap(listStaticRoutes(entries, translations)),
+    "utf8",
+  );
+  for (const locale of LOCALES) {
+    await fs.writeFile(
+      path.join(publicDir, FEED_FILES[locale]),
+      buildRss(entries, locale, translations[locale].header.title),
+      "utf8",
+    );
+  }
   await fs.writeFile(path.join(publicDir, "robots.txt"), buildRobots(), "utf8");
 
-  console.log("Generated sitemap.xml, rss.xml, and robots.txt");
+  console.log("Generated sitemap.xml, rss.xml, rss.fr.xml, and robots.txt");
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

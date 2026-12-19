@@ -15,8 +15,10 @@ import "highlight.js/styles/github-dark.css";
 import App from "./app/App";
 import { installPreloadErrorRecovery } from "./app/preloadErrorRecovery";
 import { preloadHeroScene } from "./app/preloadHeroScene";
+import { removeStaticPageTags } from "./shared/seo/staticPageHead";
 
 installPreloadErrorRecovery();
+removeStaticPageTags();
 preloadHeroScene(
   document.documentElement.dataset.theme,
   window.location.pathname,
