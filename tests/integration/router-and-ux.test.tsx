@@ -184,7 +184,12 @@ describe("routing and UX", () => {
         expect(card.tagName, where).not.toBe("A");
         const links = within(card).getAllByRole("link");
         expect(links, where).toHaveLength(1);
-        const title = card.querySelector("h2, h3")?.textContent?.trim() ?? "";
+        // The title is the heading that holds the link: an entry may carry a
+        // heading of its own above it, such as the label of a lead story.
+        const heading = links[0]!.closest("h2, h3");
+        expect(heading, where).not.toBeNull();
+        expect(card, where).toContainElement(heading as HTMLElement);
+        const title = heading?.textContent?.trim() ?? "";
         expect(title.length, where).toBeGreaterThan(0);
         expect(links[0], where).toHaveAccessibleName(title);
         expect(within(card).queryAllByRole("img"), where).toEqual([]);
