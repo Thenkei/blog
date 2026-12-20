@@ -179,27 +179,30 @@ export function ArticleVideo({ id, children }: { id: ArticleVideoId; children?: 
   const video = getArticleVideo(id, locale);
 
   return (
-    <figure className="post-visual article-video" aria-label={video.title} data-article-video={id}>
+    <figure className="post-visual article-video article-wide" aria-label={video.title} data-article-video={id}>
       {/* `preload="none"`: the poster is enough until the reader presses play. The key
           remounts the element on a language switch, so the other export is loaded.
-          Silent films are marked muted; one with music or a voice keeps its sound. */}
-      <video
-        key={video.src}
-        controls
-        muted={video.muted}
-        playsInline
-        preload="none"
-        poster={video.poster}
-        width={1280}
-        height={720}
-        aria-label={video.title}
-      >
-        <source src={video.src} type="video/mp4" />
-        {/* Not `default`: the films already carry text, so the reader turns captions on. */}
-        {video.captions ? (
-          <track kind="captions" src={video.captions} srcLang={locale} label={CAPTIONS_LABEL[locale]} />
-        ) : null}
-      </video>
+          Silent films are marked muted; one with music or a voice keeps its sound.
+          The plate (figures.css) is a mat and a frame around the film. */}
+      <div className="article-video-plate">
+        <video
+          key={video.src}
+          controls
+          muted={video.muted}
+          playsInline
+          preload="none"
+          poster={video.poster}
+          width={1280}
+          height={720}
+          aria-label={video.title}
+        >
+          <source src={video.src} type="video/mp4" />
+          {/* Not `default`: the films already carry text, so the reader turns captions on. */}
+          {video.captions ? (
+            <track kind="captions" src={video.captions} srcLang={locale} label={CAPTIONS_LABEL[locale]} />
+          ) : null}
+        </video>
+      </div>
       <figcaption>
         {children ? <>{children} </> : null}
         <span className="article-video-description">{video.description}</span>

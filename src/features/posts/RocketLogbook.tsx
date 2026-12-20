@@ -1,19 +1,28 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { LazyPostVisual as PostVisual } from "../../shared/components/LazyPostVisual";
-import { PostEditorialArt, hasPostEditorialArt } from "../../shared/components/PostEditorialArt";
-import {
-  isPostDiagramVisualId,
-  type PostLocale,
-  type PostSummary,
-} from "./content";
+import type { PostLocale, PostSummary } from "./content";
+import { EntryArt, type RegisterEntry } from "./PostIndexList";
+import { KeepPunctuation } from "../../shared/components/FrenchPunctuation";
+import { formatLogNumber, formatShortPostDate } from "./postIndex";
 
 type RocketLogbookProps = {
   locale: PostLocale;
   posts: PostSummary[];
+  /** Position of the first entry in the page's `j` / `k` order. */
+  firstIndex?: number;
+  registerEntry?: RegisterEntry | undefined;
 };
 
-export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
+/**
+ * The three Space-only posts, mounted only in the Space theme: the fixes of
+ * the course plotted on the chart above, numbered as the log numbers them.
+ */
+export function RocketLogbook({
+  locale,
+  posts,
+  firstIndex = 0,
+  registerEntry,
+}: RocketLogbookProps) {
   const { t } = useTranslation();
 
   if (posts.length === 0) {
@@ -22,67 +31,71 @@ export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
 
   return (
     <section
-      className="rocket-logbook"
+      className="home-section rocket-logbook"
       id="rocket-logbook"
       aria-labelledby="rocket-logbook-title"
     >
-      <div className="rocket-logbook-header">
-        <div>
-          <p className="section-eyebrow">{t("ui.rocketLogbookEyebrow")}</p>
-          <h2 id="rocket-logbook-title">{t("ui.rocketLogbook")}</h2>
+      <div className="home-section-spread spread">
+        <div className="home-section-margin">
+          <h2 className="label" id="rocket-logbook-title">
+            {t("ui.rocketLogbook")}
+          </h2>
+          <p className="note">{t("home.logbookNote")}</p>
         </div>
-        <p className="rocket-logbook-intro">{t("ui.rocketLogbookIntro")}</p>
-      </div>
-
-      <div className="rocket-logbook-grid">
-        {posts.map((post) => {
-          const transmissionLabel = t("ui.rocketTransmission", {
-            count: String(post.seriesOrder ?? 0).padStart(3, "0"),
-          });
-
-          return (
-            <div key={post.slug} className="post-card rocket-logbook-card">
-              {hasPostEditorialArt(post.slug) ? (
-                <PostEditorialArt
-                  locale={locale}
-                  slug={post.slug}
-                  variant="card"
-                  decorative
-                />
-              ) : (
-                <PostVisual
-                  locale={locale}
-                  slug={post.slug}
-                  variant="card"
-                  visualId={
-                    isPostDiagramVisualId(post.visualId)
-                      ? post.visualId
-                      : undefined
-                  }
-                />
-              )}
-              <div className="post-card-body">
-                <div className="rocket-logbook-meta">
-                  <span>{transmissionLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{t("ui.rocketOnly")}</span>
+        <div className="rocket-logbook-main">
+          <p className="rocket-logbook-lede">{t("ui.rocketLogbookIntro")}</p>
+          <ol className="rocket-logbook-entries">
+            {posts.map((post, index) => (
+              <li key={post.slug} className="rocket-logbook-item">
+                <div className="post-card rocket-logbook-card">
+                  <div className="post-plate">
+                    <EntryArt locale={locale} post={post} size="logbook" />
+                  </div>
+                  <div className="post-card-body">
+                    <p className="rocket-logbook-meta">
+                      <span className="ring" aria-hidden="true">
+                        {post.seriesOrder ?? index + 1}
+                      </span>
+                      <span className="label meta-inline">
+                        <span>
+                          {t("home.logNumber", {
+                            number: formatLogNumber(post.seriesOrder),
+                          })}
+                        </span>
+                        <span>
+                          <time dateTime={post.publishedAt}>
+                            {formatShortPostDate(post.publishedAt, locale)}
+                          </time>
+                        </span>
+                        <span>
+                          {t("home.minutes", { count: post.readTimeMinutes })}
+                        </span>
+                      </span>
+                    </p>
+                    <h3 className="rocket-logbook-title">
+                      <Link
+                        className="post-card-title-link"
+                        to={`/${locale}/posts/${post.slug}`}
+                        ref={
+                          registerEntry
+                            ? (element) => {
+                                registerEntry(firstIndex + index, element);
+                              }
+                            : undefined
+                        }
+                      >
+                        <KeepPunctuation>{post.title}</KeepPunctuation>
+                      </Link>
+                    </h3>
+                    <p className="rocket-logbook-subtitle">
+                      <KeepPunctuation>{post.subtitle}</KeepPunctuation>
+                    </p>
+                  </div>
                 </div>
-                <h3>
-                  <Link
-                    className="post-card-title-link"
-                    to={`/${locale}/posts/${post.slug}`}
-                  >
-                    {post.title}
-                  </Link>
-                </h3>
-                <p className="post-subtitle">{post.subtitle}</p>
-                <span className="post-card-link" aria-hidden="true">
-                  {t("ui.readPost")} →
-                </span>
-              </div>
-            </div>
-          );
-        })}
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </section>
   );

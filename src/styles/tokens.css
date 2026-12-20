@@ -8,9 +8,11 @@
  *      radius, focus, motion;
  *   2. the four palettes, in one vocabulary: paper, ink, rule, spot;
  *   3. the inks of the diagrams (--visual-*);
- *   4. tokens added by a surface, each under a comment naming that surface;
- *   5. "Legacy aliases": the names of the previous design, kept only while a
- *      stylesheet that has not been rewritten still reads them.
+ *   4. tokens added by a surface, each under a comment naming that surface.
+ *
+ * The token names of the previous design (--text-primary, --accent-*,
+ * --surface-*, --card-*, --shadow-*, --content-width...) are gone: nothing
+ * may bring them back.
  *
  * The theme is always set on the root element (data-theme on <html>), so a
  * token defined from another token sees the current theme. A token defined
@@ -69,7 +71,6 @@
   /* Labels are tracked capitals (the font files carry no small caps);
      readouts and code are the mono. --track is the tracking of a label. */
   --fs-label: 12px;         --lh-label: 1.4;       --fw-label: 600;    --track: 0.14em;
-  --track-label: var(--track);
   --fs-readout: 12px;       --lh-readout: 1.4;     --track-readout: 0.02em;
   --fs-code: 14px;          --lh-code: 1.66;
   --fs-code-inline: 0.84em;
@@ -129,7 +130,6 @@
   --gutter: 40px;
   --col-margin: 168px;
   --col-gap: 48px;
-  --col-main: calc(var(--page) - var(--col-margin) - var(--col-gap));
   --col-text: 648px;
   --col-aside: 200px;
 
@@ -184,8 +184,6 @@
   --motion-base: 0.28s;
   --motion-slow: 0.55s;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* The page background keeps its historical name (index.html and
      ThemeProvider.tsx mirror it); the palette calls it paper. */
@@ -345,27 +343,29 @@
 }
 
 /* ==========================================================================
-   Figures: the inks of the diagrams
-   A first mapping onto the palette; the figures step owns the final values.
-   A diagram is drawn on the page between two rules, its nodes on the mat.
-   The three semantic inks pass 4.5:1 on --paper, --paper-2 and --plate-mat
-   in their theme.
+   Figures: the inks of the diagrams and of the animated scenes
+   A figure is drawn on the page between an ink rule and a strong rule, its
+   nodes on the mat. The line is the spot colour; three semantic inks say
+   "correct" (ok), "in flight, waiting" (hot) and "failed" (danger). Each of
+   them, and --ink-2, passes 4.5:1 on --paper, --paper-2 and --plate-mat of
+   its theme (lowest: 4.67, the Trail ochre on --paper-2), and every pair of
+   the four stays apart by a CIEDE2000 distance of 20 or more, except the
+   Trail spot and ochre (27.7, fine) and the ochre against --ink-2 (17.2):
+   the figures step's notes list the measures. A scene takes its other
+   tokens (--scene-*) from these in article-scenes.css.
    ========================================================================== */
 
 :root {
   --visual-ink: var(--ink);
   --visual-muted: var(--ink-2);
-  /* The hairline, as a tint of the ink rather than a flat colour: on paper it
-     is the colour of --rule in the four themes, and it stays a hairline on
-     the mat, on a tint, and over the old hero scenes that still draw their
-     contour field with it. */
+  /* The hairline of a diagram's grid (figures.css, .visual-grid-line), as a
+     tint of the ink rather than a flat colour: on paper it is the colour of
+     --rule in the four themes, and it stays a hairline on the mat and on a
+     tint. */
   --visual-grid: color-mix(in srgb, var(--ink) 13%, transparent);
   --visual-surface: var(--paper);
   --visual-surface-strong: var(--plate-mat);
   --visual-line: var(--spot);
-  /* The second series. It is the "correct outcome" green, as it was in the
-     previous design's default: a diagram never needs both at once. */
-  --visual-line-secondary: var(--visual-ok);
 }
 
 :root,
@@ -375,24 +375,29 @@
   --visual-danger: #a3282c;
 }
 
+/* The tan of the palette is too close to the grey of --ink-2 for a state:
+   "waiting" is an amber here. */
 [data-theme="dark"] {
   --visual-ok: #9ccba4;
-  --visual-hot: var(--second);
+  --visual-hot: #e8b45e;
   --visual-danger: #e8958c;
 }
 
-/* Red is the route on this sheet, so danger is a plum and the warm ink a
-   brown; the forest green of the palette says "correct". */
+/* Red is the route on this sheet, so danger is a plum and the warm ink an
+   ochre (a brown read as the sepia of the text); the forest green of the
+   palette says "correct". */
 [data-theme="mountain"] {
   --visual-ok: var(--second);
-  --visual-hot: #7f521c;
+  --visual-hot: #7d5a00;
   --visual-danger: #742c62;
 }
 
+/* Gold is the course on the chart: waiting is a coral, failure a rose that
+   no longer reads as the same warm pink. */
 [data-theme="rocket"] {
   --visual-ok: #93d8b1;
   --visual-hot: #f09a78;
-  --visual-danger: #f08ca8;
+  --visual-danger: #f77fc0;
 }
 
 /* ==========================================================================
@@ -401,143 +406,26 @@
    its surface (home, shell, article, trail, space, figures, devices).
    ========================================================================== */
 
-/* ==========================================================================
-   Legacy aliases
-   The token names of the previous design, mapped onto the palette above so a
-   stylesheet that has not been rewritten yet stays legible: gradients, glows
-   and glass panels become flat paper, the three accents become the spot
-   colour, the second ink and a grey. Nothing new may use these names. A
-   step removes them from its own files; an alias is deleted once nothing in
-   src/ reads it (see NOTES.md).
-   ========================================================================== */
+/* ---- shell ----------------------------------------------------------------
+   Under 360px the header has three rows (145px) and is not sticky: it covers
+   nothing once the page scrolls, so the height it publishes is 0. This is
+   what holds before GlobalHeader has measured it. */
 
-:root {
-  /* Text. --ink-3 is too light for text, so "muted" is the secondary ink. */
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-2);
-  --text-muted: var(--ink-2);
-
-  /* Accents. */
-  --accent-primary: var(--spot);
-  --accent-text: var(--spot);
-  --accent-secondary: var(--second);
-  --accent-tertiary: var(--ink-2);
-  --accent-soft: var(--paper-2);
-
-  /* Surfaces: no panel is lighter or darker than the page any more. The old
-     --surface-1 is only ever read as the text colour of a filled control. */
-  --surface-1: var(--on-spot);
-  --surface-2: var(--paper-2);
-  --surface-3: var(--rule);
-  --surface-raised: var(--paper);
-  --card-bg: var(--paper);
-  --card-elevated-bg: var(--paper);
-  --card-border: var(--rule);
-  --code-bg: var(--paper-2);
-  --divider: var(--rule);
-  --switcher-bg: transparent;
-  --switcher-indicator: var(--paper-2);
-
-  /* Gradients and atmospheres are flat. */
-  --gradient-start: var(--paper);
-  --gradient-end: var(--paper);
-  --hero-atmosphere: transparent;
-  --hero-grid-color: transparent;
-
-  /* Shadows and glows are gone. A zero shadow rather than `none`: these are
-     read inside comma-separated box-shadow lists. */
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --progress-glow: 0 0 0 0 transparent;
-  --progress-marker-shadow: 0 0 0 0 transparent;
-
-  /* The old focus ring was a box-shadow on controls that remove their
-     outline: a gap of paper, then the spot colour, as the outline does. */
-  --focus-ring: 0 0 0 2px var(--paper), 0 0 0 4px var(--spot);
-
-  /* Reading progress. */
-  --progress-rail-bg: var(--rule);
-  --progress-fill: var(--spot);
-  --progress-marker-bg: var(--paper);
-
-  /* Widths. The old boxes pad 20px a side inside --content-width, so their
-     content is as wide as the page. */
-  --content-width: calc(var(--page) + 40px);
-  --reading-width: var(--col-text);
+@media (max-width: 359px) {
+  :root {
+    --header-h: 145px;
+    --global-header-height: 0px;
+  }
 }
 
-/* ---- End of legacy aliases ---------------------------------------------- */
+/* ---- home -----------------------------------------------------------------
+   Under 360px the 50px masthead title would break the name over two lines,
+   and the 19px tagline too: both scale with the window there, so each keeps
+   one line down to 320px. Only the masthead (home.css) reads these two. */
 
-/* ==========================================================================
-   Temporary: old drawings whose ground is not the new paper
-   Three old surfaces are still in place and were drawn for other inks than
-   the palette above. Until each is redrawn, what is written on it keeps the
-   inks it was designed with:
-     - Trail is a light theme now, but the night scene of its home hero and
-       the dark frame of its animated article scenes are still dark;
-     - the animated scenes of the light theme print the same inks on white
-       cards and on dark code panels, which the palette's dark inks cannot do.
-   And the old header is translucent: with that night scene behind it, or a
-   pale cover in the dark theme, its secondary text drops under 4.5:1, so it
-   takes the primary ink in those two themes.
-   Each rule belongs to the step that owns the surface and is deleted by that
-   step, with the surface:
-     .mountain-camera-stage   the trail step (scene-trail.css)
-     .bespoke-scene           the figures step (article-scenes.css)
-     .global-header           the shell step (shell.css)
-   ========================================================================== */
-
-[data-theme="mountain"] .mountain-camera-stage {
-  /* The old names, read by the old scene and the old hero copy. */
-  --text-primary: #ecf3ee;
-  --text-secondary: #b8d1c8;
-  --accent-primary: #7de0bf;
-  --accent-secondary: #f0c277;
-  --accent-tertiary: #82b8ff;
-  --gradient-end: #081211;
-
-  /* The same inks under the names of the palette: the hero copy is restyled
-     (home step) before the scene under it is redrawn (trail step), and must
-     stay legible on the night scene in between. This half does not expire on
-     its own: once the scene is a map on buff paper it would print the copy
-     in pale ink, so the trail step deletes the whole rule. */
-  --ink: #ecf3ee;
-  --ink-2: #b8d1c8;
-  --spot: #7de0bf;
-  --line-ink: 1px solid var(--ink);
-  --focus-color: var(--spot);
-  /* Text that sets no colour of its own inherits the page's ink. */
-  color: var(--ink);
-}
-
-[data-theme="mountain"] .bespoke-scene {
-  --text-primary: #ecf3ee;
-  --text-secondary: #b8d1c8;
-  --accent-primary: #7de0bf;
-  --accent-secondary: #f0c277;
-  --accent-tertiary: #82b8ff;
-  --visual-ok: #b9e27a;
-  --visual-hot: #f0c277;
-  --visual-danger: #ff9279;
-}
-
-/* The mid tones the light scenes were drawn with: each one is printed both
-   on their white cards and on their dark code panels, where the dark inks of
-   the palette fall under 3:1. */
-[data-theme="light"] .bespoke-scene {
-  --accent-primary: #1d8fe1;
-  --accent-secondary: #17aa7b;
-  --accent-tertiary: #5e6ad2;
-  --visual-ok: #17aa7b;
-  --visual-hot: #c86c18;
-  --visual-danger: #c63d58;
-}
-
-/* Only the old names: this stops doing anything the day the header no longer
-   reads them. */
-[data-theme="dark"] .global-header,
-[data-theme="mountain"] .global-header {
-  --text-secondary: var(--ink);
-  --text-muted: var(--ink);
+@media (max-width: 359px) {
+  :root {
+    --fs-masthead: min(50px, 13.6vw);
+    --fs-tagline: min(19px, 5.6vw);
+  }
 }

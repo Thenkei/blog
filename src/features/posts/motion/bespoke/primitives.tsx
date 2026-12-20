@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Easing, interpolate, spring } from "remotion";
 
 export const SCENE_FPS = 30;
@@ -11,9 +11,10 @@ export type Tone = "line" | "ok" | "hot" | "danger" | "muted" | "ink";
 type Point = readonly [number, number];
 
 // Semantic colours only: see ART_DIRECTION.md, "Nœuds". Never hard-code a palette.
-// `ink`/`muted` resolve to scene tokens so text stays legible on every backdrop.
+// `line` is the spot colour of the theme; `ink`/`muted` resolve to scene tokens
+// so text stays legible on every theme (tokens.css, article-scenes.css).
 export const TONE: Record<Tone, string> = {
-  line: "var(--accent-primary)",
+  line: "var(--visual-line)",
   ok: "var(--visual-ok)",
   hot: "var(--visual-hot)",
   danger: "var(--visual-danger)",
@@ -96,9 +97,48 @@ export function curve(p0: Point, p1: Point, p2: Point, t: number): [number, numb
   return [u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0], u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1]];
 }
 
-/** Estimated rendered width: mono glyphs are exactly 0.6 em; display/main average ~0.56 em. */
-export function textWidth(text: string, size: number, font: "mono" | "display" | "main" = "mono") {
-  return text.length * size * (font === "mono" ? .6 : .56);
+/**
+ * Advance of each glyph of Literata, in thousandths of an em, measured in the
+ * browser (canvas measureText) at weights 400 and 700; a weight between them
+ * is interpolated, within 0.006 em of a measure at 600. Pair kerning makes a
+ * real line up to 1 % shorter: the estimate errs on the wide side.
+ */
+const LITERATA_GLYPHS = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~àâäçéèêëîïôöùûüÿœæÀÂÄÇÉÈÊËÎÏÔÖÙÛÜŒÆ«»‘’“”…–—·→←↑↓×≤≥€°•✓✗";
+const LITERATA_400 = [
+  200, 323, 381, 599, 592, 799, 799, 235, 335, 335, 449, 582, 328, 345, 325, 393, 602, 407, 530, 542, 562, 516, 558, 509,
+  555, 547, 325, 328, 582, 582, 582, 530, 841, 661, 642, 693, 760, 601, 580, 746, 823, 395, 557, 735, 589, 985, 767, 751,
+  606, 751, 680, 592, 658, 762, 677, 982, 682, 632, 624, 323, 393, 323, 582, 470, 500, 529, 615, 494, 622, 509, 362, 557,
+  634, 324, 304, 574, 322, 933, 634, 580, 622, 605, 469, 447, 377, 619, 527, 786, 559, 537, 477, 372, 267, 372, 582, 529,
+  529, 529, 494, 509, 509, 509, 509, 324, 324, 580, 587, 619, 619, 619, 537, 886, 787, 661, 661, 661, 693, 601, 601, 601,
+  601, 395, 395, 751, 751, 762, 762, 762, 1033, 921, 464, 464, 313, 313, 505, 505, 945, 500, 1000, 325, 1000, 1000, 570, 570,
+  582, 549, 549, 668, 308, 343, 884, 886,
+];
+const LITERATA_700 = [
+  213, 361, 432, 633, 605, 849, 837, 254, 395, 395, 466, 582, 315, 361, 324, 403, 632, 437, 567, 580, 613, 542, 596, 536,
+  591, 591, 324, 315, 582, 582, 582, 560, 914, 721, 689, 691, 790, 615, 593, 755, 840, 417, 584, 788, 619, 974, 750, 772,
+  650, 773, 742, 597, 700, 749, 719, 1023, 748, 702, 649, 370, 402, 370, 572, 470, 500, 569, 659, 535, 663, 555, 401, 615,
+  670, 352, 333, 652, 349, 983, 670, 626, 664, 651, 527, 477, 403, 659, 596, 882, 603, 567, 517, 422, 248, 422, 590, 569,
+  569, 569, 535, 555, 555, 555, 555, 352, 352, 626, 629, 659, 659, 659, 567, 932, 830, 721, 721, 721, 691, 615, 615, 615,
+  615, 417, 417, 772, 772, 749, 749, 749, 1037, 974, 513, 510, 313, 308, 524, 519, 897, 500, 1000, 324, 1000, 1000, 570, 570,
+  582, 549, 549, 686, 311, 361, 884, 886,
+];
+
+/**
+ * Rendered width of a line of text. IBM Plex Mono is exactly 0.6 em at every
+ * weight the scenes use (measured 0.599 to 0.601); Literata is summed glyph
+ * by glyph at its weight (a glyph missing from the table counts 0.6 em).
+ */
+export function textWidth(text: string, size: number, font: "mono" | "display" | "main" = "mono", weight = 600) {
+  if (font === "mono") return text.length * size * .6;
+  const t = Math.max(0, Math.min(1, (weight - 400) / 300));
+  let em = 0;
+  for (const glyph of text) {
+    const index = LITERATA_GLYPHS.indexOf(glyph);
+    const regular = LITERATA_400[index];
+    const bold = LITERATA_700[index];
+    em += regular === undefined || bold === undefined ? 600 : regular + (bold - regular) * t;
+  }
+  return em / 1000 * size;
 }
 
 /** Width of a `Tag` chip for layout (rows of chips, text placed after a chip). */
@@ -231,47 +271,40 @@ type BoxProps = {
   sub?: ReactNode | undefined;
   /** 0→1 entrance (fade + slight rise). */
   appear?: number | undefined;
-  /** 0→1 accent edge + glow for the currently relevant actor. */
+  /** 0→1 full-tone, heavier edge for the currently relevant actor. */
   focus?: number | undefined;
   /** 0→1 tone wash: state flashes (updated, rejected, passed). */
   fill?: number | undefined;
+  /** Corner radius, at most 2: the notebook's corners are square. */
   radius?: number | undefined;
   labelSize?: number | undefined;
   mono?: boolean | undefined;
-  /** "card" (default) casts a shadow; "ghost" is a flat tinted region. */
+  /** "card" (default) is a mat in the frame of a plate; "ghost" is a flat tinted region. */
   variant?: "card" | "ghost" | undefined;
   children?: ReactNode | undefined;
 };
 
 /**
- * Card: neutral raised surface, tone carried by a hairline edge and a top wash.
- * Focus brings the full-tone edge and a halo; `fill` floods the card with tone.
+ * Card: a mat in the frame of a plate (article-scenes.css), its tone carried by
+ * a rule along its top edge and a hairline edge. Focus brings the full-tone,
+ * heavier edge; `fill` floods the card with tone. Square corners, no shadow.
  */
-export function Box({ x, y, w, h, tone = "line", label, sub, appear = 1, focus = 0, fill = 0, radius = 14, labelSize = 19, mono = false, variant = "card", children }: BoxProps) {
+export function Box({ x, y, w, h, tone = "line", label, sub, appear = 1, focus = 0, fill = 0, radius = 2, labelSize = 19, mono = false, variant = "card", children }: BoxProps) {
   const colour = TONE[tone];
-  const washId = `wash${useId().replaceAll(":", "")}`;
+  const corner = Math.min(radius, 2);
   if (appear <= 0) return null;
   return <g opacity={appear} transform={`translate(0 ${(1 - appear) * 10})`}>
-    {focus > 0 ? <rect x={x - 6} y={y - 6} width={w + 12} height={h + 12} rx={radius + 6} style={{ fill: tint(tone, 10 * focus) }} /> : null}
     <rect
       className={variant === "card" ? "scene-card" : undefined}
-      x={x} y={y} width={w} height={h} rx={radius}
+      x={x} y={y} width={w} height={h} rx={corner}
       style={{ fill: variant === "card" ? "var(--scene-card)" : tint(tone, 6) }}
     />
-    <defs>
-      <linearGradient id={washId} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: colour, stopOpacity: .13 }} />
-        <stop offset={Math.min(1, 70 / h)} style={{ stopColor: colour, stopOpacity: 0 }} />
-      </linearGradient>
-    </defs>
-    <rect x={x} y={y} width={w} height={h} rx={radius} fill={`url(#${washId})`} />
-    {fill > 0 ? <rect x={x} y={y} width={w} height={h} rx={radius} style={{ fill: tint(tone, 14 * fill) }} /> : null}
+    {fill > 0 ? <rect x={x} y={y} width={w} height={h} rx={corner} style={{ fill: tint(tone, 14 * fill) }} /> : null}
     <rect
-      className={focus > .01 ? "scene-glow" : undefined}
-      x={x + .5} y={y + .5} width={w - 1} height={h - 1} rx={radius - .5}
-      fill="none" stroke={colour} strokeWidth={1 + .75 * focus} strokeOpacity={.38 + .62 * Math.max(focus, fill)}
-      style={{ color: colour }}
+      x={x + .5} y={y + .5} width={w - 1} height={h - 1} rx={Math.max(0, corner - .5)}
+      fill="none" stroke={colour} strokeWidth={1 + .6 * focus} strokeOpacity={.42 + .58 * Math.max(focus, fill)}
     />
+    {variant === "card" ? <line x1={x} x2={x + w} y1={y + 1} y2={y + 1} stroke={colour} strokeWidth={2} strokeOpacity={.55 + .45 * Math.max(focus, fill)} /> : null}
     {label !== undefined ? <Text x={x + w / 2} y={y + h / 2 - (sub !== undefined ? 10 : 0)} size={labelSize} weight={600} anchor="middle" font={mono ? "mono" : "display"}>{label}</Text> : null}
     {sub !== undefined ? <Text x={x + w / 2} y={y + h / 2 + 14} size={12.5} weight={500} anchor="middle" font="mono" tone="muted">{sub}</Text> : null}
     {children}
@@ -295,14 +328,14 @@ export function Boundary({ x, y, w, h, label, tone = "muted", appear = 1, labelA
   const end = labelAt.endsWith("end");
   const bottom = labelAt.startsWith("bottom");
   const text = keepCase ? label : label.toUpperCase();
-  const labelW = text.length * 11 * .62 + 16;
+  // Mono at 11px with 1.2 of tracking after each glyph, and 8px of paper a side.
+  const labelW = textWidth(text, 11) + 1.2 * text.length + 16;
   const labelX = end ? x + w - 18 - labelW : x + 18;
   const labelY = bottom ? y + h : y;
   if (appear <= 0) return null;
   return <g opacity={appear}>
-    <rect x={x} y={y} width={w} height={h} rx={22} style={{ fill: tint(tone, 4) }} stroke={TONE[tone]} strokeOpacity={.5} strokeWidth={1.25} strokeDasharray="5 6" />
-    <rect x={labelX} y={labelY - 10} width={labelW} height={20} rx={10} style={{ fill: "var(--scene-bg-b)" }} />
-    <rect x={labelX} y={labelY - 10} width={labelW} height={20} rx={10} style={{ fill: tint(tone, 12) }} />
+    <rect x={x} y={y} width={w} height={h} style={{ fill: tint(tone, 4) }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} strokeDasharray="7 4" />
+    <rect x={labelX} y={labelY - 10} width={labelW} height={20} style={{ fill: "var(--scene-bg)" }} />
     <Text x={labelX + labelW / 2} y={labelY + .5} size={11} weight={600} font="mono" tone={tone} anchor="middle" spacing={1.2}>{text}</Text>
   </g>;
 }
@@ -328,7 +361,7 @@ export function Wire({ d, draw = 1, tone = "line", width = 2, dashed = false, op
   }
   return <g opacity={opacity}>
     <path d={d} fill="none" stroke={TONE[tone]} strokeOpacity={flow !== undefined ? .3 : 1} strokeWidth={width} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} />
-    {flow !== undefined && draw >= 1 ? <path className="scene-glow" d={d} fill="none" stroke={TONE[tone]} strokeWidth={width + 1} strokeLinecap="round" strokeDasharray="1.5 14" strokeDashoffset={-flow * 1.1} style={{ color: TONE[tone] }} /> : null}
+    {flow !== undefined && draw >= 1 ? <path d={d} fill="none" stroke={TONE[tone]} strokeWidth={width + 1} strokeLinecap="round" strokeDasharray="1.5 14" strokeDashoffset={-flow * 1.1} /> : null}
   </g>;
 }
 
@@ -354,10 +387,11 @@ export function Arrow({ from, to, draw = 1, tone = "line", width = 2, opacity = 
   </g>;
 }
 
+/** A point in its tone; `halo` draws a ring of paper around it, so it reads over a line. */
 export function Dot({ x, y, r = 7, tone = "ok", opacity = 1, halo = true }: { x: number; y: number; r?: number | undefined; tone?: Tone | undefined; opacity?: number | undefined; halo?: boolean | undefined }) {
   return <g opacity={opacity}>
-    {halo ? <circle cx={x} cy={y} r={r * 2.4} style={{ fill: tint(tone, 16) }} /> : null}
-    <circle className={halo ? "scene-glow" : undefined} cx={x} cy={y} r={r} fill={TONE[tone]} style={{ color: TONE[tone] }} />
+    {halo ? <circle cx={x} cy={y} r={r + 2.5} style={{ fill: "var(--scene-bg)" }} /> : null}
+    <circle cx={x} cy={y} r={r} fill={TONE[tone]} />
   </g>;
 }
 
@@ -407,8 +441,8 @@ export function Flight({ from, to, bend = [0, -60], t, label, tone = "line", sta
   const natural = tagWidth(label, size);
   const w = lerp(startWidth ?? natural, endWidth ?? natural, ease(t, .55, 1));
   return <g transform={`translate(${cx} ${cy})`}>
-    <rect className="scene-card" x={-w / 2} y={-height / 2} width={w} height={height} rx={height / 2} style={{ fill: "var(--scene-card)" }} />
-    <rect className="scene-glow" x={-w / 2} y={-height / 2} width={w} height={height} rx={height / 2} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
+    <rect x={-w / 2} y={-height / 2} width={w} height={height} style={{ fill: "var(--scene-card)" }} />
+    <rect x={-w / 2 + .5} y={-height / 2 + .5} width={w - 1} height={height - 1} style={{ fill: tint(tone, 12) }} stroke={TONE[tone]} strokeOpacity={.7} />
     <Text x={0} y={.5} size={size} weight={600} font="mono" tone={tone} anchor="middle">{label}</Text>
   </g>;
 }
@@ -430,7 +464,7 @@ export function Pulse({ x, y, frame, at = 0, period = 48, r = 14, tone = "hot", 
   return <circle cx={x} cy={y} r={r * (1 + 1.6 * t)} fill="none" stroke={TONE[tone]} strokeWidth={1.5} opacity={(1 - t) * .7} />;
 }
 
-/** Chip: metadata, verdicts, measurements. */
+/** Label: metadata, verdicts, measurements. A square tag on the mat, framed in its tone. */
 export function Tag({ x, y, text, tone = "line", appear = 1, anchor = "middle", size = 13 }: {
   x: number;
   y: number;
@@ -446,8 +480,8 @@ export function Tag({ x, y, text, tone = "line", appear = 1, anchor = "middle", 
   const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x;
   const scale = .9 + .1 * Math.min(1, appear);
   return <g opacity={Math.min(1, appear)} transform={`translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})`}>
-    <rect x={left} y={y - height / 2} width={width} height={height} rx={height / 2} style={{ fill: "var(--scene-card)" }} />
-    <rect x={left} y={y - height / 2} width={width} height={height} rx={height / 2} style={{ fill: tint(tone, 16) }} stroke={TONE[tone]} strokeOpacity={.35} strokeWidth={1} />
+    <rect x={left} y={y - height / 2} width={width} height={height} style={{ fill: "var(--scene-card)" }} />
+    <rect x={left + .5} y={y - height / 2 + .5} width={width - 1} height={height - 1} style={{ fill: tint(tone, 9) }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
     <Text x={left + width / 2} y={y + .5} size={size} weight={600} font="mono" tone={tone} anchor="middle" spacing={.2}>{text}</Text>
   </g>;
 }
@@ -470,7 +504,7 @@ export function Checkpoint({ x, y, state = "pending", label, appear = 1, r = 14 
         <circle cx={x} cy={y} r={r} style={{ fill: "var(--scene-card)" }} stroke={TONE.hot} strokeWidth={1.75} strokeDasharray="3 3.2" />
         <circle cx={x} cy={y} r={r * .32} fill={TONE.hot} />
       </>
-      : <circle className="scene-glow" cx={x} cy={y} r={r} fill={TONE[tone]} style={{ color: TONE[tone] }} />}
+      : <circle cx={x} cy={y} r={r} fill={TONE[tone]} />}
     {state === "pass" ? <path d={`M${x - r * .42} ${y + r * .02}L${x - r * .1} ${y + r * .34}L${x + r * .46} ${y - r * .32}`} fill="none" stroke={glyph} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" /> : null}
     {state === "fail" ? <path d={`M${x - r * .34} ${y - r * .34}L${x + r * .34} ${y + r * .34}M${x + r * .34} ${y - r * .34}L${x - r * .34} ${y + r * .34}`} stroke={glyph} strokeWidth={2.6} strokeLinecap="round" /> : null}
     {label ? <Text x={x + r + 10} y={y} size={14} weight={600} font="mono" tone={tone}>{label}</Text> : null}
@@ -501,8 +535,8 @@ export function Meter({ x, y, w, h = 12, value, limit, tone = "line", label, val
   return <g opacity={appear}>
     {label ? <Text x={x} y={y - 16} size={11} weight={600} font="mono" tone="muted" caps>{label}</Text> : null}
     {valueLabel ? <Text x={x + w} y={y - 16} size={13} weight={600} font="mono" tone={colour} anchor="end">{valueLabel}</Text> : null}
-    <rect x={x} y={y} width={w} height={h} rx={h / 2} style={{ fill: tint("ink", 9) }} />
-    {filled > 0 ? <rect className={over ? "scene-glow" : undefined} x={x} y={y} width={Math.max(h, filled)} height={h} rx={h / 2} fill={TONE[colour]} style={{ color: TONE[colour] }} /> : null}
+    <rect x={x} y={y} width={w} height={h} style={{ fill: tint("ink", 9) }} />
+    {filled > 0 ? <rect x={x} y={y} width={Math.max(2, filled)} height={h} fill={TONE[colour]} /> : null}
     {limit !== undefined ? <>
       <line x1={x + w * limit} x2={x + w * limit} y1={y - 5} y2={y + h + 5} stroke={TONE.danger} strokeWidth={1.5} strokeDasharray="2 3" />
       {limitLabel ? <Text x={x + w * limit} y={y + h + 16} size={11} weight={600} font="mono" tone="danger" anchor="middle">{limitLabel}</Text> : null}
@@ -552,9 +586,11 @@ function highlight(text: string): ReactNode[] {
 }
 
 /**
- * Editor panel with light syntax colouring. Lines with `appearAt` are typed in
- * from that frame with a caret, which keeps "the fix is one line" moments
- * literal. A line `tone` overrides the colouring (inserted fix, failing call).
+ * Code as the article sets it: on the paper between an ink rule and a strong
+ * rule, the file named in a head over a hairline, keywords in the spot colour.
+ * Lines with `appearAt` are typed in from that frame with a caret, which keeps
+ * "the fix is one line" moments literal. A line `tone` overrides the colouring
+ * (inserted fix, failing call).
  */
 export function CodeBlock({ x, y, w, lines, frame, title, size = 15, appear = 1, highlight: band, typeRate = 1.3 }: {
   x: number;
@@ -576,11 +612,12 @@ export function CodeBlock({ x, y, w, lines, frame, title, size = 15, appear = 1,
   const h = top + lines.length * lineHeight + 12;
   const charW = size * .6;
   return <g opacity={appear} transform={`translate(0 ${(1 - appear) * 8})`}>
-    <rect className="scene-card" x={x} y={y} width={w} height={h} rx={12} style={{ fill: "var(--scene-code-bg)" }} stroke="var(--scene-code-edge)" strokeWidth={1} />
+    <rect x={x} y={y} width={w} height={h} style={{ fill: "var(--scene-code-bg)" }} />
+    <line x1={x} x2={x + w} y1={y + .5} y2={y + .5} style={{ stroke: "var(--scene-code-rule)" }} strokeWidth={1} />
+    <line x1={x} x2={x + w} y1={y + h - .5} y2={y + h - .5} style={{ stroke: "var(--scene-code-rule-strong)" }} strokeWidth={1} />
     {title ? <>
-      {[0, 1, 2].map((index) => <circle key={index} cx={x + 16 + index * 12} cy={y + 17} r={3.5} style={{ fill: "var(--scene-code-muted)" }} opacity={.45} />)}
-      <text x={x + 60} y={y + 17.5} dominantBaseline="middle" style={{ fontFamily: FONT.mono, fontSize: 11.5, fontWeight: 500, fill: "var(--scene-code-muted)" }}>{title}</text>
-      <line x1={x} x2={x + w} y1={y + 32} y2={y + 32} stroke="var(--scene-code-edge)" strokeWidth={1} />
+      <text x={x + 16} y={y + 17.5} dominantBaseline="middle" style={{ fontFamily: FONT.mono, fontSize: 11.5, fontWeight: 500, fill: "var(--scene-code-muted)" }}>{title}</text>
+      <line x1={x} x2={x + w} y1={y + 32.5} y2={y + 32.5} stroke="var(--scene-code-edge)" strokeWidth={1} />
     </> : null}
     {lines.map((line, index) => {
       const lineY = y + top + index * lineHeight + lineHeight / 2 + 2;
@@ -591,8 +628,8 @@ export function CodeBlock({ x, y, w, lines, frame, title, size = 15, appear = 1,
       const toned = line.tone && line.tone !== "ink";
       return <g key={index}>
         {band === index ? <>
-          <rect x={x + 1} y={lineY - lineHeight / 2} width={w - 2} height={lineHeight} style={{ fill: tint(line.tone ?? "line", 16) }} />
-          <rect x={x + 1} y={lineY - lineHeight / 2} width={3} height={lineHeight} fill={TONE[line.tone ?? "line"]} />
+          <rect x={x} y={lineY - lineHeight / 2} width={w} height={lineHeight} style={{ fill: tint(line.tone ?? "line", 12) }} />
+          <rect x={x} y={lineY - lineHeight / 2} width={3} height={lineHeight} fill={TONE[line.tone ?? "line"]} />
         </> : null}
         <text
           x={x + 16} y={lineY} dominantBaseline="middle"

@@ -1,89 +1,198 @@
-/* Topics index and topic page. */
+/* Topics index and topic page, in the language of the home index: an ink
+   rule opens each block, the margin holds the labels, hairlines separate
+   the rows. A topic page lists its entries with the index rows of home.css
+   (.post-index). */
 
-.topic-index,
-.topic-page {
-  max-width: var(--content-width);
+/* ---- Head: the label and the facts in the margin, the title beside them ---- */
+
+.topics-head {
+  align-items: start;
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
 }
 
-.topic-index h1,
-.topic-page h1 {
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  letter-spacing: -0.04em;
-  line-height: 1;
+.topics-margin {
+  min-width: 0;
 }
 
-.topic-index-intro {
-  max-width: 64ch;
-  margin-top: 1.1rem;
-  color: var(--text-secondary);
-  font-size: 1.12rem;
+.topics-margin .label + .note {
+  max-width: 11em;
+  margin-top: var(--s3);
+  text-wrap: balance;
 }
 
-.topic-grid {
+.topics-main {
+  min-width: 0;
+}
+
+.topics-title {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
+}
+
+.topics-lede {
+  max-width: 32em;
+  margin-top: var(--s4);
+  color: var(--ink-2);
+  font: var(--type-lede);
+  text-wrap: balance;
+}
+
+/* "All topics": an action link, the arrow in the spot. It stands above the
+   label, its 44px box reaching into the space over the rule's text. */
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  margin: calc(-1 * var(--s3)) 0 var(--s2);
+  color: var(--ink);
+  font: var(--fw-medium) var(--fs-ui) / var(--lh-ui) var(--font-main);
+  text-decoration: none;
+}
+
+.page-back-link .post-icon {
+  color: var(--spot);
+}
+
+.page-back-link:hover {
+  color: var(--spot);
+}
+
+/* ---- Topics index: one block per category of the filter --------------------- */
+
+.topics-group {
+  align-items: start;
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.topics-group-label {
+  padding-top: 7px;
+}
+
+.topics-list {
+  min-width: 0;
+  list-style: none;
+}
+
+.topics-item + .topics-item {
+  border-top: var(--line);
+}
+
+/* A topic: its name and what it covers, the number of entries at the right.
+   The name is the link, stretched over the row. */
+.topic-row {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s5);
+  align-items: baseline;
+  padding-block: var(--s4);
 }
 
-.topic-card {
-  min-height: 12rem;
-  padding: 1.35rem;
+.topics-item:first-child .topic-row {
+  padding-top: 0;
+}
+
+.topic-row-title {
+  grid-column: 1;
+  font: var(--type-entry);
+  letter-spacing: var(--track-entry);
+}
+
+.topic-row-link {
   color: inherit;
   text-decoration: none;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
 }
 
-.topic-card {
-  display: flex;
-  flex-direction: column;
-  transition: transform var(--motion-fast) var(--motion-ease-standard), border-color var(--motion-fast) var(--motion-ease-standard), background var(--motion-fast) var(--motion-ease-standard);
+.topic-row-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
 }
 
-.topic-card:hover,
-.topic-card:focus-visible {
-  color: var(--text-primary);
-  background: var(--surface-raised);
-  border-color: var(--accent-primary);
-  transform: translateY(-3px);
+.topic-row:hover .topic-row-link {
+  color: var(--spot);
 }
 
-.topic-card h2 {
-  margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
+.topic-row-description {
+  grid-column: 1;
+  max-width: 34em;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font: var(--type-summary);
+  text-wrap: pretty;
 }
 
-.topic-card p {
-  margin: 0.75rem 0;
-  color: var(--text-secondary);
-  font-size: 0.93rem;
+.topic-row-count {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ink-2);
+  font: var(--type-note);
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
 }
 
-.topic-card span {
-  margin-top: auto;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+@supports selector(:has(*)) {
+  .topic-row:has(.topic-row-link:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+
+  .topic-row:has(.topic-row-link:focus-visible) .topic-row-link {
+    color: var(--spot);
+  }
+
+  .topic-row .topic-row-link:focus-visible {
+    outline: none;
+  }
 }
 
-.page-back-link {
-  display: inline-block;
-  margin-bottom: 2.25rem;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  text-decoration: none;
+/* ---- Topic page: the entries, by month ------------------------------------------ */
+
+.topics-entries {
+  margin-top: var(--s5);
 }
 
-@media (max-width: 900px) {
+/* ---- Phones --------------------------------------------------------------------- */
 
-.topic-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 760px) {
+  .page-back-link {
+    margin: 0 0 var(--s2);
+  }
+
+  .topics-margin {
+    margin-bottom: var(--s3);
+  }
+
+  .topics-margin .label + .note {
+    margin-top: var(--s1);
+  }
+
+  .topics-lede {
+    margin-top: var(--s3);
+  }
+
+  .topics-group {
+    margin-top: var(--s6);
+  }
+
+  .topics-group-label {
+    padding: 0 0 var(--s3);
+  }
+
+  .topic-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topic-row-count {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: var(--s1);
+    font-style: italic;
   }
 }

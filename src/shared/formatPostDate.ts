@@ -1,7 +1,9 @@
 import type { PostLocale } from "../features/posts/content/types";
 
+// The day first in both languages, as the notebook writes it: "18 December
+// 2026", "18 décembre 2026".
 const formatters: Record<PostLocale, Intl.DateTimeFormat> = {
-  en: new Intl.DateTimeFormat("en-US", {
+  en: new Intl.DateTimeFormat("en-GB", {
     year: "numeric",
     month: "long",
     day: "numeric",

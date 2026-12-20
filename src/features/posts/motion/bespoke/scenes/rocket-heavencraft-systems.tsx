@@ -44,7 +44,8 @@ const WIDE_L: Layout = {
 };
 
 const COMPACT_L: Layout = {
-  centre: [270, 166], r2: 80, r3: 118, card: { w: 156, h: 48 },
+  // The outer orbit (and the HeavenCraft tag on top of it) stays clear of the kicker.
+  centre: [270, 172], r2: 80, r3: 112, card: { w: 156, h: 48 },
   statBig: (index) => [30 + index * 166, 316], statSmall: (index) => [30 + index * 166, 316], bigSize: 20, smallSize: 20,
   panel: { x: 16, y: 358, w: 508, h: 156 },
   minigames: { x: 30, y: 380, w: 252, h: 76 },
@@ -141,17 +142,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
     <defs>
-      <radialGradient id={`${uid}-core`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .22 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-panel`}><rect x={L.panel.x} y={L.panel.y} width={L.panel.w} height={L.panel.h} rx={22} /></clipPath>
     </defs>
 
     {/* ── Orbits of audience ─────────────────────────────────────────────── */}
     <g opacity={orbitRecede}>
       <g className="scene-only-rocket">
-        <circle cx={cx} cy={cy} r={L.r2 * .9} fill={`url(#${uid}-core)`} />
+        <circle cx={cx} cy={cy} r={L.r2 * .9} style={{ fill: tint("line", 6) }} />
         {ring3 > 0 ? (() => {
           const [sx, sy] = polar(L.r3 + 12, frame * .5 - 90);
           return <circle cx={sx} cy={sy} r={2} style={{ fill: "var(--scene-ink)" }} opacity={.6 * ring3} />;

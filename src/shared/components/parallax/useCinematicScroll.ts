@@ -35,6 +35,37 @@ export function computeCinematicProgress(
   return clamp((scrollY - startY) / range, 0, 1);
 }
 
+/**
+ * Where the scroll track of a scene starts (page offset) and how long it is.
+ *
+ * The stage sticks when the shell's top reaches the sticky box's `top` (the
+ * header's height, under an opaque header), so the journey starts there, not
+ * when the shell reaches the top of the window; it ends when the sticky box
+ * lets go. Reads layout: call it on mount and resize, never while scrolling.
+ */
+export function measureCinematicTrack(
+  shell: HTMLElement,
+  stage: HTMLElement,
+): { startY: number; range: number } {
+  let sticky: HTMLElement | null = null;
+  for (
+    let element: HTMLElement | null = stage;
+    element && element !== shell;
+    element = element.parentElement
+  ) {
+    if (getComputedStyle(element).position === "sticky") {
+      sticky = element;
+      break;
+    }
+  }
+
+  const stickyTop = sticky ? Number.parseFloat(getComputedStyle(sticky).top) || 0 : 0;
+  return {
+    startY: window.scrollY + shell.getBoundingClientRect().top - stickyTop,
+    range: Math.max(0, shell.offsetHeight - (sticky ?? stage).offsetHeight),
+  };
+}
+
 export function useCinematicScroll({
   shellRef,
   stageRef,
@@ -79,9 +110,7 @@ export function useCinematicScroll({
     }
 
     const measure = () => {
-      const shellRect = shell.getBoundingClientRect();
-      startY = window.scrollY + shellRect.top;
-      range = Math.max(0, shell.offsetHeight - stage.offsetHeight);
+      ({ startY, range } = measureCinematicTrack(shell, stage));
     };
 
     const renderFromScroll = () => {

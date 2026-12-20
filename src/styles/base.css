@@ -125,6 +125,14 @@ b {
     background-color var(--motion-fast) var(--motion-ease-standard);
 }
 
+/* A theme change is not a hover: paper and ink change in the same frame.
+   ThemeProvider sets the attribute from the switch to the next frame. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 ::selection {
   background: var(--selection);
 }
@@ -234,17 +242,12 @@ main:focus {
 /* The label: tracked capitals standing in for small caps. It names a
    section, a figure, a field. */
 
-.label,
-.section-eyebrow {
+.label {
   color: var(--ink-2);
   font: var(--type-label);
   font-variant-numeric: tabular-nums;
   letter-spacing: var(--track);
   text-transform: uppercase;
-}
-
-.section-eyebrow {
-  margin-bottom: var(--s2);
 }
 
 /* The note: what is said in the margin. */
@@ -279,19 +282,10 @@ main:focus {
   letter-spacing: 0;
 }
 
-/* A line of facts about a post: its date, its reading time. */
-
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--s4);
-  color: var(--ink-2);
-  font: 400 var(--fs-note) / var(--lh-note) var(--font-main);
-}
-
-/* The same facts on one line, separated by a middle dot. The dot is drawn
-   before each item and the left edge is clipped, so a wrapped line never
-   starts or ends with a stray separator. */
+/* Facts about a post on one line (its number, its date, its reading time),
+   separated by a middle dot, in a flex row the surface sets. The dot is
+   drawn before each item and the left edge is clipped, so a wrapped line
+   never starts or ends with a stray separator. */
 
 .meta-inline {
   --meta-separator: 1.1em;
@@ -315,44 +309,17 @@ main:focus {
   text-align: center;
 }
 
-/* The rule: an ink line as wide as its column, which closes what precedes
-   it. The small one is a short strong rule under an item. */
+/* A group of words that does not break: a French mark with the word it
+   belongs to, a compound word (KeepPunctuation, FrenchPunctuation.tsx). */
 
-.trail-line {
-  height: 0;
-  margin-block: var(--s6);
-  border-top: var(--line-ink);
-}
-
-.trail-line-small {
-  width: var(--s7);
-  margin-block: var(--s3) 0;
-  border-top: var(--line-strong);
+.keep-together {
+  white-space: nowrap;
 }
 
 /* ---- Motion ------------------------------------------------------------------
-   Opacity only. `fadeInUp` no longer rises: the name survives for the old
-   stylesheets that still animate with it and goes with them. */
+   Opacity only. */
 
 @keyframes viewSwap {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeInUp {
   from {
     opacity: 0;
   }
@@ -377,24 +344,5 @@ main:focus {
 @media (max-width: 760px) {
   .spread {
     display: block;
-  }
-
-  /* With no margin column to sit in, the facts of a post are said in the
-     note's italic. */
-  .meta {
-    font-style: italic;
-  }
-}
-
-/* ---- Temporary ----------------------------------------------------------------
-   A rule of the old Space reading rail, which belongs to the reading devices.
-   It is kept until that device is rebuilt: it makes room for the rail while
-   it is on screen (the rail is not rendered on phones, where the article
-   keeps its full width). Delete it with the old rail. */
-
-@media (max-width: 1024px) {
-  .blog-content .container:has(> .rocket-progress) > article {
-    box-sizing: border-box;
-    padding-right: 6rem;
   }
 }

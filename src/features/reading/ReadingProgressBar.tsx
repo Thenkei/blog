@@ -1,223 +1,211 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type RefObject,
-} from "react";
-import { useTheme } from "../../app/providers/ThemeProvider";
-import { MountainReadingProgress } from "./MountainReadingProgress";
-import { RocketReadingProgress } from "./RocketReadingProgress";
-import { computeArticleReadingProgress } from "./readingProgressState";
-import { useMediaQuery } from "./useMediaQuery";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-
-type ReadingProgressBarProps = {
-  articleRef: RefObject<HTMLElement | null>;
-  contentKey: string;
-};
-
-const ROCKET_LAUNCH_THRESHOLD = 0.5;
+import { useTheme } from "../../app/providers/ThemeProvider";
+import { readingPercent } from "./readingProgressState";
+import { useMediaQuery } from "./useMediaQuery";
+import type { ReadingSource } from "./useReadingProgress";
 
 /**
- * Phones, in portrait or landscape. The Mountain climb and the Rocket rail
- * live in the page margin, and a phone has none: the rail took 70px out of a
- * 335px column. There they are not rendered at all, so no scroll work runs
- * for a scene nobody sees. The light and dark themes keep their 3px line.
+ * Phones in portrait or landscape, and short windows. The Trail and Space
+ * devices are not rendered at all there (no geometry, no frame work for a
+ * drawing nobody sees); the reader gets the line under the header.
  */
 export const COMPACT_READING_QUERY = "(max-width: 900px), (max-height: 520px)";
 
-type RocketLaunchState = {
-  sessionKey: string;
-  sequence: number;
+/**
+ * Where the article needs its full width: under 1181px the text column, the
+ * margin and the aside no longer fit side by side (168 + 48 + 648 + 32 + 200
+ * plus the page's gutters), the aside folds into a "Contents" row
+ * (article.css) and the route card's head and device go with it. Every theme
+ * then shows its progress as the line under the header.
+ */
+export const FOLDED_ROUTE_QUERY = "(max-width: 1180px)";
+
+type ReadingPartProps = {
+  source: ReadingSource;
 };
 
-export function ReadingProgressBar({
-  articleRef,
-  contentKey,
-}: ReadingProgressBarProps) {
-  const [progress, setProgress] = useState(0);
-  const [direction, setDirection] = useState<"down" | "up">("down");
-  const lastProgressRef = useRef(0);
-  const lastScrollYRef = useRef(0);
-  const pendingDirectionRef = useRef<"down" | "up" | null>(null);
-  const launchArmedRef = useRef(true);
-  const pendingLaunchCheckRef = useRef(false);
-  const { appliedTheme } = useTheme();
-  const { t } = useTranslation();
-  const isCompact = useMediaQuery(COMPACT_READING_QUERY);
-  const isHidden =
-    isCompact && (appliedTheme === "mountain" || appliedTheme === "rocket");
-  const launchSessionKey = `${contentKey}:${appliedTheme}`;
-  const [rocketLaunchState, setRocketLaunchState] =
-    useState<RocketLaunchState>({
-      sessionKey: launchSessionKey,
-      sequence: 0,
-    });
+type Device = "trail" | "space";
 
-  const rocketLaunchSequence =
-    rocketLaunchState.sessionKey === launchSessionKey
-      ? rocketLaunchState.sequence
-      : 0;
+type ReadingLayout = {
+  /** The aside is folded: the line carries the progress. */
+  folded: boolean;
+  /** The theme's device is drawn in the route card. */
+  device: Device | null;
+};
+
+type DeviceComponent = ComponentType<ReadingPartProps>;
+
+/*
+ * The devices are drawn from the hero scenes' geometry (readingDeviceGeometry):
+ * only a Trail or Space reader on a wide screen downloads it, once, when the
+ * route card first asks for its device. Held in a module rather than behind
+ * `lazy` + Suspense, which would hold back a device already there.
+ */
+const DEVICE_MODULES: Record<Device, () => Promise<DeviceComponent>> = {
+  trail: () => import("./TrailReadingDevice").then((module) => module.TrailReadingDevice),
+  space: () => import("./SpaceReadingDevice").then((module) => module.SpaceReadingDevice),
+};
+const loadedDevices: Partial<Record<Device, DeviceComponent>> = {};
+const pendingDevices: Partial<Record<Device, Promise<DeviceComponent>>> = {};
+
+/** Fetches a device's module, once; a failed fetch is tried again next time. */
+export function loadReadingDevice(device: Device): Promise<DeviceComponent> {
+  pendingDevices[device] ??= DEVICE_MODULES[device]().then(
+    (component) => {
+      loadedDevices[device] = component;
+      return component;
+    },
+    (error: unknown) => {
+      delete pendingDevices[device];
+      throw error;
+    },
+  );
+  return pendingDevices[device];
+}
+
+/** Draws the device whose module has arrived (held as a value, not declared here). */
+function DeviceDrawing({ drawing: Drawing, source }: ReadingPartProps & { drawing: DeviceComponent }) {
+  return <Drawing source={source} />;
+}
+
+/** The device's component once its module is there; null until then. */
+function useDeviceComponent(device: Device | null): DeviceComponent | null {
+  const [, setLoaded] = useState<DeviceComponent | null>(null);
 
   useEffect(() => {
-    if (isHidden) {
-      return;
-    }
-
-    let animationFrame: number | null = null;
-
-    const computeProgress = (allowLaunch: boolean) => {
-      const article = articleRef.current;
-      if (!article) {
-        setProgress(0);
-        lastProgressRef.current = 0;
-        launchArmedRef.current = true;
-        return;
-      }
-
-      const rect = article.getBoundingClientRect();
-      const next = computeArticleReadingProgress({
-        articleTop: rect.top + window.scrollY,
-        articleBottom: rect.bottom + window.scrollY,
-        scrollY: window.scrollY,
-        viewportHeight: window.innerHeight,
-      });
-
-      if (allowLaunch && appliedTheme === "rocket") {
-        if (next <= ROCKET_LAUNCH_THRESHOLD) {
-          launchArmedRef.current = true;
-        } else if (launchArmedRef.current) {
-          launchArmedRef.current = false;
-          setRocketLaunchState((current) => ({
-            sessionKey: launchSessionKey,
-            sequence:
-              current.sessionKey === launchSessionKey
-                ? current.sequence + 1
-                : 1,
-          }));
-        }
-      } else if (next <= ROCKET_LAUNCH_THRESHOLD) {
-        launchArmedRef.current = true;
-      }
-
-      const delta = next - lastProgressRef.current;
-      if (pendingDirectionRef.current) {
-        setDirection(pendingDirectionRef.current);
-      } else if (Math.abs(delta) > 0.1) {
-        setDirection(delta > 0 ? "down" : "up");
-      }
-
-      pendingDirectionRef.current = null;
-      setProgress(next);
-      lastProgressRef.current = next;
-    };
-
-    const scheduleProgressUpdate = (source: "scroll" | "layout") => {
-      if (source === "scroll") {
-        const scrollDelta = window.scrollY - lastScrollYRef.current;
-        if (Math.abs(scrollDelta) > 0.1) {
-          pendingDirectionRef.current = scrollDelta > 0 ? "down" : "up";
-          lastScrollYRef.current = window.scrollY;
-          pendingLaunchCheckRef.current = true;
-        }
-      }
-
-      if (animationFrame !== null) {
-        return;
-      }
-
-      animationFrame = window.requestAnimationFrame(() => {
-        animationFrame = null;
-        const allowLaunch = pendingLaunchCheckRef.current;
-        pendingLaunchCheckRef.current = false;
-        computeProgress(allowLaunch);
-      });
-    };
-
-    const handleScroll = () => scheduleProgressUpdate("scroll");
-    const handleLayoutChange = () => scheduleProgressUpdate("layout");
-
-    lastScrollYRef.current = window.scrollY;
-    pendingLaunchCheckRef.current = false;
-    setRocketLaunchState((current) =>
-      current.sessionKey === launchSessionKey && current.sequence === 0
-        ? current
-        : { sessionKey: launchSessionKey, sequence: 0 },
+    if (!device || loadedDevices[device]) return;
+    let active = true;
+    loadReadingDevice(device).then(
+      (component) => {
+        if (active) setLoaded(() => component);
+      },
+      () => {
+        // The card keeps its head: the percentage is still there.
+      },
     );
-    computeProgress(false);
-    launchArmedRef.current = lastProgressRef.current <= ROCKET_LAUNCH_THRESHOLD;
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-    window.addEventListener("resize", handleLayoutChange);
-
-    const articleResizeObserver =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(handleLayoutChange);
-
-    if (articleRef.current) {
-      articleResizeObserver?.observe(articleRef.current);
-    }
-
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleLayoutChange);
-      articleResizeObserver?.disconnect();
-
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame);
-      }
+      active = false;
     };
-  }, [appliedTheme, articleRef, contentKey, isHidden, launchSessionKey]);
+  }, [device]);
 
-  const roundedProgress = Math.round(progress);
+  return device ? (loadedDevices[device] ?? null) : null;
+}
 
-  const cssVars = useMemo(
+function useReadingLayout(): ReadingLayout {
+  const { appliedTheme } = useTheme();
+  const folded = useMediaQuery(FOLDED_ROUTE_QUERY);
+  const compact = useMediaQuery(COMPACT_READING_QUERY);
+  const device =
+    folded || compact
+      ? null
+      : appliedTheme === "mountain"
+        ? "trail"
+        : appliedTheme === "rocket"
+          ? "space"
+          : null;
+  return { folded, device };
+}
+
+/** The progress as React state: the percentage, and whether there is a text to read. */
+function useReadingPercent(source: ReadingSource) {
+  const [state, setState] = useState({ hasText: false, percent: 0 });
+  const lastRef = useRef(state);
+
+  useLayoutEffect(
     () =>
-      ({
-        "--reading-progress": progress,
-        "--reading-progress-value": `${progress}%`,
-        "--reading-progress-rounded": Math.round(progress),
-      }) as CSSProperties,
-    [progress],
+      source.subscribe((frame) => {
+        const next = { hasText: frame.track !== null, percent: readingPercent(frame.progress) };
+        const last = lastRef.current;
+        if (last.hasText === next.hasText && last.percent === next.percent) return;
+        lastRef.current = next;
+        setState(next);
+      }),
+    [source],
   );
 
-  if (isHidden) {
-    return null;
-  }
+  return state;
+}
 
-  if (appliedTheme === "rocket") {
-    return (
-      <RocketReadingProgress
-        key={contentKey}
-        progress={progress}
-        launchSequence={rocketLaunchSequence}
-        label={t("ui.readingProgress", { progress: roundedProgress })}
-      />
-    );
-  }
+function formatPercent(percent: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(
+    percent / 100,
+  );
+}
 
-  if (appliedTheme === "mountain") {
-    return (
-      <MountainReadingProgress
-        progress={progress}
-        direction={direction}
-        label={t("ui.readingProgress", { progress: roundedProgress })}
-      />
-    );
-  }
+/**
+ * The 2px spot line hanging under the header, as long as the page column
+ * and as far along it as the reader is. Light and dark show it always; Trail
+ * and Space wherever their device is not drawn. Where the route card is
+ * folded it is the page's progress bar; elsewhere the card's head is, and
+ * the line is a picture of it.
+ */
+export function ReadingLine({ source }: ReadingPartProps) {
+  const { t } = useTranslation();
+  const { folded, device } = useReadingLayout();
+  const { hasText, percent } = useReadingPercent(source);
+  const barRef = useRef<HTMLSpanElement | null>(null);
+
+  useLayoutEffect(
+    () =>
+      source.subscribe((frame) => {
+        barRef.current?.style.setProperty("transform", `scaleX(${frame.progress.toFixed(4)})`);
+      }),
+    [device, source],
+  );
+
+  if (device) return null;
+
+  const semantics =
+    folded && hasText
+      ? {
+          role: "progressbar",
+          "aria-label": t("article.reading"),
+          "aria-valuemin": 0,
+          "aria-valuemax": 100,
+          "aria-valuenow": percent,
+        }
+      : { "aria-hidden": true };
 
   return (
-    <>
-      <p className="reading-progress-label clean-progress-label">{t("ui.readingProgress", { progress: roundedProgress })}</p>
-      <div className={`clean-progress clean-progress-${appliedTheme}`} data-progress-placement="top" style={cssVars} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roundedProgress} aria-label={t("ui.readingProgress", { progress: roundedProgress })}>
-        <span className="clean-progress-track" />
-        <span className="clean-progress-fill" />
-        <span className="clean-progress-marker" />
+    <div className="reading-line" {...semantics}>
+      <span ref={barRef} className="reading-line-bar" style={{ transform: "scaleX(0)" }} />
+    </div>
+  );
+}
+
+/**
+ * The top of the route card (the aside, wide screens): "Reading" and the
+ * percentage over an ink rule, then the Trail or Space device. Nothing
+ * while the text loads or if it could not be loaded, and nothing where the
+ * aside is folded.
+ */
+export function ReadingRoute({ source }: ReadingPartProps) {
+  const { t, i18n } = useTranslation();
+  const labelId = useId();
+  const { folded, device } = useReadingLayout();
+  const { hasText, percent } = useReadingPercent(source);
+  // Asked for as soon as the layout wants it: it is usually there before the text.
+  const drawing = useDeviceComponent(device);
+
+  if (folded || !hasText) return null;
+
+  return (
+    <div className="reading-route">
+      <div
+        className="reading-head"
+        role="progressbar"
+        aria-labelledby={labelId}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <span className="label reading-head-label" id={labelId}>
+          {t("article.reading")}
+        </span>
+        <span className="readout reading-head-value">{formatPercent(percent, i18n.language)}</span>
       </div>
-    </>
+      {drawing ? <DeviceDrawing drawing={drawing} source={source} /> : null}
+    </div>
   );
 }

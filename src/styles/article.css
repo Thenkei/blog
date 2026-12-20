@@ -1,966 +1,1484 @@
 /* Article page: header, prose, code, tables, table of contents, copy buttons, end-of-article navigation. */
 
-.post-document-fallback {
-  min-height: 60vh;
+/* ==========================================================================
+   The article grid
+   The page column holds four tracks: the margin (168px) and its gap (48px),
+   the text measure (648px at most), a flexible gutter and the aside (200px).
+   The text column starts where the main column of every spread starts, so
+   the title, the prose and the entries at the end share one left edge.
+
+   desktop       margin | gap | text | gutter | aside
+                 head (margin + text)        .   aside
+                 .      .     body           .   aside
+                 next (the whole page)
+                 more (the whole page)
+   <= 1180px     margin | gap | text: the aside becomes a row above the body
+   <= 760px      one column
+
+   A figure in the prose asks for more than the text measure with a class on
+   its root (NOTES.md, "article"): `.article-wide` reaches over the margin,
+   `.article-full` over the whole page. The custom properties below are the
+   distances they need.
+   ========================================================================== */
+
+.post-article {
+  /* From the start of the text column to the start of the margin column. */
+  --article-reach-start: calc(var(--col-margin) + var(--col-gap));
+  /* The whole page column: 1120px, or the window less its gutters. */
+  --article-full: min(var(--page), 100vw - 2 * var(--gutter));
+
+  display: grid;
+  grid-template-columns:
+    var(--col-margin) var(--col-gap) minmax(0, var(--col-text))
+    minmax(var(--s6), 1fr) var(--col-aside);
+  grid-template-areas:
+    "head head head . aside"
+    ".    .    body . aside"
+    "next next next next next"
+    "more more more more more";
 }
+
+/* ==========================================================================
+   Header
+   The margin holds the way back, the facts about the entry and, level with
+   the foot of the plate, its caption. The text column holds the title, the
+   subtitle and the plate.
+   ========================================================================== */
 
 .post-header {
-  position: relative;
-  padding-top: var(--post-header-pad, 2rem);
-  padding-bottom: calc(var(--post-header-pad, 2rem) + 0.5rem);
-  background:
-    radial-gradient(circle at 8% 12%, var(--hero-atmosphere), transparent 58%),
-    linear-gradient(140deg, var(--gradient-start), var(--gradient-end));
-  border-bottom: 1px solid var(--divider);
-  overflow: hidden;
-}
-
-.post-header::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--hero-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-color) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
-}
-
-.post-header-inner {
-  position: relative;
-  z-index: 1;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.post-header-grid {
+  grid-area: head;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
-  align-items: center;
-  gap: clamp(1.4rem, 4vw, 3.2rem);
+  grid-template-columns: var(--col-margin) var(--col-gap) minmax(0, 1fr);
+  grid-template-areas:
+    "margin . main"
+    "margin . plate";
+  min-width: 0;
 }
 
-.post-header-actions {
+.post-header-margin {
+  grid-area: margin;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.2rem;
-  margin-bottom: 1.9rem;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
 }
 
-.breadcrumb {
+.post-back {
   display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  margin-bottom: 1.45rem;
-}
-
-.breadcrumb-link {
-  color: var(--accent-text);
+  align-items: flex-start;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  /* One line sits in the middle of the target. A longer label (the French
+     one) wraps below its first line, which keeps its place beside the arrow.
+     Its capitals start level with the capitals of the title. */
+  padding-block: calc((var(--control-h) - var(--fs-label) * var(--lh-label)) / 2);
+  margin-top: -7px;
+  color: var(--ink-2);
+  font: var(--type-label);
+  letter-spacing: var(--track);
   text-decoration: none;
+  text-transform: uppercase;
 }
 
-.breadcrumb-link:hover,
-.breadcrumb-link:focus-visible {
-  text-decoration: underline;
+.post-back:hover {
+  color: var(--spot);
 }
 
-.breadcrumb-current {
-  color: var(--text-primary);
-  max-width: min(64vw, 380px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.post-back .post-icon {
+  color: var(--spot);
 }
 
-.breadcrumb-separator {
-  opacity: 0.55;
+.post-hero-facts {
+  margin-top: var(--s5);
 }
 
-.post-header-title {
-  text-align: left;
-  max-width: 720px;
+.post-hero-facts > * + * {
+  margin-top: var(--s3);
 }
 
-.post-hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 2.95rem);
-  font-weight: 760;
-  margin-bottom: calc(0.65rem - 0.15em);
-  letter-spacing: -0.02em;
-  background: linear-gradient(
-    115deg,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-bottom: 0.15em;
-}
-
-.post-hero-subtitle {
-  max-width: 58ch;
-  margin-bottom: 1.1rem;
-  color: var(--text-secondary);
-  font-size: clamp(1.02rem, 1.6vw, 1.16rem);
-  line-height: 1.5;
+/* The badge of a Space transmission: its number in a ring, then its name. */
+.rocket-post-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
 }
 
 .post-hero-meta {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  max-width: 60ch;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
+  display: grid;
+  gap: 2px;
+  color: var(--ink-2);
+  font: 400 var(--fs-note) / var(--lh-note) var(--font-main);
+  font-variant-numeric: lining-nums;
+}
+
+/* One tag a line. Lines 24.5px apart keep each tag a 24px target. */
+.post-hero-facts > .post-hero-tags {
+  margin-top: calc(var(--s2) + 2px);
 }
 
 .post-hero-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.48rem;
-  /* Shorthand on purpose: the global list rule indents every list. */
-  margin: 1.1rem 0 0;
-  padding: 0;
+  display: grid;
+  justify-items: start;
+  row-gap: 2px;
+  color: var(--ink-2);
+  font: var(--type-note);
   list-style: none;
 }
 
-.post-hero-tags li {
-  margin: 0;
-}
-
 .post-hero-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0.2rem 0.7rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-decoration: none;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard);
-}
-
-/* Links only: a tag the post list cannot filter on is plain text in the same
-   chip (`.post-hero-tag-plain`) and must not answer to the pointer. */
-
-a.post-hero-tag:hover,
-a.post-hero-tag:focus-visible {
-  border-color: color-mix(in srgb, var(--accent-primary) 58%, var(--divider));
-  color: var(--text-primary);
-}
-
-.rocket-post-badge {
-  color: var(--accent-text);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-article {
-  max-width: var(--reading-width);
-  margin: 0 auto;
-  font-size: 1.08rem;
-  color: var(--text-primary);
-  line-height: 1.78;
-  /* A long URL or identifier wraps instead of widening the page. */
-  overflow-wrap: break-word;
-}
-
-article h2,
-.related-posts h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.68rem, 4vw, 2.22rem);
-  margin: 3.7rem 0 1.15rem;
-  line-height: 1.15;
-  color: var(--text-primary);
-  letter-spacing: -0.025em;
-}
-
-article h2::before {
-  content: "";
-  display: block;
-  width: 2.4rem;
-  height: 3px;
-  margin-bottom: 0.9rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
-}
-
-article h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.22rem, 2.6vw, 1.42rem);
-  margin: 2.3rem 0 0.7rem;
-  line-height: 1.25;
-  color: var(--text-primary);
-  letter-spacing: -0.015em;
-}
-
-article h2 + h3 {
-  margin-top: 1.4rem;
-}
-
-p {
-  margin-bottom: 1.45rem;
-  color: var(--text-primary);
-}
-
-/* Links written in the article body. Components inside an article (cards,
-   navigation, copy buttons) carry a class and keep their own styling. */
-
-.post-document a:not([class]) {
-  color: var(--accent-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--motion-fast) var(--motion-ease-standard);
-}
-
-.post-document a:not([class]):hover,
-.post-document a:not([class]):focus-visible {
-  text-decoration-color: currentColor;
-}
-
-.post-document blockquote {
-  margin: 1.8rem 0;
-  padding: 0.35rem 0 0.35rem 1.25rem;
-  border-left: 3px solid var(--accent-primary);
-  color: var(--text-secondary);
-}
-
-.post-document blockquote p {
   color: inherit;
+  text-decoration: none;
 }
 
-.post-document blockquote > :last-child {
-  margin-bottom: 0;
+a.post-hero-tag:hover {
+  color: var(--spot);
 }
 
-.post-document li > ul,
-.post-document li > ol {
-  margin-top: 0.45rem;
-  margin-bottom: 0.45rem;
+/* The caption of the plate, pushed down to end level with it. */
+.post-header-caption {
+  margin-top: auto;
+  padding-top: var(--s6);
+  padding-bottom: 2px;
 }
 
-.post-document img {
-  max-width: 100%;
-  height: auto;
-}
-
-ul,
-ol {
-  margin-left: 1.35rem;
-  margin-bottom: 1.3rem;
-}
-
-li {
-  margin-bottom: 0.45rem;
-}
-
-code {
-  font-family: var(--font-mono);
-  background: var(--code-bg);
-  padding: 0.16rem 0.36rem;
-  border-radius: 6px;
-  font-size: 0.88em;
-}
-
-pre {
-  margin: 2rem 0;
-  overflow-x: auto;
-  border-radius: 16px;
-  border: 1px solid var(--divider);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
-}
-
-pre code {
+.post-header-caption b {
   display: block;
-  padding: 1rem 1.1rem;
-  border-radius: 12px;
-  background: transparent;
-  font-size: 0.84em;
+  margin: 0 0 var(--s1);
 }
 
-/* With the syntax theme it is the code that scrolls sideways and takes the
-   keyboard focus, and the pre clips whatever leaves its box: the shared focus
-   outline, drawn outside the code, would be cut off. The block shows it. */
-
-pre:has(> code:focus-visible) {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
+.post-header-main {
+  grid-area: main;
+  min-width: 0;
 }
 
-pre > code:focus-visible {
-  outline: none;
+.post-hero-title {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
+  text-wrap: balance;
 }
 
-/* Focus scrolls the block into view: keep its top clear of the sticky header. */
-
-pre > code[tabindex] {
-  scroll-margin-top: calc(var(--global-header-height, 5rem) + 1.25rem);
+.post-hero-subtitle {
+  margin-top: var(--s4);
+  color: var(--ink-2);
+  font: var(--type-subtitle);
+  text-wrap: pretty;
 }
 
-article table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.5rem 0;
-  font-size: 0.92em;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+.post-header-plate {
+  grid-area: plate;
+  min-width: 0;
+  margin-top: 28px;
 }
 
-/* Every article table sits in a wrapper (see mdxComponents) that scrolls
-   sideways when the table is wider than the column. */
+/* ==========================================================================
+   The route card: the aside, sticky under the header
+   The reading head and the theme's device at its top (reading.css), the
+   contents under them. In a card taller than the window the contents scroll
+   on their own, so the reading head never leaves the view; the padding keeps
+   the focus outlines of their links inside the clip.
+   ========================================================================== */
 
-.article-table-wrap,
-.article-table-scroll {
-  max-width: 100%;
-  margin: 1.5rem 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
+.post-aside {
+  grid-area: aside;
+  min-width: 0;
 }
 
-.article-table-wrap table,
-.article-table-scroll table {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-/* Three columns and more need room to stay readable; two fit a phone. */
-
-.article-table-wrap table:has(th:nth-child(3)) {
-  min-width: 34rem;
-}
-
-.article-table-scroll table {
-  min-width: 760px;
-}
-
-/* A table wrapped by hand in the article is not wrapped twice. */
-
-.article-table-scroll .article-table-wrap {
-  display: contents;
-}
-
-/* The wrapper draws the outer border; drop the cells' copy of it. */
-
-.article-table-wrap tr > :first-child,
-.article-table-scroll tr > :first-child {
-  border-left: 0;
-}
-
-.article-table-wrap tr > :last-child,
-.article-table-scroll tr > :last-child {
-  border-right: 0;
-}
-
-.article-table-wrap thead tr:first-child > *,
-.article-table-scroll thead tr:first-child > * {
-  border-top: 0;
-}
-
-.article-table-wrap tbody tr:last-child > *,
-.article-table-scroll tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-article th,
-article td {
-  border: 1px solid var(--divider);
-  padding: 0.62rem 0.8rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-article th {
-  color: var(--text-primary);
-  background: var(--accent-soft);
-  font-family: var(--font-mono);
-}
-
-.highlight {
-  color: var(--accent-secondary);
-  font-weight: 600;
-}
-
-.back-btn {
-  background: transparent;
-  border: 1px solid
-    color-mix(in srgb, var(--accent-primary) 50%, var(--card-border));
-  color: var(--accent-text);
-  padding: 0.55rem 0.95rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  margin-bottom: 1.8rem;
-  transition:
-    background var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.back-btn:hover,
-.back-btn:focus-visible {
-  background: var(--accent-primary);
-  color: var(--surface-1);
-  border-color: var(--accent-primary);
-  transform: translateY(-1px);
-}
-
-.toc {
-  position: fixed;
-  bottom: max(2rem, env(safe-area-inset-bottom));
-  right: 2rem;
-  z-index: 50;
-  border: none;
-  background: transparent;
-  padding: 0;
-  box-shadow: none;
-  margin: 0;
-}
-
-.toc-bubble {
+.post-route {
+  position: sticky;
+  top: calc(var(--global-header-height) + var(--s6));
   display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: var(--card-elevated-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 50%;
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: opacity var(--motion-fast) var(--motion-ease-standard);
-  position: relative;
-  z-index: 51;
+  flex-direction: column;
+  max-height: calc(100vh - var(--global-header-height) - 2 * var(--s6));
 }
 
-.toc-bubble:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring), var(--shadow-md);
-}
-
-.toc-icon {
-  stroke: var(--accent-primary);
-}
-
-.toc-content {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 300px;
-  max-width: calc(100vw - 2rem);
-  max-height: min(70vh, calc(100vh - 8rem));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  padding: 1.2rem 1.3rem;
-  box-shadow: var(--shadow-lg);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(10px) scale(0.95);
-  transform-origin: bottom right;
-  transition:
-    opacity var(--motion-base) var(--motion-ease-emphasis),
-    transform var(--motion-base) var(--motion-ease-emphasis),
-    visibility var(--motion-base);
-  z-index: 52;
-}
-
-/* Opened from the button (touch, keyboard): the panel sits above it, so the
-   same button closes it. */
-
-.toc.open .toc-content {
-  bottom: calc(100% + 0.75rem);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-}
-
-/* With a mouse, hovering is enough: the panel opens over the button. Touch
-   screens report a sticky hover after a tap, so they are left out. */
-
-@media (hover: hover) and (pointer: fine) {
-  .toc:not(.open):hover .toc-content {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
+@media (min-width: 1181px) {
+  .post-route > .toc {
+    min-height: 0;
+    margin: 0 -6px -6px;
+    padding: 0 6px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--rule-strong) transparent;
+    scrollbar-width: thin;
   }
 
-  .toc:not(.open):hover .toc-bubble {
-    opacity: 0;
-    pointer-events: none;
+  /* A link focused in that box scrolls the box, not the page, and nothing
+     covers the box: the header's margin (shell.css) would push it 80px
+     down. The same 24px the list keeps when it follows the reader
+     (TableOfContents.tsx). */
+  .post-route > .toc a {
+    scroll-margin-block: var(--s5);
   }
 }
 
-.toc-title {
-  font-size: 0.78rem;
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.85rem;
+/* ---- Contents: numbered stops on a route ------------------------------------
+   A section is a ring, a sub-section a dot. A stop the reader has reached
+   is filled; the stretch of route behind the reader turns to the spot. The
+   rail is drawn from the centre of one stop to the centre of the next, under
+   the stops' paper. */
+
+.toc-toggle,
+.toc-toggle-count {
+  display: none;
+}
+
+.toc-label {
+  margin-bottom: var(--s3);
 }
 
 .toc-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
-.toc-list li {
-  margin-bottom: 0.32rem;
+.toc-item {
+  /* Where the centre of this stop and of the next one sit, from the top of
+     their rows. */
+  --toc-stop: calc(5px + var(--ring-size) / 2);
+  --toc-next-stop: calc(5px + var(--ring-size) / 2);
+
+  position: relative;
+}
+
+.toc-item-sub {
+  --toc-stop: 12.5px;
+}
+
+.toc-item:has(+ .toc-item-sub) {
+  --toc-next-stop: 12.5px;
+}
+
+.toc-item:not(:last-child)::after {
+  position: absolute;
+  top: var(--toc-stop);
+  bottom: calc(-1 * var(--toc-next-stop));
+  left: calc(var(--ring-size) / 2 - 0.5px);
+  width: 1px;
+  background: var(--rule-strong);
+  content: "";
+}
+
+.toc-item[data-left]::after {
+  background: var(--spot);
 }
 
 .toc-link {
-  color: var(--text-primary);
+  display: grid;
+  grid-template-columns: var(--ring-size) minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  padding: 5px 0;
+  color: var(--ink-2);
+  font: var(--type-toc);
   text-decoration: none;
-  font-size: 0.93rem;
-  display: inline-block;
-  padding: 0.22rem 0 0.22rem 0.72rem;
-  border-left: 2px solid transparent;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard);
 }
 
 .toc-link:hover,
-.toc-link:focus-visible {
-  color: var(--accent-text);
-  border-left-color: var(--accent-primary);
+.toc-link[data-current] {
+  color: var(--ink);
 }
 
-/* The section being read. */
+.toc-ring,
+.toc-dot {
+  position: relative;
+  z-index: 1;
+}
 
-.toc-link[aria-current="location"] {
-  color: var(--accent-text);
-  border-left-color: var(--accent-primary);
+.toc-item[data-reached] .toc-ring {
+  background: var(--spot);
+  color: var(--on-spot);
+}
+
+/* The section being read: its stop circled in ink as well, as on the
+   reading device, so that it reads without its colour. */
+.toc-link[data-current] :is(.toc-ring, .toc-dot) {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 3px var(--ink);
+}
+
+.toc-item-sub .toc-link {
+  padding: 3px 0;
+  font: var(--type-toc-sub);
+}
+
+.toc-dot {
+  width: 5px;
+  height: 5px;
+  margin: 7px 0 0 calc(var(--ring-size) / 2 - 2.5px);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-round);
+  background: var(--paper);
+}
+
+.toc-item-sub[data-reached] .toc-dot {
+  border-color: var(--spot);
+  background: var(--spot);
+}
+
+/* ==========================================================================
+   Prose
+   Every element the posts use, scoped to the article body. A section opens
+   with its number in a ring in the margin; the copy-link button follows the
+   heading's last word.
+   ========================================================================== */
+
+.post-body {
+  grid-area: body;
+  min-width: 0;
+  margin-top: var(--s7);
+}
+
+.post-document {
+  counter-reset: post-section;
+  overflow-wrap: break-word;
+}
+
+/* ---- Rhythm ------------------------------------------------------------------
+   24px between paragraphs, 32px around a block (code, table, quote,
+   figure), 64px above a section and 48px above a sub-section, which then
+   hold close to what follows them. Margins collapse: a figure whose own
+   margin is 32px or less still sits 32px from the text. All at the
+   specificity of one class, so the order below decides. */
+
+.post-document > * + * {
+  margin-top: var(--s5);
+}
+
+.post-document
+  > :where(
+    pre,
+    blockquote,
+    hr,
+    figure,
+    .highlight,
+    .inline-motion-root,
+    .bespoke-scene-media,
+    .article-table-wrap,
+    .article-table-scroll
+  ) {
+  margin-block: var(--s6);
+}
+
+.post-document > :where(h2) {
+  margin-top: var(--s8);
+}
+
+.post-document > :where(h3) {
+  margin-top: var(--s7);
+}
+
+.post-document > :where(:first-child) {
+  margin-top: 0;
+}
+
+.post-document > :where(h2) + * {
+  margin-top: var(--s4);
+}
+
+.post-document > :where(h3) + * {
+  margin-top: var(--s3);
+}
+
+/* ---- Text ------------------------------------------------------------------- */
+
+.post-document > p,
+.post-document li {
+  text-wrap: pretty;
+  hanging-punctuation: first;
+}
+
+.post-document :where(h2, h3) {
+  scroll-margin-top: calc(var(--global-header-height) + var(--s6));
+}
+
+.post-document > h2 {
+  position: relative;
+  counter-increment: post-section;
+}
+
+.post-document > h2::before {
+  position: absolute;
+  top: calc((var(--fs-h2) * var(--lh-h2) - var(--ring-size)) / 2);
+  right: calc(100% + var(--s5));
+  display: grid;
+  place-items: center;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border: var(--ring-border) solid var(--spot);
+  border-radius: var(--radius-round);
+  background: var(--paper);
+  color: var(--spot);
+  content: counter(post-section);
+  content: counter(post-section) / "";
+  font: var(--type-ring);
+  letter-spacing: 0;
+}
+
+.post-document strong {
+  font-weight: var(--fw-strong);
+}
+
+/* A link to an entry that is not published yet, or not shown in this
+   theme: plain words, and for a scheduled one a dotted promise. */
+.article-link-pending[data-post-link="scheduled"] {
+  text-decoration: underline dotted var(--rule-strong);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+}
+
+.article-link-pending-note {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.post-document > p img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---- Lists ---------------------------------------------------------------------
+   Markers hang in the left indent: numbers in the spot, dashes in the
+   second ink. They stay list markers, so a screen reader still counts. */
+
+.post-document :is(ul, ol) {
+  display: grid;
+  gap: var(--s2);
+  padding-left: 34px;
+}
+
+.post-document ol {
+  list-style: decimal;
+}
+
+.post-document ul {
+  list-style: disc;
+}
+
+.post-document ol > li::marker {
+  color: var(--spot);
+  content: counter(list-item) "\2002";
+  font-variant-numeric: lining-nums tabular-nums;
   font-weight: 600;
 }
 
-.article-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 5vw, 3.45rem);
-  margin-bottom: 1.8rem;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
+.post-document ul > li::marker {
+  color: var(--ink-2);
+  content: "\2013\2002";
 }
 
-.article-end-line {
-  margin-top: 4rem;
+.post-document li > :is(ul, ol) {
+  margin-top: var(--s2);
 }
 
-.post-nav {
-  margin: 2.4rem 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
+.post-document li > p + p {
+  margin-top: var(--s3);
 }
 
-.post-nav-link {
-  display: flex;
-  align-items: center;
-  min-height: 6.8rem;
-  padding: 1.1rem 1.2rem;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.5;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 14px;
-  transition:
-    background var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    color var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
+/* ---- Quotes and the highlighted line -------------------------------------- */
+
+.post-document > :is(blockquote, .highlight) {
+  padding-left: var(--s5);
+  border-left: 2px solid var(--spot);
+  font: var(--type-quote);
+  letter-spacing: var(--track-quote);
+  text-wrap: balance;
 }
 
-.post-nav-link:hover,
-.post-nav-link:focus-visible,
-.related-post-link:hover,
-.related-post-link:focus-visible {
-  color: var(--accent-text);
-  border-color: color-mix(in srgb, var(--accent-primary) 52%, var(--divider));
-  text-decoration: none;
+.post-document > blockquote > * + * {
+  margin-top: var(--s3);
 }
 
-.post-nav-link:hover,
-.post-nav-link:focus-visible {
-  transform: translateY(-2px);
+/* ---- Inline code -------------------------------------------------------------
+   On a tint of the page. A long identifier may break anywhere rather than
+   push the column wider on a phone. */
+
+.post-document :not(pre) > code {
+  padding: 2px 5px 1px;
+  border-radius: var(--radius-s);
+  background: var(--paper-2);
+  font: 400 var(--fs-code-inline) / 1 var(--font-mono);
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-.post-nav-placeholder {
-  display: inline-block;
-  min-width: 1px;
-}
-
-.related-posts {
-  margin-top: 3rem;
-  padding: clamp(1.25rem, 3vw, 1.8rem);
-  background: var(--accent-soft);
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-}
-
-.related-posts h2 {
-  margin: 0 0 1.1rem;
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-}
-
-.related-posts h2::before {
-  display: none;
-}
-
-.related-post-list {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.related-post-link {
-  display: block;
-  padding: 0.76rem 0.86rem;
-  color: var(--text-primary);
-  text-decoration: none;
-  border-left: 2px solid var(--accent-primary);
-  background: color-mix(in srgb, var(--surface-raised) 62%, transparent);
-  border-radius: 0 10px 10px 0;
-}
-
-.next-recommended {
-  margin-top: 3rem;
-  padding: clamp(1.25rem, 3vw, 1.8rem);
-  background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--surface-raised) 72%, transparent));
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-}
-
-.next-recommended h2 {
-  margin: 0 0 0.85rem;
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-}
-
-.next-recommended h2::before {
-  display: none;
-}
-
-.next-recommended-link {
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.next-recommended-link:hover,
-.next-recommended-link:focus-visible {
-  color: var(--accent-text);
-}
-
-.copy-link-heading {
-  position: relative;
-  scroll-margin-top: 5rem;
-}
+/* ---- Copy-link button of a section -----------------------------------------------
+   After the heading's last word. Where there is a pointer it shows when the
+   heading is hovered or the button has the focus; on touch it is always
+   there. Its word appears above it once it has copied. */
 
 .copy-link-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-height: 2rem;
-  padding: 0.28rem 0.58rem;
-  color: var(--text-secondary);
-  font: 0.7rem var(--font-mono);
-  line-height: 1;
-  white-space: nowrap;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
+  gap: 6px;
+  color: var(--ink-2);
 }
 
-.copy-link-button svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex: 0 0 auto;
+.copy-link-button:hover {
+  color: var(--spot);
+}
+
+.copy-icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: var(--icon-stroke);
 }
 
 .copy-section-button {
   position: relative;
-  width: 2.25rem;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  margin-left: 0.28em;
-  padding: 0.48rem;
-  vertical-align: 0.15em;
-  color: var(--text-secondary);
-  background: transparent;
-  border-color: transparent;
-  opacity: 0.62;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: var(--s1);
+  vertical-align: -3px;
+}
+
+/* A 44px target on touch screens, without moving the heading. */
+.copy-section-button::after {
+  position: absolute;
+  inset: -8px;
+  content: "";
 }
 
 .copy-section-button .copy-link-button-label {
-  position: fixed;
-  z-index: 20;
-  bottom: 1.5rem;
-  left: 50%;
-  width: max-content;
-  max-width: min(12rem, calc(100vw - 2.5rem));
-  padding: 0.42rem 0.6rem;
-  color: var(--text-primary);
-  font: 0.68rem/1.2 var(--font-mono);
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 8px;
-  box-shadow: var(--shadow-sm);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 0.2rem);
-  transition:
-    opacity var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.copy-link-heading:hover .copy-section-button,
-.copy-section-button:focus-visible,
-.copy-section-button[data-copy-state] {
-  opacity: 1;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .copy-section-button[data-copy-state] .copy-link-button-label {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.copy-code-block {
-  position: relative;
-}
-
-.copy-code-block code {
-  padding-top: 3.1rem;
-}
-
-.copy-code-button {
-  position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
-}
-
-.copy-link-button:hover,
-.copy-link-button:focus-visible {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
-}
-
-.copy-section-button:hover,
-.copy-section-button:focus-visible {
-  transform: none;
-}
-
-.copy-link-button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.copy-link-button:disabled {
-  cursor: default;
+  right: 0;
+  bottom: 100%;
+  width: auto;
+  height: auto;
+  padding: 2px 0 2px var(--s2);
+  overflow: visible;
+  clip-path: none;
+  background: var(--paper);
+  color: var(--spot);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
 .copy-link-button[data-copy-state="copied"] {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
+  color: var(--spot);
 }
 
-.copy-section-button[data-copy-state="copied"] {
-  background: var(--accent-soft);
+.copy-link-button[data-copy-state="failed"],
+.copy-section-button[data-copy-state="failed"] .copy-link-button-label {
+  color: var(--ink);
 }
 
-.copy-link-button[data-copy-state="failed"] {
-  color: var(--text-primary);
-  border-color: var(--divider);
+@media (hover: hover) and (pointer: fine) {
+  .copy-section-button {
+    opacity: 0;
+    transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  }
+
+  .post-document h2:hover .copy-section-button,
+  .copy-section-button:focus-visible,
+  .copy-section-button[data-copy-state] {
+    opacity: 1;
+  }
 }
 
-/* Page or article body that could not be downloaded (LoadErrorBoundary). */
+/* ==========================================================================
+   Code
+   Between an ink rule and a strong rule, on the page itself. The head names
+   the language and holds the copy button; the code below scrolls sideways
+   (enhanceCodeBlocks.ts finds the scroller by its computed overflow-x and
+   makes it a focusable group).
+   ========================================================================== */
 
-.load-error-retry {
-  border: 0;
+.post-document pre {
+  /* The head row: the language and the copy button. */
+  --code-head: 36px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(var(--code-head), auto) auto;
+  align-items: center;
+  column-gap: var(--s4);
+  border-top: var(--line-ink);
+  border-bottom: var(--line-strong);
+  color: var(--ink);
+  font: var(--type-code);
+  tab-size: 2;
+}
+
+.post-document pre::before {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  content: attr(data-code-language);
+  content: attr(data-code-language) / "";
+  font: var(--type-readout);
+  letter-spacing: var(--track-readout);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-document pre > code {
+  grid-area: 2 / 1 / 3 / 3;
+  display: block;
+  min-width: 0;
+  padding: 14px var(--s4) 16px 0;
+  overflow-x: auto;
+  border-top: var(--line);
   background: none;
-  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-width: thin;
+  white-space: pre;
+}
+
+/* The code that scrolls sideways takes the focus (enhanceCodeBlocks.ts):
+   it stops under the sticky header with its head row and the ink rule
+   above it in view, as the copy button before it does. */
+.post-document pre > code[tabindex] {
+  scroll-margin-top: calc(
+    var(--global-header-height) + var(--s4) + var(--code-head) + 1px
+  );
+}
+
+.copy-code-button {
+  grid-area: 1 / 2;
+  min-height: 36px;
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ---- Syntax: the ink of the page, the spot and the second ink --------------
+   Keywords in the spot, strings and numbers in the second ink, comments in
+   the grey italic of a note, names of functions in the medium weight. */
+
+.post-document .hljs-keyword,
+.post-document .hljs-doctag,
+.post-document .hljs-template-tag,
+.post-document .hljs-selector-tag,
+.post-document .hljs-section,
+.post-document .hljs-meta .hljs-keyword {
+  color: var(--spot);
+  font-weight: var(--fw-medium);
+}
+
+.post-document .hljs-type,
+.post-document .hljs-literal,
+.post-document .hljs-variable.language_,
+.post-document .hljs-name,
+.post-document .hljs-symbol,
+.post-document .hljs-selector-pseudo,
+.post-document .hljs-link,
+.post-document .hljs-deletion {
+  color: var(--spot);
+}
+
+.post-document .hljs-string,
+.post-document .hljs-regexp,
+.post-document .hljs-number,
+.post-document .hljs-char.escape_,
+.post-document .hljs-selector-attr,
+.post-document .hljs-template-variable,
+.post-document .hljs-addition,
+.post-document .hljs-meta .hljs-string {
+  color: var(--second);
+}
+
+.post-document .hljs-comment,
+.post-document .hljs-quote {
+  color: var(--ink-2);
+  font-style: italic;
+}
+
+.post-document .hljs-meta,
+.post-document .hljs-tag,
+.post-document .hljs-punctuation,
+.post-document .hljs-bullet {
+  color: var(--ink-2);
+}
+
+.post-document .hljs-title,
+.post-document .hljs-title.function_,
+.post-document .hljs-title.class_ {
+  font-weight: var(--fw-medium);
+}
+
+.post-document .hljs-emphasis {
+  font-style: italic;
+}
+
+.post-document .hljs-strong {
+  font-weight: var(--fw-medium);
+}
+
+/* ==========================================================================
+   Tables
+   Labels between two ink rules, hairlines between the rows, an ink rule
+   under the last one. Columns the author aligned to the right (numbers)
+   keep it, and their figures line up. The wrapper scrolls sideways when the
+   table is wider than the column.
+   ========================================================================== */
+
+.article-table-wrap,
+.article-table-scroll {
+  overflow-x: auto;
+  scrollbar-color: var(--rule-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* An author's own scrolling region around a table: it scrolls, the group
+   inside it does not, and that group draws its focus inside the clip. */
+.article-table-scroll .article-table-wrap {
+  overflow: visible;
+}
+
+.article-table-scroll .article-table-wrap:focus-visible {
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+.post-document table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--type-table);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.post-document caption {
+  padding-bottom: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.post-document thead th {
+  padding: 9px var(--s4) 8px 0;
+  border-top: var(--line-ink);
+  border-bottom: var(--line-ink);
+  color: var(--ink-2);
+  font: var(--type-label);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--track);
+  text-align: start;
+  text-transform: uppercase;
+  text-wrap: balance;
+  vertical-align: bottom;
+}
+
+.post-document :is(tbody th, td) {
+  padding: 11px var(--s4) 11px 0;
+  border-bottom: var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.post-document tbody th {
+  font-weight: 600;
+}
+
+.post-document tbody tr:last-child > * {
+  border-bottom: var(--line-ink);
+}
+
+.post-document tr > :last-child {
+  padding-right: 0;
+}
+
+/* A column aligned to the right holds figures: one line each. */
+.post-document td[style*="right"] {
+  white-space: nowrap;
+}
+
+/* Six columns or more do not fit the text measure: above 760px the table
+   takes the wide measure of a figure (over the margin), and its first
+   column, when it holds words, keeps a measure of a few words: a fifth of
+   the measure (173px on the full 864px, 136px at 761px), at most 11em, so
+   its words take one more line before the figures have to scroll. */
+@media (min-width: 761px) {
+  .post-document > .article-table-wrap:has(> table > thead > tr > :nth-child(6)) {
+    margin-inline-start: calc(-1 * var(--article-reach-start));
+    container-type: inline-size;
+  }
+
+  .post-document
+    > .article-table-wrap:has(> table > thead > tr > :nth-child(6))
+    td:first-child:not([style*="right"]) {
+    min-width: min(11em, 20cqi);
+  }
+}
+
+/* A table with fewer columns whose words still do not fit the text measure
+   (the window between 761 and about 830px, a long code name in a cell) is
+   marked `.article-wide` by its wrapper (ArticleTable, mdxComponents.tsx)
+   and takes the same wide measure, through the rule of the wide figures
+   below; inside an author's own scrolling region, that region does. */
+.post-document > .article-table-scroll:has(> .article-wide) {
+  margin-inline-start: calc(-1 * var(--article-reach-start));
+}
+
+/* ==========================================================================
+   Figures in the prose
+   A figure sits in the text column with 32px above and below (the rhythm
+   above). Two classes on its root ask for more room; under 761px both are
+   the text column, which is then the page.
+   ========================================================================== */
+
+.post-document > .article-wide {
+  margin-inline-start: calc(-1 * var(--article-reach-start));
+}
+
+/* Over the margin, the text and the aside: the route card passes under it. */
+.post-document > .article-full {
+  position: relative;
+  z-index: 2;
+  width: var(--article-full);
+  max-width: none;
+  margin-inline-start: calc(-1 * var(--article-reach-start));
+}
+
+/* ==========================================================================
+   End of the text: its tags, then the entries on either side
+   ========================================================================== */
+
+/* The label in a track of its own and the tags after it, on its baseline:
+   a run of tags too long for the line hangs under its first tag, never
+   under the label. */
+.post-filed {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--s5);
+  align-items: baseline;
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.post-filed-tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--s5);
+}
+
+.post-filed-tags li {
+  display: inline-flex;
+}
+
+/* Underlined in the spot like the links of the text they close. */
+.post-filed-tag {
+  display: inline-flex;
+  align-items: center;
+  /* A tag of two letters ("ai") still gives the finger 44px. */
+  min-width: 44px;
+  min-height: var(--control-h);
+  margin: 0 -12px;
+  padding: 0 12px;
+  color: var(--ink-2);
+  font: italic 400 var(--fs-ui) / var(--lh-ui) var(--font-main);
+}
+
+a.post-filed-tag:hover {
+  color: var(--spot);
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s7);
+  margin-top: var(--s5);
+  padding-top: var(--s3);
+  border-top: var(--line);
+}
+
+.post-nav-link {
+  display: grid;
+  align-content: start;
+  gap: var(--s1);
+  min-height: var(--control-h);
+  padding-block: var(--s2);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.post-nav-next {
+  grid-column: 2;
+  justify-items: end;
+  text-align: end;
+}
+
+.post-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.post-nav-label .post-icon {
+  color: var(--spot);
+}
+
+.post-nav-title {
+  font: var(--fw-medium) var(--fs-ui) / 1.4 var(--font-main);
+  text-wrap: balance;
+}
+
+.post-nav-link:hover .post-nav-title {
+  color: var(--spot);
+}
+
+/* ==========================================================================
+   After the article: the next entry to read, then the related ones
+   A spread under an ink rule, as on the home page: the label in the
+   margin, the entries in the main column, in the row language of the index.
+   ========================================================================== */
+
+.next-recommended {
+  grid-area: next;
+  min-width: 0;
+  padding-top: var(--s9);
+}
+
+.next-recommended .post-end-spread {
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.post-end-margin .note {
+  margin-top: var(--s3);
+}
+
+.next-recommended-entry {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  column-gap: var(--s7);
+  align-items: start;
+  min-width: 0;
+}
+
+.next-recommended-body {
+  min-width: 0;
+}
+
+.next-recommended-tags {
+  display: flex;
+  flex-wrap: wrap;
+  height: calc(var(--lh-label) * 1em);
+  overflow: hidden;
+  color: var(--ink-2);
+  font: var(--type-label);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--track);
+  list-style: none;
+  text-transform: uppercase;
+}
+
+.next-recommended-tags li {
+  white-space: nowrap;
+}
+
+.next-recommended-tags li + li::before {
+  padding-inline: 0.36em;
+  content: "\00b7";
+  content: "\00b7" / "";
+}
+
+.next-recommended-title {
+  margin-top: var(--s2);
+  font: var(--type-next);
+  letter-spacing: var(--track-next);
+}
+
+.next-recommended-subtitle {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font: italic 400 20px / 1.42 var(--font-main);
+  text-wrap: pretty;
+}
+
+.next-recommended-facts {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font: 400 var(--fs-note) / var(--lh-note) var(--font-main);
+  font-variant-numeric: lining-nums;
+}
+
+.next-recommended-facts > span::before,
+.related-entry-when > span::before,
+.related-entry-time > span::before {
+  content: "\00a0\00b7\00a0";
+  content: "\00a0\00b7\00a0" / "";
+}
+
+.related-posts {
+  grid-area: more;
+  min-width: 0;
+  margin-top: var(--s7);
+}
+
+/* The label stands level with the title of the first row. */
+.related-posts .post-end-label {
+  padding-top: 23px;
+}
+
+.related-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 142px;
+  column-gap: var(--s5);
+  align-items: start;
+  padding-block: 18px;
+}
+
+.related-entry-when {
+  display: none;
+}
+
+.related-entry-body {
+  min-width: 0;
+}
+
+.related-entry-time {
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   States
+   ========================================================================== */
+
+/* While the body loads, the footer stays below the fold. */
+.post-document-fallback {
+  min-height: 60vh;
 }
 
 .post-load-error {
-  min-height: 30vh;
-  color: var(--text-secondary);
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
 }
 
-/* A link to an article that is not published yet renders as plain text. */
-
-.article-link-pending-note {
-  color: var(--text-secondary);
-  font-size: 0.85em;
+.post-load-error > p {
+  color: var(--ink-2);
+  font: var(--type-lede);
 }
 
-article {
-  animation: fadeInUp var(--motion-slow) var(--motion-ease-enter);
+.post-load-error > .load-error-retry {
+  margin-top: var(--s3);
 }
 
-.toc {
-  animation: fadeInUp var(--motion-base) var(--motion-ease-enter) 0.16s backwards;
-}
+/* ==========================================================================
+   Medium widths: the aside folds into a row above the body
+   ========================================================================== */
 
-.back-btn {
-  animation: fadeIn var(--motion-base) var(--motion-ease-standard);
-}
+@media (max-width: 1180px) {
+  .post-article {
+    grid-template-columns: var(--col-margin) var(--col-gap) minmax(0, var(--col-text));
+    grid-template-areas:
+      "head head head"
+      ".    .    aside"
+      ".    .    body"
+      "next next next"
+      "more more more";
+  }
 
-.toc,
-article,
-.post-header {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
-}
+  .post-route {
+    position: static;
+    display: block;
+    max-height: none;
+  }
 
-@media (prefers-reduced-motion: reduce) {
-
+  /* Contents: a row under the plate that opens the list of sections. */
   .toc {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 900px) {
-
-  .post-header-grid {
-    grid-template-columns: 1fr;
+    margin-top: var(--s6);
+    border-top: var(--line-ink);
+    border-bottom: var(--line-strong);
   }
 
-  .article-title {
-    font-size: clamp(2rem, 7vw, 2.6rem);
-  }
-
-  .post-nav {
-    grid-template-columns: 1fr;
-  }
-
-  .post-nav-link {
-    min-height: auto;
-  }
-
-  .post-nav-placeholder {
+  .toc-label {
     display: none;
   }
+
+  /* The button and its count share one row: the count lies over the
+     button, left of the chevron, and lets the pointer through to it. */
+  .toc-head {
+    display: grid;
+    align-items: center;
+  }
+
+  .toc-head > * {
+    grid-area: 1 / 1;
+  }
+
+  .toc-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s4);
+    width: 100%;
+    min-height: 52px;
+    text-align: start;
+  }
+
+  .toc-toggle-count {
+    display: block;
+    justify-self: end;
+    margin-right: calc(var(--icon-size) + var(--s2));
+    color: var(--ink-2);
+    font: var(--type-note);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .toc-head:has(.toc-toggle:hover) .toc-toggle-count,
+  .toc-toggle:hover :is(.toc-toggle-label, .toc-toggle-icon) {
+    color: var(--ink);
+  }
+
+  .toc-toggle-icon {
+    color: var(--ink-2);
+    transition: transform var(--motion-fast) var(--motion-ease-standard);
+  }
+
+  .toc.open .toc-toggle-icon {
+    transform: rotate(180deg);
+  }
+
+  .toc-list {
+    display: none;
+    padding-bottom: var(--s3);
+  }
+
+  .toc.open .toc-list {
+    display: grid;
+  }
+
+  .toc-item-sub,
+  .toc-item::after {
+    display: none;
+  }
+
+  .toc-link {
+    align-items: center;
+    min-height: var(--control-h);
+    padding: 0;
+    font: 400 var(--fs-ui) / 1.3 var(--font-main);
+  }
+
+  .post-body {
+    margin-top: var(--s6);
+  }
+
+  .next-recommended-entry {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--s6);
+  }
+
+  /* Related rows as on the index at this width: a date line over the row,
+     the title and the subtitle beside a 96px thumbnail. */
+  .related-entry {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    column-gap: var(--s4);
+    padding-block: var(--s4);
+  }
+
+  .related-entry-when {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 2px;
+    color: var(--ink-2);
+    font: var(--type-note);
+    font-variant-numeric: lining-nums;
+  }
+
+  .related-entry-when > span {
+    white-space: nowrap;
+  }
+
+  .related-entry-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .related-posts .post-end-label {
+    padding-top: calc(var(--s4) + 1px);
+  }
 }
 
-@media (max-width: 720px) {
+/* ==========================================================================
+   Compact: one column
+   The facts of the entry become one italic line over the title; the plate's
+   caption follows the plate; a section's ring precedes its title.
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .post-article {
+    --article-reach-start: 0px;
+
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "head"
+      "aside"
+      "body"
+      "next"
+      "more";
+  }
 
   .post-header {
-    padding-top: var(--post-header-pad, 2.8rem);
-    padding-bottom: calc(var(--post-header-pad, 2.8rem) + 0.45rem);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "back"
+      "facts"
+      "main"
+      "plate"
+      "caption";
   }
 
-  .post-header-actions {
-    align-items: flex-start;
+  .post-header-margin {
+    display: contents;
   }
 
-  .breadcrumb {
+  .post-back {
+    grid-area: back;
+    justify-self: start;
+    margin-top: 0;
+  }
+
+  .post-hero-facts {
+    --meta-separator: 1.1em;
+
+    grid-area: facts;
+    display: flex;
     flex-wrap: wrap;
+    margin-top: var(--s4);
+    margin-left: calc(-1 * var(--meta-separator));
+    clip-path: inset(0 0 0 var(--meta-separator));
+    color: var(--ink-2);
+    font: var(--type-note);
+    font-variant-numeric: lining-nums;
   }
 
-  .post-hero-title {
-    font-size: clamp(1.7rem, 7vw, 2.2rem);
+  .post-hero-facts > * + * {
+    margin-top: 0;
   }
 
-
-  .copy-link-button {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0.65rem;
+  .post-hero-meta {
+    display: contents;
   }
 
-  .copy-code-button .copy-link-button-label {
+  .post-hero-facts .post-hero-position,
+  .post-hero-meta > span {
+    position: relative;
+    padding-left: var(--meta-separator);
+    white-space: nowrap;
+  }
+
+  .post-hero-facts .post-hero-position::before,
+  .post-hero-meta > span::before {
+    position: absolute;
+    left: 0;
+    width: var(--meta-separator);
+    content: "\00b7";
+    content: "\00b7" / "";
+    text-align: center;
+  }
+
+  /* The position is said in the line's italic, without its ring. */
+  .post-hero-facts .post-hero-position {
+    color: inherit;
+    font: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+
+  .rocket-post-badge .ring,
+  .post-hero-tags {
     display: none;
   }
 
-  .copy-section-button {
-    margin-left: 0.12em;
-    vertical-align: 0.2em;
-    opacity: 0.78;
+  .post-header-main {
+    margin-top: var(--s2);
   }
 
-  .copy-link-heading {
-    scroll-margin-top: 8rem;
+  .post-hero-subtitle {
+    margin-top: var(--s3);
+  }
+
+  .post-header-plate {
+    margin-top: var(--s5);
+  }
+
+  .post-header-caption {
+    grid-area: caption;
+    margin-top: var(--s2);
+    padding: 0;
+  }
+
+  .post-header-caption b {
+    display: inline;
+    margin: 0 var(--s2) 0 0;
+    font-size: var(--fs-label);
+    font-weight: var(--fw-label);
+  }
+
+  .toc {
+    margin-top: var(--s5);
+  }
+
+  /* Phones hyphenate long words rather than leave a ragged gap. */
+  .post-document > p,
+  .post-document li {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 3;
+  }
+
+  .post-document :is(a, code) {
+    hyphens: manual;
+  }
+
+  .post-document > h2::before {
+    position: static;
+    display: inline-grid;
+    margin-right: 10px;
+    vertical-align: 3px;
+  }
+
+  .post-document :is(ul, ol) {
+    padding-left: 28px;
+  }
+
+  .post-document > :is(blockquote, .highlight) {
+    padding-left: var(--s4);
+  }
+
+  /* A column of words keeps a measure of a few words: the table scrolls
+     rather than stack them one per line. */
+  .post-document td:not([style*="right"]) {
+    min-width: 8em;
+  }
+
+  .post-document pre {
+    --code-head: var(--control-h);
   }
 
   .copy-code-button {
-    top: 0.55rem;
-    right: 0.55rem;
+    min-height: var(--control-h);
   }
 
-  .copy-code-block code {
-    padding-top: 3.4rem;
-  }
-}
-
-@media (max-width: 600px) {
-
-  /* Smaller and closer to the corner, so it covers less of the text. */
-  .toc {
-    right: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+  /* On phones the button itself is the 44px target; its negative margins
+     keep the line of the heading. Its focus outline is drawn inside it, so
+     it does not cross the last letter of the heading. */
+  .copy-section-button {
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px -8px 0;
   }
 
-  .toc-bubble {
-    width: 48px;
-    height: 48px;
+  .copy-section-button:focus-visible {
+    outline-offset: calc(-1 * var(--focus-width));
+  }
+
+  .copy-section-button::after {
+    content: none;
+  }
+
+  /* Too narrow for two tracks: the label over the tags, which all start at
+     the column's edge. */
+  .post-filed {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--s6);
+  }
+
+  .post-filed-tag {
+    white-space: nowrap;
+  }
+
+  .post-nav {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s2);
+  }
+
+  .post-nav-next {
+    grid-column: 1;
+    justify-items: start;
+    text-align: start;
+  }
+
+  .next-recommended {
+    padding-top: var(--s8);
+  }
+
+  .post-end-margin .note {
+    margin-top: var(--s1);
+  }
+
+  .next-recommended-entry {
+    display: block;
+    margin-top: var(--s3);
+  }
+
+  .next-recommended-plate {
+    margin-bottom: var(--s4);
+  }
+
+  .next-recommended-tags {
+    display: none;
+  }
+
+  .next-recommended-title {
+    margin-top: 0;
+  }
+
+  .next-recommended-subtitle {
+    font-size: 18px;
   }
 
   .related-posts {
-    border-radius: 14px;
+    margin-top: var(--s5);
+  }
+
+  .related-posts .post-end-label {
+    padding: 0 0 var(--s2);
+  }
+}
+
+/* ==========================================================================
+   Forced colours: fills and rails the system palette would erase
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .toc-item:not(:last-child)::after {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+
+  .toc-item[data-left]::after {
+    background: Highlight;
+  }
+
+  .toc-item[data-reached] .toc-ring,
+  .toc-item-sub[data-reached] .toc-dot {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .toc-link[data-current] :is(.toc-ring, .toc-dot) {
+    outline: 1px solid CanvasText;
+    outline-offset: 2px;
+  }
+
+  .post-document :not(pre) > code {
+    outline: 1px solid CanvasText;
   }
 }

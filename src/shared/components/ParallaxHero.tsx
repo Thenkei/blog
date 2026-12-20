@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
-  getLoadedMountainScene,
-  loadMountainScene,
-} from "./parallax/loadMountainScene";
-import { useMultiplaneCamera } from "./parallax/useMultiplaneCamera";
-import { useRocketCamera } from "./parallax/useRocketCamera";
-import { RocketFlightJourney } from "./parallax/CinematicSceneArtwork";
+  getLoadedSpaceHero,
+  getLoadedTrailHero,
+  loadSpaceHero,
+  loadTrailHero,
+} from "./parallax/loadSceneHeroes";
+import { SpaceStage, TrailStage } from "./parallax/SceneStages";
+import { useTrailCompactLayout } from "./parallax/trailLayout";
 import type { ThemeMode } from "../../app/providers/ThemeProvider";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -20,11 +21,39 @@ function matchesMediaQuery(query: string): boolean {
   return window.matchMedia(query).matches;
 }
 
+/**
+ * The Space signal ("Signal detected // 3 personal transmissions") in two
+ * runs that each keep to one line, so a narrow column breaks it after the
+ * slashes, never between the count and its noun. The words, and so the
+ * link's name, are unchanged.
+ */
+function SignalWords({ signal }: { signal: string }) {
+  const split = signal.indexOf("// ");
+  if (split < 0) {
+    return signal;
+  }
+  // One item for the link's flex box, the two runs and their space inside it.
+  return (
+    <span className="hero-signal-text">
+      <span className="hero-signal-run">{signal.slice(0, split + 2)}</span>{" "}
+      <span className="hero-signal-run">{signal.slice(split + 3)}</span>
+    </span>
+  );
+}
+
 type ParallaxHeroProps = {
   themeMode: ThemeMode;
   title: string;
   subtitle: string;
   signal?: string | undefined;
+  /** A label above the title over a scene, in the margin of the light and dark masthead. */
+  kicker?: string | undefined;
+  /** The scroll hint over the Trail and Space scenes (decorative). */
+  cue?: string | undefined;
+  /** Light and dark masthead only: the margin note, a paragraph under the subtitle, a figure beside them. */
+  note?: ReactNode;
+  bio?: string | undefined;
+  figure?: ReactNode;
 };
 
 export function ParallaxHero({
@@ -32,11 +61,12 @@ export function ParallaxHero({
   title,
   subtitle,
   signal,
+  kicker,
+  cue,
+  note,
+  bio,
+  figure,
 }: ParallaxHeroProps) {
-  const mountainShellRef = useRef<HTMLElement | null>(null);
-  const mountainStageRef = useRef<HTMLElement | null>(null);
-  const rocketShellRef = useRef<HTMLElement | null>(null);
-  const rocketStageRef = useRef<HTMLElement | null>(null);
   const [isReducedMotion, setIsReducedMotion] = useState(() =>
     matchesMediaQuery(REDUCED_MOTION_QUERY),
   );
@@ -81,22 +111,25 @@ export function ParallaxHero({
   const mountainMode = themeMode === "mountain";
   const rocketMode = themeMode === "rocket";
 
-  // The scene carries its own geometry, so only Mountain visitors download
-  // it. It is held in state rather than behind `lazy` + Suspense: React delays
+  // The Trail and Space heroes (their plates, journeys and cameras) are
+  // chunks of their own, so only the readers of that theme download them.
+  // Each is held in state rather than behind `lazy` + Suspense: React delays
   // the reveal of suspended content by about 300 ms, which showed as an empty
-  // stage even when the chunk was already there.
-  const [MountainScene, setMountainScene] = useState(getLoadedMountainScene);
+  // stage even when the chunk was already there. Until it arrives, the stage
+  // is set without its plate (SceneStages.tsx).
+  const [TrailHero, setTrailHero] = useState(getLoadedTrailHero);
+  const [SpaceHero, setSpaceHero] = useState(getLoadedSpaceHero);
 
   useEffect(() => {
-    if (!mountainMode || MountainScene) {
+    if (!mountainMode || TrailHero) {
       return;
     }
 
     let cancelled = false;
-    loadMountainScene().then(
-      (scene) => {
+    loadTrailHero().then(
+      (hero) => {
         if (!cancelled) {
-          setMountainScene(() => scene);
+          setTrailHero(() => hero);
         }
       },
       () => {
@@ -108,37 +141,62 @@ export function ParallaxHero({
     return () => {
       cancelled = true;
     };
-  }, [mountainMode, MountainScene]);
+  }, [mountainMode, TrailHero]);
 
-  const { refresh: refreshMountainScene } = useMultiplaneCamera({
-    shellRef: mountainShellRef,
-    stageRef: mountainStageRef,
-    enabled: mountainMode,
-    isReducedMotion,
-    compactLayout: isCompactLayout,
-  });
+  useEffect(() => {
+    if (!rocketMode || SpaceHero) {
+      return;
+    }
 
-  useRocketCamera({
-    shellRef: rocketShellRef,
-    stageRef: rocketStageRef,
-    enabled: rocketMode,
-    isReducedMotion,
-    compactLayout: isCompactLayout,
-  });
+    let cancelled = false;
+    loadSpaceHero().then(
+      (hero) => {
+        if (!cancelled) {
+          setSpaceHero(() => hero);
+        }
+      },
+      () => {
+        // The title stays on the plain stage; the chunk failure itself is
+        // handled by the preload-error recovery.
+      },
+    );
 
+    return () => {
+      cancelled = true;
+    };
+  }, [rocketMode, SpaceHero]);
+
+  // The Trail plate turns compact in a squarer window than the Space one
+  // does: a wide plate shows the whole sheet (TRAIL_COMPACT_LAYOUT_QUERY).
+  const isTrailCompact = useTrailCompactLayout();
+
+  // The hero copy of the four themes. Over a scene it carries the kicker and
+  // the scroll hint; on the light and dark masthead the kicker moves to the
+  // margin and a paragraph follows the subtitle. Typography in home.css; each
+  // scene places the block from its own stylesheet.
+  const sceneTheme = mountainMode || rocketMode;
   const heroContent = (
     <div className="hero-content">
+      {kicker && sceneTheme ? <p className="hero-kicker">{kicker}</p> : null}
       <h1 className="hero-title">{title}</h1>
       <p className="hero-subtitle">{subtitle}</p>
-      {themeMode === "mountain" ? (
-        <div className="hero-scroll-cue" aria-hidden="true">
-          <span />
-        </div>
+      {bio && !sceneTheme ? <p className="hero-bio">{bio}</p> : null}
+      {cue && sceneTheme ? (
+        <p className="hero-cue" aria-hidden="true">
+          {cue}
+          <svg
+            className="hero-cue-icon"
+            viewBox="0 0 16 16"
+            focusable="false"
+          >
+            <path d="M8 2.5V13M4 9l4 4 4-4" />
+          </svg>
+        </p>
       ) : null}
       {signal ? (
         <div className="hero-signal-slot" aria-live="polite">
           <a className="hero-signal" href="#rocket-logbook">
-            {signal}
+            <SignalWords signal={signal} />
           </a>
         </div>
       ) : null}
@@ -146,71 +204,50 @@ export function ParallaxHero({
   );
 
   if (mountainMode) {
-    return (
-      <section className="mountain-camera-shell" ref={mountainShellRef}>
-        <div className="mountain-camera-sticky">
-          <section
-            key="mountain-camera"
-            className="parallax-container mountain-camera-stage"
-            data-hero-theme={themeMode}
-            ref={mountainStageRef}
-          >
-            <div className="topographic-field" aria-hidden="true" />
-            {MountainScene ? (
-              <MountainScene
-                compact={isCompactLayout}
-                onReady={refreshMountainScene}
-              />
-            ) : null}
-            {heroContent}
-          </section>
-        </div>
-      </section>
+    return TrailHero ? (
+      <TrailHero
+        themeMode={themeMode}
+        heroContent={heroContent}
+        compact={isTrailCompact}
+        isReducedMotion={isReducedMotion}
+      />
+    ) : (
+      <TrailStage compact={isTrailCompact} themeMode={themeMode} heroContent={heroContent} />
     );
   }
 
   if (rocketMode) {
-    return (
-      <section className="rocket-camera-shell" ref={rocketShellRef}>
-        <div className="rocket-camera-sticky">
-          <section
-            key="rocket-camera"
-            className="parallax-container rocket-camera-stage"
-            data-hero-theme={themeMode}
-            ref={rocketStageRef}
-          >
-            <div className="topographic-field" aria-hidden="true" />
-            <div
-              className="rocket-layer rocket-layer-space"
-              aria-hidden="true"
-            />
-            <div
-              className="rocket-layer rocket-layer-planet"
-              aria-hidden="true"
-            />
-            <div
-              className="rocket-layer rocket-layer-asteroids"
-              aria-hidden="true"
-            />
-            <RocketFlightJourney />
-            <div
-              className="rocket-layer rocket-layer-ship"
-              aria-hidden="true"
-            />
-            {heroContent}
-          </section>
-        </div>
-      </section>
+    return SpaceHero ? (
+      <SpaceHero
+        themeMode={themeMode}
+        heroContent={heroContent}
+        compact={isCompactLayout}
+        isReducedMotion={isReducedMotion}
+      />
+    ) : (
+      <SpaceStage compact={isCompactLayout} themeMode={themeMode} heroContent={heroContent} />
     );
   }
 
+  // Light and dark: a title page on plain paper. The margin column holds the
+  // kicker and the note, the main column the hero copy and the figure.
   return (
     <section
       className="parallax-container simple-theme-hero"
       data-hero-theme={themeMode}
     >
-      <div className="topographic-field" aria-hidden="true" />
-      {heroContent}
+      <div className="masthead container">
+        <div className="masthead-spread spread">
+          <div className="masthead-margin">
+            {kicker ? <p className="label">{kicker}</p> : null}
+            {note ? <p className="note masthead-note">{note}</p> : null}
+          </div>
+          <div className="masthead-main">
+            {heroContent}
+            {figure ? <div className="masthead-figure">{figure}</div> : null}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

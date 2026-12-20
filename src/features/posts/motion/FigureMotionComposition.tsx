@@ -22,7 +22,7 @@ export function FigureMotionComposition({ scene, compact, imageSrc }: {
   return <AbsoluteFill className="native-scene-composition">
     <SceneArtwork scene={scene} frame={frame} compact={compact} imageSrc={imageSrc} />
     <div className={`native-scene-narrative${compact ? " native-scene-narrative-compact" : ""}`}>
-      <div className="native-scene-step">{String(index + 1).padStart(2, "0")} <span>/ 03</span></div>
+      <div className="native-scene-step">{index + 1}</div>
       <div className="native-scene-stage-copy" style={{ opacity: .92 + reveal * .08, transform: `translateY(${(1 - reveal) * 6}px)` }}>
         <strong>{stage.heading}</strong>
         <span>{stage.detail}</span>

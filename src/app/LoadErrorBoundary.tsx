@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { ShellIcon } from "../shared/components/ShellIcon";
 import { normalizeLocale } from "../shared/routing";
 
 type LoadErrorBoundaryProps = {
@@ -55,24 +56,44 @@ function reloadPage() {
   window.location.reload();
 }
 
-/** Stands in for a whole page that could not be loaded. */
+/**
+ * Stands in for a whole page that could not be loaded. It is laid out like
+ * the not-found page: the state and the address in the margin, the title and
+ * the explanation in the text column, then the two ways on.
+ */
 export function PageLoadError() {
   const { t } = useTranslation();
   const params = useParams();
+  const { pathname } = useLocation();
   const locale = normalizeLocale(params.locale);
+  // The address as the reader typed it, under the site's base path.
+  const address = `${import.meta.env.BASE_URL.replace(/\/$/, "")}${pathname}`;
 
   return (
     <main className="blog-content" id="main-content" tabIndex={-1}>
-      <div className="container not-found-page" role="alert">
-        <h1>{t("ui.loadErrorTitle")}</h1>
-        <p className="topic-index-intro">{t("ui.loadErrorText")}</p>
-        <div className="not-found-actions">
-          <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
-            {t("ui.loadErrorRetry")}
-          </button>
-          <Link className="not-found-link" to={`/${locale}`}>
-            {t("ui.notFoundHome")} →
-          </Link>
+      <div className="container status-page">
+        <div className="status-page-margin">
+          <p className="label">{t("ui.loadErrorLabel")}</p>
+          <p className="readout status-page-address">{address}</p>
+        </div>
+        {/* What is announced: the title, the explanation, the ways on. */}
+        <div className="status-page-main" role="alert">
+          <h1 className="status-page-title">{t("ui.loadErrorTitle")}</h1>
+          <p className="status-page-text">{t("ui.loadErrorText")}</p>
+          <ul className="status-page-actions">
+            <li>
+              <button className="shell-action load-error-retry" type="button" onClick={reloadPage}>
+                <span>{t("ui.loadErrorRetry")}</span>
+                <ShellIcon name="reload" />
+              </button>
+            </li>
+            <li>
+              <Link className="shell-action" to={`/${locale}`}>
+                <span>{t("ui.notFoundHome")}</span>
+                <ShellIcon name="arrow-right" />
+              </Link>
+            </li>
+          </ul>
         </div>
       </div>
     </main>
@@ -86,8 +107,9 @@ export function ArticleLoadError() {
   return (
     <div className="post-document post-load-error" role="alert">
       <p>{t("ui.loadErrorText")}</p>
-      <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
-        {t("ui.loadErrorRetry")}
+      <button className="shell-action load-error-retry" type="button" onClick={reloadPage}>
+        <span>{t("ui.loadErrorRetry")}</span>
+        <ShellIcon name="reload" />
       </button>
     </div>
   );

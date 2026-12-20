@@ -91,7 +91,9 @@ describe("routing and UX", () => {
 
   it("resolves /en route", async () => {
     renderApp("/en");
-    expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Index" }),
+    ).toBeInTheDocument();
   });
 
   it("redirects legacy ?post query to canonical post route", async () => {
@@ -122,7 +124,7 @@ describe("routing and UX", () => {
 
   it("supports keyboard navigation on post list", async () => {
     renderApp("/en");
-    await screen.findByText(/Latest Posts/i);
+    await screen.findByRole("heading", { level: 2, name: "Index" });
 
     const firstPostCard = await findFirstPostCardLink();
     // The link's name is the title a reader sees, and nothing else: the
@@ -240,23 +242,41 @@ describe("routing and UX", () => {
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
   });
 
-  it("features the latest post once and returns to a regular grid when filtering", async () => {
+  it("features the latest post once, above the controls, and lists every match when filtering", async () => {
     const view = renderApp("/en");
-    const featured = await screen.findByText("Featured");
+    const featured = await screen.findByRole("heading", { level: 2, name: "Latest entry" });
     const featuredCard = featured.closest(".post-card");
     expect(featuredCard).toHaveClass("post-card-featured");
     const featuredHref = featuredCard?.querySelector("a")?.getAttribute("href");
     expect(featuredHref).toMatch(/^\/en\/posts\//);
     expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
+    // The lead story stands before the controls, so filtering never moves them.
+    expect(
+      featuredCard!.compareDocumentPosition(screen.getByRole("searchbox")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    // The index lists every other post, as many entries as the count says.
+    const index = screen.getByRole("heading", { level: 2, name: "Index" }).closest("section")!;
+    const listedEntries = () => index.querySelectorAll(".post-card").length;
+    const countedEntries = () =>
+      Number(/^(\d+) entr/.exec(within(index).getByRole("status").textContent ?? "")?.[1]);
+    expect(countedEntries()).toBeGreaterThan(1);
+    expect(listedEntries()).toBe(countedEntries() - 1);
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Trail running" }));
-    expect(screen.queryByText("Featured")).not.toBeInTheDocument();
-    expect(screen.getByText(/From Smart to Sport: Why I Traded My Apple Watch/i)).toBeInTheDocument();
+    // The lead story stays where it was; the index holds every match.
+    expect(screen.getByRole("heading", { level: 2, name: "Latest entry" })).toBe(featured);
+    expect(listedEntries()).toBe(countedEntries());
+    expect(
+      within(index).getByText(/From Smart to Sport: Why I Traded My Apple Watch/i),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Your Back Office Is a Product/i })).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "All posts" }));
-    expect(screen.getByText("Featured")).toBeInTheDocument();
+    expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
+    expect(listedEntries()).toBe(countedEntries() - 1);
   });
 
   it("keeps category filters across languages and groups localized tag aliases", async () => {
@@ -285,8 +305,8 @@ describe("routing and UX", () => {
   it("counts the results and resets every filter at once", async () => {
     renderApp("/en?q=zzzz-no-match&category=ai&sort=oldest");
 
-    expect(await screen.findByRole("status")).toHaveTextContent("0 posts");
-    expect(screen.getByText("No post matches your current filters.")).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(/^0 entries$/);
+    expect(screen.getByText("No entry matches your current filters.")).toBeInTheDocument();
     // An applied sort opens the mobile filter panel so it is never hidden.
     expect(screen.getByRole("button", { name: /Filters/ })).toHaveAttribute("aria-expanded", "true");
 
@@ -299,9 +319,48 @@ describe("routing and UX", () => {
     expect(screen.getByRole("button", { name: "All posts", pressed: true })).toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toHaveValue("");
     expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).not.toHaveTextContent("0 posts");
+    expect(screen.getByRole("status")).toHaveTextContent(/^[1-9]\d* entries, oldest first$/);
     // Reset clears what narrows the list; the chosen order is kept.
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
+  });
+
+  it("keeps every letter typed in the search field while the address catches up", async () => {
+    renderApp("/en");
+    const searchbox = await screen.findByRole<HTMLInputElement>("searchbox");
+    const word = "postgres";
+    const prefixes = [...word].map((_, index) => word.slice(0, index + 1));
+    // The router commits each new address in a transition. The keys go in
+    // one act(), so none of those commits lands between two of them, as when
+    // a reader types faster than the page renders; the field is read right
+    // after each key. The native setter makes React see a typed value.
+    const valueProperty = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )!;
+    const shown: string[] = [];
+    act(() => {
+      for (const prefix of prefixes) {
+        valueProperty.set?.call(searchbox, prefix);
+        searchbox.dispatchEvent(new Event("input", { bubbles: true }));
+        shown.push(searchbox.value);
+      }
+    });
+    expect(shown).toEqual(prefixes);
+
+    // Then the address and the list follow the field.
+    expect(searchbox).toHaveValue(word);
+    expect(screen.getByRole("status")).toHaveTextContent(/^[1-9]\d* entr/);
+    expect(
+      screen.getByRole("link", { name: /ON CONFLICT DO UPDATE with nullable columns/i }),
+    ).toBeInTheDocument();
+
+    // A change that does not come from the field still reaches it.
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(searchbox).toHaveValue("");
+    await user.type(searchbox, "bullmq");
+    expect(searchbox).toHaveValue("bullmq");
+    expect(screen.getByText(/Idempotency and Debounce in BullMQ/i)).toBeInTheDocument();
   });
 
   it("renders durable topic and about pages", async () => {
@@ -335,6 +394,31 @@ describe("routing and UX", () => {
     expect((await screen.findAllByRole("button", { name: "Copy code" })).length).toBeGreaterThan(0);
   });
 
+  it("recommends other posts than the entries on either side of a series article", async () => {
+    // Its next entry is also its closest related post.
+    renderApp("/en/posts/nodejs-stream-backpressure-history-export");
+    const recommendedHeading = await screen.findByRole(
+      "heading",
+      { level: 2, name: "Next recommended" },
+      { timeout: lazyContentTimeout },
+    );
+    const hrefs = (element: HTMLElement) =>
+      within(element)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href"));
+
+    const series = hrefs(screen.getByRole("navigation", { name: "Post navigation" }));
+    const recommended = hrefs(recommendedHeading.closest("section")!);
+    const related = hrefs(
+      screen.getByRole("heading", { level: 2, name: "More related posts" }).closest("section")!,
+    ).filter((href) => href?.includes("/posts/"));
+    expect(series.length).toBeGreaterThan(0);
+    expect(recommended.length).toBeGreaterThan(0);
+    for (const href of [...recommended, ...related]) {
+      expect(series).not.toContain(href);
+    }
+  });
+
   it("introduces an article with its subtitle and links each tag to the filtered list", async () => {
     renderApp("/fr/posts/coros-apex-4");
 
@@ -363,7 +447,9 @@ describe("routing and UX", () => {
 
     const user = userEvent.setup();
     await user.click(running);
-    expect(await screen.findByText(/Derniers articles/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Index" }),
+    ).toBeInTheDocument();
     expect(screen.getByDisplayValue("course")).toBeInTheDocument();
   });
 
@@ -394,9 +480,9 @@ describe("routing and UX", () => {
       await user.click(within(tags).getByRole("link", { name: "running" }));
 
       // The reader lands on the list and its controls, not on the hero above.
-      expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+      const index = await screen.findByRole("heading", { level: 2, name: "Index" });
       const list = document.getElementById("posts");
-      expect(list).toContainElement(screen.getByText(/Latest Posts/i));
+      expect(list).toContainElement(index);
       await waitFor(() => expect(listScrolls()).toBe(1));
 
       // Away to an article and back: the scroll manager restores the
@@ -411,7 +497,9 @@ describe("routing and UX", () => {
       act(() => {
         browserHistory.back();
       });
-      expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { level: 2, name: "Index" }),
+      ).toBeInTheDocument();
       await findFirstPostCardLink();
       expect(listScrolls()).toBe(1);
     } finally {
@@ -517,7 +605,18 @@ describe("routing and UX", () => {
     await user.click(within(themes).getByRole("radio", { name: "Trail" }));
     expect(document.documentElement).toHaveAttribute("data-theme", "mountain");
     expect(localStorage.getItem("themeMode")).toBe("mountain");
-    expect(document.querySelector(".mountain-camera-shell")).toBeTruthy();
+    // The home page is a lazy route, and the Trail hero a chunk of its own:
+    // on a cold start either may still be loading.
+    await waitFor(() => {
+      expect(document.querySelector(".mountain-camera-shell .mountain-plate")).toBeTruthy();
+    });
+    // The Trail hero: the plate on its sticky stage, the map hidden from
+    // assistive technology, the site title its heading, the legend in words.
+    const trailHero = document.querySelector<HTMLElement>(".mountain-camera-shell")!;
+    expect(document.querySelectorAll(".mountain-camera-shell")).toHaveLength(1);
+    expect(trailHero.querySelector(".mountain-camera-sticky .mountain-plate-window > .mountain-camera")).toHaveAttribute("aria-hidden", "true");
+    expect(trailHero.querySelector("h1.hero-title")).toHaveTextContent("Morgan\u2019s Blog");
+    expect(within(trailHero).getByRole("group", { name: "Map legend" })).toBeInTheDocument();
 
     const cardLink = await screen.findByRole("link", {
       name: "2017: When We Built the Future of Eyewear in Less Than a Second",
@@ -647,7 +746,7 @@ describe("routing and UX", () => {
     renderApp("/en");
     const user = userEvent.setup();
 
-    await screen.findByText(/Latest Posts/i);
+    await screen.findByRole("heading", { level: 2, name: "Index" });
     expect(screen.queryByRole("heading", { name: "Logbook" })).not.toBeInTheDocument();
     expect(
       screen.queryByRole("link", { name: /Signal detected/i }),
@@ -660,25 +759,29 @@ describe("routing and UX", () => {
         name: "Signal detected // 3 personal transmissions",
       }),
     ).toHaveAttribute("href", "#rocket-logbook");
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Logbook" }),
-    ).toBeInTheDocument();
-    // The entry's link is named by the title alone; its transmission line is
-    // read once, as text of the entry, not repeated inside the link's name.
+    const logbookHeading = screen.getByRole("heading", { level: 2, name: "Logbook" });
+    const logbook = logbookHeading.closest<HTMLElement>("section");
+    expect(logbook).toHaveAttribute("id", "rocket-logbook");
+    // The entry's link is named by the title alone; its log line is read
+    // once, as text of the entry, not repeated inside the link's name.
     const transmissionLink = screen.getByRole("link", {
       name: /^Between Stars and Volcanoes/i,
     });
     expect(transmissionLink).toHaveClass("post-card-title-link");
-    expect(transmissionLink).not.toHaveAccessibleName(/Transmission 001/);
+    expect(transmissionLink).not.toHaveAccessibleName(/Log 001/);
     const transmission = transmissionLink.closest<HTMLElement>(".post-card");
-    expect(within(transmission!).getByText("Transmission 001")).toBeInTheDocument();
-    expect(within(transmission!).getByText(/visible only here/i)).toBeInTheDocument();
+    expect(logbook).toContainElement(transmission);
+    expect(within(transmission!).getByText("Log 001")).toBeInTheDocument();
+    // The Logbook says once, in its margin, that its entries are visible only here.
+    expect(within(logbook!).getByText(/visible only here/i)).toBeInTheDocument();
   });
 
   it("treats a Rocket transmission as absent outside Rocket", async () => {
     renderApp("/en/posts/stars-volcanoes-childhood-curiosity");
 
-    expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Index" }),
+    ).toBeInTheDocument();
     expect(
       screen.queryByRole("heading", { name: "Between Stars and Volcanoes" }),
     ).not.toBeInTheDocument();
@@ -718,7 +821,7 @@ describe("routing and UX", () => {
     ).toBeInTheDocument();
     // The same node: the article was kept, not loaded again.
     expect(section).toBeInTheDocument();
-    expect(screen.queryByText(/Latest Posts/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "Index" })).not.toBeInTheDocument();
     expect(robots()).toHaveAttribute("content", "noindex,nofollow,noarchive");
 
     // Outside Space the article stops pointing to the other transmissions.
@@ -765,7 +868,9 @@ describe("routing and UX", () => {
     view.unmount();
 
     renderApp("/en/posts/spacex-engineering-ambivalence");
-    expect(await screen.findByText(/Latest Posts/i)).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 2, name: "Index" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
   });
 
@@ -811,7 +916,7 @@ describe("routing and UX", () => {
       within(tags).getAllByRole("listitem").map((item) => item.textContent),
     ).toEqual(["personal", "astronomy", "space", "volcanoes", "science"]);
     // "astronomy" exists on this transmission only: the list page, which
-    // filters public posts, would answer "0 posts".
+    // filters public posts, would answer "0 entries".
     expect(within(tags).queryByRole("link", { name: "astronomy" })).not.toBeInTheDocument();
     expect(within(tags).getByText("astronomy")).toHaveClass("post-hero-tag-plain");
     // A tag public posts share still opens the filtered list.
@@ -940,7 +1045,7 @@ describe("routing and UX", () => {
 
   it("titles the home page with the site name once", async () => {
     renderApp("/en");
-    await screen.findByText(/Latest Posts/i);
+    await screen.findByRole("heading", { level: 2, name: "Index" });
 
     await waitFor(() => expect(document.title).toBe("Morgan's Blog"));
   });
@@ -1086,21 +1191,92 @@ describe("routing and UX", () => {
     }
   });
 
-  it("wraps article tables in a scrollable, focusable, named group", async () => {
+  it("wraps article tables in a scroller that is a focusable, named group while they overflow", async () => {
+    // jsdom lays nothing out: make every table wider than its wrapper, as a
+    // wide table is on a phone.
+    const geometry = (wide: number) =>
+      function (this: HTMLElement) {
+        return this.classList.contains("article-table-wrap") ? wide : 0;
+      };
+    Object.defineProperty(HTMLElement.prototype, "scrollWidth", {
+      configurable: true,
+      get: geometry(900),
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: geometry(320),
+    });
+
+    try {
+      renderApp("/en/posts/idempotency-debounce-jobify-bullmq");
+
+      const wrappers = await screen.findAllByRole(
+        "group",
+        { name: "Table, scrolls sideways" },
+        { timeout: lazyContentTimeout },
+      );
+      expect(wrappers).toHaveLength(document.querySelectorAll(".post-document table").length);
+      for (const wrapper of wrappers) {
+        expect(wrapper).toHaveClass("article-table-wrap");
+        expect(wrapper).toHaveAttribute("tabindex", "0");
+        expect(within(wrapper).getByRole("table")).toBeInTheDocument();
+      }
+      // Several tables in one article must not add as many landmarks.
+      expect(
+        screen.queryByRole("region", { name: "Table, scrolls sideways" }),
+      ).not.toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "scrollWidth");
+      Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+    }
+  });
+
+  it("gives a table whose words do not fit the text column the wide measure of a figure", async () => {
+    // The text column and the wrapper are 465px wide (761px window); the
+    // table's narrowest layout needs 511px, and fits the wide measure.
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.matches(".post-document, .article-table-wrap") ? 465 : 0;
+      },
+    });
+    Object.defineProperty(HTMLTableElement.prototype, "getBoundingClientRect", {
+      configurable: true,
+      value(this: HTMLTableElement) {
+        const width = this.style.width === "min-content" ? 511 : 465;
+        return { x: 0, y: 0, top: 0, left: 0, bottom: 0, right: width, width, height: 0 } as DOMRect;
+      },
+    });
+
+    try {
+      renderApp("/en/posts/idempotency-debounce-jobify-bullmq");
+
+      const tables = await screen.findAllByRole("table", {}, { timeout: lazyContentTimeout });
+      for (const table of tables) {
+        expect(table.parentElement).toHaveClass("article-table-wrap", "article-wide");
+        // The measurement leaves the table's own width alone.
+        expect(table.style.width).toBe("");
+      }
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, "clientWidth");
+      Reflect.deleteProperty(HTMLTableElement.prototype, "getBoundingClientRect");
+    }
+  });
+
+  it("adds no tab stop and no name for a table that fits its column", async () => {
     renderApp("/en/posts/idempotency-debounce-jobify-bullmq");
 
-    const wrappers = await screen.findAllByRole(
-      "group",
-      { name: "Table, scrolls sideways" },
-      { timeout: lazyContentTimeout },
-    );
-    for (const wrapper of wrappers) {
-      expect(wrapper).toHaveAttribute("tabindex", "0");
-      expect(within(wrapper).getByRole("table")).toBeInTheDocument();
+    const tables = await screen.findAllByRole("table", {}, { timeout: lazyContentTimeout });
+    for (const table of tables) {
+      const wrapper = table.parentElement;
+      expect(wrapper).toHaveClass("article-table-wrap");
+      expect(wrapper).not.toHaveClass("article-wide");
+      expect(wrapper).not.toHaveAttribute("tabindex");
+      expect(wrapper).not.toHaveAttribute("role");
+      expect(wrapper).not.toHaveAttribute("aria-label");
     }
-    // Several tables in one article must not add as many landmarks.
     expect(
-      screen.queryByRole("region", { name: "Table, scrolls sideways" }),
+      screen.queryByRole("group", { name: "Table, scrolls sideways" }),
     ).not.toBeInTheDocument();
   });
 });

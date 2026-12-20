@@ -47,7 +47,7 @@ function GenericMotionFigure({ id, scene, fallback }: { id: string; scene: Figur
   const { ref, animate } = useMotionGate(id);
 
   return (
-    <div ref={ref} className="inline-motion-root" data-inline-motion={id}>
+    <div ref={ref} className="inline-motion-root article-wide" data-inline-motion={id}>
       {animate ? (
         <FigureErrorBoundary key={id} fallback={fallback} id={id}>
           <Suspense fallback={fallback}>

@@ -1,122 +1,215 @@
 /* About page. */
 
-.about-page {
-  max-width: var(--content-width);
+/* The grid of an article's first screen (article.css): the margin column,
+   its gap, the text measure, then the aside on the right edge. The head and
+   every section share it, so the label of each section sits in the margin on
+   the baseline of its first line, and the text starts where the article's
+   and the footer's do. */
+
+.about-head,
+.about-section {
+  display: grid;
+  grid-template-columns:
+    var(--col-margin) var(--col-gap) minmax(0, var(--col-text))
+    minmax(var(--s6), 1fr) var(--col-aside);
+  align-items: baseline;
 }
 
-.about-page h1 {
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  letter-spacing: -0.04em;
-  line-height: 1;
+.about-head > .label,
+.about-section > h2 {
+  grid-column: 1;
+}
+
+.about-head-main,
+.about-section > :not(h2) {
+  grid-column: 3;
+}
+
+.about-elsewhere {
+  grid-column: 5;
+}
+
+.about-title {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
 }
 
 .about-summary {
-  max-width: 64ch;
-  margin-top: 1.1rem;
-  color: var(--text-secondary);
-  font-size: 1.12rem;
+  margin-top: var(--s4);
+  color: var(--ink-2);
+  font: var(--type-subtitle);
 }
 
-.about-project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2.25rem;
+/* Where to find the author: a small card in the aside, its name over an ink
+   rule, one row per link. */
+
+.about-elsewhere > .label {
+  padding-bottom: var(--s2);
+  border-bottom: var(--line-ink);
 }
 
-.about-project {
-  min-height: 12rem;
-  padding: 1.35rem;
-  color: inherit;
+.about-elsewhere-links {
+  list-style: none;
+}
+
+/* No last line of a single word. */
+
+.about-page p {
+  text-wrap: pretty;
+}
+
+.about-elsewhere-links li + li {
+  border-top: var(--line);
+}
+
+.about-elsewhere-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  color: var(--ink);
+  font: var(--type-ui);
   text-decoration: none;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
 }
 
-.about-project h3 {
-  margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
+.about-elsewhere-links a:hover {
+  color: var(--spot);
 }
 
-.about-project p {
-  margin: 0.75rem 0;
-  color: var(--text-secondary);
-  font-size: 0.93rem;
-}
+/* A section: an ink rule across the page, its name in the margin. */
 
 .about-section {
-  max-width: var(--reading-width);
-  margin-top: 3.5rem;
+  margin-top: var(--s8);
+  padding-top: var(--s5);
+  border-top: var(--line-ink);
 }
 
-.about-section h2 {
-  margin-bottom: 1rem;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 3vw, 2rem);
+.about-text {
+  font: var(--type-body);
 }
 
-.rocket-coordinates {
-  padding: clamp(1.2rem, 3vw, 1.8rem);
-  border: 1px solid color-mix(in srgb, var(--accent-tertiary) 45%, var(--divider));
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 92% 8%, rgb(202 120 255 / 0.14), transparent 42%),
-    var(--card-bg);
-  box-shadow: var(--shadow-md);
+.about-entry-title {
+  font: var(--type-entry);
+  letter-spacing: var(--track-entry);
 }
 
-.rocket-coordinates h2 {
-  margin-top: 0.35rem;
+.about-entry-title + .about-text {
+  margin-top: var(--s2);
 }
 
-.rocket-coordinates-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  text-decoration: none;
-}
-
-.rocket-coordinates-link:hover,
-.rocket-coordinates-link:focus-visible {
-  text-decoration: underline;
-}
-
-.about-project-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 0;
-}
-
-.about-social-links {
+.about-signal .shell-action {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
+  width: fit-content;
+  margin-top: var(--s3);
 }
 
-.about-social-links a {
-  padding: 0.5rem 0.75rem;
-  color: var(--text-primary);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  text-decoration: none;
+/* A row of links ends with the lower half of targets taller than a line of
+   their words. That half is taken back from the space below, so each rule
+   sits as far under the last words above it as under a paragraph. */
+
+.about-elsewhere-links,
+.about-signal .shell-action {
+  margin-bottom: calc((var(--fs-ui) * var(--lh-ui) - var(--control-h)) / 2);
 }
 
-.about-social-links a:hover,
-.about-social-links a:focus-visible {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
+/* The projects: three columns across the text measure and the aside. */
+
+.about-section > .about-projects {
+  grid-column: 3 / -1;
 }
 
-@media (max-width: 900px) {
+.about-projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s6);
+  list-style: none;
+}
 
-.about-project-grid {
-    grid-template-columns: 1fr;
+.about-project-text {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-summary);
+}
+
+/* Medium widths: no aside. The links come under the title as one row, and
+   the projects are listed down the text measure. */
+
+@media (max-width: 1180px) {
+  .about-head,
+  .about-section,
+  .about-elsewhere {
+    grid-template-columns: var(--col-margin) minmax(0, var(--col-text));
+    column-gap: var(--col-gap);
+  }
+
+  .about-head-main,
+  .about-section > :not(h2) {
+    grid-column: 2;
+  }
+
+  .about-elsewhere {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    margin-top: var(--s5);
+  }
+
+  .about-elsewhere > .label {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .about-elsewhere-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s6);
+  }
+
+  .about-elsewhere-links li + li {
+    border-top: 0;
+  }
+
+  .about-elsewhere-links a {
+    justify-content: start;
+  }
+
+  .about-section > .about-projects {
+    grid-column: 2;
+  }
+
+  .about-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-project + .about-project {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: var(--line);
+  }
+}
+
+/* Phones: one column, each label above what it names. */
+
+@media (max-width: 760px) {
+  .about-head,
+  .about-section,
+  .about-elsewhere {
+    display: block;
+  }
+
+  .about-head > .label,
+  .about-section > .label,
+  .about-elsewhere > .label {
+    margin-bottom: var(--s2);
+  }
+
+  .about-elsewhere {
+    margin-top: var(--s5);
+  }
+
+  .about-section {
+    margin-top: var(--s7);
+    padding-top: var(--s4);
   }
 }

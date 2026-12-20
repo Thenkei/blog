@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Box, Camera, Checkpoint, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, hash } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -54,7 +53,7 @@ const COMPACT_L: Layout = {
   teamsY: 256, geniusY: 300,
   engTag: [270, 318], visionTag: [456, 330], cutTag: [520, 118, "end"], home: [360, 408],
   orbitLabel: [516, 226, "end"], satSpan: [-.2, .2],
-  needs: [[60, 448], [310, 448], [60, 478], [310, 478]], bothTag: [372, 30],
+  needs: [[60, 448], [310, 448], [60, 478], [310, 478]], bothTag: [372, 58],
 };
 
 function copy(fr: boolean) {
@@ -102,7 +101,6 @@ function orbitCrossing(L: Layout) {
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const c = copy(fr);
-  const uid = useId().replaceAll(":", "");
   const L = compact ? COMPACT_L : WIDE_L;
   const E = L.earth;
   const cross = orbitCrossing(L);
@@ -159,22 +157,11 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const genius = pop(frame, T.genius);
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
-    <defs>
-      <radialGradient id={`${uid}-atmo`} cx=".5" cy=".5" r=".5">
-        <stop offset=".92" style={{ stopColor: TONE.ok, stopOpacity: .16 }} />
-        <stop offset="1" style={{ stopColor: TONE.ok, stopOpacity: 0 }} />
-      </radialGradient>
-      <linearGradient id={`${uid}-earth`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.ok, stopOpacity: .14 }} />
-        <stop offset=".25" style={{ stopColor: TONE.ok, stopOpacity: .05 }} />
-        <stop offset="1" style={{ stopColor: TONE.ok, stopOpacity: 0 }} />
-      </linearGradient>
-    </defs>
 
     {/* Earth: a limb with its atmosphere, the environment that makes us possible. */}
     <g opacity={intro}>
-      <circle cx={E.cx} cy={E.cy} r={E.r + 26} fill={`url(#${uid}-atmo)`} />
-      <circle cx={E.cx} cy={E.cy} r={E.r} fill={`url(#${uid}-earth)`} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
+      <circle cx={E.cx} cy={E.cy} r={E.r + 26} fill="none" stroke={TONE.ok} strokeOpacity={.3} strokeWidth={1} strokeDasharray="2 5" />
+      <circle cx={E.cx} cy={E.cy} r={E.r} style={{ fill: tint("ok", 7) }} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
       {[34, 70].map((inset) => <circle key={inset} cx={E.cx} cy={E.cy} r={E.r - inset} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.5} strokeWidth={1} />)}
     </g>
     {/* The shared orbit. */}

@@ -442,26 +442,48 @@ export function hasPostEditorialArt(slug: string): boolean {
  * page downloaded the 1600px file.
  */
 const ARTWORK_SIZES = {
-  // Three columns, two below 900px, one below 720px.
-  card: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 32px), 352px",
-  // The featured card gives the picture a little over half of its width.
-  featured: "(max-width: 720px) calc(100vw - 40px), (max-width: 1160px) 52vw, 580px",
-  // Beside the title on wide screens, full width (capped) under it otherwise.
-  header: "(max-width: 900px) min(calc(100vw - 40px), 680px), 420px",
+  // The thumbnail of an index row (home.css): a 142px plate, 96px on phones,
+  // less its 3px mat and its frame.
+  card: "(max-width: 760px) 88px, 134px",
+  // The plate of the lead story (home.css): 440px beside the text, 360px
+  // below 1180px, 320px below 1100px, the main column below 1020px, the page
+  // width on phones, less its 5px mat and its frame.
+  featured: "(max-width: 760px) calc(100vw - 52px), (max-width: 1020px) calc(100vw - 308px), (max-width: 1099px) 308px, (max-width: 1180px) 348px, 428px",
+  // A plate of the Logbook (home.css, Space only): three across the 904px
+  // column from 1200px up, three across a narrower column down to 1136px;
+  // under 840px of column each entry is a row whose plate takes 38% of it;
+  // under 440px of column (480px of window) the plate takes the column.
+  logbook: "(max-width: 479px) calc(100vw - 52px), (max-width: 760px) calc(38vw - 27px), (max-width: 1135px) calc(38vw - 124px), (max-width: 1199px) calc(33.33vw - 132px), 268px",
+  // The plate of the next recommended entry at the end of an article
+  // (article.css): 300px beside its text, two fifths of the 648px text
+  // column (less the gap) up to 1180px, of a narrower column below 944px,
+  // the page width on phones; less its 5px mat and its frame.
+  next: "(max-width: 760px) calc(100vw - 52px), (max-width: 943px) calc(40vw - 143px), (max-width: 1180px) 234px, 288px",
+  // The plate of an article (article.css): the 648px text column, narrower
+  // below 944px (the page less the 216px margin and its 40px gutters), the
+  // page width on phones, less its 5px mat and its frame.
+  header: "(max-width: 760px) calc(100vw - 52px), (max-width: 943px) calc(100vw - 308px), 636px",
 } as const;
+
+/** A plate of a card, as opposed to the thumbnail of an index row. */
+export type PostEditorialArtPlacement = "featured" | "logbook" | "next";
 
 export function PostEditorialArt({
   locale,
   slug,
   variant,
-  featured = false,
+  placement,
   decorative = false,
 }: {
   locale: PostLocale;
   slug: string;
   variant: PostEditorialArtVariant;
-  /** The large first card of the post list. */
-  featured?: boolean;
+  /**
+   * Which plate a card's artwork fills, so the browser picks the file for
+   * its real width: the lead story of the home page, a Logbook entry, the
+   * next recommended entry of an article. Without it, the index thumbnail.
+   */
+  placement?: PostEditorialArtPlacement | undefined;
   /**
    * The artwork sits next to the title it illustrates (a post card): it says
    * nothing the title does not, so assistive technology skips it.
@@ -475,7 +497,7 @@ export function PostEditorialArt({
 
   const isCard = variant === "card";
   const sizes = isCard
-    ? ARTWORK_SIZES[featured ? "featured" : "card"]
+    ? ARTWORK_SIZES[placement ?? "card"]
     : ARTWORK_SIZES.header;
 
   return (

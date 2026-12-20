@@ -1,333 +1,303 @@
-/* Home page: the light and dark hero, the hero text shared by the scenes, the discovery controls, the post list and its cards, the Logbook. */
+/* Home page: the light and dark masthead, the hero copy shared by the four
+   themes, the Logbook, the lead story and the index (its controls and its
+   dated rows). The rows are also the entries of the topic pages: they are
+   written to hold in a narrower column (the month leaves the margin below
+   840px of column) and their classes are listed in NOTES.md. */
+
+/* ---- Hero stage --------------------------------------------------------------
+   `.parallax-container` is the stage of every theme. Trail and Space size,
+   paint and lay out their stage in scene-trail.css and scene-space.css,
+   which load after this file; the structural defaults below have the
+   specificity of a single class so that any of their rules wins. */
 
 .parallax-container {
   position: relative;
-  height: clamp(420px, 68vh, 680px);
   width: 100%;
-  overflow: hidden;
+}
+
+.parallax-container:where(:not(.simple-theme-hero)) {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    to bottom,
-    var(--gradient-start),
-    var(--gradient-end)
-  );
-  border-bottom: 1px solid var(--card-border);
+  overflow: hidden;
 }
 
-.simple-theme-hero {
-  min-height: min(88vh, 820px);
-  border-bottom: 1px solid var(--card-border);
-  background:
-    radial-gradient(
-      circle at 16% 18%,
-      color-mix(in srgb, var(--accent-primary) 22%, transparent),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 84% 30%,
-      color-mix(in srgb, var(--accent-secondary) 18%, transparent),
-      transparent 46%
-    ),
-    linear-gradient(170deg, var(--gradient-start), var(--gradient-end));
-}
-
-.simple-theme-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--hero-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-color) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent 82%);
-}
-
-.simple-theme-hero .hero-content {
-  z-index: 8;
-}
-
-.topographic-field {
-  position: absolute;
-  inset: -18%;
-  z-index: 7;
-  pointer-events: none;
-  opacity: 0.34;
-  background-image:
-    repeating-radial-gradient(
-      ellipse at 18% 76%,
-      transparent 0 24px,
-      var(--visual-grid) 25px 26px,
-      transparent 27px 44px
-    ),
-    repeating-radial-gradient(
-      ellipse at 84% 18%,
-      transparent 0 34px,
-      var(--visual-grid) 35px 36px,
-      transparent 37px 58px
-    );
-  mask-image: linear-gradient(115deg, transparent 4%, #000 28%, #000 72%, transparent 96%);
-  transform: rotate(-4deg) scale(1.08);
-}
-
-.hero-content {
+:where(.parallax-container:not(.simple-theme-hero)) .hero-content {
   position: relative;
   z-index: 8;
-  text-align: center;
-  width: min(980px, 100%);
-  padding: 1.5rem 1.25rem;
   display: grid;
-  place-items: center;
-  gap: 0.8rem;
+  justify-items: center;
+  gap: var(--s3);
+  width: min(980px, 100%);
+  padding: var(--s5) var(--s4);
+  text-align: center;
+}
+
+/* ---- Hero copy: typography of the four themes ----------------------------------
+   The kicker and the cue are labels; the title is the 92px roman of the
+   scale; the subtitle is the italic tagline. Over a scene the scene's
+   stylesheet sets position, colour against its drawing and hand-off. */
+
+.hero-kicker {
+  color: var(--ink-2);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
 .hero-title {
-  font-size: clamp(2.6rem, 6vw, 4.8rem);
-  font-family: var(--font-display);
-  font-weight: 750;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  color: var(--accent-primary);
-  background: linear-gradient(
-    115deg,
-    var(--accent-primary),
-    var(--accent-secondary),
-    var(--accent-tertiary)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
+  color: var(--ink);
+  font: var(--type-hero);
+  letter-spacing: var(--track-hero);
   text-wrap: balance;
-  text-shadow: 0 8px 32px color-mix(in srgb, var(--gradient-end) 35%, transparent);
 }
 
 .hero-subtitle {
-  max-width: 40ch;
-  font-size: clamp(1rem, 2.2vw, 1.35rem);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
+  color: var(--ink-2);
+  font: var(--type-tagline-hero);
   text-wrap: balance;
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--gradient-end) 82%, transparent);
 }
 
-.post-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
-}
-
-.post-list-editorial {
-  gap: 1.25rem;
-  align-items: stretch;
-}
-
-.post-list-editorial .post-card-compact .post-card-body {
-  padding: 1.15rem 1.25rem;
-}
-
-.post-list-editorial .post-card-compact h3 {
-  font-size: clamp(1.2rem, 1.7vw, 1.42rem);
-}
-
-.post-list-editorial .post-card-compact .post-subtitle {
-  font-size: 0.88rem;
-  margin-bottom: 0;
-}
-
-.post-list-editorial .post-card-compact .post-card-link {
-  padding-top: 1rem;
-  font-size: 0.82rem;
-}
-
-.post-list-editorial .post-card-compact .post-tag-list {
-  gap: 0.35rem;
-}
-
-.post-list-editorial .post-card-featured {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  margin-bottom: 0.75rem;
-}
-
-.post-card-featured .post-editorial-art-card,
-.post-card-featured .post-system-visual-card {
-  height: 100%;
-  min-height: 320px;
-  border-bottom: 0;
-  border-right: 1px solid var(--divider);
-}
-
-.post-card-featured .post-card-body {
-  padding: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.post-card-featured h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.7rem, 2.5vw, 2.2rem);
-  letter-spacing: -0.025em;
-  margin-top: 0.2rem;
-}
-
-.post-featured-label {
-  width: fit-content;
-  margin-bottom: 0.9rem;
-  color: var(--accent-text);
-  font: 600 0.75rem var(--font-mono);
-  letter-spacing: 0.1em;
+/* The scroll hint over a scene: a label and a line arrow in the spot. One
+   line stands in a 44px band (48px on phones). The arrow is set in the
+   line, after the last word, so a cue that wraps (French, on a narrow
+   phone) keeps it at its end. */
+.hero-cue {
+  display: inline-block;
+  padding-block: calc((var(--control-h) - 1lh) / 2);
+  color: var(--ink-2);
+  font: var(--type-label);
+  letter-spacing: var(--track);
   text-transform: uppercase;
+  text-wrap: balance;
 }
 
-@media (min-width: 1100px) {
-  .post-list-editorial {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+/* Centred on the line it ends. */
+.hero-cue-icon {
+  display: inline-block;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  margin-top: calc((1lh - var(--icon-size)) / 2);
+  margin-inline-start: var(--s2);
+  vertical-align: top;
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The Space signal: a measured line, set as a readout and underlined as a
+   link. Placed (and coloured against the chart) by scene-space.css. */
+.hero-signal {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  color: var(--ink);
+  font: var(--type-readout);
+  letter-spacing: var(--track-readout);
+  text-decoration: underline;
+  text-decoration-color: var(--spot);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: 5px;
+}
+
+.hero-signal:hover {
+  color: var(--spot);
+}
+
+/* ---- Light and dark: the masthead ------------------------------------------------
+   A title page on plain paper. The ink rule right under the header opens
+   it; the margin holds the kicker and the counts, the main column the
+   title, the tagline, the line about the author and the pencil sketch. */
+
+.simple-theme-hero {
+  /* Its share of the space above the page (see "The page below the hero"). */
+  padding-bottom: calc(var(--s8) - var(--s5));
+  background: var(--paper);
+}
+
+.masthead-spread {
+  align-items: start;
+  padding-top: var(--s6);
+  border-top: var(--line-ink);
+}
+
+/* The kicker sits on the cap height of the title. */
+.masthead-margin {
+  padding-top: calc(var(--s2) + 2px);
+  text-wrap: balance;
+}
+
+.masthead-note {
+  margin-top: var(--s3);
+  max-width: 11em;
+  text-wrap: balance;
+}
+
+.masthead-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 328px;
+  column-gap: var(--s6);
+  align-items: start;
+}
+
+.simple-theme-hero .hero-content {
+  min-width: 0;
+}
+
+.simple-theme-hero .hero-title {
+  margin-top: -2px;
+  font: var(--type-masthead);
+  letter-spacing: var(--track-masthead);
+}
+
+.simple-theme-hero .hero-subtitle {
+  margin-top: var(--s4);
+  font: var(--type-tagline);
+}
+
+.hero-bio {
+  max-width: 25em;
+  margin-top: var(--s5);
+  color: var(--ink-2);
+  font: var(--type-ui);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* The pencil sketch: the route of the Trail map on a mat, in a thin frame. */
+.masthead-sketch {
+  margin: 0;
+}
+
+.masthead-sketch-frame {
+  padding: var(--s1);
+  border: var(--line-plate);
+  background: var(--plate-mat);
+}
+
+.masthead-sketch-paper {
+  aspect-ratio: 860 / 480;
+  background: var(--paper);
+}
+
+.masthead-sketch-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.masthead-sketch-caption {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-caption);
+  text-wrap: pretty;
+}
+
+/* Stroke widths are in the drawing's units (about 0.37px each at 328px). */
+.masthead-sketch .sk-contours {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.1;
+  opacity: 0.62;
+}
+
+.masthead-sketch .sk-water {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 2;
+}
+
+.masthead-sketch .sk-route {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+}
+
+.masthead-sketch .sk-checkpoint circle,
+.masthead-sketch .sk-flag circle {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 3;
+}
+
+.masthead-sketch .sk-checkpoint text {
+  fill: var(--spot);
+  font: 700 15px var(--font-main);
+  font-variant-numeric: lining-nums;
+  text-anchor: middle;
+}
+
+.masthead-sketch .sk-pole {
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.masthead-sketch .sk-pennant {
+  fill: var(--spot);
+}
+
+/* On ink-black paper the pencil needs more lead to be seen. */
+[data-theme="dark"] .masthead-sketch .sk-contours {
+  stroke: var(--ink-2);
+  opacity: 0.5;
+}
+
+[data-theme="dark"] .masthead-sketch .sk-water {
+  stroke: var(--ink-2);
+  opacity: 0.85;
+}
+
+/* ---- The page below the hero --------------------------------------------------
+   64px from the masthead to the first ink rule; 24px after a scene, whose
+   caption and legend already stand between the drawing and the page.
+   The page keeps the same 24px in every theme and the masthead adds the
+   rest below itself, as the Logbook keeps its distance below itself: a
+   change of theme swaps the hero and the Logbook but never the spacing of
+   the page or of a section, which would stop the browser from keeping the
+   reader's place (scroll anchoring gives up when an ancestor of what is on
+   screen changes its margin or padding). */
+
+.blog-content.home-page {
+  padding-top: var(--s5);
+}
+
+.home-section:not(.rocket-logbook) + .home-section {
+  margin-top: var(--s8);
 }
 
 .rocket-logbook {
-  position: relative;
-  margin-bottom: clamp(2.4rem, 5vw, 4rem);
-  padding: clamp(1.2rem, 3vw, 2rem);
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--accent-tertiary) 48%, var(--divider));
-  border-radius: 24px;
-  background:
-    radial-gradient(circle at 10% 0%, rgb(139 228 255 / 0.13), transparent 34%),
-    radial-gradient(circle at 88% 12%, rgb(202 120 255 / 0.16), transparent 38%),
-    color-mix(in srgb, var(--surface-raised) 88%, transparent);
-  box-shadow: var(--shadow-lg);
-  scroll-margin-top: 7rem;
+  margin-bottom: var(--s8);
 }
 
-.rocket-logbook::before {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  opacity: 0.32;
-  background-image:
-    radial-gradient(circle at 14% 22%, var(--text-primary) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 42% 9%, var(--accent-primary) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 76% 28%, var(--text-primary) 0 1px, transparent 1.5px),
-    radial-gradient(circle at 91% 64%, var(--accent-tertiary) 0 1px, transparent 1.5px);
+/* A section opens with an ink rule over the margin and the main column. */
+.home-section-spread {
+  align-items: start;
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
 }
 
-.rocket-logbook-header,
-.rocket-logbook-grid {
-  position: relative;
-  z-index: 1;
+.home-section-margin {
+  min-width: 0;
 }
 
-.rocket-logbook-header {
-  display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(280px, 1.2fr);
-  align-items: end;
-  gap: clamp(1rem, 4vw, 3rem);
-  margin-bottom: 1.4rem;
+.home-section-margin .label + .note {
+  margin-top: var(--s3);
+  text-wrap: balance;
 }
 
-.rocket-logbook-header h2 {
-  margin: 0.25rem 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.9rem, 4vw, 2.7rem);
-  letter-spacing: -0.035em;
-}
-
-.rocket-logbook-intro {
-  max-width: 58ch;
-  margin: 0;
-  color: var(--text-secondary);
-  line-height: 1.65;
-}
-
-.rocket-logbook-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.rocket-logbook-card {
-  border-color: color-mix(in srgb, var(--accent-tertiary) 32%, var(--divider));
-}
-
-.rocket-logbook-card .post-card-body {
-  padding: 1.2rem;
-}
-
-.rocket-logbook-card h3 {
-  font-size: clamp(1.2rem, 2vw, 1.48rem);
-}
-
-.rocket-logbook-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
+/* ---- Entries: one link stretched over the whole entry ---------------------------
+   The title is the only link of an entry; its ::after covers the entry, so
+   the plate, the date and the margin open the post too. The title takes the
+   spot colour under the pointer and with the keyboard; the focused entry is
+   framed by the focus outline. */
 
 .post-card {
-  /* Containing block of the title link's stretched hit area. */
   position: relative;
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  padding: 0;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-  cursor: pointer;
-  color: inherit;
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  overflow: hidden;
-  transition:
-    border-color var(--motion-base) var(--motion-ease-standard),
-    background var(--motion-base) var(--motion-ease-standard),
-    transform var(--motion-base) var(--motion-ease-emphasis),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
 }
-
-.post-card-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  padding: clamp(1.25rem, 2.6vw, 1.75rem);
-}
-
-.post-card .meta {
-  margin-bottom: 0.65rem;
-}
-
-.post-card:hover,
-.post-card:has(.post-card-title-link:focus-visible) {
-  background: var(--surface-raised);
-  border-color: color-mix(
-    in srgb,
-    var(--accent-primary) 55%,
-    var(--card-border)
-  );
-  transform: translateY(-5px);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--accent-primary) 70%, transparent),
-    var(--shadow-lg);
-}
-
-.post-card:has(.post-card-title-link:focus-visible) {
-  box-shadow: var(--focus-ring), var(--shadow-md);
-}
-
-/* The title is the card's only link. Its ::after covers the card, so the whole
-   card is the target while the link's name stays the title. */
 
 .post-card-title-link {
   color: inherit;
@@ -335,493 +305,992 @@
 }
 
 .post-card-title-link::after {
-  content: "";
   position: absolute;
+  z-index: 1;
   inset: 0;
+  content: "";
 }
 
-/* The card draws the focus ring around itself. */
-
-.post-card-title-link:focus-visible {
-  outline: none;
+.post-card:hover .post-card-title-link {
+  color: var(--spot);
 }
 
-.post-card h3 {
-  font-size: clamp(1.35rem, 2.6vw, 1.72rem);
-  margin: 0.35rem 0 0.55rem;
-  color: var(--text-primary);
-  line-height: 1.22;
+@supports selector(:has(*)) {
+  .post-card:has(.post-card-title-link:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+
+  .post-card:has(.post-card-title-link:focus-visible) .post-card-title-link {
+    color: var(--spot);
+  }
+
+  .post-card .post-card-title-link:focus-visible {
+    outline: none;
+  }
 }
 
-.post-card:hover h3,
-.post-card:has(.post-card-title-link:focus-visible) h3 {
-  color: var(--accent-text);
+/* A cover as a plate: the picture on a mat, inside a thin frame. */
+.post-plate {
+  padding: var(--plate-pad);
+  border: var(--line-plate);
+  background: var(--plate-mat);
 }
 
-.post-subtitle {
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  line-height: 1.55;
+.post-plate .post-editorial-art,
+.post-plate .post-system-visual,
+.post-index-thumb .post-editorial-art,
+.post-index-thumb .post-system-visual {
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 0;
+  border-radius: 0;
+  background: var(--paper-2);
+  box-shadow: none;
 }
 
-.post-summary {
-  margin: 1rem 0 0;
-  color: var(--text-secondary);
-  line-height: 1.65;
+.plate-caption {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-caption);
+  text-wrap: pretty;
 }
 
-.post-tag-list {
-  list-style: none;
-  margin: 1rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.48rem;
+.plate-caption b {
+  margin-right: var(--s1);
+  color: var(--ink);
+  font: var(--fw-label) 11.5px / 1.4 var(--font-main);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
-.post-tag-more {
-  color: var(--accent-text);
-}
-
-.post-tag-item {
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  padding: 0.2rem 0.58rem;
-  font-size: 0.72rem;
-  font-family: var(--font-mono);
-  color: var(--text-muted);
-  background: var(--accent-soft);
-}
-
-.post-card-link {
+/* The action under a lead story ("Read the entry"): words underlined as a
+   link, a line arrow in the spot. Not a link itself: the entry is. */
+.home-more {
   display: inline-flex;
-  width: fit-content;
-  margin-top: auto;
-  padding-top: 1.3rem;
-  color: var(--accent-text);
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  border-bottom: 1px solid transparent;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  margin-top: var(--s3);
+  color: var(--ink);
+  font: var(--fw-medium) var(--fs-ui) / var(--lh-ui) var(--font-main);
 }
 
-.post-card:hover .post-card-link,
-.post-card:has(.post-card-title-link:focus-visible) .post-card-link {
-  border-color: currentcolor;
+.home-more-words {
+  text-decoration: underline;
+  text-decoration-color: var(--spot);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: 5px;
 }
 
-.post-controls {
-  /* The list anchor (#posts): a tag link from an article lands here, below
-     the sticky header. */
-  scroll-margin-top: calc(var(--global-header-height, 5rem) + 1.25rem);
-  margin-bottom: 1.5rem;
-  padding: clamp(1rem, 2.2vw, 1.35rem);
-  background: color-mix(in srgb, var(--card-bg) 88%, transparent);
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-  box-shadow: var(--shadow-sm);
+.home-more .post-icon {
+  color: var(--spot);
 }
 
-.post-controls-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.35rem 1rem;
-  margin-bottom: 0.85rem;
+/* Line icons, on a 16px grid, in the colour of the text beside them. */
+.post-icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-.post-list-title {
-  margin-top: 0;
-  margin-bottom: 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.65rem, 3.5vw, 2.15rem);
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
+/* ---- The Logbook (Space only) ------------------------------------------------- */
+
+/* The signal link (#rocket-logbook) lands the Logbook as the list anchor
+   lands the index (below): its ink rule under the header's edge. */
+
+.rocket-logbook-lede {
+  max-width: 31em;
+  font: var(--type-lede);
+  text-wrap: balance;
 }
 
-.post-controls-grid {
+.rocket-logbook-main {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rocket-logbook-entries {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr);
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s6);
+  margin-top: var(--s6);
+  list-style: none;
 }
 
+/* --entry-title-offset: how far the title stands below the top of the entry,
+   per layout, so that a focused entry, whose outline frames the whole card,
+   stops clear of the header (shell.css). Three plates: a third of the column
+   less the gaps, the 3:2 picture inside its mat and frame, then the log line
+   (its ring) and the title's margin. */
+.rocket-logbook-card {
+  --entry-plate-w: calc((100cqi - 2 * var(--s6)) / 3);
+  --entry-title-offset: calc(
+    (var(--entry-plate-w) - 2px - 2 * var(--plate-pad)) * 2 / 3 + 2px + 2 * var(--plate-pad)
+      + var(--s4) + var(--ring-size) + var(--s2)
+  );
+}
+
+/* Under 840px of column, three plates side by side would crowd the log line
+   and the titles: each entry becomes a row, its plate at the left. */
+@container (max-width: 839px) {
+  .rocket-logbook-entries {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rocket-logbook-card {
+    --entry-title-offset: calc(var(--ring-size) + var(--s2));
+
+    display: grid;
+    grid-template-columns: minmax(160px, 38%) minmax(0, 1fr);
+    column-gap: var(--s5);
+    align-items: start;
+  }
+
+  .rocket-logbook-card .rocket-logbook-meta {
+    margin-top: 0;
+  }
+}
+
+/* A phone's column: the plate over its text. */
+@container (max-width: 439px) {
+  .rocket-logbook-card {
+    --entry-title-offset: calc(
+      (100cqi - 2px - 2 * var(--plate-pad)) * 2 / 3 + 2px + 2 * var(--plate-pad) + var(--s3)
+        + var(--ring-size) + var(--s2)
+    );
+
+    display: block;
+  }
+
+  .rocket-logbook-card .rocket-logbook-meta {
+    margin-top: var(--s3);
+  }
+}
+
+.rocket-logbook-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--s4);
+}
+
+.rocket-logbook-meta .meta-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.rocket-logbook-title {
+  margin-top: var(--s2);
+  font: var(--fw-entry) 23px / 1.24 var(--font-display);
+  letter-spacing: -0.005em;
+}
+
+.rocket-logbook-subtitle {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-summary);
+  text-wrap: pretty;
+}
+
+/* ---- The lead story ------------------------------------------------------------ */
+
+.home-lead-facts {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font: var(--type-note);
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 10px: the 8px step plus the 2px between the facts above. */
+.home-lead-tags {
+  display: grid;
+  margin-top: calc(var(--s2) + 2px);
+  color: var(--ink-2);
+  font: var(--type-note);
+  list-style: none;
+}
+
+.home-lead-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 440px;
+  column-gap: var(--s7);
+  align-items: start;
+}
+
+.home-lead-text {
+  min-width: 0;
+}
+
+.home-lead-title {
+  font: var(--type-featured);
+  letter-spacing: var(--track-featured);
+}
+
+.home-lead-subtitle {
+  margin-top: var(--s3);
+  color: var(--ink-2);
+  font: var(--type-lede);
+  text-wrap: balance;
+}
+
+/* 18px: between the body and the summary, as the comp sets it. */
+.home-lead-summary {
+  margin-top: var(--s4);
+  font: 400 18px / 1.6 var(--font-main);
+  text-wrap: pretty;
+}
+
+.home-lead-plate {
+  min-width: 0;
+  margin: 0;
+}
+
+/* ---- The index: its head and its controls ---------------------------------------
+   The count, the order and the reset stand in the margin, the controls in
+   the main column: nothing in the main column changes size while the reader
+   types or picks a filter. */
+
+/* The list anchor (#posts): a tag link from an article lands the index, and
+   the signal link the Logbook, with the section's ink rule tucked under the
+   header's edge, 2px up so that a scroll rounded to the pixel shows no
+   sliver of it. The header's hairline stands for the rule, one line instead
+   of two 24px apart, and the label keeps its distance below it. With no
+   pinned header (under 360px) the rule itself is the top line. */
+.home-index,
+.rocket-logbook {
+  scroll-margin-top: max(0px, var(--global-header-height) - 2px);
+}
+
+/* The reset hangs under the count, out of the flow: shown or not, it
+   changes the height of nothing. */
+.home-index-state {
+  position: relative;
+  margin-top: var(--s3);
+}
+
+.home-index-count {
+  color: var(--ink-2);
+  font: var(--type-note);
+  font-variant-numeric: lining-nums tabular-nums;
+  text-wrap: balance;
+}
+
+/* "58 entries," over "newest first", in both languages. */
+.home-index-order {
+  display: block;
+}
+
+.home-reset,
+.post-empty-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+  color: var(--ink);
+  font: var(--fw-medium) var(--fs-ui) / var(--lh-ui) var(--font-main);
+  text-decoration: underline;
+  text-decoration-color: var(--spot);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: 5px;
+}
+
+.home-reset {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: var(--s1);
+  white-space: nowrap;
+}
+
+.home-reset:hover,
+.post-empty-reset:hover {
+  color: var(--spot);
+}
+
+.home-controls {
+  min-width: 0;
+}
+
+/* Categories: words with their count in the mono; the current one in ink,
+   a little heavier, underlined in the spot (not by colour alone). */
 .post-categories {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-bottom: 1.25rem;
+  column-gap: var(--s6);
 }
 
 .post-category {
-  /* 44px in both directions: "AI" / "IA" would otherwise be a 41px target. */
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: 600 0.86rem var(--font-main);
-  cursor: pointer;
-  transition:
-    background var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    color var(--motion-fast) var(--motion-ease-standard);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  color: var(--ink-2);
+  font: 400 18px / 1.3 var(--font-main);
+}
+
+.post-category:hover {
+  color: var(--ink);
 }
 
 .post-category[aria-pressed="true"] {
-  background: var(--accent-soft);
-  border-color: var(--accent-primary);
-  color: var(--accent-text);
-  box-shadow: inset 0 0 0 1px var(--accent-primary);
+  color: var(--ink);
 }
 
-/* Touch screens keep :hover on the last tapped element, which made an
-   unselected category look selected. Only style hover where it exists. */
-
-@media (hover: hover) {
-  .post-category:hover {
-    background: var(--accent-soft);
-    border-color: var(--accent-primary);
-    color: var(--accent-text);
-  }
+.post-category[aria-pressed="true"]::after {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  left: 0;
+  height: 1.5px;
+  background: var(--spot);
+  content: "";
 }
 
-.post-category:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+/* The name keeps the width of its medium weight, so pressing a category
+   moves none of its neighbours. */
+.post-category-name {
+  display: inline-grid;
 }
 
-.post-filter-options {
+.post-category-name::after {
+  grid-area: 1 / 1;
+  height: 0;
+  overflow: hidden;
+  font-weight: var(--fw-medium);
+  visibility: hidden;
+  content: attr(data-name);
+  content: attr(data-name) / "";
+}
+
+.post-category[aria-pressed="true"] .post-category-name {
+  font-weight: var(--fw-medium);
+}
+
+.post-category-count {
+  color: var(--ink-2);
+  font: 400 11.5px / 1 var(--font-mono);
+  letter-spacing: var(--track-readout);
+  transform: translateY(-4px);
+}
+
+/* Fields: underlined, on the paper. Native selects stay native; only the
+   closed control is drawn. */
+.post-filters {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: minmax(0, 1fr) 200px 188px;
+  column-gap: var(--s6);
+  align-items: end;
+  margin-top: var(--s3);
 }
-
-/* Mobile only: opens the tag and sort panel. Shown by the narrow-screen rules below. */
 
 .post-filter-toggle {
   display: none;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  min-height: 46px;
-  padding: 0 0.95rem;
-  border: 1px solid var(--divider);
-  border-radius: 10px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font: 0.82rem var(--font-mono);
-  cursor: pointer;
 }
 
-.post-filter-toggle[aria-expanded="true"] {
-  border-color: var(--accent-primary);
+.post-filter-options {
+  display: contents;
 }
 
-.post-filter-toggle:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+.post-field {
+  position: relative;
+  display: block;
+  min-width: 0;
 }
 
-.post-filter-count {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.35rem;
-  height: 1.35rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  background: var(--accent-primary);
-  color: var(--surface-1);
-  font-size: 0.72rem;
-  font-weight: 700;
+/* 6px: the focus ring of the select clears the label. */
+.post-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink-2);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
-.post-results {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-}
-
-.post-result-count {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
-.post-reset-filters {
-  /* Keep a 44px touch target without adding height to the panel. */
-  min-height: 44px;
-  margin-block: -0.75rem;
-  padding: 0;
+.post-field-control {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 28px 0 0;
   border: 0;
-  background: none;
-  color: var(--accent-text);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  border-bottom: var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: var(--type-ui);
+  appearance: none;
+  -webkit-appearance: none;
+  outline-offset: 2px;
   cursor: pointer;
 }
 
-.post-reset-filters:focus-visible {
-  outline: none;
-  border-radius: 6px;
-  box-shadow: var(--focus-ring);
+.post-field-search .post-field-control {
+  padding: 0 0 0 28px;
+  cursor: text;
 }
 
-.post-control-field {
+.post-field-control::placeholder {
+  color: var(--ink-2);
+  font-style: italic;
+  opacity: 1;
+}
+
+.post-field-control::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/* The engine's clear button would take the end of the placeholder on a
+   phone; Escape clears the field, and "Reset filters" shows with a query. */
+.post-field-control::-webkit-search-cancel-button {
+  display: none;
+  -webkit-appearance: none;
+}
+
+.post-field-control:hover {
+  border-bottom-color: var(--ink);
+}
+
+.post-field-icon {
+  position: absolute;
+  bottom: calc((var(--control-h) - var(--icon-size)) / 2);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.post-field-search .post-field-icon {
+  left: 0;
+}
+
+.post-field-select .post-field-icon {
+  right: 2px;
+}
+
+/* ---- The index: months and rows -------------------------------------------------
+   Each month in the margin, its rows in the main column; the next month's
+   strong rule closes the last row of a month. A row: the day in large
+   tabular figures, the title, the subtitle in italic, the first tags and
+   the reading time as small labels, a 142px matted thumbnail. */
+
+.home-index-results {
+  /* The page never gets shorter than the window below the controls, so
+     filtering down to a few rows cannot pull the controls up the screen. */
+  min-height: calc(100svh - var(--global-header-height) - var(--s10) - var(--s9));
+}
+
+.post-index {
+  container-type: inline-size;
+}
+
+.post-index-month {
+  display: grid;
+  grid-template-columns: var(--col-margin) minmax(0, 1fr);
+  column-gap: var(--col-gap);
+  align-items: start;
+  margin-top: var(--s6);
+}
+
+/* The month stays in view in the margin while its rows go by. */
+.post-index-month-label {
+  position: sticky;
+  top: calc(var(--global-header-height) + var(--s4));
+  padding-top: 23px;
+  color: var(--ink-2);
+  font: var(--type-label);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+.post-index-entries {
+  min-width: 0;
+  border-top: var(--line-strong);
+  list-style: none;
+}
+
+.post-index-item {
+  border-bottom: var(--line);
+}
+
+.post-index-month:has(+ .post-index-month) .post-index-item:last-child {
+  border-bottom-color: transparent;
+}
+
+.post-index-entry {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 142px;
+  column-gap: var(--s5);
+  align-items: start;
+  padding-block: 18px;
+}
+
+.post-index-when {
+  color: var(--ink);
+  font: var(--type-numeral);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--track-numeral);
+}
+
+/* The full date is for assistive technology here (the day is drawn large);
+   on phones it is the visible line above the title. */
+.post-index-date {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.post-index-when-time {
+  display: none;
+}
+
+.post-index-body {
+  min-width: 0;
+}
+
+.post-index-title {
+  font: var(--type-entry);
+  letter-spacing: var(--track-entry);
+}
+
+.post-index-subtitle {
+  margin-top: 2px;
+  color: var(--ink-2);
+  font: var(--type-summary);
+  text-wrap: pretty;
+}
+
+/* Tags and reading time: small labels on one line. Tags that do not fit
+   the line are left out whole rather than wrapped. */
+.post-index-meta {
   display: flex;
-  flex-direction: column;
-  gap: 0.48rem;
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  letter-spacing: 0.015em;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--fw-medium) 11.5px / 1.4 var(--font-main);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
 }
 
-.post-control-input,
-.post-control-select {
-  border: 1px solid var(--divider);
-  background: var(--surface-raised);
-  border-radius: 10px;
-  color: var(--text-primary);
-  min-height: 46px;
-  padding: 0.72rem 0.8rem;
-  font: inherit;
-  text-overflow: ellipsis;
-  transition:
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    box-shadow var(--motion-fast) var(--motion-ease-standard);
-}
-
-.post-control-input:focus,
-.post-control-select:focus {
-  outline: none;
-  border-color: var(--accent-primary);
-  box-shadow: var(--focus-ring);
-}
-
-.post-empty {
-  grid-column: 1 / -1;
+.post-index-tags {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1.2rem;
-  margin: 0;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
+  min-width: 0;
+  height: 1.4em;
+  overflow: hidden;
+  list-style: none;
 }
 
-.post-empty p {
-  margin: 0;
-  color: inherit;
+.post-index-tags li {
+  white-space: nowrap;
+}
+
+.post-index-tags li + li::before {
+  padding-inline: 0.36em;
+  content: "\00b7";
+  content: "\00b7" / "";
+}
+
+.post-index-time {
+  flex: none;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.post-index-thumb {
+  margin-top: var(--s1);
+  padding: var(--plate-pad-s);
+  border: var(--line-plate);
+  background: var(--plate-mat);
+}
+
+/* The empty result: said in the main column, where the first month's rows
+   would start, under the same rule, with its own reset. */
+.post-empty {
+  margin-top: var(--s6);
+}
+
+.post-empty-body {
+  min-width: 0;
+  padding-top: var(--s5);
+  border-top: var(--line-strong);
+}
+
+.post-empty-text {
+  color: var(--ink-2);
+  font: var(--type-lede);
+  text-wrap: pretty;
 }
 
 .post-empty-reset {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent-text);
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+  margin-top: var(--s3);
 }
 
-.post-card:hover .post-editorial-art img,
-.post-card:has(.post-card-title-link:focus-visible) .post-editorial-art img {
-  transform: scale(1.035);
-}
-
-/* `backwards`, not `forwards`: the entrance holds its first frame during the
-   delay and then lets go. A `forwards` fill keeps the animation applied for
-   good, which pins every card on its own GPU layer and overrides the hover
-   transform. */
-
-.post-card {
-  animation: fadeInUp var(--motion-slow) var(--motion-ease-enter) backwards;
-}
-
-.post-card:nth-child(1) {
-  animation-delay: 0.06s;
-}
-
-.post-card:nth-child(2) {
-  animation-delay: 0.12s;
-}
-
-.post-card:nth-child(3) {
-  animation-delay: 0.18s;
-}
-
-.post-card:nth-child(4) {
-  animation-delay: 0.24s;
-}
-
-.post-card:nth-child(5) {
-  animation-delay: 0.3s;
-}
-
-.post-card:nth-child(6) {
-  animation-delay: 0.36s;
-}
-
-.post-list {
-  animation: fadeIn var(--motion-base) var(--motion-ease-standard);
-}
-
-.hero-content {
-  animation: fadeIn 0.9s var(--motion-ease-standard);
-}
-
-.post-card {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .post-card {
-    opacity: 1;
-    transform: none;
+/* A column under 840px (home and a topic page, 761 to 919px wide): the
+   month stays in the margin and the rows in the main column, on the left
+   edge of the controls and the lead story above them, as on the comp; the
+   thumbnail takes the phone's 96px so that a title keeps about 270px.
+   Phones put the month above its rows (below). */
+@container (max-width: 839px) {
+  .post-index-entry {
+    grid-template-columns: 52px minmax(0, 1fr) 96px;
   }
 }
 
-@media (max-width: 900px) {
+/* ---- Medium widths ------------------------------------------------------------- */
 
-  .post-controls-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1180px) {
+  .masthead-main {
+    grid-template-columns: minmax(0, 1fr) 300px;
   }
 
-  .post-list {
-    grid-template-columns: 1fr;
-  }
-
-  .post-list-editorial {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rocket-logbook-grid {
-    grid-template-columns: 1fr;
+  .home-lead-body {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: var(--s6);
   }
 }
 
-@media (max-width: 720px) {
-  .post-list-editorial {
-    grid-template-columns: 1fr;
+/* The sketch needs about 470px of title beside it; the lead story's title
+   keeps its two lines beside a 320px plate. */
+@media (max-width: 1099px) {
+  .masthead-main {
+    display: block;
   }
 
-  .post-list-editorial .post-card-featured {
-    grid-template-columns: 1fr;
+  .masthead-figure {
+    display: none;
   }
 
-  .post-card-featured .post-editorial-art-card,
-  .post-card-featured .post-system-visual-card {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    border-right: 0;
-    border-bottom: 1px solid var(--divider);
+  .home-lead-body {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+/* The lead story's text needs 330px beside its plate: below, the plate
+   comes first and takes the column. */
+@media (max-width: 1020px) {
+  .home-lead-body {
+    display: flex;
+    flex-direction: column;
   }
 
-  .post-card-featured .post-card-body {
-    padding: 1.4rem;
+  .home-lead-plate {
+    order: -1;
+    width: 100%;
+    margin-bottom: var(--s5);
   }
 
-  .post-card-featured h3 {
-    font-size: 1.6rem;
+  /* Search on its own row, the two selects under it. */
+  .post-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s5);
+    row-gap: var(--s4);
+  }
+
+  .post-field-search {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Phones: one column, the margin notes move inline ---------------------------- */
+
+@media (max-width: 760px) {
+  .masthead-spread {
+    padding-top: var(--s5);
+  }
+
+  .masthead-margin {
+    display: none;
+  }
+
+  .simple-theme-hero .hero-title {
+    margin-top: 0;
+  }
+
+  .simple-theme-hero .hero-subtitle {
+    margin-top: var(--s2);
+  }
+
+  .hero-bio {
+    margin-top: var(--s3);
+    font-size: 17px;
+  }
+
+  .simple-theme-hero {
+    padding-bottom: calc(var(--s6) - var(--s5));
+  }
+
+  .home-section:not(.rocket-logbook) + .home-section {
+    margin-top: var(--s7);
+  }
+
+  .rocket-logbook {
+    margin-bottom: var(--s7);
+  }
+
+  .home-section-margin .label + .note {
+    margin-top: var(--s1);
+  }
+
+  /* Lead story: the facts on one italic line, then the plate, then the text. */
+  .home-lead-facts {
+    display: block;
+    margin-top: var(--s1);
+    font-style: italic;
+  }
+
+  .home-lead-time::before {
+    content: "\00a0\00b7\00a0";
+    content: "\00a0\00b7\00a0" / "";
+  }
+
+  .home-lead-tags {
+    display: none;
+  }
+
+  .home-lead-body {
+    margin-top: var(--s4);
+  }
+
+  .home-lead-plate {
+    margin-bottom: var(--s4);
+  }
+
+  .home-lead-plate .plate-caption {
+    display: none;
+  }
+
+  .home-lead-subtitle {
+    margin-top: var(--s2);
+  }
+
+  .home-lead-summary {
+    font-size: 17px;
+  }
+
+  /* Logbook: one column. */
+  .rocket-logbook-lede {
+    margin-top: var(--s3);
+  }
+
+  .rocket-logbook-entries {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: var(--s5);
+  }
+
+  .rocket-logbook-meta {
+    margin-top: var(--s3);
+  }
+
+  .rocket-logbook-title {
+    font-size: 24px;
+  }
+
+  /* Index head: "Index" and the reset share the first row, a control high
+     whether the reset is shown or not, and the count takes the line under
+     it (one line from 320px in both languages, where it cannot sit beside
+     the French reset). So nothing below moves when the reader types or
+     picks a filter. The row reaches above the label by half the difference,
+     so the label stands where every section's label stands under its rule.
+     The categories wrap; search and the Filters button share a row; the
+     tag and the order fold into the Filters panel. */
+  .home-index-margin {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--control-h) auto;
+    column-gap: var(--s4);
+    align-items: center;
+    margin-top: calc((var(--fs-label) * var(--lh-label) - var(--control-h)) / 2);
+  }
+
+  .home-index-state {
+    display: contents;
+  }
+
+  .home-index-margin > .label {
+    grid-area: 1 / 1;
+  }
+
+  .home-index-count {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .home-index-order {
+    display: inline;
+  }
+
+  .home-reset {
+    grid-area: 1 / 2;
+    position: static;
+    margin-top: 0;
+  }
+
+  .home-controls {
+    margin-top: var(--s2);
   }
 
   .post-categories {
-    gap: 0.4rem;
-    margin-bottom: 1rem;
+    column-gap: var(--s5);
   }
 
   .post-category {
-    padding-inline: 0.8rem;
-    font-size: 0.82rem;
+    font-size: 17px;
   }
 
-  /* Search and the filter toggle share one row; the panel opens below. */
-  .post-controls-grid {
+  .post-category-count {
+    font-size: 13px;
+    transform: translateY(-3px);
+  }
+
+  .post-filters {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 0.6rem;
+    column-gap: var(--s4);
+    row-gap: var(--s4);
+    margin-top: var(--s2);
   }
 
-  /* Below 16px, iOS Safari zooms the page when a field takes focus. */
-  .post-control-input,
-  .post-control-select {
-    font-size: 1rem;
-    padding-block: 0.6rem;
-  }
-
-  .rocket-logbook-header {
-    grid-template-columns: 1fr;
-  }
-
-  .parallax-container {
-    height: clamp(360px, 58vh, 520px);
-  }
-
-  .hero-content {
-    padding: 1rem;
+  .post-field-search {
+    grid-column: auto;
   }
 
   .post-filter-toggle {
     display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    height: var(--control-h);
+    padding: 0 var(--s4);
+    border: var(--line-strong);
+    color: var(--ink);
+    font: var(--type-ui);
+  }
+
+  .post-filter-toggle:hover {
+    border-color: var(--ink);
+  }
+
+  .post-filter-toggle[aria-expanded="true"] {
+    border-color: var(--ink);
+  }
+
+  .post-filter-toggle .post-icon {
+    flex: none;
+  }
+
+  .post-filter-count {
+    color: var(--spot);
+    font: var(--type-readout);
   }
 
   .post-filter-options {
     display: none;
     grid-column: 1 / -1;
-    grid-template-columns: 1fr;
   }
 
-  .post-filter-options.open {
+  .post-filter-options[data-open="true"] {
     display: grid;
+    gap: var(--s4);
+  }
+
+  /* Months above their rows; a row is the date line, the title and the
+     subtitle beside a 96px thumbnail. */
+  .post-index-month {
+    display: block;
+    margin-top: var(--s5);
+  }
+
+  .post-index-month-label {
+    position: static;
+    padding: 0 0 var(--s2);
+  }
+
+  .post-index-entry {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    column-gap: var(--s4);
+    padding-block: var(--s4);
+  }
+
+  /* The date line runs over the thumbnail's column too: the thumbnail starts
+     beside the title, so the line can take the whole width. */
+  .post-index-when {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 2px;
+    color: var(--ink-2);
+    font: var(--type-note);
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0;
+  }
+
+  .post-index-day {
+    display: none;
+  }
+
+  .post-index-date {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+
+  .post-index-when-time {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .post-index-when-time::before {
+    content: "\00a0\00b7\00a0";
+    content: "\00a0\00b7\00a0" / "";
+  }
+
+  .post-index-body {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .post-index-subtitle {
+    margin-top: var(--s1);
+  }
+
+  .post-index-meta {
+    display: none;
+  }
+
+  .post-index-thumb {
+    grid-column: 2;
+    grid-row: 2;
+    margin-top: 2px;
   }
 }
 
-@media (max-width: 600px) {
-
-  .post-card {
-    border-radius: 18px;
-    padding: 0;
+/* The narrowest phones: the Filters button keeps its icon and its count and
+   gives its name to assistive technology only, so the search field beside
+   it keeps its whole placeholder. */
+@media (max-width: 389px) {
+  .post-filter-toggle {
+    justify-content: center;
+    min-width: var(--control-h);
+    padding: 0 var(--s3);
   }
 
-  .post-controls {
-    border-radius: 14px;
-  }
-
-  .post-list-title {
-    font-size: 1.5rem;
-  }
-
-  .post-list-editorial {
-    gap: 1rem;
-  }
-
-  .post-list-editorial .post-card-featured {
-    margin-bottom: 0;
-  }
-
-  .post-card-featured .post-card-body {
-    padding: 1.15rem 1.25rem;
-  }
-
-  .post-card-featured h3 {
-    font-size: 1.45rem;
-  }
-
-  .post-card .meta {
-    font-size: 0.8rem;
+  .post-filter-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
