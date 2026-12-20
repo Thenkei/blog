@@ -259,6 +259,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0,
   title: { en: "One storm, two debounce semantics", fr: "Une rafale, deux sémantiques de debounce" },
   caption: {
     en: "Time-frame collapses every trigger inside a fixed window into one run. Reschedule pushes the delayed job forward with changeDelay and runs only once triggers stop arriving.",

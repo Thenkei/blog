@@ -179,6 +179,73 @@ describe("bespoke article scenes", () => {
     expect(figure.isConnected).toBe(true);
     expect(screen.getByRole("figure", { name: /upsert inserted twice/i })).toBe(figure);
   });
+
+  it("holds the player's shape until the player takes over, with the narration kept for screen readers", async () => {
+    // An observer that reports the figure near the window only when the test says so.
+    let comeNear: (() => void) | undefined;
+    class NearWindowObserver {
+      constructor(callback: IntersectionObserverCallback) {
+        comeNear = () => callback([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      }
+
+      observe() {}
+
+      unobserve() {}
+
+      disconnect() {}
+
+      takeRecords() {
+        return [];
+      }
+    }
+    const originalObserver = window.IntersectionObserver;
+    window.IntersectionObserver = NearWindowObserver as unknown as typeof IntersectionObserver;
+    try {
+      const scene = await loadBespokeScene("postgresql-unique-nulls");
+      const { container } = await act(async () => {
+        const view = render(<MotionScene id="postgresql-unique-nulls" />);
+        await loadBespokeScene("postgresql-unique-nulls");
+        return view;
+      });
+      const figure = await screen.findByRole("figure", { name: scene.title.en });
+
+      // Still far from the window: the stand-in has the player's shape and the
+      // caption the player's measure, so the figure keeps its height when the
+      // player takes over; the narration is there for a screen reader only.
+      expect(figure).toHaveClass("inline-motion-figure");
+      expect(figure.querySelector(".bespoke-scene-poster-loading")).toBeTruthy();
+      const beats = figure.querySelector(".bespoke-scene-beats");
+      expect(beats).toHaveClass("visually-hidden");
+      expect(beats?.querySelectorAll("li")).toHaveLength(scene.beats.length);
+      expect(screen.queryByRole("button", { name: /^(pause|play) the animation$/i })).not.toBeInTheDocument();
+      // Print still gets the poster with its list on the page.
+      expect(container.querySelector(".inline-motion-print .bespoke-scene-beats:not(.visually-hidden)")).toBeTruthy();
+
+      // Near the window, the player takes over in the same figure.
+      act(() => comeNear?.());
+      await screen.findByRole("button", { name: /^(pause|play) the animation$/i }, { timeout: 5000 });
+      expect(screen.getByRole("figure", { name: scene.title.en })).toBe(figure);
+      expect(figure.querySelector(".bespoke-scene-beats")).toBeNull();
+    } finally {
+      window.IntersectionObserver = originalObserver;
+    }
+  });
+
+  it("drives the player with one labelled play/pause toggle inside the figure", async () => {
+    await act(async () => {
+      render(<MotionScene id="postgresql-unique-nulls" />);
+      await loadBespokeScene("postgresql-unique-nulls");
+    });
+    const figure = await screen.findByRole("figure", { name: /upsert inserted twice/i });
+    const toggle = await screen.findByRole("button", { name: /^(pause|play) the animation$/i }, { timeout: 5000 });
+    expect(figure).toContainElement(toggle);
+    const before = toggle.getAttribute("aria-label");
+    act(() => {
+      toggle.click();
+    });
+    await waitFor(() => expect(toggle.getAttribute("aria-label")).not.toBe(before));
+    expect(toggle.getAttribute("aria-label")).toMatch(/^(Pause|Play) the animation$/);
+  });
 });
 
 describe("asset figures with a bespoke scene", () => {

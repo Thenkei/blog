@@ -339,6 +339,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.05,
   title: { en: "From queue.add to a jobify contract", fr: "De queue.add à un contrat jobify" },
   caption: {
     en: "The issue is not BullMQ but option drift at callsites. jobify centralizes the options and requires a deterministic makeJobId, so repeated triggers for the same entity collapse into one job.",

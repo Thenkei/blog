@@ -1,4 +1,4 @@
-import { Box, Camera, Checkpoint, dim, ease, easeOut, enter, lerp, pop, stagger, Tag, Text, tint, TONE } from "../primitives";
+import { Box, Camera, Checkpoint, dim, ease, easeOut, enter, lerp, pop, stagger, Tag, Text, textWidth, tint, TONE, useTypeSize } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 import type { PostLocale } from "../../../content/types";
 
@@ -137,6 +137,8 @@ function Wide({ frame, locale }: { frame: number; locale: PostLocale }) {
 
 function Compact({ frame, locale }: { frame: number; locale: PostLocale }) {
   const fr = locale === "fr";
+  // The bill's chips at the size they are drawn (lifted on this canvas), for the row's layout.
+  const billSize = useTypeSize(12);
   const blocks = [
     { y: 56, h: 60 },
     { y: 126, h: 60 },
@@ -183,7 +185,8 @@ function Compact({ frame, locale }: { frame: number; locale: PostLocale }) {
     <Text x={20} y={404} size={11} weight={600} font="mono" tone="hot" caps opacity={easeOut(frame, T.bill, T.bill + 14)}>{fr ? "le prix" : "the price"}</Text>
     {BILL.map((item, i) => {
       const at = T.bill + 8 + i * 12;
-      const first = BILL[0]!.text[locale].length * 12 * .6 + 18;
+      // The first chip's drawn width (Tag: text + 1.5 em of the asked size), then a 10-unit gap.
+      const first = textWidth(BILL[0]!.text[locale], billSize) + 12 * 1.5;
       const pos: [number, number] = i === 0 ? [20, 436] : i === 1 ? [20, 474] : [20 + first + 10, 436];
       const drop = easeOut(frame, at, at + 16);
       return <g key={i} transform={`translate(0 ${(1 - drop) * -12})`}>
@@ -207,6 +210,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.bill + 80,
+  compactTypeLift: 0.25,
   title: { en: "Why serverless, and at what price", fr: "Pourquoi le serverless, et à quel prix" },
   caption: {
     en: "Kubernetes needed an SRE team and EC2 per client was financially ruinous. Lambda met all four requirements for about $200/month, and the rest of the article is the bill: NAT tax, cold starts, connection pool exhaustion.",

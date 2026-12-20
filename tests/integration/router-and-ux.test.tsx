@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
 import { MDXProvider } from "@mdx-js/react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
-import "../../src/i18n/config";
+import i18n from "../../src/i18n/config";
 import { ThemeProvider } from "../../src/app/providers/ThemeProvider";
 import { AppRouter } from "../../src/app/router";
 import { mdxComponents, preloadArticleFigures } from "../../src/app/mdxComponents";
@@ -161,7 +161,37 @@ describe("routing and UX", () => {
     expect(card).not.toBeNull();
     expect(card?.tagName).not.toBe("A");
     expect(within(card!).getAllByRole("link")).toEqual([cardLink]);
-    expect(within(card!).getByRole("list", { name: "Tags" })).toBeInTheDocument();
+    // This post is an index row, the compact form that leaves the tags out.
+    // A cover card lists them, under its single link all the same.
+    const coverCard = document.querySelector<HTMLElement>(".post-grid .post-card");
+    expect(coverCard).not.toBeNull();
+    expect(coverCard?.tagName).not.toBe("A");
+    expect(within(coverCard!).getAllByRole("link")).toHaveLength(1);
+    expect(within(coverCard!).getByRole("list", { name: "Tags" })).toBeInTheDocument();
+    // At most three tags in words; "+n" rides in the last one's item, so a
+    // narrow column never wraps the count onto a line of its own. Its spoken
+    // count agrees with n: "1 more tag", "2 more tags".
+    const tagLists = screen.getAllByRole("list", { name: "Tags" });
+    const counts = tagLists.flatMap((list) => [...list.querySelectorAll(".post-tag-more")]);
+    expect(counts.length).toBeGreaterThan(0);
+    const hidden: number[] = [];
+    for (const list of tagLists) {
+      const items = within(list).getAllByRole("listitem");
+      expect(items.length).toBeLessThanOrEqual(3);
+      for (const count of list.querySelectorAll(".post-tag-more")) {
+        expect(count.closest("li")).toBe(items.at(-1));
+        const n = Number(/^\+(\d+)/.exec(count.textContent?.trim() ?? "")?.[1]);
+        expect(n).toBeGreaterThan(0);
+        hidden.push(n);
+        expect(count).toHaveTextContent(
+          new RegExp(`^\\+${n}, ${n} more ${n === 1 ? "tag" : "tags"}$`),
+        );
+      }
+    }
+    // The singular is on the page: the lead hides one tag.
+    expect(hidden).toContain(1);
+    expect(i18n.t("ui.moreTags", { lng: "fr", count: 1 })).toBe("1 tag supplémentaire");
+    expect(i18n.t("ui.moreTags", { lng: "fr", count: 2 })).toBe("2 tags supplémentaires");
 
     await user.click(cardLink);
 
@@ -223,7 +253,7 @@ describe("routing and UX", () => {
         screen.getByText(/Idempotency and Debounce in BullMQ/i),
       ).toBeInTheDocument();
       expect(
-        screen.queryByText(/From Smart to Sport: Why I Traded My Apple Watch/i),
+        screen.queryByRole("link", { name: /From Smart to Sport: Why I Traded My Apple Watch/i }),
       ).not.toBeInTheDocument();
     });
   });
@@ -235,12 +265,12 @@ describe("routing and UX", () => {
       await screen.findByText(/Idempotency and Debounce in BullMQ/i),
     ).toBeInTheDocument();
     expect(
-      screen.queryByText(/From Smart to Sport: Why I Traded My Apple Watch/i),
+      screen.queryByRole("link", { name: /From Smart to Sport: Why I Traded My Apple Watch/i }),
     ).not.toBeInTheDocument();
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
   });
 
-  it("features the latest post once and returns to a regular grid when filtering", async () => {
+  it("features the latest post once and keeps it in place while the list filters", async () => {
     const view = renderApp("/en");
     const featured = await screen.findByText("Featured");
     const featuredCard = featured.closest(".post-card");
@@ -248,15 +278,26 @@ describe("routing and UX", () => {
     const featuredHref = featuredCard?.querySelector("a")?.getAttribute("href");
     expect(featuredHref).toMatch(/^\/en\/posts\//);
     expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
+    // The list under the controls holds every other post: the lead and the
+    // list together hold each post once.
+    const listedEntries = () =>
+      view.container.querySelectorAll(".home-discovery .post-card, .home-index .post-card");
+    const resultCount = () => Number(screen.getByRole("status").textContent?.match(/\d+/)?.[0]);
+    expect(listedEntries()).toHaveLength(resultCount() - 1);
 
+    // The lead story stands above the controls and stays there whatever the
+    // filters, so the controls never move; the list holds every match.
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Trail running" }));
-    expect(screen.queryByText("Featured")).not.toBeInTheDocument();
-    expect(screen.getByText(/From Smart to Sport: Why I Traded My Apple Watch/i)).toBeInTheDocument();
+    expect(screen.getByText("Featured").closest(".post-card")).toBe(featuredCard);
+    expect(screen.getByRole("link", { name: /From Smart to Sport: Why I Traded My Apple Watch/i })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Your Back Office Is a Product/i })).not.toBeInTheDocument();
+    expect(listedEntries()).toHaveLength(resultCount());
 
     await user.click(screen.getByRole("button", { name: "All posts" }));
-    expect(screen.getByText("Featured")).toBeInTheDocument();
+    expect(screen.getByText("Featured").closest(".post-card")).toBe(featuredCard);
+    expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
+    expect(listedEntries()).toHaveLength(resultCount() - 1);
   });
 
   it("keeps category filters across languages and groups localized tag aliases", async () => {
@@ -265,13 +306,13 @@ describe("routing and UX", () => {
     // One entry per subject, labelled in the reader's language.
     expect(screen.getByDisplayValue("course")).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "running" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Pourquoi j'ai remplacé mon Apple Watch/i)).toBeInTheDocument();
+    expect(screen.getByText(/Pourquoi j’ai remplacé mon Apple Watch/i)).toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "English" }));
     expect(await screen.findByRole("button", { name: "Trail running", pressed: true })).toBeInTheDocument();
     expect(screen.getByDisplayValue("running")).toBeInTheDocument();
-    expect(screen.getByText(/From Smart to Sport: Why I Traded My Apple Watch/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /From Smart to Sport: Why I Traded My Apple Watch/i })).toBeInTheDocument();
   });
 
   it("only offers the tags of the selected category", async () => {
@@ -302,6 +343,27 @@ describe("routing and UX", () => {
     expect(screen.getByRole("status")).not.toHaveTextContent("0 posts");
     // Reset clears what narrows the list; the chosen order is kept.
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
+    // The button the reader pressed is gone: the focus goes to "All posts",
+    // the control that now shows the state they asked for, not to the page.
+    expect(screen.getByRole("button", { name: "All posts", pressed: true })).toHaveFocus();
+  });
+
+  it("counts on the Filters button only what a reset clears", async () => {
+    const view = renderApp("/en?tag=airbyte&sort=oldest");
+    const badge = () => view.container.querySelector(".post-filter-count");
+
+    expect(await screen.findByRole("status")).toHaveTextContent("1 post");
+    // The tag narrows the list; the order only sorts it.
+    expect(badge()).toHaveTextContent("1");
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+
+    expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
+    // Nothing left that no control on screen could clear.
+    expect(badge()).toBeNull();
+    expect(screen.getByRole("button", { name: "All posts", pressed: true })).toHaveFocus();
   });
 
   it("renders durable topic and about pages", async () => {
@@ -640,7 +702,32 @@ describe("routing and UX", () => {
     await selectTheme(user, "Space");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
-    expect(document.querySelector(".rocket-camera-shell")).toBeTruthy();
+    // The home itself may still be loading when the test runs on its own.
+    const stage = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(
+        ".rocket-camera-shell > .rocket-camera-sticky > .rocket-camera-stage",
+      );
+      expect(found).toBeTruthy();
+      return found!;
+    });
+    // The copy never waits for the scene, which loads on demand: its three
+    // planes, all decorative, arrive under it.
+    expect(within(stage).getByRole("heading", { level: 1 })).toHaveClass("hero-title");
+    await waitFor(() => {
+      expect(stage.querySelectorAll(".rocket-layer")).toHaveLength(3);
+    });
+    stage.querySelectorAll(".rocket-layer").forEach((layer) => {
+      expect(layer).toHaveAttribute("aria-hidden", "true");
+    });
+    // The signal link is the scene's only control.
+    expect(within(stage).getAllByRole("link")).toHaveLength(1);
+    expect(stage.querySelectorAll("a, button, input, select, [tabindex]")).toHaveLength(1);
+
+    // Leaving Space takes the scene with it.
+    await selectTheme(user, "Light");
+    expect(document.documentElement).toHaveAttribute("data-theme", "light");
+    expect(document.querySelector(".rocket-camera-shell")).toBeNull();
+    expect(document.querySelector(".rocket-layer")).toBeNull();
   });
 
   it("reveals the personal logbook only inside the Rocket theme", async () => {
@@ -672,7 +759,10 @@ describe("routing and UX", () => {
     expect(transmissionLink).not.toHaveAccessibleName(/Transmission 001/);
     const transmission = transmissionLink.closest<HTMLElement>(".post-card");
     expect(within(transmission!).getByText("Transmission 001")).toBeInTheDocument();
-    expect(within(transmission!).getByText(/visible only here/i)).toBeInTheDocument();
+    // The Logbook says once, for its three entries, where they can be read.
+    const logbook = screen.getByRole("region", { name: "Logbook" });
+    expect(logbook).toContainElement(transmission);
+    expect(within(logbook).getByText("Visible only in the Space theme")).toBeInTheDocument();
   });
 
   it("treats a Rocket transmission as absent outside Rocket", async () => {
@@ -943,6 +1033,18 @@ describe("routing and UX", () => {
     await screen.findByText(/Latest Posts/i);
 
     await waitFor(() => expect(document.title).toBe("Morgan's Blog"));
+  });
+
+  it("marks the header of the home page from the first render, before its page loads", async () => {
+    // shell.css reads the mark while the home route's code loads, so the
+    // header already has the state it will keep over the hero.
+    const { unmount } = renderApp("/en");
+    expect(screen.getByRole("banner")).toHaveAttribute("data-home-route");
+    unmount();
+
+    renderApp("/en/about");
+    await screen.findByRole("heading", { level: 1, name: "About Morgan" });
+    expect(screen.getByRole("banner")).not.toHaveAttribute("data-home-route");
   });
 
   it("marks the current section in the primary navigation", async () => {

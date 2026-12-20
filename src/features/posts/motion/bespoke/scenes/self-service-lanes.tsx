@@ -210,6 +210,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.15,
   title: { en: "Three lanes, three sets of controls", fr: "Trois voies, trois niveaux de contrôle" },
   caption: {
     en: "Self-service starts after modelling and controls, not at the raw-table layer. Each promotion adds controls instead of imposing regulatory rigour on every exploration.",

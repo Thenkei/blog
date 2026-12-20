@@ -274,6 +274,10 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const modeA = 1 - ease(frame, T.reset + 10, T.reset + 22);
   const modeB = pop(frame, T.reset + 22);
   const modeAt: Pt = compact ? [width - 20, 32] : [width - 40, 34];
+  // Compact: Product OS lands under the title band. A phone's still sets the
+  // title as page type, wider than the composition's, and a long French title
+  // reaches the corner; the card never comes this far right.
+  const osAt: Pt = compact ? [width - 20, 66] : modeAt;
 
   // Short captions above the card: the reopen, then "tests ≠ merge", then the human merge.
   const noteY = cardY - 20;
@@ -287,7 +291,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   return <Camera frame={frame} keys={camera} width={width} height={height}>
     {/* Mode switch: same trip, two ways of carrying context. */}
     <Tag x={modeAt[0]} y={modeAt[1]} anchor="end" text={fr ? "chaîne linéaire" : "linear chain"} tone="muted" appear={enter(frame, 4).opacity * modeA} />
-    <Tag x={modeAt[0]} y={modeAt[1]} anchor="end" text="Product OS" tone="ok" appear={frame >= T.reset + 22 ? modeB : 0} />
+    <Tag x={osAt[0]} y={osAt[1]} anchor="end" text="Product OS" tone="ok" appear={frame >= T.reset + 22 ? modeB : 0} />
 
     {/* Rail: hairline structure, toned progress up to the card. */}
     <Wire d={railPath} draw={easeOut(frame, 4, 40)} tone="muted" width={1.25} opacity={.55} />
@@ -351,6 +355,7 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 600,
+  compactTypeLift: 0,
   title: { en: "A loop led by a human", fr: "Une boucle menée par un humain" },
   caption: {
     en: "Speeding up implementation alone moves the bottleneck to review. The Product OS pins the problem, decisions, boundaries and definition of done in artefacts, and keeps human gates on product, architecture, sensitive changes and merge.",

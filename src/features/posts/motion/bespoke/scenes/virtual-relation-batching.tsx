@@ -168,6 +168,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.grow[1] + 20,
+  compactTypeLift: 0.05,
   title: { en: "A virtual relation, no N+1", fr: "Une relation virtuelle, sans N+1" },
   caption: {
     en: "The engine resolves a relation across databases with one local query and one IN query on the other side, whatever the number of rows. The naive loop costs one query per row.",

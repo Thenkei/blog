@@ -1,9 +1,20 @@
 /* Home hero of the mountain theme: the trail scene and its scroll-driven camera. */
 
+/* 1. Shell and stage ─────────────────────────────────────────────────────────
+   The shell is the scroll the scene plays over. Its stage is pinned to the
+   top of the window, under the floating header, for the shell's extra height
+   (--trail-scroll), then leaves with the page. useMultiplaneCamera turns that
+   scroll into a transform or an opacity written on each moving element
+   itself, never on the stage (a property changed there would reach every
+   gradient of the scene and have both planes painted again on each frame);
+   the rules here are the first frame. The stage carries only what changes
+   with the layout. The drawing ends in the page colour: the stage needs no
+   edge of its own. */
+
 .mountain-camera-shell {
+  --trail-scroll: clamp(600px, 100svh, 1000px);
   position: relative;
-  height: calc(100svh + clamp(760px, 120svh, 1400px));
-  border-bottom: 1px solid var(--card-border);
+  height: calc(100svh + var(--trail-scroll));
 }
 
 .mountain-camera-sticky {
@@ -13,65 +24,103 @@
   overflow: hidden;
 }
 
-.mountain-camera-stage {
-  --camera-progress: 0;
-  --sky-shift: 0;
-  --far-shift: 0;
-  --far-scale: 1;
-  --near-shift: 0;
-  --near-scale: 1;
-  --near-drift: 0;
-  --route-fraction: 0;
-  --runner-opacity: 1;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --mountain-dawn: 0;
-  --pass-glow: 0;
-  --hero-hint-opacity: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
+.mountain-camera-stage.parallax-container {
+  /* How much lower the drawing sits in a portrait frame that is short for
+     its header, so the summit stays clear of the copy (set at layout). */
+  --trail-drop: 0px;
+  /* One scene unit on screen, and the top of the crop, in scene units. */
+  --trail-unit: calc(100cqh / 1080);
+  --trail-view-top: 0;
+  /* Where the copy column starts: the page grid, measured on the stage. */
+  --trail-edge: max(var(--page-pad), (100cqw - var(--page-max)) / 2);
+  /* Distance from the right edge of the stage to the massif's left flank at
+     the height of the title, with the far plane at the end of its rise
+     (scene x 1300, as a share of the stage height). */
+  --trail-massif: 57.4cqh;
+  /* Top of the hero copy: under the header, and never higher than 23% of
+     the stage, so it keeps its place in the sky whatever the window. */
+  --trail-copy-top: max(calc(var(--global-header-height) + 2.5rem), 23cqh);
+  display: block;
+  height: 100%;
+  container-type: size;
   isolation: isolate;
-  align-items: flex-start;
-  justify-content: flex-start;
-  /* Shown until the scene chunk has loaded: night sky over dark ground, so
-     the planes fade in over a picture that already looks like them. */
+  /* Until the scene has loaded: its sky, its ranges and its foot in one
+     gradient, so the drawing fades in over a picture of itself. */
   background: linear-gradient(
     180deg,
-    #051521 0%,
-    #071d2a 34%,
-    #0e3746 56%,
-    #1a443d 78%,
-    #0c2724 100%
+    #112a34 0%,
+    #183743 30%,
+    #2b4956 45%,
+    #5e6879 53%,
+    #7d8193 57%,
+    #63768b 63%,
+    #486274 72%,
+    #27474e 82%,
+    #142c33 92%,
+    var(--bg-color) 100%
   );
 }
 
-.mountain-camera-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: var(--cinematic-handoff);
-  background: linear-gradient(180deg, transparent 55%, var(--bg-color) 100%);
+.mountain-camera-stage[data-framing="portrait"] {
+  --trail-unit: calc(100cqh / 1520);
+  --trail-view-top: -440;
+  background: linear-gradient(
+    180deg,
+    #0d222b 0%,
+    #142f3b 30%,
+    #2f4757 44%,
+    #5f6f84 52%,
+    #6d7e92 62%,
+    #2f4d55 70%,
+    #1b363d 82%,
+    #12292f 92%,
+    var(--bg-color) 100%
+  );
 }
 
-/*
- * Mountain scene. Each plane is an inline SVG fitted to the stage height and
- * anchored bottom-right; artwork continues past the left and bottom edges of
- * its viewBox, so no aspect ratio or camera move can uncover an edge.
- */
+.mountain-camera-stage[data-framing="low"] {
+  --trail-unit: calc(100cqh / 1480);
+  --trail-view-top: -400;
+  --trail-copy-top: calc(var(--global-header-height) + var(--space-4));
+  --trail-massif: 41.9cqh;
+  /* The wide picture under 400 units more sky: the light band of the
+     horizon stays below the copy here too. */
+  background: linear-gradient(
+    180deg,
+    #0c1f29 0%,
+    #112a34 27%,
+    #183743 49%,
+    #2b4956 60%,
+    #5e6879 65.7%,
+    #7d8193 68.6%,
+    #63768b 73%,
+    #486274 79.6%,
+    #27474e 86.9%,
+    #142c33 94.2%,
+    var(--bg-color) 100%
+  );
+}
 
+/* 2. Planes ──────────────────────────────────────────────────────────────────
+   Each plane is an inline SVG fitted to the stage height and anchored
+   bottom-right; its drawing runs on past the left and the bottom of the
+   viewBox, so no aspect ratio and no camera move uncovers an edge. Only the
+   planes and the sun move, by a translation of their own layer (never a
+   scale: the browser would draw the plane again at each step); the stars
+   and the sunrise light on the massif fade by opacity on theirs. The
+   defaults below are the first frame. Nothing in the scene has a filter, a
+   mask or a clip path. */
+
+/* The planes fade in once, over the stage's own picture of them; the fade
+   then ends (no fill forwards), so it leaves nothing running. */
 .mountain-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform;
-  animation: fadeIn var(--motion-slow) var(--motion-ease-standard);
+  animation: trail-scene-arrive 0.6s var(--motion-ease) backwards;
 }
 
-.mountain-layer > svg {
+.mountain-layer svg {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -79,382 +128,315 @@
   width: auto;
   height: 100%;
   overflow: visible;
-  /* The artwork runs 1500 units past the left of its viewBox for wide
-     screens. On a phone that is several screens of drawing nobody sees, and
-     it is repainted on every scroll frame. Paint only the stage plus the
-     margin the camera can travel: the left edge follows the viewport, the
-     bottom leaves room for the planes sliding up. */
-  clip-path: inset(
-    -10% -10% calc(-1 * max(14%, 120px)) calc(100% - 110vw)
-  );
 }
 
 .mountain-layer-sky {
   z-index: 1;
-  transform: translate3d(0, calc(var(--sky-shift) * 1px), 0);
+}
+
+/* The stars start under the header, so none is ever drawn behind its text,
+   and end under the lowest star of the field (--stars-bottom, scene units);
+   their drawing keeps the stage's height and its place on the stage. */
+.mountain-stars {
+  --stars-top: calc(var(--global-header-height) + var(--space-2));
+  position: absolute;
+  inset: var(--stars-top) 0 auto;
+  height: calc(
+    (var(--stars-bottom) - var(--trail-view-top)) * var(--trail-unit) -
+      var(--stars-top)
+  );
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.mountain-layer .mountain-stars svg {
+  top: calc(-1 * var(--stars-top));
+  bottom: auto;
+  height: 100cqh;
+}
+
+/* The sky never moves: it is lowered with the drawing, nothing more. */
+.mountain-sky {
+  transform: translateY(var(--trail-drop));
+}
+
+/* The sun's own small SVG, placed where the scene draws it (the planes'
+   right edge is scene x 1920), then moved in scene units by the camera. */
+.mountain-layer svg.mountain-sunrise {
+  top: calc((var(--sun-top) - var(--trail-view-top)) * var(--trail-unit));
+  right: calc((1920 - var(--sun-left) - var(--sun-size)) * var(--trail-unit));
+  bottom: auto;
+  width: calc(var(--sun-size) * var(--trail-unit));
+  height: calc(var(--sun-size) * var(--trail-unit));
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
 }
 
 .mountain-layer-far {
   z-index: 2;
-  transform: translate3d(
-      calc(var(--near-drift) * -0.22px),
-      calc(var(--far-shift) * 1px),
-      0
-    )
-    scale(var(--far-scale));
-  transform-origin: 78% 62%;
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
 }
 
 .mountain-layer-near {
-  z-index: 4;
-  transform: translate3d(
-      calc(var(--near-drift) * 1px),
-      calc(var(--near-shift) * 1px),
-      0
-    )
-    scale(var(--near-scale));
-  transform-origin: 82% 78%;
+  z-index: 3;
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
 }
 
-/* First light to sunrise: every warm element follows --mountain-dawn. */
-
-.mountain-stars {
-  opacity: calc(1 - var(--mountain-dawn) * 0.94);
+/* The sunrise warms the three lit faces of the massif: their own small SVG
+   in the far plane, placed on it by the same scene units as the sun. */
+.mountain-layer svg.mountain-alpenglow {
+  top: calc((var(--lit-top) - var(--trail-view-top)) * var(--trail-unit));
+  right: calc((1920 - var(--lit-left) - var(--lit-width)) * var(--trail-unit));
+  bottom: auto;
+  width: calc(var(--lit-width) * var(--trail-unit));
+  height: calc(var(--lit-height) * var(--trail-unit));
+  opacity: 0;
+  will-change: opacity;
 }
 
-.mountain-dawn-glow {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
+/* The foreground and the foot of the scene are the page itself. */
+.mountain-page-fill {
+  fill: var(--bg-color);
 }
 
-.mountain-clouds {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
+.mountain-page-stop {
+  stop-color: var(--bg-color);
 }
 
-.mountain-sun {
-  transform: translateY(calc(var(--mountain-dawn) * -168px));
+/* 3. The trail ───────────────────────────────────────────────────────────────
+   A warm hairline over the whole route; behind the runner, a brighter and
+   wider trace made of short steps, each of which lights up as the runner
+   crosses it (its opacity follows --route-fraction, so the trace grows with
+   the scroll without a dash offset). The camera writes that share of the
+   route on the trail's group, the only part of the plane that reads it. */
+
+.mountain-trail-journey {
+  --route-fraction: 0;
 }
 
-.mountain-alpenglow {
-  opacity: calc(0.26 + var(--mountain-dawn) * 0.74);
-}
-
-.mountain-snow-light {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-mist {
-  animation: mountainMistDrift 52s ease-in-out infinite alternate;
-}
-
-.mountain-slope-light {
-  opacity: var(--mountain-dawn);
-}
-
-.mountain-slope-rim {
-  opacity: calc(0.1 + var(--mountain-dawn) * 0.9);
-}
-
-.mountain-rock-light {
-  opacity: calc(0.18 + var(--mountain-dawn) * 0.62);
-}
-
-.mountain-contours path {
-  stroke: rgb(125 224 191 / 0.07);
-  stroke-width: 1.6;
-}
-
-.mountain-route-bed,
-.mountain-route-dirt,
-.mountain-route-glow,
 .mountain-route-line {
   fill: none;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.mountain-route-bed {
-  stroke: #071a18;
-  stroke-opacity: 0.42;
-  stroke-width: 12;
-}
-
-.mountain-route-dirt {
-  stroke: #857c5c;
-  stroke-width: 6;
-}
-
-/* pathLength is 1, so the dash offset is the share of trail still to run. */
-
-.mountain-route-glow,
-.mountain-route-line {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--route-fraction));
-}
-
-.mountain-route-glow {
-  stroke: rgb(255 221 150 / 0.22);
-  stroke-width: 15;
-}
-
-.mountain-route-line {
-  stroke-width: 4.2;
-}
-
-.mountain-checkpoint-ring {
-  fill: #0b2623;
-  stroke: #f6d48f;
-  stroke-opacity: 0.8;
-  stroke-width: 2.4;
-}
-
-.mountain-checkpoint-core {
-  fill: #fff0c2;
+.mountain-route-lit path {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 3;
+  stroke-linecap: round;
   opacity: clamp(
     0,
-    calc((var(--route-fraction) - var(--checkpoint-at)) * 60),
+    (var(--route-fraction) - var(--step-at)) / var(--step-share),
     1
   );
 }
 
-.mountain-pass-ring {
-  fill: none;
-  stroke: #fff0c2;
-  stroke-width: 2.5;
-  opacity: calc(var(--pass-glow) * 0.85);
-  transform: scale(calc(0.55 + var(--pass-glow) * 0.45));
-  transform-box: fill-box;
-  transform-origin: center;
+/* An open ring; it fills over a short stretch once the runner has passed. */
+.mountain-checkpoint-ring {
+  stroke: #f6d8bb;
 }
 
+.mountain-checkpoint-core {
+  fill: #f6d8bb;
+  opacity: clamp(
+    0,
+    (var(--route-fraction) - var(--checkpoint-at)) * 40,
+    1
+  );
+}
+
+/* The flag at the pass. Also drawn by the reading progress of the Trail
+   theme (MountainReadingProgress.tsx). */
 .mountain-pass-pole {
   fill: none;
-  stroke: #e9dcc0;
+  stroke: #fff3dc;
+  stroke-width: 1.6;
   stroke-linecap: round;
-  stroke-width: 3.5;
 }
 
 .mountain-pass-flag {
-  fill: #ef8658;
+  fill: #f29c7e;
 }
 
-.mountain-cinematic-runner {
-  opacity: var(--runner-opacity);
-}
-
+/* The runner: two stride poses, the one named by data-stride shown. Also
+   drawn by the reading progress of the Trail theme. */
 .mountain-runner-pose {
-  display: none;
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
 }
 
 [data-stride="a"] > .mountain-runner-pose-a,
 [data-stride="b"] > .mountain-runner-pose-b {
-  display: inline;
-}
-
-.mountain-runner-outline,
-.mountain-runner-limbs,
-.mountain-runner-torso {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mountain-runner-outline {
-  stroke: #061513;
-  stroke-opacity: 0.72;
-  stroke-width: 10.5;
-}
-
-.mountain-runner-limbs {
-  stroke: #fff3d6;
-  stroke-width: 5.6;
-}
-
-.mountain-runner-torso {
-  stroke: #fff3d6;
-  stroke-width: 10;
-}
-
-.mountain-runner-pack {
-  fill: #ef8658;
-  stroke: rgb(6 21 19 / 0.5);
-  stroke-width: 1.5;
+  opacity: 1;
 }
 
 .mountain-runner-head {
-  fill: #ffe6ad;
-  stroke: rgb(6 21 19 / 0.6);
-  stroke-width: 1.5;
+  fill: #fff3dc;
 }
 
-/* The headlamp goes out as the sun comes up. */
-
-.mountain-runner-headlamp {
-  opacity: calc(1 - var(--mountain-dawn) * 1.6);
-}
+/* 4. Hero copy ───────────────────────────────────────────────────────────────
+   Title and tagline sit in the calm sky at the top left of the page grid,
+   under the header. The title keeps to one line: below its hero size it
+   follows the column, and in the wide framings it also stops short of the
+   massif (--trail-massif). The copy does not move with the camera: it
+   belongs to the sky. It leaves with the stage at the end of the climb,
+   going up under the header, which turns solid and shows the brand. */
 
 .mountain-camera-stage .hero-content {
-  z-index: 9;
-  opacity: var(--cinematic-title-opacity);
-  transform: translate3d(0, calc(var(--cinematic-title-shift) * 1px), 0)
-    scale(var(--cinematic-title-scale));
-  transform-origin: center;
-  will-change: transform, opacity;
-  isolation: isolate;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 8;
+  display: block;
+  place-items: normal;
+  width: min(100% - 2 * var(--page-pad), var(--page-max));
+  margin-inline: auto;
+  padding: var(--trail-copy-top) 0 0;
+  text-align: left;
+  color: var(--on-scene);
 }
 
-.mountain-camera-stage .hero-content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -54% -14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--gradient-end) 62%, transparent),
-    transparent 70%
+.mountain-camera-stage .hero-title {
+  color: var(--on-scene);
+  /* The hero size; the column; the massif; and on short windows, the rose
+     band of the horizon, which the tagline must stay above (48% of the
+     stage, 25% under the copy's top). */
+  font-size: min(
+    var(--step-hero),
+    (100cqw - 2 * var(--trail-edge)) / 6,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 5.8,
+    25cqh - 2 * var(--step-lead)
+  );
+  white-space: nowrap;
+}
+
+.mountain-camera-stage .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 7.6,
+    25cqh - 2 * var(--step-lead)
   );
 }
 
-/* The title sits in open sky, aligned with the page column. */
-
-.mountain-camera-stage .hero-content {
-  width: min(680px, calc(100% - 40px));
-  margin: clamp(92px, 17svh, 200px) 0 0
-    max(20px, calc((100vw - var(--content-width)) / 2 + 20px));
-  padding: 0;
-  place-items: start;
-  text-align: left;
-  transform-origin: left top;
+.mountain-camera-stage .hero-subtitle {
+  margin-top: 0.7em;
+  color: var(--on-scene-soft);
 }
 
-.mountain-camera-stage .hero-content::before {
-  content: none;
+/* Portrait: the copy sits in the open sky above the massif. */
+.mountain-camera-stage[data-framing="portrait"] .hero-title {
+  font-size: min(var(--step-hero), (100cqw - 2 * var(--trail-edge)) / 6);
 }
 
-.hero-scroll-cue {
-  position: relative;
-  width: 22px;
-  height: 36px;
-  margin-top: 0.9rem;
-  border: 1.5px solid rgb(236 243 238 / 0.55);
-  border-radius: 12px;
-  opacity: var(--hero-hint-opacity, 0);
+.mountain-camera-stage[data-framing="portrait"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8
+  );
 }
 
-.hero-scroll-cue span {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 3px;
-  height: 7px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: #f6d48f;
-  animation: heroScrollCue 1.7s var(--motion-ease-standard) infinite;
+/* Low: a landscape phone. The copy comes closer to the header and is sized
+   by the height as well, so it ends above the rose band of the horizon,
+   which would not carry the tagline at 4.5:1. */
+.mountain-camera-stage[data-framing="low"] .hero-title {
+  font-size: min(
+    var(--step-hero),
+    (100cqw - 2 * var(--trail-edge)) / 6,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 5.8,
+    14cqh
+  );
 }
 
-.mountain-camera-stage .topographic-field {
-  z-index: 3;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.42) 48%, transparent 82%);
+.mountain-camera-stage[data-framing="low"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 7.6,
+    11cqh
+  );
 }
 
-@keyframes mountainMistDrift {
+.mountain-camera-stage[data-framing="low"] .hero-subtitle {
+  font-size: 1.125rem;
+}
+
+@keyframes trail-scene-arrive {
   from {
-    transform: translateX(-36px);
-  }
-  to {
-    transform: translateX(36px);
+    opacity: 0;
   }
 }
 
-@keyframes heroScrollCue {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
+/* 5. Phones ─────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .mountain-camera-shell {
+    --trail-scroll: clamp(480px, 85svh, 760px);
   }
-  25% {
-    opacity: 1;
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
+
+  .mountain-camera-stage[data-framing="portrait"] {
+    --trail-copy-top: max(
+      calc(var(--global-header-height) + 1.75rem),
+      clamp(6.5rem, 17cqh, 9.5rem)
+    );
   }
 }
+
+/* Under 360px the header takes three rows: the tagline keeps to one line, so
+   the copy leaves the summit as much sky as it can. */
+@media (max-width: 359px) {
+  .mountain-camera-stage .hero-subtitle {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-height: 500px) {
+  .mountain-camera-shell {
+    --trail-scroll: clamp(420px, 140svh, 600px);
+  }
+}
+
+/* 6. Reduced motion ────────────────────────────────────────────────────────────
+   No pinned scroll: the stage is one screen, a composed still (the camera
+   draws its poster frame), and the scene appears without a fade. */
 
 @media (prefers-reduced-motion: reduce) {
-
   .mountain-camera-shell {
-    height: 100svh !important;
+    height: 100svh;
   }
 
   .mountain-camera-sticky {
     position: relative;
+  }
+
+  .mountain-layer {
+    animation: none;
+  }
+}
+
+/* 7. Forced colours ───────────────────────────────────────────────────────────
+   The drawing keeps its own paints, where the forced inks of the header and
+   the hero copy would not read: the decorative planes step aside and the copy
+   sits on Canvas, like a page with its background images dropped. With the
+   picture gone there is nothing to pin: the stage is one screen that scrolls
+   with the page, as under reduced motion (section 6). */
+
+@media (forced-colors: active) {
+  .mountain-camera-shell {
     height: 100svh;
   }
 
-  .mountain-camera-stage {
-    height: 100svh;
+  .mountain-camera-sticky {
+    position: relative;
   }
 
-  .mountain-camera-stage::after {
-    opacity: 0 !important;
-  }
-}
-
-/* Same query as the compact scene framing in ParallaxHero. */
-
-@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
-  .mountain-camera-stage {
-    justify-content: center;
-  }
-
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-    margin: clamp(148px, 21svh, 210px) 0 0;
-    place-items: center;
-    text-align: center;
-    transform-origin: center top;
-  }
-
-  .mountain-route-dirt {
-    stroke-width: 8;
-  }
-
-  .mountain-route-line {
-    stroke-width: 5.5;
-  }
-}
-
-@media (max-width: 900px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(620px, 92svh, 900px));
-  }
-}
-
-@media (max-width: 720px) {
-
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(560px, 85svh, 780px));
-  }
-
-  .mountain-camera-sticky,
-  .mountain-camera-stage.parallax-container {
-    height: 100svh;
-  }
-
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-  }
-
-  .mountain-camera-stage .hero-title {
-    font-size: clamp(2.3rem, 10vw, 3.8rem);
-  }
-}
-
-@media (max-width: 600px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(520px, 75svh, 680px));
+  .mountain-layer {
+    display: none;
   }
 }

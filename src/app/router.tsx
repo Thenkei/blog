@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Navigate,
@@ -79,6 +79,8 @@ function LocaleLayout() {
   const location = useLocation();
   const locale = normalizeLocale(params.locale);
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
+  // The header watches the page for a hero scene to float over.
+  const pageRef = useRef<HTMLDivElement | null>(null);
 
   const scrollArrival = useScrollManagement();
 
@@ -114,8 +116,8 @@ function LocaleLayout() {
       >
         {t("ui.skipToContent")}
       </a>
-      <GlobalHeader />
-      <div className="view-transition">
+      <GlobalHeader pageRef={pageRef} />
+      <div className="view-transition" ref={pageRef}>
         {/* Holds the page height while a route chunk loads, so the footer
             does not jump to the top and back. */}
         <LoadErrorBoundary

@@ -307,11 +307,12 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           ? <Box x={b.x} y={b.y} w={b.w} h={b.h} tone={tone} focus={isActive ? ease(frame, riskStart(riskIndex), riskStart(riskIndex) + 10) : 0} label={stage.label[locale]} sub={stage.sub[locale]} labelSize={17} radius={12} />
           : <Box x={b.x} y={b.y} w={b.w} h={b.h} tone={tone} focus={isActive ? ease(frame, riskStart(riskIndex), riskStart(riskIndex) + 10) : 0} radius={12}>
             <Text x={b.x + 16} y={b.y + 19} size={15} weight={600}>{stage.label[locale]}</Text>
-            <Text x={b.x + 16} y={b.y + 38} size={12} font="mono" weight={500} tone="muted">{stage.sub[locale]}</Text>
+            {/* One unit lower than the label's line spacing asks, so a lifted verdict chip above clears it. */}
+            <Text x={b.x + 16} y={b.y + 39} size={12} font="mono" weight={500} tone="muted">{stage.sub[locale]}</Text>
           </Box>}
         {risk ? (wide
           ? <Tag x={b.x + b.w / 2} y={b.y + b.h + 17} size={11} text={risk.verdict[locale]} tone="danger" appear={verdictIn} />
-          : <Tag x={b.x + b.w - 10} y={b.y + 19} anchor="end" size={11} text={risk.short[locale]} tone="danger" appear={verdictIn} />) : null}
+          : <Tag x={b.x + b.w - 10} y={b.y + 18} anchor="end" size={11} text={risk.short[locale]} tone="danger" appear={verdictIn} />) : null}
       </g>;
     })}
 
@@ -367,6 +368,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 20,
+  compactTypeLift: 0.2,
   title: { en: "Four ways the export explodes", fr: "Quatre façons d’exploser" },
   caption: {
     en: "Without a control mechanism, the history export fails on memory, on the DB pool, on worker capacity and on retries. Backpressure, bounded concurrency and queue isolation each answer one of them.",

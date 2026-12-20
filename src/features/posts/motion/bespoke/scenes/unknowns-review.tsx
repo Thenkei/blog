@@ -228,6 +228,7 @@ function during01(t: number, a: number, b: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.35,
   title: { en: "From assumption to evidence", fr: "De l’hypothèse à la preuve" },
   caption: {
     en: "A useful review turns an assumption into evidence, a signal, or an explicitly accepted risk.",

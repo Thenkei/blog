@@ -1,4 +1,4 @@
-import { Axis, Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, tint, TONE } from "../primitives";
+import { Axis, Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, textWidth, tint, TONE, useTypeSize } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). One 45-minute runner; its bar is cut into 10 pieces that fly
@@ -61,6 +61,10 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   // ── Act A: one runner counts to 45 minutes.
   const runnerMin = TOTAL_MIN * ease(frame, T.runner[0], T.runner[1], (t) => t);
+  // The minutes chip ends where the bar ends; what the compact lift adds to its
+  // width goes to the right, so it never covers the bar (0 unlifted).
+  const runnerText = `${Math.round(runnerMin)} min`;
+  const runnerGrowth = textWidth(runnerText, useTypeSize(12)) - textWidth(runnerText, 12);
   const runnerDone = frame >= T.runner[1];
   const cutIn = easeOut(frame, T.cut, T.cut + 12);
 
@@ -125,9 +129,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         {cutIn <= 0 && runnerMin > 0 ? <rect x={L.x0} y={runnerBarY - 6} width={Math.max(12, x(runnerMin) - L.x0)} height={12} rx={6} fill={TONE.line} /> : null}
         {frame >= T.fly ? <rect x={L.x0 + .5} y={runnerBarY - 5.5} width={L.x1 - L.x0 - 1} height={11} rx={5.5} fill="none" stroke="var(--scene-hairline)" strokeDasharray="3 4" /> : null}
         <Tag
-          x={Math.max(L.x0 + 44, x(runnerMin))} y={runnerBarY} anchor="end" size={12}
+          x={Math.max(L.x0 + 44, x(runnerMin)) + runnerGrowth} y={runnerBarY} anchor="end" size={12}
           tone={runnerDone ? "danger" : "line"} appear={easeOut(frame, T.runner[0], T.runner[0] + 10)}
-          text={`${Math.round(runnerMin)} min`}
+          text={runnerText}
         />
       </Box>
     </g>
@@ -242,6 +246,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.15,
   title: { en: "Wall time = slowest job", fr: "Durée = job le plus lent" },
   caption: {
     en: "Partitioning only pays off when shards are balanced by execution time, not by test count. And every parallel job adds artifacts that must be reconciled at the end.",

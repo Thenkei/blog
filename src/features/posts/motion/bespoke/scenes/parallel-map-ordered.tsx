@@ -188,6 +188,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: LAST_EMIT + 90,
   posterFrame: TIMING[SLOW]!.finish - 12,
+  compactTypeLift: 0,
   title: { en: "Bounded, but in order", fr: "Borné, mais dans l’ordre" },
   caption: {
     en: "parallelMapOrdered keeps at most 8 lookups in flight and always yields the oldest index first: a slow row delays the output, it never breaks the order or the memory bound.",

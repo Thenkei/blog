@@ -295,6 +295,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 500,
+  compactTypeLift: 0.1,
   title: { en: "Any agent, the same engine", fr: "N'importe quel agent, un seul moteur" },
   caption: {
     en: "Screens written by any agent reach data only through the engine's identity, access, and audit gates. Rollout then switches one process at a time, once a cohort has validated it.",

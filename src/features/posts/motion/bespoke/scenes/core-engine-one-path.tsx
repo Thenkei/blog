@@ -282,6 +282,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.resp[6] + 8,
+  compactTypeLift: 0,
   title: { en: "One path to the data", fr: "Un seul chemin vers la donnée" },
   caption: {
     en: "Every read and every write crosses authentication, access control and audit. Reads hit a read-only replica, writes go through the owning service, and sensitive fields are masked on the way back.",

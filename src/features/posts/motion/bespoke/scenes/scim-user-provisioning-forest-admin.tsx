@@ -286,6 +286,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.audit + 50,
+  compactTypeLift: 0,
   title: { en: "One change, three dialects", fr: "Un changement, trois dialectes" },
   caption: {
     en: "RFC 7644 defines the contract; each IdP implements the parts it likes. The normalizer turns every dialect into one canonical change, and the audit trail records which machine made it.",

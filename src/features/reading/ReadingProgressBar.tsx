@@ -1,223 +1,197 @@
 import {
+  lazy,
+  Suspense,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type RefObject,
 } from "react";
-import { useTheme } from "../../app/providers/ThemeProvider";
-import { MountainReadingProgress } from "./MountainReadingProgress";
-import { RocketReadingProgress } from "./RocketReadingProgress";
-import { computeArticleReadingProgress } from "./readingProgressState";
-import { useMediaQuery } from "./useMediaQuery";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../../app/providers/ThemeProvider";
+import {
+  computeArticleReadingProgress,
+  computeSectionProgress,
+} from "./readingProgressState";
+import {
+  getSectionEdge,
+  getSectionHeadings,
+  SECTION_EDGE_STEP_PX,
+} from "./sectionLine";
+import { useMediaQuery } from "./useMediaQuery";
 
 type ReadingProgressBarProps = {
   articleRef: RefObject<HTMLElement | null>;
   contentKey: string;
 };
 
-const ROCKET_LAUNCH_THRESHOLD = 0.5;
-
 /**
- * Phones, in portrait or landscape. The Mountain climb and the Rocket rail
- * live in the page margin, and a phone has none: the rail took 70px out of a
- * 335px column. There they are not rendered at all, so no scroll work runs
- * for a scene nobody sees. The light and dark themes keep their 3px line.
+ * Phones, in portrait or landscape, and short windows. The Trail and Space
+ * rails live in the article's two right columns, which these windows do not
+ * have: there the rails are not rendered at all, and the line takes over.
  */
 export const COMPACT_READING_QUERY = "(max-width: 900px), (max-height: 520px)";
 
-type RocketLaunchState = {
-  sessionKey: string;
-  sequence: number;
-};
+/**
+ * Where the article grid keeps its two right columns free (from 1180px) and
+ * the window is tall enough for the whole rail: the Trail and Space themes
+ * show their rail there, and the 2px line everywhere else.
+ */
+export const READING_RAIL_QUERY = "(min-width: 1180px) and (min-height: 600px)";
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+// The rails carry the scenes' geometry: only a reader who sees one loads it.
+const ClimbRail = lazy(() => import("./MountainReadingProgress"));
+const FlightRail = lazy(() => import("./RocketReadingProgress"));
+
+// Exact: a section's start must stay on the same scroll position as in the
+// contents list, to the subpixel.
+function sameSections(current: readonly number[], next: readonly number[]) {
+  return (
+    current.length === next.length && current.every((value, index) => value === next[index])
+  );
+}
+
+/**
+ * Reading progress. One frame callback reads the article's place and sets
+ * the progress; the sections' starts are measured only when the layout
+ * changes (load, resize, a new article), never while scrolling.
+ */
 export function ReadingProgressBar({
   articleRef,
   contentKey,
 }: ReadingProgressBarProps) {
-  const [progress, setProgress] = useState(0);
-  const [direction, setDirection] = useState<"down" | "up">("down");
-  const lastProgressRef = useRef(0);
-  const lastScrollYRef = useRef(0);
-  const pendingDirectionRef = useRef<"down" | "up" | null>(null);
-  const launchArmedRef = useRef(true);
-  const pendingLaunchCheckRef = useRef(false);
   const { appliedTheme } = useTheme();
   const { t } = useTranslation();
   const isCompact = useMediaQuery(COMPACT_READING_QUERY);
-  const isHidden =
-    isCompact && (appliedTheme === "mountain" || appliedTheme === "rocket");
-  const launchSessionKey = `${contentKey}:${appliedTheme}`;
-  const [rocketLaunchState, setRocketLaunchState] =
-    useState<RocketLaunchState>({
-      sessionKey: launchSessionKey,
-      sequence: 0,
-    });
+  const isRailWindow = useMediaQuery(READING_RAIL_QUERY);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION_QUERY);
+  const scene =
+    appliedTheme === "mountain" || appliedTheme === "rocket" ? appliedTheme : null;
+  const showRail = scene !== null && isRailWindow && !isCompact;
 
-  const rocketLaunchSequence =
-    rocketLaunchState.sessionKey === launchSessionKey
-      ? rocketLaunchState.sequence
-      : 0;
+  const [progress, setProgress] = useState(0);
+  const [direction, setDirection] = useState<"down" | "up">("down");
+  const [sections, setSections] = useState<readonly number[]>([]);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
-    if (isHidden) {
-      return;
-    }
+    let frame: number | null = null;
+    let layoutChanged = true;
 
-    let animationFrame: number | null = null;
-
-    const computeProgress = (allowLaunch: boolean) => {
+    const update = () => {
+      frame = null;
       const article = articleRef.current;
       if (!article) {
         setProgress(0);
-        lastProgressRef.current = 0;
-        launchArmedRef.current = true;
+        setSections([]);
         return;
       }
 
+      const scrollY = window.scrollY;
       const rect = article.getBoundingClientRect();
-      const next = computeArticleReadingProgress({
-        articleTop: rect.top + window.scrollY,
-        articleBottom: rect.bottom + window.scrollY,
-        scrollY: window.scrollY,
-        viewportHeight: window.innerHeight,
-      });
+      const articleTop = rect.top + scrollY;
+      const articleBottom = rect.bottom + scrollY;
+      const viewportHeight = window.innerHeight;
 
-      if (allowLaunch && appliedTheme === "rocket") {
-        if (next <= ROCKET_LAUNCH_THRESHOLD) {
-          launchArmedRef.current = true;
-        } else if (launchArmedRef.current) {
-          launchArmedRef.current = false;
-          setRocketLaunchState((current) => ({
-            sessionKey: launchSessionKey,
-            sequence:
-              current.sessionKey === launchSessionKey
-                ? current.sequence + 1
-                : 1,
-          }));
-        }
-      } else if (next <= ROCKET_LAUNCH_THRESHOLD) {
-        launchArmedRef.current = true;
-      }
-
-      const delta = next - lastProgressRef.current;
-      if (pendingDirectionRef.current) {
-        setDirection(pendingDirectionRef.current);
-      } else if (Math.abs(delta) > 0.1) {
-        setDirection(delta > 0 ? "down" : "up");
-      }
-
-      pendingDirectionRef.current = null;
-      setProgress(next);
-      lastProgressRef.current = next;
-    };
-
-    const scheduleProgressUpdate = (source: "scroll" | "layout") => {
-      if (source === "scroll") {
-        const scrollDelta = window.scrollY - lastScrollYRef.current;
-        if (Math.abs(scrollDelta) > 0.1) {
-          pendingDirectionRef.current = scrollDelta > 0 ? "down" : "up";
-          lastScrollYRef.current = window.scrollY;
-          pendingLaunchCheckRef.current = true;
+      if (layoutChanged) {
+        layoutChanged = false;
+        if (showRail) {
+          // A section begins just past the scroll position that puts its
+          // heading on the edge, as in the contents list.
+          const edge = getSectionEdge();
+          const next = getSectionHeadings(article).map((heading) =>
+            computeSectionProgress({
+              articleTop,
+              articleBottom,
+              viewportHeight,
+              sectionLine: edge,
+              headingTop:
+                heading.getBoundingClientRect().top + scrollY + SECTION_EDGE_STEP_PX,
+            }),
+          );
+          setSections((current) => (sameSections(current, next) ? current : next));
         }
       }
 
-      if (animationFrame !== null) {
-        return;
+      const scrolled = scrollY - lastScrollYRef.current;
+      if (Math.abs(scrolled) > 0.5) {
+        setDirection(scrolled > 0 ? "down" : "up");
+        lastScrollYRef.current = scrollY;
       }
 
-      animationFrame = window.requestAnimationFrame(() => {
-        animationFrame = null;
-        const allowLaunch = pendingLaunchCheckRef.current;
-        pendingLaunchCheckRef.current = false;
-        computeProgress(allowLaunch);
-      });
+      setProgress(
+        computeArticleReadingProgress({
+          articleTop,
+          articleBottom,
+          scrollY,
+          viewportHeight,
+        }),
+      );
     };
 
-    const handleScroll = () => scheduleProgressUpdate("scroll");
-    const handleLayoutChange = () => scheduleProgressUpdate("layout");
+    const schedule = () => {
+      if (frame === null) {
+        frame = window.requestAnimationFrame(update);
+      }
+    };
+    const scheduleLayout = () => {
+      layoutChanged = true;
+      schedule();
+    };
 
     lastScrollYRef.current = window.scrollY;
-    pendingLaunchCheckRef.current = false;
-    setRocketLaunchState((current) =>
-      current.sessionKey === launchSessionKey && current.sequence === 0
-        ? current
-        : { sessionKey: launchSessionKey, sequence: 0 },
-    );
-    computeProgress(false);
-    launchArmedRef.current = lastProgressRef.current <= ROCKET_LAUNCH_THRESHOLD;
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-    window.addEventListener("resize", handleLayoutChange);
-
-    const articleResizeObserver =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(handleLayoutChange);
-
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", scheduleLayout);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleLayout);
     if (articleRef.current) {
-      articleResizeObserver?.observe(articleRef.current);
+      observer?.observe(articleRef.current);
     }
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleLayoutChange);
-      articleResizeObserver?.disconnect();
-
-      if (animationFrame !== null) {
-        window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", scheduleLayout);
+      observer?.disconnect();
+      if (frame !== null) {
+        window.cancelAnimationFrame(frame);
       }
     };
-  }, [appliedTheme, articleRef, contentKey, isHidden, launchSessionKey]);
+  }, [articleRef, contentKey, showRail]);
 
-  const roundedProgress = Math.round(progress);
+  const rounded = Math.round(progress);
+  const label = t("ui.readingProgress", { progress: rounded });
 
-  const cssVars = useMemo(
-    () =>
-      ({
-        "--reading-progress": progress,
-        "--reading-progress-value": `${progress}%`,
-        "--reading-progress-rounded": Math.round(progress),
-      }) as CSSProperties,
-    [progress],
-  );
-
-  if (isHidden) {
-    return null;
-  }
-
-  if (appliedTheme === "rocket") {
+  if (showRail) {
+    const Rail = scene === "mountain" ? ClimbRail : FlightRail;
     return (
-      <RocketReadingProgress
-        key={contentKey}
-        progress={progress}
-        launchSequence={rocketLaunchSequence}
-        label={t("ui.readingProgress", { progress: roundedProgress })}
-      />
-    );
-  }
-
-  if (appliedTheme === "mountain") {
-    return (
-      <MountainReadingProgress
-        progress={progress}
-        direction={direction}
-        label={t("ui.readingProgress", { progress: roundedProgress })}
-      />
+      <div className="reading-rail-track">
+        <Suspense fallback={null}>
+          <Rail
+            progress={progress}
+            sections={sections}
+            label={label}
+            direction={direction}
+            reducedMotion={reducedMotion}
+          />
+        </Suspense>
+      </div>
     );
   }
 
   return (
-    <>
-      <p className="reading-progress-label clean-progress-label">{t("ui.readingProgress", { progress: roundedProgress })}</p>
-      <div className={`clean-progress clean-progress-${appliedTheme}`} data-progress-placement="top" style={cssVars} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roundedProgress} aria-label={t("ui.readingProgress", { progress: roundedProgress })}>
-        <span className="clean-progress-track" />
-        <span className="clean-progress-fill" />
-        <span className="clean-progress-marker" />
-      </div>
-    </>
+    <div
+      className="reading-line"
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={rounded}
+      aria-label={label}
+      style={{ "--reading-ratio": (progress / 100).toFixed(4) } as CSSProperties}
+    >
+      <span className="reading-line-fill" />
+    </div>
   );
 }

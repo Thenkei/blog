@@ -51,7 +51,9 @@ const COMPACT_L: Layout = {
   feature: { x: 30, y: 466, w: 480, h: 36 },
   worlds: { x: 294, y: 380, w: 216, h: 34 },
   plots: { x: 294, y: 422, w: 216, h: 34 },
-  reactionAngles: [-30, 38, 142, -150], note: [520, 40], subLines: false,
+  // The note sits under the title band: a phone's still sets the title as
+  // page type, wider than the composition's, and it would run into the note.
+  reactionAngles: [-30, 38, 142, -150], note: [520, 66], subLines: false,
 };
 
 function copy(fr: boolean) {
@@ -141,17 +143,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
     <defs>
-      <radialGradient id={`${uid}-core`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .22 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-panel`}><rect x={L.panel.x} y={L.panel.y} width={L.panel.w} height={L.panel.h} rx={22} /></clipPath>
     </defs>
 
     {/* ── Orbits of audience ─────────────────────────────────────────────── */}
     <g opacity={orbitRecede}>
       <g className="scene-only-rocket">
-        <circle cx={cx} cy={cy} r={L.r2 * .9} fill={`url(#${uid}-core)`} />
+        <circle cx={cx} cy={cy} r={L.r2 * .9} fill={tint("line", 6)} />
         {ring3 > 0 ? (() => {
           const [sx, sy] = polar(L.r3 + 12, frame * .5 - 90);
           return <circle cx={sx} cy={sy} r={2} style={{ fill: "var(--scene-ink)" }} opacity={.6 * ring3} />;
@@ -265,6 +263,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.1,
   title: { en: "Code that left my computer", fr: "Du code qui quitte mon ordi" },
   caption: {
     en: "Code became a product when real players adopted its rules, worlds and economy.",

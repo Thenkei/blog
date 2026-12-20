@@ -283,6 +283,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.fix - 12,
+  compactTypeLift: 0,
   title: { fr: "Le même défilement dans deux moteurs", en: "The same scroll in two engines" },
   caption: {
     fr: "Le même défilement du hero Rocket reste à environ 60 images par seconde dans Chromium et tourne à environ 11 dans WebKit, où le flou SVG de la ligne de vol est recalculé à chaque image. Une fois le filtre remplacé par trois traits translucides, WebKit affiche 60 images par seconde.",

@@ -226,6 +226,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.settled + 40,
+  compactTypeLift: 0.15,
   title: { en: "One deploy, two reconnect rules", fr: "Un déploiement, deux reconnexions" },
   caption: {
     en: "Without jitter, a drain turns every open connection into a reconnect in the same instant. Jittered backoff spreads the same reconnects over 1 to 10 seconds, under server capacity.",

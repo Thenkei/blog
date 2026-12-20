@@ -46,6 +46,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: 420,
   posterFrame: 180,
+  compactTypeLift: 0.6,
   title: { en: "Timing meets geometry", fr: "Le timing rencontre la géométrie" },
   caption: {
     en: "A square must fit inside the previous circle at the tap. Its corners decide whether the placement succeeds.",

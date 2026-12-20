@@ -1,4 +1,4 @@
-import { Box, Comet, easeOut, enter, NBSP, pop, Pulse, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, Comet, easeOut, enter, NBSP, pop, Pulse, Tag, Text, tint, TONE, useTypeSize, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Two roles send the same read through the engine; the row comes back in clear
@@ -23,7 +23,8 @@ const COPY = {
 
 /** Redacted value: a hatched bar, then the word, so the state never relies on colour. */
 function Masked({ x, y, label, size }: { x: number; y: number; label: string; size: number }) {
-  const labelW = label.length * size * .6;
+  // The bar sits 10 units before the word as it is drawn (under the compact lift).
+  const labelW = label.length * useTypeSize(size) * .6;
   const barW = 46;
   const left = x - labelW - 10 - barW;
   return <g>
@@ -173,6 +174,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 420,
+  compactTypeLift: 0.15,
   title: { en: "Same query, two roles, one audit", fr: "Même requête, deux rôles, un audit" },
   caption: {
     en: "Field-level permissions live in the engine: the same row comes back masked for a role without the right, filters on a masked field are refused before any SQL, and every access lands in the audit.",

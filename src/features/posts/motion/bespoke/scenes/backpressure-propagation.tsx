@@ -172,7 +172,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         const tone: Tone = draining ? "ok" : "hot";
         return wide
           ? <Text x={Math.max(rail.to[0], Math.min(rail.from[0], hx))} y={hy - 16} size={11} font="mono" weight={600} tone={tone} anchor="middle" caps>{text}</Text>
-          : <g transform={`translate(${hx + 16} ${Math.max(rail.to[1] + 40, Math.min(rail.from[1] - 40, hy))}) rotate(-90)`}>
+          : <g transform={`translate(${hx - 13} ${Math.max(rail.to[1] + 40, Math.min(rail.from[1] - 40, hy))}) rotate(-90)`}>
             <Text x={0} y={0} size={11} font="mono" weight={600} tone={tone} anchor="middle" caps>{text}</Text>
           </g>;
       })()}
@@ -217,6 +217,7 @@ function MemoryChart({ frame, c, wide, fr }: { frame: number; c: Rect; wide: boo
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.full[0] + 30,
+  compactTypeLift: 0.1,
   title: { en: "Pressure travels upstream", fr: "La pression remonte" },
   caption: {
     en: "Every stage can refuse more data when full, so a slow S3 upload throttles the Elasticsearch reads. Memory is capped by the buffers, and by partSize × queueSize at the sink.",

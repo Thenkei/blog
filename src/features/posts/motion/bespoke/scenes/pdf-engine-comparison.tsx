@@ -440,6 +440,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.swap - 4,
+  compactTypeLift: 0.05,
   title: { fr: "Comparer deux moteurs PDF", en: "Comparing two PDF engines" },
   caption: {
     fr: `LaTeX et WeasyPrint reçoivent la même entrée. Les retours à la ligne peuvent différer, donc les contrôles portent sur ce qui est visible. Les temps sont des médianes à chaud, mesurées sur un Mac arm64${NBSP}; aucun ne mesure une Lambda.`,

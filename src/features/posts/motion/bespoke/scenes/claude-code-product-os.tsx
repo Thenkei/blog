@@ -335,6 +335,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.25,
   title: { en: "Access is not practice", fr: "L’accès n’est pas la pratique" },
   caption: {
     en: "Giving everyone a coding agent does not produce better engineering. The Challenges build the practice; plugins carry what proved useful to the whole team.",

@@ -1,4 +1,4 @@
-import { Boundary, Checkpoint, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Boundary, Checkpoint, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, useTypeSize, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The same four next actions, on the same clock, under the article's three
@@ -60,6 +60,8 @@ function HumanGate({ x, y, passed }: { x: number; y: number; passed: boolean }) 
 }
 
 function Stage({ frame, compact, locale }: SceneStageProps) {
+  // On the compact canvas the count follows its lane title as drawn (under the lift).
+  const titleAdvance = useTypeSize(16) * .525;
   const fr = locale === "fr";
   const actions = ACTIONS[locale];
 
@@ -96,7 +98,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     return <g key={lane.key} opacity={laneOpacity}>
       {/* Lane title and its approval count. */}
       <Text x={compact ? 20 : 40} y={compact ? y - 36 : y - 9} size={compact ? 16 : 17} weight={650}>{lane.label[locale]}</Text>
-      <Text x={compact ? 20 + lane.label[locale].length * 8.4 + 12 : 40} y={compact ? y - 36 : y + 14} size={12.5} font="mono" weight={600} tone={approvals > 0 && lane.key === "all" ? "hot" : "muted"}>
+      <Text x={compact ? 20 + lane.label[locale].length * titleAdvance + 12 : 40} y={compact ? y - 36 : y + 14} size={12.5} font="mono" weight={600} tone={approvals > 0 && lane.key === "all" ? "hot" : "muted"}>
         {`${approvals} ${fr ? (approvals > 1 ? "validations" : "validation") : approvals === 1 ? "approval" : "approvals"}`}
       </Text>
 
@@ -167,6 +169,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: END,
   posterFrame: 400,
+  compactTypeLift: 0.1,
   title: { en: "Where the chain should pause", fr: "Où la chaîne doit s'arrêter" },
   caption: {
     en: "Approving every tiny step recreates the bottleneck; running without checkpoints lets a costly change through. The cost of being wrong, not confidence alone, decides where a person must decide.",

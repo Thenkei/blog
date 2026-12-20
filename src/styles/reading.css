@@ -1,88 +1,139 @@
-/* Reading progress shared by every theme, and the thin line of the light and dark themes. */
+/* Reading progress: what the three devices share.
 
-.clean-progress {
+   - The line: a 2px accent line hanging from the header, in Light and Dark,
+     and in Trail and Space wherever their rail has no room (under 1180px
+     wide or 600px tall). It only scales.
+   - The rail track: the Trail and Space rails (reading-trail.css,
+     reading-space.css) ride a track that ends with the article, in the
+     page grid's two right columns, which the article leaves empty from
+     1180px. The rail is sticky in it, so it stops with the article's end,
+     before the recommendations and the footer, without a script.
+   - The readout under each rail ("58% of the climb").
+
+   Motion: the line's scale, the traveller's transform and the lit trace's
+   opacity, all set once per frame from one progress value. No transition
+   runs under reduced motion. */
+
+/* 1. The line ─────────────────────────────────────────────────────────── */
+
+.reading-line {
   position: fixed;
+  inset-inline: 0;
+  top: var(--header-pinned, var(--header-height));
+  z-index: 40;
+  height: 2px;
   pointer-events: none;
 }
 
-.reading-progress-label {
-  position: fixed;
-  z-index: 121;
-  margin: 0;
-  padding: 0.24rem 0.5rem;
-  color: var(--text-secondary);
-  font: 0.68rem var(--font-mono);
-  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
+.reading-line-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  transform: scaleX(var(--reading-ratio, 0));
+  transform-origin: 0 50%;
+}
+
+/* 2. The rail track ───────────────────────────────────────────────────── */
+
+.post-article:has(> .reading-rail-track) {
+  position: relative;
+}
+
+.reading-rail-track {
+  position: absolute;
+  /* The track ends with the article. It starts a window higher, so the rail
+     is held at its place from the first frame, in short windows too, where
+     the article's top would otherwise push it down to the window's edge. */
+  inset: calc(-1 * 100svh) 0 0;
+  width: min(100% - 2 * var(--page-pad), var(--page-max));
+  margin-inline: auto;
+  container-type: inline-size;
   pointer-events: none;
 }
 
-/*
- * The header is sticky, so everything here hangs from its bottom edge: pinned
- * to the top of the viewport it would sit behind the header and be invisible.
- */
+.reading-rail {
+  /* Columns 11 and 12, and never wider than the drawing (156 x 452). */
+  --rail-width: min(9.75rem, calc((100cqi - 11 * var(--gutter)) / 6 + var(--gutter)));
+  /* The drawing and its readout. */
+  --rail-block: calc(var(--rail-width) * 452 / 156 + var(--space-3) + 1.5rem);
 
-.clean-progress-label {
-  top: calc(env(safe-area-inset-top) + var(--global-header-height) + 12px);
-  right: clamp(10px, 2vw, 24px);
+  position: sticky;
+  /* Centred in the window under the header, never under it. */
+  top: max(
+    calc(var(--header-pinned, var(--header-height)) + var(--space-4)),
+    calc(50svh + var(--header-pinned, var(--header-height)) / 2 - var(--rail-block) / 2)
+  );
+  width: var(--rail-width);
+  margin-inline-start: auto;
+  color: var(--text-muted);
 }
 
-/*
- * The percentage pill needs a free margin beside the article. Below this width
- * it sat on the text, so the line alone carries the progress. On phones the
- * Mountain and Rocket variants are not rendered at all: see
- * COMPACT_READING_QUERY in ReadingProgressBar.tsx.
- */
+.reading-rail-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
 
-@media (max-width: 1024px), (max-height: 520px) {
-  .clean-progress-label {
-    display: none;
+.reading-rail-value {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-main);
+  font-size: var(--step-small);
+  line-height: 1.5rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 3. Section rings, shared by both rails ─────────────────────────────────
+   Open ahead, filled once passed, filled and circled while current: the
+   shape tells the states apart. Inks per rail in reading-trail.css and
+   reading-space.css (--ring-ink, --ring-ground, --ring-halo). */
+
+.reading-rail-section-ring {
+  fill: var(--ring-ground);
+  stroke: var(--ring-ink);
+  stroke-width: 1.1;
+}
+
+.reading-rail-section-halo {
+  fill: none;
+  stroke: var(--ring-halo);
+  stroke-width: 0.8;
+  opacity: 0;
+}
+
+.reading-rail-section:is([data-state="passed"], [data-state="current"])
+  .reading-rail-section-ring {
+  fill: var(--ring-ink);
+}
+
+.reading-rail-section[data-state="current"] .reading-rail-section-halo {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-rail-section-halo {
+    transition: opacity var(--motion-fast) var(--motion-ease);
   }
 }
 
-.clean-progress[data-progress-placement="top"] {
-  top: calc(env(safe-area-inset-top) + var(--global-header-height) - 1px);
-  left: 0;
-  right: 0;
-}
+/* 4. Forced colours ───────────────────────────────────────────────────── */
 
-.clean-progress {
-  z-index: 92;
-  height: 3px;
-}
+@media (forced-colors: active) {
+  .reading-line-fill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 
-.clean-progress-track,
-.clean-progress-fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-}
+  /* The rails are pictures of the home scenes: they keep their inks, and
+     the readout takes the system's text colour. */
+  .reading-rail-drawing {
+    forced-color-adjust: none;
+  }
 
-.clean-progress-track {
-  background: color-mix(in srgb, var(--progress-rail-bg) 70%, transparent);
-}
-
-.clean-progress-fill {
-  right: auto;
-  width: calc(var(--reading-progress, 0) * 1%);
-  border-radius: 0 999px 999px 0;
-  background: var(--progress-fill);
-  box-shadow: var(--progress-glow);
-}
-
-.clean-progress-marker {
-  position: absolute;
-  left: clamp(0%, calc(var(--reading-progress, 0) * 1%), 100%);
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--progress-marker-bg);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--accent-primary) 46%, transparent),
-    var(--progress-marker-shadow);
+  .reading-rail-value {
+    color: CanvasText;
+  }
 }

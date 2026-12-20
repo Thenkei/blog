@@ -13,7 +13,6 @@
  *   8. Derived    rules, focus outline and diagram tokens, from the palette
  *   9. Narrow viewports
  *  10. Surface tokens (each step adds its own block)
- *  11. Legacy aliases (the previous system, until every stylesheet is rewritten)
  *
  * A colour or a font family is never written outside this file, except the
  * inks of a scene drawing, which live with the scene.
@@ -91,8 +90,6 @@
   --tracking-h3: -0.008em;
   --tracking-row: -0.012em;
   --tracking-prose: 0em;
-  --tracking-body: 0em;
-  --tracking-ui: 0em;
   --tracking-label: 0.14em;
   --tracking-code: 0em;
 
@@ -146,13 +143,17 @@
 
   /* The height the header is designed at. GlobalHeader publishes the measured
      height as --global-header-height at runtime; until it has, and wherever
-     it is not mounted, the designed height stands in. Anything pinned below
-     the header reads --global-header-height. */
+     it is not mounted, the designed height stands in. What sits under the
+     header in the flow (the home scenes) reads --global-header-height. */
   --header-height: 4.75rem;
   --global-header-height: var(--header-height);
+  /* The band the sticky header covers at the top of the window: its height,
+     or nothing on a short window, where it scrolls away (section 10). What
+     is pinned or scrolled to under the header reads this one. */
+  --header-pinned: var(--global-header-height);
   /* scroll-margin-top of what is scrolled to under the sticky header. The
      24px must stay under ACTIVE_HEADING_OFFSET_PX in TableOfContents.tsx. */
-  --scroll-offset: calc(var(--global-header-height) + 24px);
+  --scroll-offset: calc(var(--header-pinned) + 24px);
 
   /* 4. Lines ────────────────────────────────────────────────────────────────
      One line weight everywhere. Corners are almost square: 3px on prints
@@ -190,7 +191,11 @@
    is one step further from the page. --ridge-1 to --ridge-4 are the tones of
    the horizon ridges (light and dark masthead, the foot of every page) and
    --horizon-light the warm light on that horizon. --code-* are the four inks
-   of a code block. */
+   of a code block.
+   --surface-2 and --ridge-4 are read by nothing today: entries of the comp's
+   palette, kept with their measured contrasts (NOTES.md) for a surface one
+   step further from the page or a fourth range of the horizon, which draws
+   three (HorizonRidges). Nothing to hunt for. */
 
 /* light: fog white. Also the default when no theme is set. */
 :root,
@@ -226,7 +231,9 @@
   --code-keyword: #9c4319;
   --code-string: #2c666e;
 
-  --visual-danger: #a8323f;
+  /* Figures: what fails. Crimson, held apart from the burnt accent (6.1:1 on
+     the plate). */
+  --visual-danger: #a12a4a;
 }
 
 /* dark: blue hour. */
@@ -259,7 +266,8 @@
   --code-keyword: #f0b48c;
   --code-string: #93bbd9;
 
-  --visual-danger: #f08a8f;
+  /* Figures: a rose, held apart from the peach accent (6.9:1 on the plate). */
+  --visual-danger: #f28aa6;
 }
 
 /* mountain: dawn (the Trail theme). */
@@ -292,7 +300,9 @@
   --code-keyword: #f5b99a;
   --code-string: #9ecfc5;
 
-  --visual-danger: #f39a8c;
+  /* Figures: a rose; the first salmon was too close to the dawn accent
+     (6.6:1 on the plate). */
+  --visual-danger: #f591a8;
 }
 
 /* rocket: deep-space indigo (the Space theme). */
@@ -336,20 +346,26 @@
 [data-theme] {
   /* Rules, as border shorthands: `border-top: var(--rule)`.
      hairline: between rows and blocks. strong: under a section title, around
-     a column head. accent: the warm trace. field: the line under a control
-     whose edge has to be seen (3:1 or more on every ground). */
+     a column head. field: the line under a control whose edge has to be seen
+     (3:1 or more on every ground). The warm trace is its own element
+     (`.trail-line`, base.css). */
   --rule: var(--hairline) solid var(--divider);
   --rule-strong: var(--hairline) solid var(--divider-strong);
-  --rule-accent: var(--hairline) solid var(--accent-primary);
   --rule-field: var(--hairline) solid var(--text-muted);
 
   /* Keyboard focus: `outline: var(--focus-outline); outline-offset: var(--focus-offset)`. */
   --focus-outline: var(--focus-width) solid var(--focus-ring);
 
-  /* Diagrams and bespoke article scenes: the line language of the two home
-     scenes. line: the warm trace. line-secondary and ok: the cool line.
-     hot: what is active. surface: the plate. surface-strong: a node cut out
-     of the plate. First mapping; the figures step owns the final values. */
+  /* Figures (figures step): diagrams, bespoke article scenes, storyboards.
+     The line language of the two home scenes. line: the warm trace, for
+     lines only. hot: what is active, in the accent's text ink, so it can
+     label as well as draw. line-secondary and ok: the cool line, what holds.
+     danger (section 7): what fails. ink and muted: text and structure.
+     surface: the plate. surface-strong: a node cut out of the plate. Every
+     ink but line reads 4.5:1 or more on the plate and on a node in each
+     theme; hot, ok and danger stay apart for colour-blind readers too
+     (NOTES.md, "figures"). The scenes' own tokens derive from these
+     (article-scenes.css). */
   --visual-line: var(--accent-primary);
   --visual-line-secondary: var(--accent-cool);
   --visual-ink: var(--text-primary);
@@ -357,7 +373,7 @@
   --visual-grid: var(--divider);
   --visual-surface: var(--surface-1);
   --visual-surface-strong: var(--bg-color);
-  --visual-hot: var(--accent-primary);
+  --visual-hot: var(--accent-text);
   --visual-ok: var(--accent-cool);
 }
 
@@ -391,133 +407,39 @@
     --space-9: 4.5rem;
     --space-10: 5.5rem;
     --space-11: 6.5rem;
-
-    /* The comp's one-row phone header. The site keeps two rows on a phone:
-       the shell step sets the height it designs. */
-    --header-height: 4rem;
   }
 }
 
 /* 10. Surface tokens ────────────────────────────────────────────────────────
    Each step adds the tokens of its surface here, under a comment naming the
-   surface, and above the legacy block. */
+   surface. */
 
-/* ==========================================================================
-   11. LEGACY ALIASES
-   --------------------------------------------------------------------------
-   Names of the previous design system that stylesheets and components still
-   read, mapped onto the tokens above: old gradients, glows and glass become
-   flat tones. Nothing new may read them. A stylesheet stops reading them when
-   it is rewritten; a line goes away once nothing in src/ reads its name
-   (grep before deleting: several stylesheets share most of these).
-   ========================================================================== */
+/* Shell: the designed height of the header (shell.css). One row of 44px
+   controls from 768px wide (76px, section 3); under it two rows (100px), and
+   three under 360px (144px), with 6px above and below the rows. The header
+   is set to this height, so what GlobalHeader measures and publishes is the
+   same number. */
 
-:root,
-[data-theme] {
-  /* Three accents became one warm accent and its cool counterpart. The soft
-     accent tint (chips, table heads, hover grounds) is the plate: muted text
-     on --surface-2 would be under 4.5:1 in the light theme. */
-  --accent-secondary: var(--accent-cool);
-  --accent-tertiary: var(--accent-cool);
-  --accent-soft: var(--surface-1);
-
-  /* Glass cards, raised panels and their borders: flat plates and hairlines. */
-  --surface-3: var(--surface-2);
-  --surface-raised: var(--surface-1);
-  --card-bg: var(--surface-1);
-  --card-elevated-bg: var(--surface-1);
-  --card-border: var(--divider);
-  --code-bg: var(--surface-1);
-  --switcher-bg: var(--surface-1);
-  --switcher-indicator: var(--surface-2);
-
-  /* Hero atmosphere, grid and gradients: the flat page colour. */
-  --hero-atmosphere: transparent;
-  --hero-grid-color: transparent;
-  --gradient-start: var(--bg-color);
-  --gradient-end: var(--bg-color);
-
-  /* Shadows and glows: none. A zero shadow, not `none`: several rules use
-     these inside a comma-separated list, where `none` is invalid. */
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --progress-glow: 0 0 0 0 transparent;
-  --progress-marker-shadow: 0 0 0 0 transparent;
-
-  /* Reading progress (light and dark line, Trail rail). */
-  --progress-rail-bg: var(--divider);
-  --progress-fill: var(--accent-primary);
-  --progress-marker-bg: var(--bg-color);
-
-  /* Widths. The old containers pad themselves by 20px on each side, so their
-     content box lines up with the new grid. */
-  --content-width: calc(var(--page-max) + 40px);
-  --reading-width: var(--measure-wide);
-
-  /* Motion names of the old scale. */
-  --motion-slow: 0.55s;
-  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-ease-enter: var(--motion-ease);
-  --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Legacy keyframes: entrance animations that article.css, home.css,
-   scene-trail.css and shell.css still name. The new language has none. */
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+@media (max-width: 767px) {
+  :root {
+    --header-height: 6.25rem;
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
+@media (max-width: 359px) {
+  :root {
+    --header-height: 9rem;
   }
 }
 
-/* Legacy focus rings. --focus-ring used to be a whole box-shadow and is now
-   the colour of the focus outline. The rules below, in other stylesheets,
-   still write `outline: none; box-shadow: var(--focus-ring)`: that
-   declaration is no longer valid and the control would lose its focus
-   indicator. Until each rule is rewritten with `outline: var(--focus-outline)`
-   the selector stays here; the step that rewrites a rule removes its line.
-     shell.css        .footer-link
-     article.css      .toc-bubble, .copy-link-button
-     home.css         .post-card, .post-category, .post-filter-toggle,
-                      .post-reset-filters, .post-control-input, .post-control-select
-     scene-space.css  .hero-signal */
+/* Shell: on a short window (a phone on its side, a page zoomed to 400%) the
+   header is not pinned: it would cover a quarter to half of the window. It
+   scrolls away with the page (shell.css), and what is pinned or scrolled to
+   under it starts at the top of the window. The reading devices step aside
+   at the same height (COMPACT_READING_QUERY). */
 
-.footer-link:focus-visible,
-.toc-bubble:focus-visible,
-.copy-link-button:focus-visible,
-.post-card:has(.post-card-title-link:focus-visible),
-.post-category:focus-visible,
-.post-filter-toggle:focus-visible,
-.post-reset-filters:focus-visible,
-.post-control-input:focus-visible,
-.post-control-select:focus-visible,
-.hero-signal:focus-visible {
-  outline: var(--focus-outline) !important;
-  outline-offset: var(--focus-offset) !important;
-}
-
-/* Legacy layout of the Space reading rail (reading-space.css): make room for
-   the rail while it is on screen. It was in base.css and is not a foundation
-   rule; the reading devices step removes it with the old rail. */
-
-@media (max-width: 1024px) {
-  .blog-content .container:has(> .rocket-progress) > article {
-    box-sizing: border-box;
-    padding-right: 6rem;
+@media (max-height: 520px) {
+  :root {
+    --header-pinned: 0px;
   }
 }

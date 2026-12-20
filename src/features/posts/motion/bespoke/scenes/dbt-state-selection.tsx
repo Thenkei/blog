@@ -402,6 +402,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.miss + 70,
+  compactTypeLift: 0,
   title: { fr: "Ce que state:modified sélectionne", en: "What state:modified selects" },
   caption: {
     fr: "@state:modified construit le modèle modifié, ses descendants et tous les ancêtres de ces descendants ; state:modified+ ne lance que les tests du modèle et de ses descendants. Une fixture modifiée ne rend pas le modèle state:modified : le modèle propriétaire de l'entrée YAML s'ajoute aux deux sélecteurs.",

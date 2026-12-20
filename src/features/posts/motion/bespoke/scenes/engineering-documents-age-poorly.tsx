@@ -203,6 +203,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "Wrong without changing a word", fr: "Faux sans changer un mot" },
   caption: {
     en: "The page never changed; the system it describes did. It still looks authoritative, so a reader or an AI assistant takes it for today’s truth.",

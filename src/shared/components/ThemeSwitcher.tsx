@@ -11,21 +11,20 @@ type ThemeSwitcherProps = {
     mountainTheme: string;
     rocketTheme: string;
   };
-  variant?: "default" | "compact";
 };
 
-// One glyph per theme, drawn on the same 20px grid with the same stroke, so
-// the four options read as one family. They are decoration: the option's name
-// comes from its text label.
+// One line glyph per theme (sun, moon, peak, ringed planet), drawn on the same
+// 20px grid with the same stroke, so the four options read as one family.
+// They are decoration: the option's name comes from its text label.
 const THEME_GLYPHS: Record<ThemeMode, ReactNode> = {
   light: (
     <>
       <circle cx="10" cy="10" r="3.3" />
-      <path d="M10 2.4v1.9M10 15.7v1.9M2.4 10h1.9M15.7 10h1.9M4.63 4.63l1.34 1.34M14.03 14.03l1.34 1.34M4.63 15.37l1.34-1.34M14.03 5.97l1.34-1.34" />
+      <path d="M10 2.6v1.8M10 15.6v1.8M2.6 10h1.8M15.6 10h1.8M4.77 4.77l1.27 1.27M13.96 13.96l1.27 1.27M4.77 15.23l1.27-1.27M13.96 6.04l1.27-1.27" />
     </>
   ),
-  dark: <path d="M16.1 12A6.6 6.6 0 0 1 8 3.9a6.6 6.6 0 1 0 8.1 8.1Z" />,
-  mountain: <path d="M2 15.8 7.8 6.2l3.1 5 2.3-3.5 4.8 8.1Z" />,
+  dark: <path d="M15.9 12.1A6.5 6.5 0 0 1 7.9 4.1a6.5 6.5 0 1 0 8 8Z" />,
+  mountain: <path d="M2.2 15.6 7.9 6.2l3.1 5 2.3-3.4 4.5 7.8Z" />,
   rocket: (
     <>
       <circle cx="10" cy="10" r="3.4" />
@@ -40,19 +39,14 @@ const THEME_GLYPHS: Record<ThemeMode, ReactNode> = {
  * Native radio inputs carry the whole interaction: one tab stop, arrow keys to
  * move, the checked state announced, no popover to open or dismiss. The inputs
  * stay in the accessibility tree and are only hidden visually, so the visible
- * face of each option is free to be a glyph, a word, or both.
+ * face of each option is its glyph, marked when checked.
  *
  * A pointer selects a theme without taking the focus. With the focus left on
  * the radio, the next arrow key the reader presses to scroll the page would
  * select the neighbouring theme instead. From the keyboard the radios keep
  * the focus, as any radio group does.
  */
-export function ThemeSwitcher({
-  themeMode,
-  onThemeChange,
-  labels,
-  variant = "default",
-}: ThemeSwitcherProps) {
+export function ThemeSwitcher({ themeMode, onThemeChange, labels }: ThemeSwitcherProps) {
   const groupName = useId();
   const themeOptions: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
     { mode: "light", label: labels.lightTheme },
@@ -60,12 +54,10 @@ export function ThemeSwitcher({
     { mode: "mountain", label: labels.mountainTheme },
     { mode: "rocket", label: labels.rocketTheme },
   ];
-  const currentLabel =
-    themeOptions.find((option) => option.mode === themeMode)?.label ?? "";
 
   return (
     <div
-      className={`theme-switcher${variant === "compact" ? " compact" : ""}`}
+      className="theme-switcher"
       role="radiogroup"
       aria-label={labels.appearance}
       data-theme-current={themeMode}
@@ -103,10 +95,17 @@ export function ThemeSwitcher({
           </span>
         </label>
       ))}
-      {/* A place for the current theme's name next to the glyphs. The radios
-          already announce it, so this copy is for sighted readers only. */}
+      {/* The current theme's name beside the glyphs. The radios already
+          announce it, so this copy is for sighted readers only. Every name is
+          set in the same place and only the current one is shown: the group
+          keeps the width of the longest name, so the controls after it do not
+          move when the theme changes. */}
       <span className="theme-switcher-current" aria-hidden="true">
-        {currentLabel}
+        {themeOptions.map((option) => (
+          <span key={option.mode} data-current={option.mode === themeMode ? "" : undefined}>
+            {option.label}
+          </span>
+        ))}
       </span>
     </div>
   );

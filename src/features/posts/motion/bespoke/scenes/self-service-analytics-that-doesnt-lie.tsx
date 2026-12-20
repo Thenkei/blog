@@ -191,6 +191,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.2,
   title: { en: "Same question, three numbers", fr: "Même question, trois chiffres" },
   caption: {
     en: "Each query is correct SQL. They disagree on effective date and cancellation treatment, a choice that stays hidden until someone makes a decision on the number.",

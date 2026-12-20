@@ -1,178 +1,245 @@
 /* The frame around every page: skip link, header, theme and language controls, footer, not-found page. */
+/* Also the head shared by the shell's own pages (about, not found, load
+   error) and the text link they use. Nothing here is boxed: the header is a
+   line of type on the page colour, the footer ends on the theme's horizon. */
+
+/* Skip link ─────────────────────────────────────────────────────────────────
+   Out of sight until it has the focus, then over the brand, on the grid. Its
+   frame is the focus outline. */
 
 .skip-link {
   position: fixed;
-  top: 0.6rem;
-  left: 0.6rem;
+  top: 1rem;
+  left: var(--page-edge);
   z-index: 200;
-  padding: 0.6rem 0.95rem;
-  border: 1px solid var(--accent-text);
-  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
   background: var(--bg-color);
   color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  text-decoration: none;
-  transform: translateY(-250%);
+  font: var(--weight-medium) var(--step-ui) / 1.2 var(--font-main);
+  white-space: nowrap;
+  outline: var(--focus-outline);
+  outline-offset: 0;
+  border-radius: var(--radius-small);
+  transform: translateY(calc(-100% - 2rem));
 }
 
-.skip-link:focus-visible {
+.skip-link:focus {
   transform: none;
 }
 
+/* Header ────────────────────────────────────────────────────────────────────
+   Sticky, one line of type on the page colour. Its height is fixed per
+   breakpoint by --header-height (tokens.css, "Shell"): what GlobalHeader
+   measures and publishes is that same height, so nothing moves when the
+   script runs.
+
+   On a page with a hero scene (home, Trail and Space) the header floats over
+   the scene's sky while the scene is at rest: no fill, no rule, scene inks.
+   As soon as the picture moves up under it (data-scene-passed, set by
+   GlobalHeader), it is the solid page-colour bar again, so the controls never
+   sit on the busy foreground. The inks are local properties, so each state
+   only swaps them. */
+
+/* Top of the document; GlobalHeader watches it to know the page has moved. */
+.global-header-sentinel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
 .global-header {
+  /* brand, current choice, hover */
+  --header-ink: var(--text-primary);
+  /* navigation, language codes, the theme's name */
+  --header-ink-soft: var(--text-secondary);
+  /* the theme glyphs that are not current, the slash */
+  --header-ink-faint: var(--text-muted);
+  /* the separators */
+  --header-rule: var(--divider-strong);
+  --header-ground: var(--bg-color);
+
   position: sticky;
   top: 0;
   z-index: 100;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: color-mix(in srgb, var(--surface-raised) 84%, transparent);
-  border-bottom: 1px solid var(--divider);
-  padding: 0.58rem 0;
-  transition: background var(--motion-base) var(--motion-ease-standard);
+  height: var(--header-height);
+  background-color: var(--header-ground);
+  color: var(--header-ink);
+  transition:
+    background-color var(--motion-base) var(--motion-ease),
+    color var(--motion-base) var(--motion-ease);
+}
+
+/* The hairline under the bar, once the page runs under it. At the top of a
+   page the bar is page colour on page colour and needs no edge. */
+.global-header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--hairline);
+  background: var(--divider);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-fast) var(--motion-ease);
+}
+
+.global-header[data-scrolled]::after {
+  opacity: 1;
+}
+
+/* A theme change cuts, as the page under the bar does. The ground and the
+   inks each keep their own pace for the page's own changes (scrolling under
+   the bar, passing a scene); crossing at those paces from Light to a scene
+   theme, the light ground would still be half there under the new light
+   inks for a few frames. GlobalHeader marks the frame of the change. */
+.global-header[data-theme-swap],
+.global-header[data-theme-swap]::after,
+.global-header[data-theme-swap] *,
+.global-header[data-theme-swap] *::before,
+.global-header[data-theme-swap] *::after {
+  transition: none;
+}
+
+/* Over a hero scene. The scene starts at the top of the window, under the
+   header, and the header text takes the scene inks. */
+
+.app:has(> .view-transition :is(.mountain-camera-shell, .rocket-camera-shell)) > .global-header {
+  margin-bottom: calc(-1 * var(--global-header-height));
+}
+
+.app:has(> .view-transition :is(.mountain-camera-shell, .rocket-camera-shell))
+  > .global-header:not([data-scene-passed]) {
+  --header-ink: var(--on-scene);
+  --header-ink-soft: var(--on-scene-muted);
+  --header-ink-faint: var(--on-scene-faint);
+  --header-rule: var(--on-scene-rule);
+  --header-ground: transparent;
+}
+
+.app:has(> .view-transition :is(.mountain-camera-shell, .rocket-camera-shell))
+  > .global-header:not([data-scene-passed])::after {
+  opacity: 0;
+}
+
+/* While the home page's code is still loading (a first visit, a hard
+   reload), the scene is not there yet: in Trail and Space the header already
+   takes the inks it will have over it (GlobalHeader marks the home route), so
+   it does not change under the reader when the scene arrives. It also gives
+   up its height already: a reload restores the scroll before the scene
+   mounts, and the content must not move up by the header's height under
+   that restored position when it does. */
+:root:is([data-theme="mountain"], [data-theme="rocket"])
+  .app:has(> .view-transition > .route-fallback)
+  > .global-header[data-home-route] {
+  margin-bottom: calc(-1 * var(--global-header-height));
+}
+
+:root:is([data-theme="mountain"], [data-theme="rocket"])
+  .app:has(> .view-transition > .route-fallback)
+  > .global-header[data-home-route]:not([data-scene-passed]) {
+  --header-ink: var(--on-scene);
+  --header-ink-soft: var(--on-scene-muted);
+  --header-ink-faint: var(--on-scene-faint);
+  --header-rule: var(--on-scene-rule);
+  --header-ground: transparent;
 }
 
 .global-header-inner {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0 20px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--space-6);
+  height: 100%;
+}
+
+/* Every control is 44px tall; text is centred in it. */
+
+.global-header-title,
+.global-header-nav a,
+.lang-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  white-space: nowrap;
 }
 
 .global-header-title {
-  font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 760;
-  color: var(--text-primary);
-  text-decoration: none;
-  letter-spacing: -0.025em;
-  transition: color var(--motion-fast) var(--motion-ease-standard);
+  margin-right: auto;
+  color: var(--header-ink);
+  font: 400 1.3125rem / 1.2 var(--font-display);
+  letter-spacing: -0.012em;
+  transition:
+    color var(--motion-base) var(--motion-ease),
+    opacity var(--motion-base) var(--motion-ease);
 }
 
-.global-header-title:hover {
-  color: var(--accent-text);
-}
-
-.global-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  justify-self: end;
+/* The home page sets the site's name large in its hero: until that title has
+   gone up under the header, the brand steps back, so the name is not set
+   twice in the first screen. Over a scene it waits for the scene to pass:
+   the picture is the title there, and the header keeps to its controls. The
+   brand stays in place, in the tab order, and shows when it has the focus.
+   It is already quiet while the home page loads, so it does not show and
+   then fade out when the title arrives. */
+.app:has(> .view-transition .hero-title)
+  > .global-header:not([data-title-passed])
+  .global-header-title:not(:focus-visible),
+.app:has(> .view-transition > .route-fallback)
+  > .global-header[data-home-route]:not([data-title-passed])
+  .global-header-title:not(:focus-visible),
+.app:has(> .view-transition :is(.mountain-camera-shell, .rocket-camera-shell))
+  > .global-header:not([data-scene-passed])
+  .global-header-title:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .global-header-nav {
   display: flex;
-  gap: 0.8rem;
-  justify-self: end;
+  gap: var(--space-6);
 }
 
 .global-header-nav a {
-  /* Padding, not font size, makes the link easy to hit. */
-  padding: 0.5rem 0.15rem;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
-  text-decoration: none;
+  color: var(--header-ink-soft);
+  font: var(--weight-medium) var(--step-ui) / 1.2 var(--font-main);
+  transition: color var(--motion-fast) var(--motion-ease);
 }
 
 .global-header-nav a[aria-current="page"] {
-  color: var(--text-primary);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-primary);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.5em;
+  color: var(--header-ink);
 }
 
-.global-header-nav a:hover,
-.global-header-nav a:focus-visible {
-  color: var(--accent-text);
+.global-header-rule {
+  flex: none;
+  width: var(--hairline);
+  height: 1rem;
+  background: var(--header-rule);
+  transition: background-color var(--motion-base) var(--motion-ease);
 }
 
-@media (max-width: 768px) {
-  .global-header-inner {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.45rem 0.65rem;
-  }
-
-  .global-header-actions {
-    grid-column: 2;
-    grid-row: 1;
-    gap: 0.4rem;
-  }
-
-  .global-header-nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    justify-self: start;
-    gap: 1.1rem;
-    /* The links' own padding already separates the two rows. */
-    margin-block: -0.35rem;
-  }
-}
-
-.not-found-page {
-  max-width: var(--content-width);
-}
-
-.not-found-page {
-  min-height: 46vh;
-}
-
-.not-found-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.8rem;
-  margin-top: 2rem;
-}
-
-.not-found-link {
-  padding-block: 0.5rem;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: 0.9rem;
-  text-decoration: none;
-}
-
-.not-found-link:hover,
-.not-found-link:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.not-found-page h1 {
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-/* The four themes, inline: native radio inputs inside one pill. */
+/* Theme control: four glyphs, the current one marked, its name beside them.
+   The radios cover their option, invisible: a click lands on the radio and
+   the keyboard reaches it as usual. */
 
 .theme-switcher {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.1rem;
-  padding: 0.2rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: var(--switcher-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  gap: 2px;
 }
 
 .theme-switcher-option {
   position: relative;
-  display: inline-flex;
+  display: grid;
+  width: 2.25rem;
+  height: 2.75rem;
+  color: var(--header-ink-faint);
   cursor: pointer;
 }
-
-/* The input covers its option. It takes the pointer and the keyboard focus;
-   the face next to it shows the state. Never `display: none`: the radio has to
-   stay focusable and in the accessibility tree. */
 
 .theme-switcher-input {
   position: absolute;
@@ -185,126 +252,28 @@
 }
 
 .theme-switcher-face {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.36rem;
-  min-width: 2rem;
-  min-height: 2rem;
-  padding: 0 0.48rem;
-  border-radius: 999px;
-  color: var(--text-muted);
-  font: 0.73rem var(--font-mono);
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard);
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transition: color var(--motion-fast) var(--motion-ease);
+}
+
+.theme-switcher-input:checked + .theme-switcher-face {
+  color: var(--header-ink);
 }
 
 .theme-switcher-glyph {
-  flex: none;
-  width: 1.05rem;
-  height: 1.05rem;
+  width: 1.25rem;
+  height: 1.25rem;
   fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.5;
+  stroke: currentColor;
+  stroke-width: 1.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-/* Only the selected theme spells its name out; the other three stay glyphs.
-   The label is hidden visually, not removed, so each radio keeps its name. */
-
-.theme-switcher-input:not(:checked) + .theme-switcher-face .theme-switcher-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.theme-switcher-option:hover .theme-switcher-face {
-  color: var(--text-primary);
-}
-
-/* The tint alone is too faint to carry the state, above all where the name
-   of the selected theme is hidden: the selected face is ringed as well. */
-
-.theme-switcher-input:checked + .theme-switcher-face {
-  background: var(--switcher-indicator);
-  box-shadow: inset 0 0 0 1.5px var(--accent-text);
-  color: var(--text-primary);
-}
-
-/* An outline, not a shadow: shadows are dropped in forced-colors mode. */
-
-.theme-switcher-input:focus-visible + .theme-switcher-face {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 2px;
-  color: var(--text-primary);
-}
-
-@media (forced-colors: active) {
-  .theme-switcher-input:checked + .theme-switcher-face {
-    outline: 2px solid Highlight;
-    outline-offset: -2px;
-  }
-
-  .theme-switcher-input:focus-visible + .theme-switcher-face {
-    outline: 2px solid CanvasText;
-    outline-offset: 2px;
-  }
-}
-
-/* The selected option already names the theme in this layout. */
-
-.theme-switcher-current {
-  display: none;
-}
-
-.lang-switcher-container {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.22rem;
-  margin-bottom: 1.6rem;
-  border-radius: 999px;
-  border: 1px solid var(--divider);
-  background: var(--switcher-bg);
-  font-family: var(--font-mono);
-}
-
-.lang-switcher-container.compact {
-  margin-bottom: 0;
-}
-
-.lang-btn {
-  background: transparent;
-  border: none;
-  border-radius: 999px;
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: 0.78rem;
-  line-height: 1;
-  padding: 0.4rem 0.62rem;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard);
-}
-
-.lang-btn:hover,
-.lang-btn:focus-visible {
-  color: var(--text-primary);
-}
-
-.lang-btn.active {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--accent-primary) 20%, transparent);
-}
-
-/* The pill shows the language codes. The full name stays in the button for
-   assistive technology, which reads it as the button's name. */
-
+.theme-switcher-label,
 .lang-name {
   position: absolute;
   width: 1px;
@@ -314,154 +283,576 @@
   white-space: nowrap;
 }
 
+/* The four names share one cell, so the group is as wide as the longest. */
+.theme-switcher-current {
+  display: grid;
+  margin-left: var(--space-2);
+  color: var(--header-ink-soft);
+  font: var(--weight-medium) var(--step-ui) / 1.2 var(--font-main);
+  white-space: nowrap;
+  transition: color var(--motion-base) var(--motion-ease);
+}
+
+.theme-switcher-current > span {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.theme-switcher-current > [data-current] {
+  visibility: visible;
+}
+
+/* Language: two codes and a slash. */
+
+.lang-switcher-container,
+.lang-switcher-item {
+  display: flex;
+  align-items: center;
+}
+
+.lang-switcher-container {
+  margin-right: -0.375rem;
+}
+
+.lang-btn {
+  padding: 0 0.375rem;
+  border: 0;
+  background: none;
+  color: var(--header-ink-soft);
+  font: var(--weight-medium) var(--step-ui) / 1.2 var(--font-main);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--motion-ease);
+}
+
+.lang-btn[aria-pressed="true"] {
+  color: var(--header-ink);
+}
+
 .lang-separator {
-  color: var(--text-muted);
-  opacity: 0.65;
+  color: var(--header-ink-faint);
+  font: var(--weight-ui) var(--step-ui) / 1.2 var(--font-main);
+  opacity: 0.7;
 }
 
-.footer {
-  width: 100%;
-  margin-top: 4rem;
-  padding: 2.4rem 1.5rem 2.6rem;
-  border-top: 1px solid var(--divider);
-  background:
-    linear-gradient(180deg, transparent, color-mix(in srgb, var(--surface-raised) 74%, transparent));
+@media (hover: hover) {
+  .global-header-nav a:hover,
+  .lang-btn:hover,
+  .theme-switcher-option:hover .theme-switcher-face {
+    color: var(--header-ink);
+  }
 }
 
-.footer-content {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.4rem;
-  flex-wrap: wrap;
+/* The current page, theme and language carry the same mark: a short warm
+   line under them, at the same height in the row. It says "current" without
+   relying on colour. */
+
+.global-header-nav a[aria-current="page"]::after,
+.lang-btn[aria-pressed="true"]::after,
+.theme-switcher-input:checked + .theme-switcher-face::after {
+  content: "";
+  position: absolute;
+  bottom: 0.375rem;
+  left: 50%;
+  width: 0.875rem;
+  height: 1.5px;
+  margin-left: -0.4375rem;
+  background: var(--accent-primary);
+  pointer-events: none;
 }
 
-.footer-copyright {
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
+/* Keyboard focus is drawn close around the visible text or glyph, not
+   around the whole 44px target. */
 
-.footer-links {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-}
-
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.48rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 0.88rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  padding: 0.38rem 0.62rem;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.footer-link:hover {
-  color: var(--accent-text);
-  border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--divider));
-  background: var(--accent-soft);
-  transform: translateY(-1px);
-}
-
-.footer-link:focus-visible {
+.global-header-title:focus-visible,
+.global-header-nav a:focus-visible,
+.lang-btn:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
 }
 
-.footer-icon {
-  width: 18px;
-  height: 18px;
+.global-header-title:focus-visible::before,
+.global-header-nav a:focus-visible::before,
+.lang-btn:focus-visible::before,
+.theme-switcher-input:focus-visible + .theme-switcher-face::before {
+  content: "";
+  position: absolute;
+  inset: 0.5rem -0.375rem;
+  border-radius: var(--radius-small);
+  outline: var(--focus-outline);
+  pointer-events: none;
 }
 
-.footer {
-  animation: fadeIn 0.72s var(--motion-ease-standard) 0.26s backwards;
+.lang-btn:focus-visible::before {
+  inset-inline: 0;
 }
 
-.footer {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
+.theme-switcher-input:focus-visible + .theme-switcher-face::before {
+  inset-inline: 0.125rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 768 to 960px: one row still, closer together; the theme's name goes. */
 
-  .footer {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@media (max-width: 600px) {
-
-  .footer-content {
-    flex-direction: column;
-    text-align: center;
-    gap: 1rem;
-  }
-
-  .footer-links {
-    justify-content: center;
-  }
-}
-
-@media (max-width: 768px) {
-  /* Two rows leave no room for the selected theme's name: four glyphs. */
-  .theme-switcher-input:checked + .theme-switcher-face .theme-switcher-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-@media (max-width: 460px) {
-  /* The site title and both switchers no longer fit on one row. The language
-     stays next to the title and the themes move down beside the navigation,
-     where each option can be a full-height touch target. */
-  .global-header-inner {
-    padding-inline: 16px;
-  }
-
-  .global-header-actions {
-    display: contents;
-  }
-
-  .global-header-actions .lang-switcher-container {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-
+@media (max-width: 960px) {
+  .global-header-inner,
   .global-header-nav {
-    grid-column: 1;
+    gap: var(--space-5);
   }
 
-  .global-header-actions .theme-switcher {
-    grid-column: 2;
-    grid-row: 2;
-    justify-self: end;
+  .theme-switcher-current {
+    display: none;
+  }
+}
+
+/* Under 768px: two rows of 44px, in reading order. Brand and navigation,
+   then the four theme glyphs and the two languages, every target 44 by 44.
+   The separator after the navigation becomes the line break. The first glyph
+   and the last code overhang the page edges by their padding, so what is
+   drawn lines up with the grid. */
+
+@media (max-width: 767px) {
+  .skip-link {
+    top: 0.375rem;
   }
 
-  .theme-switcher-face {
-    min-height: 2.75rem;
-    padding-inline: 0.4rem;
+  .global-header-inner {
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0 var(--space-4);
   }
 
   .global-header-title {
-    font-size: 1rem;
+    /* 21px from 390px wide, 20px at 375, 19px at 360 and under. */
+    font-size: clamp(1.1875rem, 6.667vw - 0.3125rem, 1.3125rem);
+  }
+
+  .global-header-nav {
+    gap: var(--space-4);
+  }
+
+  .global-header-nav a {
+    min-width: 2.75rem;
+  }
+
+  .global-header-rule {
+    display: none;
+  }
+
+  .global-header-nav + .global-header-rule {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+  }
+
+  .theme-switcher {
+    gap: 0;
+    margin-right: auto;
+    margin-left: -0.75rem;
+  }
+
+  .theme-switcher-option {
+    width: 2.75rem;
+  }
+
+  .theme-switcher-input:focus-visible + .theme-switcher-face::before {
+    inset-inline: 0.375rem;
+  }
+
+  .theme-switcher-current {
+    display: grid;
+  }
+
+  .lang-switcher-container {
+    margin-right: -0.75rem;
+  }
+
+  .lang-btn {
+    min-width: 2.75rem;
+    padding: 0;
+  }
+}
+
+/* The theme's name needs 390px. */
+
+@media (max-width: 389px) {
+  .theme-switcher-current {
+    display: none;
+  }
+}
+
+/* Under 360px: three rows. Brand; navigation; theme and languages. */
+
+@media (max-width: 359px) {
+  .global-header-nav {
+    flex-basis: 100%;
+  }
+}
+
+/* A short window (a phone on its side, a page zoomed to 400%): pinned, the
+   bar would cover a quarter to half of the window. It scrolls away with the
+   page; --header-pinned (tokens.css) tells what was pinned under it. */
+
+@media (max-height: 520px) {
+  .global-header {
+    position: relative;
+  }
+}
+
+@media (forced-colors: active) {
+  /* The bar is Canvas in every state: over a home scene its ground is
+     transparent, and a forced CanvasText ink or ring would otherwise sit on
+     the scene's own paint (the scenes step aside in forced colours too,
+     scene-trail.css and scene-space.css). */
+  .global-header {
+    background-color: Canvas;
+  }
+
+  .global-header-nav a[aria-current="page"]::after,
+  .lang-btn[aria-pressed="true"]::after,
+  .theme-switcher-input:checked + .theme-switcher-face::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .global-header-rule,
+  .global-header::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* Text link ─────────────────────────────────────────────────────────────────
+   A link that asks for a click: text on a hairline, then an arrow. No pill.
+   Used by the about, not-found and load-error pages; a button can wear it.
+   Drawn as the foundation's text link (the home's "Read post", the topics'
+   way back): the same line, at the same distance under the words. */
+
+.shell-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: var(--type-ui);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.shell-link > span {
+  text-decoration-line: underline;
+  text-decoration-color: var(--divider-strong);
+  text-decoration-thickness: var(--hairline);
+  text-underline-offset: 0.5em;
+  transition: text-decoration-color var(--motion-fast) var(--motion-ease);
+}
+
+.shell-link > svg {
+  flex: none;
+  width: 1.25rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+
+.shell-link > .shell-link-reload {
+  width: 1rem;
+  height: 1rem;
+}
+
+.shell-link > .shell-link-external {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+@media (hover: hover) {
+  .shell-link:hover > span {
+    text-decoration-color: var(--accent-primary);
+  }
+
+  .shell-link:hover > svg {
+    transform: translateX(4px);
+  }
+
+  .shell-link:hover > .shell-link-external {
+    transform: translate(2px, -2px);
+  }
+
+  .shell-link:hover > .shell-link-reload {
+    transform: rotate(60deg);
+  }
+}
+
+/* Page head of the shell's pages ───────────────────────────────────────────
+   The article's first screen: the label in the two margin columns, the title
+   and its lead in the eight columns after them. Under 1180px, as the article,
+   the label goes above the title and the head keeps the article's width. */
+
+.shell-page-head {
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  column-gap: var(--gutter);
+}
+
+.shell-page-label {
+  grid-column: 1 / span 2;
+  margin: 0;
+  padding-top: 0.5rem;
+}
+
+.shell-page-heading {
+  grid-column: 3 / span 8;
+  min-width: 0;
+}
+
+.shell-page-title {
+  font: var(--type-h1);
+  letter-spacing: var(--tracking-h1);
+  text-wrap: balance;
+}
+
+/* Paragraph margins and inks are written out on every paragraph of the
+   shell: the old article.css still sets them on every `p`. */
+
+.shell-page-lead {
+  max-width: 40rem;
+  margin: var(--space-5) 0 0;
+  color: var(--text-secondary);
+  font: var(--type-lead);
+  letter-spacing: var(--tracking-lead);
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.shell-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+  margin-top: var(--space-5);
+}
+
+/* The way that stops: the warm trace walked so far, an open ring where it
+   ends, the dotted ghost of what is not there. */
+
+.shell-trace {
+  display: block;
+  width: 100%;
+  max-width: var(--measure);
+  height: 0.5625rem;
+  margin-top: var(--space-7);
+  overflow: visible;
+}
+
+.shell-trace-done,
+.shell-trace-ring {
+  fill: none;
+  stroke: var(--accent-primary);
+  stroke-width: 1;
+}
+
+.shell-trace-ahead {
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
+}
+
+@media (max-width: 1179px) {
+  .shell-page-label,
+  .shell-page-heading {
+    grid-column: 1 / -1;
+  }
+
+  .shell-page-label {
+    margin-bottom: var(--space-4);
+    padding-top: 0;
+  }
+
+  .shell-page-heading {
+    max-width: var(--measure-wide);
+  }
+}
+
+/* Footer ────────────────────────────────────────────────────────────────────
+   Every page ends on a horizon: the theme's ridges, or the limb of the planet
+   in Space. Above it, on a hairline: the site's name and line, the links,
+   the colophon. */
+
+.site-footer {
+  position: relative;
+  margin-top: var(--space-11);
+  overflow: hidden;
+}
+
+.site-footer-inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  column-gap: var(--gutter);
+  row-gap: var(--space-6);
+  padding-top: var(--space-7);
+  padding-bottom: max(8.5rem, 12vw);
+  border-top: var(--rule);
+  color: var(--text-muted);
+  font: var(--type-ui);
+}
+
+.site-footer-brand {
+  grid-column: 1 / span 5;
+}
+
+.site-footer-title {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--weight-h2) var(--step-card) / var(--leading-card) var(--font-display);
+  letter-spacing: -0.012em;
+}
+
+.site-footer-tagline {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font: italic var(--weight-lead) 1.125rem / 1.4 var(--font-display);
+}
+
+.site-footer-links {
+  grid-column: 7 / span 3;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: var(--space-7);
+  align-content: start;
+}
+
+/* Margins set here too: the old article.css still indents every list. */
+.site-footer-links ul {
+  margin: 0;
+  list-style: none;
+}
+
+.site-footer-links li {
+  margin: 0;
+}
+
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--text-secondary);
+  transition: color var(--motion-fast) var(--motion-ease);
+}
+
+@media (hover: hover) {
+  .site-footer-links a:hover {
+    color: var(--text-primary);
+  }
+}
+
+/* Balanced: when the colophon breaks (French, or a narrow column), it breaks
+   in two even lines, never before its last word. */
+.site-footer-colophon p {
+  margin: 0;
+  color: inherit;
+  text-wrap: balance;
+}
+
+.site-footer-colophon {
+  grid-column: 10 / span 3;
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  justify-items: end;
+  padding-top: 0.45rem;
+  text-align: right;
+}
+
+.site-footer-horizon,
+.site-footer-limb {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: max(6.5rem, 8.4vw);
+  pointer-events: none;
+}
+
+.site-footer-limb {
+  height: clamp(8rem, 14vw, 12.5rem);
+}
+
+.site-footer-limb-stop-top {
+  stop-color: var(--ridge-1);
+}
+
+.site-footer-limb-stop-bottom {
+  stop-color: var(--bg-color);
+}
+
+.site-footer-limb-stop-line {
+  stop-color: var(--accent-primary);
+}
+
+.site-footer-limb-ring {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+}
+
+/* Tablets: the name and the links side by side, the colophon under them. */
+@media (max-width: 960px) {
+  .site-footer-brand {
+    grid-column: 1 / span 6;
+  }
+
+  .site-footer-links {
+    grid-column: 7 / -1;
+  }
+
+  .site-footer-colophon {
+    grid-column: 1 / -1;
+    justify-items: start;
+    padding-top: 0;
+    text-align: left;
+  }
+}
+
+/* Phones: one column. */
+@media (max-width: 640px) {
+  .site-footer-brand,
+  .site-footer-links {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer-inner {
+    padding-bottom: 8.5rem;
+  }
+
+  .site-footer-links {
+    column-gap: var(--space-8);
+  }
+
+  .site-footer-links a {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media print {
+  .skip-link,
+  .global-header-sentinel,
+  .site-footer-horizon,
+  .site-footer-limb {
+    display: none;
+  }
+
+  .global-header {
+    position: static;
   }
 }

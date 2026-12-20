@@ -196,6 +196,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.fleet + 90,
+  compactTypeLift: 0.05,
   title: { en: "Polling vs one open stream", fr: "Polling contre un flux ouvert" },
   caption: {
     en: "On the same clock, polling spends a request every 5 seconds to hear “No” and still delivers the change late; the SSE stream stays open and delivers it the moment it happens.",

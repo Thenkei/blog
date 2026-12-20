@@ -320,6 +320,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 24,
+  compactTypeLift: 0.05,
   title: { en: "Context that survives the handoff", fr: "Un contexte qui survit au handoff" },
   caption: {
     en: "The loop is valuable when every step leaves the next one usable, reviewable context. AI moves that context between layers; decisions, the definition of done and the review stay with people.",

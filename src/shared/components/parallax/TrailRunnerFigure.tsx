@@ -1,72 +1,38 @@
 /**
- * The Mountain theme's trail runner, shared by the home hero and the article
- * reading progress.
+ * The Trail theme's runner, shared by the home hero and the article reading
+ * progress: a small stroke figure in the warm light of the trail, about 33
+ * units tall, drawn facing right with its feet on the origin.
  *
- * Drawn facing right with its feet on the origin, about 66 units tall. The
- * parent `<g>` positions it and carries `data-stride="a" | "b"`, which selects
- * one of the two leg poses (styles in `scene-trail.css`).
+ * Two poses of one stride: the flight (`a`, the Alpenglow comp's figure,
+ * back foot kicked up) and the full stride (`b`, both feet reaching for the
+ * ground). Either one reads as running when the scroll stops on it. The
+ * parent `<g>` carries `data-stride="a" | "b"`; scene-trail.css shows the
+ * matching pose by its opacity, so switching poses changes nothing but an
+ * opacity.
  */
 
-type TrailRunnerFigureProps = {
-  /** Paint server for the headlamp beam, e.g. `url(#id)`. Omit for no beam. */
-  headlampFill?: string | undefined;
-};
+/** Torso, legs and arms of the flight: the front knee lifted, the back foot kicked up. */
+const FLIGHT_POSE =
+  "M2.4 -24.6L-1.8 -13.8" +
+  "M-1.8 -13.8L5.6 -9.4L3.4 -1" +
+  "M-1.8 -13.8L-6.4 -6.6L-13 -4.4" +
+  "M1.6 -23.4L7 -18.4L11.4 -20.6" +
+  "M1.4 -23.4L-4.6 -20.4L-7.4 -15.6";
 
-function RunnerPose({ variant }: { variant: "a" | "b" }) {
-  if (variant === "a") {
-    return (
-      <>
-        <path d="M2 -47 L-8 -40 L-13 -31" />
-        <path d="M-3 -29 L-10 -15 L-22 -12 L-25 -17" />
-        <path d="M-3 -29 L9 -18 L12 -3 L19 -2" />
-        <path d="M3 -47 L12 -39 L19 -45" />
-      </>
-    );
-  }
+/** The full stride: the front leg reaching forward, the back leg pushing off. */
+const STRIDE_POSE =
+  "M2.4 -24.6L-1.8 -13.8" +
+  "M-1.8 -13.8L3.6 -8L8.8 -2.6" +
+  "M-1.8 -13.8L-5 -7.4L-10.6 -3.4" +
+  "M1.6 -23.4L5.6 -19.6L9.2 -21.4" +
+  "M1.4 -23.4L-3.6 -20.8L-6.4 -17.2";
 
+export function TrailRunnerFigure() {
   return (
     <>
-      <path d="M2 -47 L8 -38 L15 -40" />
-      <path d="M-3 -29 L6 -19 L-4 -10 L-8 -14" />
-      <path d="M-3 -29 L4 -16 L1 -2 L8 -1" />
-      <path d="M3 -47 L-5 -39 L-9 -30" />
-    </>
-  );
-}
-
-export function TrailRunnerFigure({ headlampFill }: TrailRunnerFigureProps) {
-  return (
-    <>
-      {headlampFill ? (
-        <ellipse
-          className="mountain-runner-headlamp"
-          cx="30"
-          cy="-54"
-          rx="30"
-          ry="12"
-          fill={headlampFill}
-        />
-      ) : null}
-      {(["a", "b"] as const).map((variant) => (
-        <g
-          key={variant}
-          className={`mountain-runner-pose mountain-runner-pose-${variant}`}
-        >
-          <g className="mountain-runner-outline">
-            <RunnerPose variant={variant} />
-            <path d="M3 -49 L-3 -29" />
-          </g>
-          <g className="mountain-runner-limbs">
-            <RunnerPose variant={variant} />
-          </g>
-        </g>
-      ))}
-      <path
-        className="mountain-runner-pack"
-        d="M-4 -51 q-9 1 -10 9 l1 10 q5 4 10 0 Z"
-      />
-      <path className="mountain-runner-torso" d="M3 -49 L-3 -29" />
-      <circle className="mountain-runner-head" cx="7" cy="-58" r="6.6" />
+      <path className="mountain-runner-pose mountain-runner-pose-a" d={FLIGHT_POSE} />
+      <path className="mountain-runner-pose mountain-runner-pose-b" d={STRIDE_POSE} />
+      <circle className="mountain-runner-head" cx="4.4" cy="-29.6" r="3.5" />
     </>
   );
 }

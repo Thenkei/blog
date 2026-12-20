@@ -192,6 +192,7 @@ function Lane({ frame, compact, fr, rect }: { frame: number; compact: boolean; f
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.4,
   title: { en: "Three data-side fixes", fr: "Trois corrections côté données" },
   caption: {
     en: "Splitting instances contains the blast radius; the data fixes shrink the cache itself: shorter TTLs, immediate purge of deleted projects, compression before storing.",

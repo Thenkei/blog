@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type UsePostKeyboardNavigationParams = {
   enabled: boolean;
@@ -19,6 +19,15 @@ function isKeyConsumer(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(KEY_CONSUMER_SELECTOR) !== null;
 }
 
+/** Keyboard focus, as the browser draws it (jsdom does not know the selector). */
+function matchesFocusVisible(element: Element): boolean {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return false;
+  }
+}
+
 /**
  * `j` / `k` move through the post cards, vim-style.
  *
@@ -31,6 +40,55 @@ export function usePostKeyboardNavigation({
   count,
 }: UsePostKeyboardNavigationParams) {
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  // Set while `j` / `k` move the focus: they bring the entry in themselves.
+  const movingFocus = useRef(false);
+
+  // Tab and Shift+Tab. The browser brings the focused title into view, clear
+  // of the header (its scroll-margin, base.css), but the ring is drawn around
+  // the whole entry, which starts higher: above a lead story's title its
+  // label, above a card's its cover. Once the browser has scrolled, an entry
+  // whose ring would still sit under the header is brought down to its own
+  // scroll-margin (home.css), when it fits in the window; a taller entry
+  // keeps its title in view. Only for keyboard focus: a click opens the post.
+  useEffect(() => {
+    if (!enabled || count === 0) {
+      return;
+    }
+
+    let frame = 0;
+    const handleFocusIn = (event: FocusEvent) => {
+      const link = event.target;
+      if (
+        movingFocus.current ||
+        !(link instanceof HTMLElement) ||
+        !cardRefs.current.slice(0, count).includes(link)
+      ) {
+        return;
+      }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement !== link || !matchesFocusVisible(link)) {
+          return;
+        }
+        const entry = link.closest<HTMLElement>(".post-card");
+        if (!entry) {
+          return;
+        }
+        const clearance =
+          Number.parseFloat(getComputedStyle(entry).scrollMarginTop) || 0;
+        const box = entry.getBoundingClientRect();
+        if (box.top < clearance && box.height <= window.innerHeight - clearance) {
+          entry.scrollIntoView({ block: "start" });
+        }
+      });
+    };
+
+    document.addEventListener("focusin", handleFocusIn);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", handleFocusIn);
+    };
+  }, [count, enabled]);
 
   useEffect(() => {
     if (!enabled || count === 0) {
@@ -67,13 +125,39 @@ export function usePostKeyboardNavigation({
       }
 
       event.preventDefault();
+      movingFocus.current = true;
       card.focus({ preventScroll: true });
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      movingFocus.current = false;
+      // The focus is drawn around the whole entry, so the whole entry is
+      // centred when it fits under the header (its scroll-margin, home.css);
+      // in a window too short for it, the title is centred instead.
+      const entry = card.closest<HTMLElement>(".post-card") ?? card;
+      const headerClearance =
+        Number.parseFloat(getComputedStyle(entry).scrollMarginTop) || 0;
+      const fits =
+        entry.getBoundingClientRect().height <=
+        window.innerHeight - headerClearance;
+      // An explicit "smooth" would override the reduced-motion preference.
+      const reducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      (fits ? entry : card).scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [count, enabled]);
 
-  return { cardRefs };
+  // A ref callback for the entry at `index` in visual order.
+  const registerCard = useCallback(
+    (index: number) => (element: HTMLElement | null) => {
+      cardRefs.current[index] = element;
+    },
+    [],
+  );
+
+  return { cardRefs, registerCard };
 }

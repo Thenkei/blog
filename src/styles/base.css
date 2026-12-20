@@ -83,6 +83,18 @@ body {
   scroll-margin-top: var(--scroll-offset);
 }
 
+/* So is anything the keyboard can reach in the page and the footer: going
+   back up with Shift+Tab, the browser brings the control in at the top of
+   the window, and without this margin it would stop under the sticky header
+   with its focus ring hidden. A control whose ring is drawn around a larger
+   block (an entry) adds the block's own distance, with one class. The
+   header's own controls are left out: they are always in view, and a margin
+   there would make the page jump when one of them takes the focus. */
+
+:where(main, .site-footer) :where(a[href], button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: var(--scroll-offset);
+}
+
 :where(strong, b) {
   font-weight: var(--weight-strong);
 }
@@ -139,9 +151,12 @@ body {
   border-radius: var(--radius-small);
 }
 
-/* Focus moved here by the skip link or a route change, not by the reader. */
+/* Focus moved here by the skip link or a route change, not by the reader: the
+   page, or the title or anchor a new page is announced by
+   (useScrollManagement). */
 
-main:focus {
+main:focus,
+[data-route-focus]:focus {
   outline: none;
 }
 
@@ -154,6 +169,15 @@ main:focus {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Words that do not part at a line end: a short hyphenated compound, a French
+   colon, question mark or guillemet with its word. Set by EntryText (post
+   lists, the article's title and subtitle, the contents) and HeadingText
+   (the article's own headings). */
+
+.text-together {
   white-space: nowrap;
 }
 
@@ -272,11 +296,6 @@ main:focus {
   height: var(--hairline);
   margin: var(--space-6) 0;
   background: var(--accent-primary);
-}
-
-.trail-line-small {
-  width: var(--space-6);
-  margin: var(--space-3) 0 0;
 }
 
 /* Switching theme cross-fades the page instead of cutting. */

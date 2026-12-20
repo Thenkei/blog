@@ -1,4 +1,4 @@
-import { Box, CodeBlock, ease, easeOut, enter, pop, Pulse, stagger, Tag, tagWidth, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, CodeBlock, ease, easeOut, enter, pop, Pulse, stagger, Tag, Text, textWidth, tint, TONE, useTypeSize, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // A developer declares a collection page; the screen assembles and every
@@ -61,6 +61,8 @@ function Funnel({ x, y, tone, struck }: { x: number; y: number; tone: Tone; stru
 
 function Stage({ frame, compact, locale }: SceneStageProps) {
   const c = COPY[locale];
+  // Size 13 as drawn on this canvas: the chips and the table headers.
+  const headerSize = useTypeSize(13);
   const L = compact
     ? { code: { x: 20, y: 52, w: 500, size: 13 }, chips: { x: 20, y: 272, count: 4 }, table: { x: 20, y: 292, w: 500, h: 118 }, cols: [16, 118, 262, 356], rows: 2, palette: { x: 20, y: 420, w: 500, h: 92 }, results: [0, 2] }
     : { code: { x: 40, y: 60, w: 380, size: 14 }, chips: { x: 40, y: 322, count: 5 }, table: { x: 460, y: 56, w: 460, h: 208 }, cols: [16, 116, 250, 336], rows: 3, palette: { x: 460, y: 280, w: 460, h: 124 }, results: [0, 1, 2] };
@@ -91,7 +93,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   // Chips: left column (wide) or a single row above the table (compact).
   const chipSize = 13;
   const chipLayout = c.chips.slice(0, L.chips.count).reduce<{ x: number; y: number; items: { text: string; x: number; y: number }[] }>((acc, text) => {
-    const w = tagWidth(text, chipSize);
+    // A Tag as drawn: its text at the lifted size, its padding as asked (tagWidth at lift 0).
+    const w = textWidth(text, headerSize) + chipSize * 1.5;
     const wrap = !compact && acc.x + w > L.code.x + L.code.w;
     const x = wrap ? L.chips.x : acc.x;
     const y = wrap ? acc.y + 34 : acc.y;
@@ -137,7 +140,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         {/* Headers: sort and filter glyphs light when inherited. */}
         {HEADERS.map((header, k) => {
           const x = tb.x + L.cols[k]!;
-          const w = header.length * 13 * .6;
+          // The sort and filter glyphs follow the header as drawn (lifted on the compact canvas).
+          const w = textWidth(header, headerSize);
           const breakdown = k === 3;
           return <g key={header} {...enter(frame, stagger(k, T.screen + 10, 5), { dur: 12, distance: 6 })}>
             <Text x={x} y={headerY} size={13} font="mono" weight={600} tone="muted">{header}</Text>
@@ -201,6 +205,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 450,
+  compactTypeLift: 0.4,
   title: { en: "Inherited, not written", fr: "Hérité, pas écrit" },
   caption: {
     en: "Every capability is on by default: tables sort, filter and search, relations render as links, ⌘K respects permissions. Removing one is explicit, carries a reason, and shows up in review.",

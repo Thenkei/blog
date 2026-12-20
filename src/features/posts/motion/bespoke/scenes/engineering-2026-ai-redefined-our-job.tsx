@@ -211,6 +211,7 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 430,
+  compactTypeLift: 0,
   title: { en: "Implementation and review", fr: "Implémentation et review" },
   caption: {
     en: "Claude Code works in the terminal and repository. It can prepare part of the implementation; the team still needs to check the behaviour, contracts, and database access.",

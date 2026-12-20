@@ -1,4 +1,4 @@
-import { topics, type PostCategorySlug } from "./topics";
+import { topics, type PostCategorySlug, type TopicDefinition } from "./topics";
 import type { PostLocale } from "./types";
 
 type LocalizedText = Record<PostLocale, string>;
@@ -269,4 +269,18 @@ export function collectPostTags(
   return [...tags].sort((a, b) =>
     getPostTagLabel(a, locale).localeCompare(getPostTagLabel(b, locale), locale),
   );
+}
+
+// The topic an entry is filed under in a compact list: the topic of the first
+// of its own tags that belongs to one, so the author's order of tags decides.
+// Null when no tag belongs to a topic.
+export function getPostTopic(tags: readonly string[]): TopicDefinition | null {
+  for (const tag of tags) {
+    const canonical = canonicalPostTag(tag);
+    const topic = topics.find((candidate) => candidate.tags.includes(canonical));
+    if (topic) {
+      return topic;
+    }
+  }
+  return null;
 }

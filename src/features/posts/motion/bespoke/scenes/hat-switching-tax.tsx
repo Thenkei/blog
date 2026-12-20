@@ -1,4 +1,4 @@
-import { Box, Comet, ease, easeOut, enter, Tag, Text, TONE, type Tone } from "../primitives";
+import { Box, Comet, ease, easeOut, enter, Tag, Text, textWidth, TONE, useTypeSize, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The same terminal connects an already broad staff role to adjacent practices,
@@ -42,6 +42,15 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const prompt = PROMPTS.filter(item => frame >= item.at).at(-1)!;
   const typed = Math.floor(prompt[locale].length * easeOut(frame, prompt.at + 4, prompt.at + 28));
   const reveal = (at: number) => easeOut(frame, at, at + 24);
+  // Compact: the practices sit on a grid of three 158-unit columns; a chip
+  // that the lift widens pushes the next one on its row to keep a 14-unit gap.
+  const chipSize = useTypeSize(13);
+  const chipX = PRACTICES.reduce<number[]>((xs, name, index) => {
+    const grid = practices.x + 16 + (index % 3) * 158;
+    const previous = index % 3 === 0 ? undefined : index - 1;
+    const after = previous === undefined ? grid : xs[previous]! + textWidth(PRACTICES[previous]!, chipSize) + 13 * 1.5 + 14;
+    return [...xs, Math.max(grid, after)];
+  }, []);
   const anchor = (panel: typeof scope): Point => [panel.x + panel.w / 2, panel.y - 6];
   const terminalOut: Point = compact
     ? [terminal.x + terminal.w - 12, terminal.y + terminal.h / 2]
@@ -87,7 +96,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         </Text>
         {PRACTICES.map((name, index) => {
           const at = name === "Design" ? T.design : T.practices + 10 + index * 10;
-          const x = compact ? practices.x + 16 + (index % 3) * 158 : practices.x + 16;
+          const x = compact ? chipX[index]! : practices.x + 16;
           const y = compact ? practices.y + 50 + Math.floor(index / 3) * 30 : practices.y + 56 + index * 28;
           const highlighted = name === "Design" && frame >= T.design && frame < T.factory;
           return <g key={name} opacity={reveal(at)}>
@@ -141,6 +150,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 460,
+  compactTypeLift: 0.55,
   title: { en: "A broader scope from one terminal", fr: "Un périmètre qui s'élargit" },
   caption: {
     en: "The staff role already spans several concerns. Agents make adjacent work and initiatives such as release videos more accessible, with new skills to learn.",

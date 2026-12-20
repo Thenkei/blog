@@ -32,7 +32,7 @@ const SLIDE = 16;
 function Stage({ frame, compact, locale }: SceneStageProps) {
   const fr = locale === "fr";
   const L = compact
-    ? { m: 20, eyebrow: 66, ingestY: 96, band: [120, 150], cols: 4, axis: 292, phaseY: 96, cluster: [20, 330, 500, 172] }
+    ? { m: 20, eyebrow: 66, ingestY: 66, band: [120, 150], cols: 4, axis: 292, phaseY: 96, cluster: [20, 330, 500, 172] }
     : { m: 40, eyebrow: 72, ingestY: 72, band: [128, 132], cols: 8, axis: 282, phaseY: 72, cluster: [40, 306, 880, 92] };
   const [bandY, bandH] = L.band as [number, number];
   const [kx, ky, kw, kh] = L.cluster as [number, number, number, number];
@@ -209,6 +209,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.15,
   title: { en: "How the index layout grew", fr: "Comment les index ont grandi" },
   caption: {
     en: "The layout followed the volume: one shard, then time-based monthly indices, then several shards per month, on a cluster that gained dedicated ingest nodes.",

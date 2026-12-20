@@ -147,6 +147,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 250,
+  compactTypeLift: 0.25,
   title: { en: "Reviewing generated code", fr: "La code review du code généré" },
   caption: {
     en: "An illustrative diff arrives faster than it can be reviewed. Review skills provide a first pass; the engineer still checks the comments and behaviour. An API outage means resuming work without the agent.",

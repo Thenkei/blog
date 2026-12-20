@@ -294,6 +294,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0,
   title: { en: "One stack, filled for each task", fr: "Une pile, remplie selon la tâche" },
   caption: {
     en: "Every item must justify its presence, authority and validity period. The order is the priority; the task decides what is packed; conflicts between authoritative sources are surfaced.",

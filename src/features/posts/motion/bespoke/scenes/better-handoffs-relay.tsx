@@ -267,6 +267,7 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 490,
+  compactTypeLift: 0.25,
   title: { en: "What crosses the handoff", fr: "Ce que contient le handoff" },
   caption: {
     en: "A handoff that carries only the last answer makes the next participant start over. Passing the investigation state lets them skip ruled-out paths, run the bounded diagnostic and stop where a human decision is needed.",

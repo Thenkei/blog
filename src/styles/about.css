@@ -1,122 +1,150 @@
 /* About page. */
+/* The head is the shell's page head (shell.css): the article's first screen.
+   Below it, one row per section on a hairline, its title in the two margin
+   columns and its text in the eight after them, where the article's text
+   would be. Under 1180px, as the article, the title goes above the text. */
 
-.about-page {
-  max-width: var(--content-width);
+.about-rows {
+  margin-top: var(--space-9);
 }
 
-.about-page h1 {
-  max-width: 18ch;
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 6vw, 4rem);
-  letter-spacing: -0.04em;
-  line-height: 1;
-}
-
-.about-summary {
-  max-width: 64ch;
-  margin-top: 1.1rem;
-  color: var(--text-secondary);
-  font-size: 1.12rem;
-}
-
-.about-project-grid {
+.about-row {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 2.25rem;
+  grid-template-columns: var(--grid-columns);
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding-block: var(--space-6) var(--space-7);
+  border-top: var(--rule);
+}
+
+/* The footer's margin is the space after the last row. */
+.about-row:last-child {
+  padding-bottom: 0;
+}
+
+.about-row-head {
+  grid-column: 1 / span 2;
+  min-width: 0;
+}
+
+.about-row-title {
+  font: var(--type-row);
+  letter-spacing: var(--tracking-row);
+  text-wrap: balance;
+}
+
+.about-row-body {
+  grid-column: 3 / span 8;
+  min-width: 0;
+}
+
+/* Paragraph margins and inks are written out: the old article.css still sets
+   them on every `p`. */
+
+.about-prose {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-prose);
+  letter-spacing: var(--tracking-prose);
+  text-wrap: pretty;
+}
+
+/* Space only: a personal note, marked by the warm label of the logbook. */
+
+.about-signal-label {
+  margin-bottom: var(--space-2);
+  color: var(--accent-text);
+}
+
+.about-signal-link {
+  margin-top: var(--space-4);
+}
+
+/* Projects: an index, one hairline between entries, title and line side by
+   side in the text column. */
+
+/* Margins set here too: the old article.css still indents every list. */
+.about-projects,
+.about-links {
+  margin: 0;
+  list-style: none;
+}
+
+.about-project,
+.about-links li {
+  margin: 0;
 }
 
 .about-project {
-  min-height: 12rem;
-  padding: 1.35rem;
-  color: inherit;
-  text-decoration: none;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding-block: var(--space-5);
+  border-top: var(--rule);
 }
 
-.about-project h3 {
+.about-project:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-project:last-child {
+  padding-bottom: 0;
+}
+
+.about-project-title {
+  grid-column: 1 / span 3;
+  font: var(--type-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.about-project-text {
+  grid-column: 4 / span 5;
   margin: 0;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-}
-
-.about-project p {
-  margin: 0.75rem 0;
   color: var(--text-secondary);
-  font-size: 0.93rem;
+  font: var(--type-body);
+  text-wrap: pretty;
 }
 
-.about-section {
-  max-width: var(--reading-width);
-  margin-top: 3.5rem;
-}
-
-.about-section h2 {
-  margin-bottom: 1rem;
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(1.55rem, 3vw, 2rem);
-}
-
-.rocket-coordinates {
-  padding: clamp(1.2rem, 3vw, 1.8rem);
-  border: 1px solid color-mix(in srgb, var(--accent-tertiary) 45%, var(--divider));
-  border-radius: 20px;
-  background:
-    radial-gradient(circle at 92% 8%, rgb(202 120 255 / 0.14), transparent 42%),
-    var(--card-bg);
-  box-shadow: var(--shadow-md);
-}
-
-.rocket-coordinates h2 {
-  margin-top: 0.35rem;
-}
-
-.rocket-coordinates-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  text-decoration: none;
-}
-
-.rocket-coordinates-link:hover,
-.rocket-coordinates-link:focus-visible {
-  text-decoration: underline;
-}
-
-.about-project-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin-top: 0;
-}
-
-.about-social-links {
+.about-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.7rem;
+  gap: 0 var(--space-6);
 }
 
-.about-social-links a {
-  padding: 0.5rem 0.75rem;
-  color: var(--text-primary);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  text-decoration: none;
+@media (max-width: 1179px) {
+  .about-row-head,
+  .about-row-body {
+    grid-column: 1 / -1;
+  }
+
+  .about-row-head {
+    margin-bottom: var(--space-4);
+  }
+
+  .about-row-body {
+    max-width: var(--measure-wide);
+  }
 }
 
-.about-social-links a:hover,
-.about-social-links a:focus-visible {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
-}
+@media (max-width: 640px) {
+  .about-rows {
+    margin-top: var(--space-8);
+  }
 
-@media (max-width: 900px) {
+  .about-row {
+    padding-block: var(--space-5) var(--space-6);
+  }
 
-.about-project-grid {
-    grid-template-columns: 1fr;
+  .about-project {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+
+  .about-project-title,
+  .about-project-text {
+    grid-column: 1;
   }
 }
