@@ -29,8 +29,9 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
   top-left ~48 px free for the kicker (the scene title).
 - Minimum text size: 13 px in stage units for labels, 15–16 px for anything the reader
   must read. Mono for measurements, code, verdicts; display font for actors.
-- Colours only through `TONE` / `tint()` / `--scene-*` tokens; never `var(--accent-secondary)`
-  for success (it equals `hot` in mountain and rocket), use `TONE.ok`. Semantics from
+- Colours only through `TONE` / `tint()` / `--scene-*` tokens; success is `TONE.ok`
+  (`--visual-ok`), never the theme's `--second` ink (it is the `hot` ink in light and
+  the `ok` ink in mountain). Semantics from
   `ART_DIRECTION.md`: `line` normal step, `ok` correct outcome, `hot` checkpoint /
   boundary / human decision, `danger` failure or escalation. Never convey meaning by
   colour alone: pair it with a word, glyph (✓ ✗ ≠ ≡) or shape.
@@ -55,26 +56,32 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
 The bar is an editorial explainer (think Stripe, Linear, Vercel launch videos), not
 a whiteboard wireframe. Reference: `scenes/postgresql-unique-nulls.tsx`.
 
-- **Surfaces, not outlines.** Actors are `Box` cards (raised, soft shadow, tone carried
-  by a hairline edge and a top wash). Regions are `Boundary` or `Box variant="ghost"`.
-  Never draw your own `<rect stroke=… strokeWidth={2}>` for an actor or panel.
+- **Cards on the mat.** Actors are `Box` cards: the mat colour (`--scene-card`), a
+  hairline frame, the tone carried by the edge and a 2 px rule on top, as the
+  notebook draws a plate. Regions are `Boundary` or `Box variant="ghost"`. Never draw
+  your own `<rect stroke=… strokeWidth={2}>` for an actor or panel.
 - **Hairlines.** Structural lines are 1–1.5 px in `var(--scene-hairline)`; only the
   path that matters right now gets tone and 2 px. Avoid thick strokes (> 2.5 px).
 - **Chips over labels.** Verdicts, measurements and states are `Tag`s; section
   titles inside a card are 11 px mono `caps` in `muted`.
 - **Hierarchy through restraint.** At any moment one thing is in tone at full
   strength; the rest is neutral or `dim()`-med. Colour is an event, not decoration.
-- **Code is an editor.** Use `CodeBlock` (dark editor panel in every theme, syntax
-  colouring, typing caret). Title = a real-looking file name or context, as written.
+- **Code is a code block of the page.** Use `CodeBlock`: an ink rule on top, a strong
+  rule below, the title in the head, the article's four syntax colours
+  (`--scene-code-*`), a typing caret. Title = a real-looking file name or context,
+  as written.
 - **Space.** 40 px outer margin wide, 20 px compact; 16–24 px gutters; align to a
   simple column grid. Leave air: a sparse, well-aligned stage reads as expensive.
-- **Theme personality is automatic.** `Backdrop` draws paper / console / contours /
-  stars per theme and the CSS tunes shadows and glow. Scenes use only `TONE`, `tint()`
-  and the `--scene-*` tokens (`--scene-card`, `--scene-hairline`, `--scene-ink`,
-  `--scene-ink-soft`); never `--surface-raised`, `--divider` or hex colours.
+- **Theme personality is automatic.** `Backdrop` draws the paper, with static map
+  contours in Trail and a star chart in Space (`article-scenes.css`). Scenes use only
+  `TONE`, `tint()` and the `--scene-*` tokens (`--scene-card`, `--scene-hairline`,
+  `--scene-ink`, `--scene-ink-soft`); never legacy aliases or hex colours.
+- **Flat inks, square corners.** No gradients, glows or shadows: a fill is a flat
+  `tint()`, a halo is a paper disc, an emphasis is a stroke. The stylesheet squares
+  every rect (`rx: 0`), whatever radius a scene passes.
   For a playful per-theme touch, wrap purely decorative extras in
-  `className="scene-only-light|dark|mountain|rocket"` (e.g. a summit flag in mountain,
-  an orbit trail in rocket). Information must never live in a single theme.
+  `className="scene-only-light|mountain|rocket"` (e.g. a summit flag in mountain,
+  an orbit trail in rocket); there is no `scene-only-dark`. Information must never live in a single theme.
 
 ## Motion language
 
