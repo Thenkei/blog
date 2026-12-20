@@ -1,4 +1,4 @@
-import { Box, Comet, during, ease, easeOut, enter, lerp, Meter, pop, Pulse, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, Comet, during, ease, easeOut, enter, lerp, Meter, pop, Pulse, structure, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). One request, replayed. Act 1: PostgreSQL alone JOINs users,
@@ -128,8 +128,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
   const docCard = (x: number, y: number, w: number, h: number, id: string, enriched: number, tone: Tone, key: string, opacity = 1) => <g key={key} opacity={opacity}>
     <rect className="scene-card" x={x} y={y} width={w} height={h} rx={7} style={{ fill: "var(--scene-card)" }} />
-    <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint(tone, 14) }} stroke={TONE[tone]} strokeOpacity={.55} />
-    <Text x={x + 10} y={y + h / 2 + .5} size={12.5} font="mono" weight={600} tone={enriched > .5 ? "ok" : "ink"}>
+    <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint(tone, 14) }} stroke={TONE[structure(tone)]} strokeOpacity={.55} />
+    <Text x={x + 10} y={y + h / 2 + .5} size={12.5} font="mono" weight={600} tone="ink">
       {enriched > .5 ? `${id} · Marketing` : `log · ${id}`}
     </Text>
   </g>;
@@ -185,7 +185,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         const d = `M${from[0]} ${from[1]}C${mid[0]} ${from[1]} ${mid[0]} ${to[1]} ${to[0]} ${to[1]}`;
         const tone: Tone = timedOut ? "danger" : "hot";
         return <g key={name}>
-          <path d={d} fill="none" stroke={TONE[tone]} strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} opacity={.8} />
+          <path d={d} fill="none" stroke={TONE[structure(tone)]} strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - draw} opacity={.8} />
           <g opacity={ease(frame, joinAt(index) + 8, joinAt(index) + 16)}>
             <circle cx={mid[0]} cy={lerp(from[1], to[1], .5)} r={9} style={{ fill: "var(--scene-card)" }} stroke={TONE[tone]} strokeOpacity={.6} />
             <Text x={mid[0]} y={lerp(from[1], to[1], .5) + .5} size={12} font="mono" weight={700} anchor="middle" tone={tone}>⋈</Text>
@@ -215,7 +215,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
             {Array.from({ length: rows }, (_, row) => {
               const y = top + row * 7;
               const hit = matched && (MATCH_ROWS as readonly number[]).includes(row) && frame < T.step3 + 20;
-              return <rect key={row} x={logs.x + 12} y={y} width={logs.w - 24 - (row % 3) * 14} height={2.5} rx={1.25} style={{ fill: hit ? TONE.hot : tint(timedOut ? "danger" : "ink", timedOut ? 40 : 16) }} />;
+              return <rect key={row} x={logs.x + 12} y={y} width={logs.w - 24 - (row % 3) * 14} height={2.5} rx={1.25} style={{ fill: hit ? TONE.line : tint("ink", timedOut ? 40 : 16) }} />;
             })}
             {scanning ? <rect x={logs.x + 6} y={top - 4 + band * (rows * 7 - 8)} width={logs.w - 12} height={14} rx={4} style={{ fill: tint("hot", 26) }} /> : null}
           </g>;

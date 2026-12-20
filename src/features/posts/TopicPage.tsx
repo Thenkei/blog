@@ -1,78 +1,131 @@
 import { Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getTopic, getTopicPosts, topics, type PostLocale } from "./content";
+import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { PageMeta } from "../../shared/seo/PageMeta";
-import { formatPostDate } from "../../shared/formatPostDate";
 import { useTheme } from "../../app/providers/ThemeProvider";
+import { ArrowIcon } from "../../shared/components/ArrowIcon";
+import { PostIndexEntry, PostIndexHead } from "./PostIndexEntry";
+import {
+  bindFrenchPunctuation,
+  formatPublicationYears,
+  formatShortPostDate,
+} from "./postIndex";
 
 type TopicPageProps = {
   locale: PostLocale;
   topicSlug?: string | undefined;
 };
 
-
 export function TopicPage({ locale, topicSlug }: TopicPageProps) {
   const { t } = useTranslation();
   const { appliedTheme } = useTheme();
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
+  const topic = topicSlug ? getTopic(topicSlug) : null;
+  // Newest first, as the content index returns them.
+  const posts = topic ? getTopicPosts(locale, topic.slug, postAccess) : [];
+  const { registerCard } = usePostKeyboardNavigation({
+    enabled: topic !== null,
+    count: posts.length,
+  });
 
   if (!topicSlug) {
     return (
-      <main className="blog-content" id="main-content" tabIndex={-1}>
+      <main className="blog-content topics-content" id="main-content" tabIndex={-1}>
         <div className="container topic-index">
           <PageMeta title={t("ui.topics")} description={t("ui.topicsDescription")} path={`/${locale}/topics`} type="website" />
-          <p className="section-eyebrow">{t("ui.explore")}</p>
-          <h1>{t("ui.topics")}</h1>
-          <p className="topic-index-intro">{t("ui.topicsDescription")}</p>
-          <div className="topic-grid">
-            {topics.map((topic) => (
-              <Link key={topic.slug} className="topic-card" to={`/${locale}/topics/${topic.slug}`}>
-                <h2>{topic.title[locale]}</h2>
-                <p>{topic.description[locale]}</p>
-                <span>{t("ui.exploreTopic")}</span>
-              </Link>
-            ))}
+          <div className="topic-head">
+            <p className="topic-eyebrow">{t("ui.explore")}</p>
+            <h1 className="topic-title">{t("ui.topics")}</h1>
+            <p className="topic-intro">
+              {bindFrenchPunctuation(t("ui.topicsDescription"), locale)}
+            </p>
+          </div>
+          <div className="topic-list">
+            {topics.map((entry) => {
+              const entryPosts = getTopicPosts(locale, entry.slug, postAccess);
+              const latest = entryPosts[0];
+
+              return (
+                <div key={entry.slug} className="topic-entry">
+                  <p className="topic-entry-count">
+                    <span className="topic-entry-number">{entryPosts.length}</span>{" "}
+                    <span className="topic-entry-unit">
+                      {t("home.postUnit", { count: entryPosts.length })}
+                    </span>
+                  </p>
+                  <div className="topic-entry-main">
+                    <h2 className="topic-entry-title">
+                      <Link
+                        className="topic-entry-link"
+                        to={`/${locale}/topics/${entry.slug}`}
+                      >
+                        {entry.title[locale]}
+                      </Link>
+                    </h2>
+                    <p className="topic-entry-description">
+                      {bindFrenchPunctuation(entry.description[locale], locale)}
+                    </p>
+                  </div>
+                  {latest ? (
+                    <p className="topic-entry-latest">
+                      <span className="topic-entry-latest-label">
+                        {t("home.columnLatest")}
+                      </span>{" "}
+                      <time dateTime={latest.publishedAt}>
+                        {formatShortPostDate(latest.publishedAt, locale)}
+                      </time>
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         </div>
       </main>
     );
   }
 
-  const topic = getTopic(topicSlug);
   if (!topic) {
     return <Navigate to={`/${locale}/topics`} replace />;
   }
 
-  const posts = getTopicPosts(locale, topicSlug, postAccess);
+  const years = formatPublicationYears(posts);
+
   return (
-    <main className="blog-content" id="main-content" tabIndex={-1}>
+    <main className="blog-content topics-content" id="main-content" tabIndex={-1}>
       <div className="container topic-page">
         <PageMeta title={topic.title[locale]} description={topic.description[locale]} path={`/${locale}/topics/${topic.slug}`} type="website" />
-        <Link className="page-back-link" to={`/${locale}/topics`}>← {t("ui.allTopics")}</Link>
-        <p className="section-eyebrow">{t("ui.topic")}</p>
-        <h1>{topic.title[locale]}</h1>
-        <p className="topic-index-intro">{topic.description[locale]}</p>
-        <div className="post-list">
-          {posts.map((post) => (
-            <div key={post.slug} className="post-card">
-              <div className="post-card-body">
-                <div className="meta meta-inline"><span>{formatPostDate(post.publishedAt, locale)}</span><span>{t("ui.readTime", { count: post.readTimeMinutes })}</span></div>
-                <h3>
-                  <Link className="post-card-title-link" to={`/${locale}/posts/${post.slug}`}>
-                    {post.title}
-                  </Link>
-                </h3>
-                <p className="post-subtitle">{post.subtitle}</p>
-                <p className="post-summary">{post.summary}</p>
-                <ul className="post-tag-list" aria-label={t("ui.tags")}>
-                  {post.tags.map((tag) => <li key={tag} className="post-tag-item">{tag}</li>)}
-                </ul>
-                <span className="post-card-link" aria-hidden="true">{t("ui.readPost")}</span>
-                <div className="trail-line trail-line-small" />
-              </div>
-            </div>
-          ))}
+        <Link className="page-back-link" to={`/${locale}/topics`}>
+          <ArrowIcon direction="left" />
+          {t("ui.allTopics")}
+        </Link>
+        <div className="topic-head">
+          <p className="topic-eyebrow">{t("ui.topic")}</p>
+          <h1 className="topic-title">{topic.title[locale]}</h1>
+          <p className="topic-intro">
+            {bindFrenchPunctuation(topic.description[locale], locale)}
+          </p>
+          <p className="topic-readout meta meta-inline">
+            <span>{t("ui.resultCount", { count: posts.length })}</span>
+            {years ? <span>{years}</span> : null}
+          </p>
         </div>
+        {posts.length > 0 ? (
+          <div className="post-list">
+            <PostIndexHead />
+            {posts.map((post, index) => (
+              <PostIndexEntry
+                key={post.slug}
+                post={post}
+                locale={locale}
+                linkRef={(element) => registerCard(index, element)}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="topic-empty">{t("home.topicEmpty")}</p>
+        )}
       </div>
     </main>
   );

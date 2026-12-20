@@ -193,7 +193,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     {chipOn ? <g opacity={easeOut(frame, T.launch - 8, T.launch) * (1 - ease(frame, T.land, T.land + 10))}>
       <g transform={`translate(${chipX} ${chipY}) scale(${1 + .08 * Math.sin(Math.PI * chipT)})`}>
         <rect className="scene-card" x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: tint("hot", 22), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.6} />
+        <rect x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: tint("hot", 22), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.6} />
         <Text x={0} y={.5} size={12} font="mono" weight={600} tone="hot" anchor="middle">{c.doc}</Text>
       </g>
     </g> : null}

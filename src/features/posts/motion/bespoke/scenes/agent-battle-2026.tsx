@@ -39,11 +39,11 @@ const MODES = {
 } as const;
 const CONTRACT = {
   en: ["scope", "authorised files", "completion criteria", "expected tests", "stop condition"],
-  fr: ["périmètre", "fichiers autorisés", "critères de fin", "tests attendus", "condition d'arrêt"],
+  fr: ["périmètre", "fichiers autorisés", "critères de fin", "tests attendus", "condition d’arrêt"],
 } as const;
 const CONTRACT_SHORT = {
   en: ["scope · files · criteria", "tests · stop condition"],
-  fr: ["périmètre · fichiers · critères", "tests · condition d'arrêt"],
+  fr: ["périmètre · fichiers · critères", "tests · condition d’arrêt"],
 } as const;
 
 const quad = (a: Pt, c: Pt, b: Pt, t: number): [number, number] => [
@@ -137,8 +137,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     {/* ── Act 1 ── */}
     {act1 > 0 ? <g opacity={act1}>
       <g {...enter(frame, 0)}>
-        <circle cx={blob.x} cy={blob.y} r={blob.r} style={{ fill: tint("danger", 6) }} stroke={TONE.danger} strokeOpacity={.5} strokeWidth={1.25} strokeDasharray="5 6" />
-        <circle cx={blob.x} cy={blob.y} r={blob.r * .66} fill="none" stroke={TONE.danger} strokeOpacity={.22} strokeWidth={1} strokeDasharray="3 6" />
+        <circle cx={blob.x} cy={blob.y} r={blob.r} style={{ fill: tint("ink", 6) }} stroke={TONE.ink} strokeOpacity={.5} strokeWidth={1.25} strokeDasharray="5 6" />
+        <circle cx={blob.x} cy={blob.y} r={blob.r * .66} fill="none" stroke={TONE.ink} strokeOpacity={.22} strokeWidth={1} strokeDasharray="3 6" />
         <Text x={blob.x} y={blob.y - 10} size={compact ? 15 : 17} weight={650} anchor="middle">{fr ? "conception" : "uncertain"}</Text>
         <Text x={blob.x} y={blob.y + 12} size={compact ? 15 : 17} weight={650} anchor="middle">{fr ? "incertaine" : "design"}</Text>
       </g>
@@ -194,9 +194,9 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         {pingT >= 0 ? <Comet points={pingPts} t={Math.max(.001, pingT)} tone="hot" r={4.5} tail={.3} /> : null}
         {/* The problem: fuzzy, then bounded (and then it leaves for the contract). */}
         <g opacity={1 - clear}>
-          <ellipse cx={shapeC[0]} cy={shapeC[1]} rx={shape.w / 2 - 6} ry={shape.h / 2} style={{ fill: tint("danger", 6) }} stroke={TONE.danger} strokeOpacity={.5} strokeWidth={1.25} strokeDasharray="5 6" transform={`rotate(${Math.sin(frame * .05) * 4} ${shapeC[0]} ${shapeC[1]})`} />
-          <Text x={shapeC[0]} y={shapeC[1] - 8} size={13} font="mono" weight={600} tone="danger" anchor="middle">{fr ? "problème" : "ambiguous"}</Text>
-          <Text x={shapeC[0]} y={shapeC[1] + 10} size={13} font="mono" weight={600} tone="danger" anchor="middle">{fr ? "ambigu" : "problem"}</Text>
+          <ellipse cx={shapeC[0]} cy={shapeC[1]} rx={shape.w / 2 - 6} ry={shape.h / 2} style={{ fill: tint("ink", 6) }} stroke={TONE.ink} strokeOpacity={.5} strokeWidth={1.25} strokeDasharray="5 6" transform={`rotate(${Math.sin(frame * .05) * 4} ${shapeC[0]} ${shapeC[1]})`} />
+          <Text x={shapeC[0]} y={shapeC[1] - 8} size={13} font="mono" weight={600} tone="ink" anchor="middle">{fr ? "problème" : "ambiguous"}</Text>
+          <Text x={shapeC[0]} y={shapeC[1] + 10} size={13} font="mono" weight={600} tone="ink" anchor="middle">{fr ? "ambigu" : "problem"}</Text>
         </g>
         {clear > 0 && frame < T.fly[0] ? <g opacity={clear} transform={`translate(${shapeC[0]} ${shapeC[1]}) scale(${.85 + .15 * clear}) translate(${-shapeC[0]} ${-shapeC[1]})`}>
           <Box x={shape.x} y={shape.y} w={shape.w} h={shape.h} tone="ok" radius={12} fill={.5}>
@@ -210,7 +210,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       {/* The bounded problem in flight, growing into the contract. */}
       {flying ? <g>
         <rect className="scene-card" x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: tint("ok", 14), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.6} />
+        <rect x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: tint("ok", 14), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.6} />
         <Text x={fx} y={fy} size={12} font="mono" weight={600} tone="ok" anchor="middle" opacity={1 - ease(frame, T.fly[1] - 8, T.fly[1])}>{fr ? "frontières nettes" : "boundaries clear"}</Text>
       </g> : null}
 
@@ -220,7 +220,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           <Text x={contract.x + 14} y={contract.y + 18} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "contrat de tâche" : "task contract"}</Text>
           {compact
             ? CONTRACT_SHORT[locale].map((line, k) => <g key={k} {...enter(frame, stagger(k, T.fields, 8), { distance: 6, from: "left" })}>
-              <Text x={contract.x + 14} y={contract.y + 44 + k * 22} size={13} font="mono" weight={600}>{line}</Text>
+              {/* 12px: "périmètre · fichiers · critères" (31 mono characters) keeps 24px clear in the 262px card. */}
+              <Text x={contract.x + 14} y={contract.y + 44 + k * 22} size={12} font="mono" weight={600}>{line}</Text>
             </g>)
             : CONTRACT[locale].map((field, k) => <g key={field} {...enter(frame, stagger(k, T.fields, 5), { distance: 6, from: "left" })}>
               <Checkpoint x={contract.x + 22} y={contract.y + 42 + k * 23} r={7} state="pass" />
@@ -234,7 +235,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           <g transform={`translate(${sandbox.x + sandbox.w - 22} ${sandbox.y + sandbox.h / 2 + 4}) scale(${frame >= T.evidence ? .7 + .3 * pop(frame, T.evidence, 200) : 1}) translate(${-(sandbox.x + sandbox.w - 22)} ${-(sandbox.y + sandbox.h / 2 + 4)})`}>
             <Checkpoint x={sandbox.x + sandbox.w - 22} y={sandbox.y + sandbox.h / 2 + 4} r={11} state={frame >= T.evidence ? "pass" : "pending"} />
           </g>
-          {!compact ? <Text x={sandbox.x + sandbox.w - 40} y={sandbox.y + sandbox.h / 2 - 16} size={11} font="mono" weight={600} tone={frame >= T.evidence ? "ok" : "muted"} anchor="end">{fr ? "preuve de fin" : "completion evidence"}</Text> : null}
+          {!compact ? <Text x={sandbox.x + sandbox.w - 40} y={sandbox.y + sandbox.h / 2 - 16} size={11} font="mono" weight={600} tone={frame >= T.evidence ? "ink" : "muted"} anchor="end">{fr ? "preuve de fin" : "completion evidence"}</Text> : null}
         </g>
       </g>
 
@@ -253,10 +254,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           const done = t >= 1;
           return <g key={k} {...enter(frame, stagger(k, T.modes + 14, 4), { from: "none" })}>
             <Box x={lane.x} y={lane.y} w={lane.w} h={lane.h} variant="ghost" tone={done ? "ok" : "muted"} radius={9}>
-              <Text x={lane.x + 12} y={lane.y + lane.h / 2} size={12} font="mono" weight={600} tone={done ? "ok" : "muted"}>{`worktree ${"ABC"[k]}`}</Text>
+              <Text x={lane.x + 12} y={lane.y + lane.h / 2} size={12} font="mono" weight={600} tone={done ? "ink" : "muted"}>{`worktree ${"ABC"[k]}`}</Text>
             </Box>
             <line x1={laneStart(k)[0]} x2={laneEnd(k)[0]} y1={laneStart(k)[1]} y2={laneStart(k)[1]} style={{ stroke: "var(--scene-hairline)" }} strokeWidth={1} />
-            {t > 0 ? <line x1={laneStart(k)[0]} x2={lerp(laneStart(k)[0], laneEnd(k)[0], t)} y1={laneStart(k)[1]} y2={laneStart(k)[1]} stroke={TONE[done ? "ok" : "line"]} strokeWidth={2} strokeLinecap="round" /> : null}
+            {t > 0 ? <line x1={laneStart(k)[0]} x2={lerp(laneStart(k)[0], laneEnd(k)[0], t)} y1={laneStart(k)[1]} y2={laneStart(k)[1]} stroke={TONE.line} strokeWidth={2} strokeLinecap="round" /> : null}
             {frame >= T.split[1] + k * 3 ? <circle cx={lerp(laneStart(k)[0], laneEnd(k)[0], t)} cy={laneStart(k)[1]} r={4.5} fill={TONE[done ? "ok" : "line"]} /> : null}
           </g>;
         })}
@@ -272,7 +273,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
               <Checkpoint x={integ.x + 24} y={integ.y + 24} r={11} state={frame >= T.pass ? "pass" : "pending"} />
             </g>
             <Text x={integ.x + 44} y={integ.y + 24} size={compact ? 14.5 : 15.5} weight={650}>{fr ? "intégration humaine" : "human integration"}</Text>
-            <Text x={integ.x + 16} y={integ.y + 50} size={12} font="mono" weight={600} tone="hot">{fr ? "relire les invariants," : "review invariants,"}</Text>
+            <Text x={integ.x + 16} y={integ.y + 50} size={12} font="mono" weight={600} tone="ink">{fr ? "relire les invariants," : "review invariants,"}</Text>
             <Text x={integ.x + 16} y={integ.y + 67} size={12} font="mono" weight={600} tone="muted">{fr ? "pas seulement diff et tests" : "not only diff and tests"}</Text>
           </Box>
         </g>
@@ -296,10 +297,10 @@ export default defineScene({
   beats: [
     { at: 0, text: { en: "Agents launched together on an uncertain design do not multiply capacity.", fr: "Lancer plusieurs agents sur une conception incertaine ne multiplie pas la capacité." } },
     { at: T.land, text: { en: "They produce as many interpretations to reconcile: file collisions and incompatible decisions.", fr: "Ils produisent autant d’interprétations à réconcilier : collisions de fichiers et décisions incompatibles." } },
-    { at: T.modes, text: { en: "Pick the mode from the shape of the work. Ambiguous: a person and an agent explore until it has boundaries.", fr: "Le mode suit la forme du travail. Ambigu : une personne et un agent explorent jusqu'à des frontières nettes." } },
-    { at: T.fly[0], text: { en: "Clear issue: a task contract, then bounded delegation in a sandbox, until there is completion evidence.", fr: "Issue claire : un contrat de tâche, puis une délégation bornée en sandbox, jusqu'à la preuve de fin." } },
+    { at: T.modes, text: { en: "Pick the mode from the shape of the work. Ambiguous: a person and an agent explore until it has boundaries.", fr: "Le mode suit la forme du travail. Ambigu : une personne et un agent explorent jusqu’à des frontières nettes." } },
+    { at: T.fly[0], text: { en: "Clear issue: a task contract, then bounded delegation in a sandbox, until there is completion evidence.", fr: "Issue claire : un contrat de tâche, puis une délégation bornée en sandbox, jusqu’à la preuve de fin." } },
     { at: T.split[0], text: { en: "Only genuinely independent units run in parallel, each in its own worktree.", fr: "Seules les unités réellement indépendantes partent en parallèle, chacune dans son worktree." } },
-    { at: T.integrate, text: { en: "Integration stays under human accountability: review the invariants, not only the diff and tests.", fr: "L'intégration reste sous responsabilité humaine : relire les invariants, pas seulement le diff et les tests." } },
+    { at: T.integrate, text: { en: "Integration stays under human accountability: review the invariants, not only the diff and tests.", fr: "L’intégration reste sous responsabilité humaine : relire les invariants, pas seulement le diff et les tests." } },
   ],
   Stage,
 });

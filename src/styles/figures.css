@@ -1,12 +1,20 @@
 /* Figures inside posts and cards: system diagrams, editorial artwork, media, video, games, inline motion figures. */
 
+/* ---------- The frame of a figure ---------- */
+
+/* Every kind of figure is one exhibit, set like the article's listings and
+   tables: an ink rule and a head ("Fig. 3 · Who dials through the
+   firewall"), the picture on the page itself, then the caption under a
+   hairline with its number in mono. The number is the article's figure
+   counter (reset on .post-document), the word is --exhibit-figure
+   (PostPage.tsx) and the title is the figure's own name, its aria-label. The
+   head is drawn, not read: the figure is already named. The body spaces the
+   figure (article.css), so the frame adds no margin. */
+
 .post-visual {
-  margin: 2rem 0;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 28%, var(--divider));
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-md);
+  position: relative;
+  margin: 0;
+  color: var(--body);
 }
 
 .post-visual img {
@@ -15,67 +23,155 @@
   height: auto;
 }
 
-.article-video video {
+.post-document .post-visual {
+  counter-increment: figure;
+}
+
+.post-document .post-visual::before {
+  content: var(--exhibit-figure, "Fig.") " " counter(figure);
+  content: var(--exhibit-figure, "Fig.") " " counter(figure) / "";
   display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: var(--visual-surface);
+  padding-block: 14px;
+  border-top: var(--line-strong);
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  text-wrap: balance;
 }
 
-.article-game-stage {
-  display: grid;
-  place-items: center;
-  height: min(78vh, 680px);
-  background: #0c0c0e;
+.post-document .post-visual[aria-label]::before {
+  content: var(--exhibit-figure, "Fig.") " " counter(figure) " · " attr(aria-label);
+  content: var(--exhibit-figure, "Fig.") " " counter(figure) " · " attr(aria-label) / "";
 }
 
-.article-game-stage iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
+/* While its stage scrolls sideways, a figure's head says so at its right
+   ("scrolls", an arrow: .scene-scroll-note, article.css), as a table's
+   does; the title keeps clear of it. The room is the note's longest word
+   in the mono at its phone size, its gap and arrow, and a gutter. */
+.post-document .post-visual:has(.scene-scroll-note)::before {
+  padding-right: calc(7 * 0.6 * 14px + var(--sp-2) + 14px + var(--sp-4));
 }
 
-.article-game-play {
-  padding: 0.8rem 1.6rem;
-  border: 1px solid color-mix(in srgb, #ffffff 40%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-
-.article-game-play:hover,
-.article-game-play:focus-visible {
-  background: color-mix(in srgb, #ffffff 12%, transparent);
-}
+/* The caption: muted, at the text width (636px), under a hairline that runs
+   the width of the figure. */
 
 .post-visual figcaption {
   margin: 0;
-  padding: 0.92rem 1rem;
-  font-size: 0.88rem;
+  padding-top: var(--sp-3);
+  padding-right: max(0px, 100% - var(--measure-wide));
+  border-top: var(--line);
+  color: var(--muted);
+  font: var(--type-caption);
+  text-wrap: pretty;
+}
+
+/* The caption's first paragraph (MDX wraps it in a p) runs on after the
+   number, as one sentence; a film's description follows on the same line. */
+.post-visual figcaption > p {
+  margin: 0;
+}
+
+.post-visual figcaption > p:first-child {
+  display: inline;
+}
+
+.post-document .post-visual figcaption::before {
+  content: var(--exhibit-figure, "Fig.") " " counter(figure);
+  content: var(--exhibit-figure, "Fig.") " " counter(figure) / "";
+  margin-right: 10px;
+  color: var(--ink);
   font-family: var(--font-mono);
-  color: var(--text-secondary);
-  border-top: 1px solid color-mix(in srgb, var(--visual-line) 18%, var(--divider));
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--visual-surface));
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
-.inline-motion-root > .post-visual {
-  margin-block: 2rem;
+/* ---------- Animated figures ---------- */
+
+/* The player is the page colour; under it, the control row between two
+   hairlines (SceneControls.tsx): play, pause or replay at the left, the time
+   in mono and full screen at the right. */
+
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: var(--control-min);
+  border-top: var(--line);
 }
 
-.inline-motion-figure [data-testid="player"] {
-  background: var(--visual-surface);
+.scene-control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
 }
+
+.scene-control-play {
+  color: var(--ink);
+}
+
+.scene-control:hover {
+  color: var(--ink);
+}
+
+.scene-control-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.scene-controls-time {
+  margin-left: auto;
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums slashed-zero;
+  white-space: nowrap;
+}
+
+.scene-controls-sep {
+  margin-inline: 6px;
+}
+
+/* The print copy of an animated figure: its still, shown instead of the
+   player when the page is printed. */
+
+.inline-motion-print {
+  display: none;
+}
+
+@media print {
+  .inline-motion-figure,
+  .scene-controls {
+    display: none;
+  }
+
+  .inline-motion-print {
+    display: block;
+  }
+}
+
+/* ---------- Generic storyboard ---------- */
+
+/* The animated storyboard of a figure without a scene of its own, and the
+   still shown while a scene loads (NativeScenePoster, SceneArtwork,
+   FigureMotionComposition): three stations as 1px boxes on the page, the
+   one being reached edged in the signal. */
 
 .native-scene-composition {
-  background: var(--visual-surface);
-  color: var(--text-primary);
-  font-family: var(--font-display);
+  background: var(--bg-color);
+  color: var(--ink);
+  font-family: var(--font-main);
   overflow: hidden;
 }
 
@@ -84,7 +180,7 @@
   height: 430px;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(circle at 50% 46%, var(--accent-soft), transparent 58%), var(--visual-surface);
+  background: var(--bg-color);
 }
 
 .native-scene-background {
@@ -94,137 +190,360 @@
   height: 100%;
 }
 
+/* An article's own picture behind a storyboard: faint, so the drawing over
+   it stays legible. */
+
 .native-scene-image {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100% !important;
   object-fit: cover;
-  opacity: .16;
-  filter: saturate(.65);
+  opacity: .1;
 }
+
+/* The title shows in the figure's head; in full screen the kicker does. */
 
 .native-scene-kicker {
   position: absolute;
-  top: 22px;
+  top: 18px;
   left: 24px;
+  display: none;
   max-width: calc(100% - 48px);
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--visual-line);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  color: var(--accent-text);
-  font: 700 12px var(--font-mono);
-  letter-spacing: .12em;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.native-scene-kicker span { opacity: .55; }
+:fullscreen .native-scene-kicker {
+  display: block;
+}
+
+.native-scene-kicker span {
+  color: var(--muted);
+  font: var(--type-data-small);
+  letter-spacing: 0;
+}
 
 .native-scene-node {
   position: absolute;
   display: grid;
   align-content: center;
-  gap: 12px;
+  gap: var(--sp-2);
   width: 190px;
   min-height: 96px;
   box-sizing: border-box;
-  padding: 18px 20px;
-  border: 2px solid var(--visual-line);
-  border-radius: 20px;
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  box-shadow: 0 18px 36px color-mix(in srgb, var(--visual-line) 22%, transparent);
+  padding: 16px 18px;
+  border: 1px solid var(--plot-3);
+  background: var(--bg-color);
+  color: var(--ink);
   text-align: left;
-  font: 700 20px/1.12 var(--font-display);
-  transition: border-color .15s ease;
+  font: 600 19px/1.15 var(--font-display);
+  letter-spacing: -0.012em;
 }
 
 .native-scene-node.is-active {
-  border-color: var(--accent-secondary);
-  box-shadow: 0 0 0 7px var(--accent-soft), 0 18px 38px color-mix(in srgb, var(--visual-line) 24%, transparent);
+  outline: 1px solid var(--signal);
+  border-color: var(--signal);
 }
 
-.native-scene-node.is-complete { border-color: var(--accent-primary); }
+.native-scene-node.is-complete {
+  border-color: var(--ink);
+}
 
-.native-scene-node-index { color: var(--accent-primary); font: 800 13px var(--font-mono); letter-spacing: .13em; }
+.native-scene-node-index {
+  color: var(--muted);
+  font: 400 12px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.native-scene-node.is-active .native-scene-node-index {
+  color: var(--signal);
+}
 
 .native-scene-narrative {
   position: absolute;
   inset: 430px 0 0;
   display: flex;
-  gap: 26px;
+  gap: var(--sp-5);
   align-items: flex-start;
-  padding: 18px 34px 66px;
+  padding: 20px 24px 48px;
   box-sizing: border-box;
-  border-top: 3px solid var(--accent-primary);
-  background: var(--surface-raised);
+  border-top: var(--line);
+  background: var(--bg-color);
 }
 
-.native-scene-step { flex: none; color: var(--accent-primary); font: 800 26px var(--font-mono); }
-
-.native-scene-step span { color: var(--text-secondary); font-size: 14px; }
-
-.native-scene-stage-copy { display: grid; gap: 8px; min-width: 0; }
-
-.native-scene-stage-copy strong { font: 700 28px/1.1 var(--font-display); }
-
-.native-scene-stage-copy > span { color: var(--text-secondary); font: 600 18px/1.3 var(--font-mono); }
-
-.native-scene-progress { position: absolute; inset: auto 0 0; height: 5px; background: var(--divider); }
-
-.native-scene-progress > span { display: block; height: 100%; background: var(--accent-secondary); }
-
-.native-scene-compact { height: 340px; }
-
-.native-scene-compact .native-scene-node { width: 240px; min-height: 118px; font-size: 23px; }
-
-.native-scene-narrative-compact { inset-block-start: 340px; display: grid; align-content: start; gap: 12px; padding: 20px 25px 78px; }
-
-.native-scene-narrative-compact .native-scene-stage-copy strong { font-size: 27px; }
-
-.native-scene-narrative-compact .native-scene-stage-copy > span { font-size: 17px; }
-
-.native-scene-poster .native-scene-art { width: 100%; height: auto; aspect-ratio: 900 / 430; }
-
-.native-scene-poster .native-scene-node { width: min(22%, 190px); min-height: 82px; font-size: clamp(12px, 2vw, 20px); }
-
-.native-scene-poster-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
-
-.native-scene-poster-steps li { display: grid; align-content: start; gap: 7px; padding: 18px 20px; border-top: 3px solid var(--accent-primary); border-right: 1px solid var(--divider); }
-
-.native-scene-poster-steps li:last-child { border-right: 0; }
-
-.native-scene-poster-steps li > span { color: var(--accent-primary); font: 800 12px var(--font-mono); }
-
-.native-scene-poster-steps strong { color: var(--text-primary); font: 700 18px/1.2 var(--font-display); }
-
-.native-scene-poster-steps small { color: var(--text-secondary); font: 500 13px/1.4 var(--font-mono); }
-
-@media (max-width: 640px) {
-  .native-scene-poster .native-scene-art { aspect-ratio: 1.45; }
-  .native-scene-poster .native-scene-node { padding: 7px; min-height: 54px; border-radius: 10px; font-size: 10px; }
-  .native-scene-poster .native-scene-node-index { font-size: 8px; }
-  .native-scene-poster-steps { grid-template-columns: 1fr; }
-  .native-scene-poster-steps li { padding: 13px 16px; border-right: 0; border-top-width: 1px; }
+.native-scene-step {
+  flex: none;
+  color: var(--signal);
+  font: 400 16px/1.7 var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.inline-motion-print {
-  display: none;
+.native-scene-step span {
+  color: var(--muted);
 }
 
-@media print {
-  .inline-motion-figure {
-    display: none;
+.native-scene-stage-copy {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.native-scene-stage-copy strong {
+  color: var(--ink);
+  font: 600 26px/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.native-scene-stage-copy > span {
+  color: var(--muted);
+  font: 400 18px/1.4 var(--font-main);
+}
+
+.native-scene-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--rule);
+}
+
+.native-scene-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+}
+
+.native-scene-compact {
+  height: 340px;
+}
+
+.native-scene-compact .native-scene-node {
+  width: 240px;
+  min-height: 118px;
+  font-size: 22px;
+}
+
+.native-scene-narrative-compact {
+  inset-block-start: 340px;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-3);
+  padding: 20px 24px 56px;
+}
+
+.native-scene-narrative-compact .native-scene-stage-copy strong {
+  font-size: 26px;
+}
+
+.native-scene-narrative-compact .native-scene-stage-copy > span {
+  font-size: 17px;
+}
+
+.native-scene-poster .native-scene-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 430;
+}
+
+.native-scene-poster .native-scene-node {
+  width: min(22%, 190px);
+  min-height: 0;
+  padding: clamp(6px, 1.4vw, 16px) clamp(8px, 1.6vw, 18px);
+  font-size: clamp(12px, 1.7vw, 18px);
+}
+
+/* The stations listed under the still: one column each, as the beats of a
+   scene. */
+
+.native-scene-poster-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border-top: var(--line);
+  list-style: none;
+}
+
+.native-scene-poster-steps li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
+
+.native-scene-poster-steps li:first-child {
+  padding-left: 0;
+}
+
+.native-scene-poster-steps li:last-child {
+  padding-right: 0;
+}
+
+.native-scene-poster-steps li + li {
+  margin-top: 0;
+  border-left: var(--line);
+}
+
+.native-scene-poster-steps li > span {
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.native-scene-poster-steps strong {
+  color: var(--ink);
+  font: 600 0.9375rem/1.375rem var(--font-display);
+}
+
+.native-scene-poster-steps small {
+  color: var(--body);
+  font: var(--type-caption);
+}
+
+@media (max-width: 760px) {
+  .native-scene-poster .native-scene-art {
+    aspect-ratio: 1.45;
   }
 
-  .inline-motion-print {
-    display: block;
+  .native-scene-poster .native-scene-node {
+    padding: 6px 7px;
+    font-size: 11px;
+  }
+
+  .native-scene-poster .native-scene-node-index {
+    font-size: 9px;
+  }
+
+  .native-scene-poster-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .native-scene-poster-steps li {
+    padding: var(--sp-3) 0;
+  }
+
+  .native-scene-poster-steps li + li {
+    border-top: var(--line);
+    border-left: 0;
   }
 }
+
+/* ---------- Films ---------- */
+
+/* The film on the quiet tone (its letterbox while the poster loads), square,
+   with the browser's own controls. The pictures were rendered for the
+   previous design and keep its type and colours. */
+
+.article-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--tone);
+}
+
+.article-video-description {
+  color: var(--muted);
+}
+
+/* ---------- Game ---------- */
+
+/* The game loads on request: until then its frame is the quiet tone with the
+   board drawn in hairlines and a call to play under it, set like the site's
+   other calls to action. The board and the call are one button. */
+
+.article-game-stage {
+  display: grid;
+  place-items: center;
+  height: min(78vh, 680px);
+  background: var(--tone);
+}
+
+.article-game-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Once playing, the game has the keys (ArticleGame.tsx moves the focus into
+   its frame) and the ring says so. A frame whose page holds the focus
+   matches no :focus-visible of its own, so the stage draws it. */
+.article-game-stage:has(> iframe):focus-within {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-inset);
+}
+
+.article-game-play {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-2);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-ui);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.article-game-board {
+  width: 176px;
+  height: 176px;
+}
+
+.article-game-board-shape,
+.article-game-board-live {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.article-game-board-shape {
+  stroke: var(--plot-2);
+  stroke-width: 1px;
+}
+
+.article-game-board-live {
+  stroke: var(--signal);
+  stroke-width: 1.5px;
+}
+
+.article-game-play-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-min);
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.article-game-play-label svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 760px) {
+  .article-game-board {
+    width: 128px;
+    height: 128px;
+  }
+}
+
+/* ---------- Covers and cards ---------- */
+
+/* The technical cover of a post without artwork, and the artwork itself.
+   home.css and article.css size them in their slots; here they are only
+   square, flat pictures on the quiet tone. */
 
 .post-system-visual {
   position: relative;
@@ -234,22 +553,18 @@
 
 .post-system-visual-card {
   height: 176px;
-  border-bottom: 1px solid var(--divider);
   background: var(--visual-surface);
 }
 
 .post-system-visual-header {
   min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 32%, var(--divider));
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--visual-surface) 82%, transparent);
-  box-shadow: var(--shadow-sm);
+  background: var(--tone);
 }
 
 .post-editorial-art {
   position: relative;
   overflow: hidden;
-  background: var(--visual-surface);
+  background: var(--tone);
 }
 
 .post-editorial-art picture,
@@ -262,20 +577,15 @@
 .post-editorial-art img {
   object-fit: cover;
   object-position: var(--editorial-art-position, center);
-  transition: transform var(--motion-base) var(--motion-ease-emphasis);
 }
 
 .post-editorial-art-card {
   height: 176px;
-  border-bottom: 1px solid var(--divider);
 }
 
 .post-editorial-art-header {
   min-width: 0;
   aspect-ratio: 15 / 8;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 32%, var(--divider));
-  border-radius: 22px;
-  box-shadow: var(--shadow-sm);
 }
 
 .post-system-visual-inline {
@@ -292,7 +602,7 @@
   aspect-ratio: 15 / 8;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .post-system-visual-inline[data-visual-id="sse-outbound-channel"] {
     overflow-x: auto;
   }
@@ -302,6 +612,11 @@
     min-width: 640px;
   }
 }
+
+/* ---------- Diagram drawing ---------- */
+
+/* The static diagrams of PostVisual.tsx and EditorialPostVisual.tsx, drawn
+   with the --visual-* tokens (tokens.css). */
 
 .visual-grid-line {
   fill: none;
@@ -318,14 +633,14 @@
 
 .visual-node rect {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--rule));
   stroke-width: 2;
 }
 
 .visual-node text,
 .visual-stop-node text {
   fill: var(--visual-ink);
-  font: 700 17px var(--font-display);
+  font: 600 17px var(--font-display);
   letter-spacing: -0.015em;
 }
 
@@ -341,7 +656,7 @@
 
 .visual-symbol {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--rule));
   stroke-width: 2;
 }
 
@@ -367,11 +682,6 @@
   stroke: var(--visual-hot);
 }
 
-.visual-flow-danger {
-  stroke: var(--visual-danger);
-  stroke-dasharray: 8 7;
-}
-
 .visual-flow-muted {
   stroke: var(--visual-muted);
   stroke-dasharray: 7 7;
@@ -380,7 +690,6 @@
 .visual-kicker,
 .visual-note,
 .visual-micro-label,
-.visual-firewall-label,
 .visual-fallback-title {
   fill: var(--visual-muted);
   font-family: var(--font-mono);
@@ -389,18 +698,17 @@
 .visual-kicker {
   fill: var(--visual-line);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .visual-note {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 
-.visual-note-hot,
-.visual-micro-label-hot {
+.visual-note-hot {
   fill: var(--visual-hot);
 }
 
@@ -411,7 +719,7 @@
 .visual-fallback-title {
   fill: var(--visual-ink);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.02em;
 }
 
@@ -425,13 +733,6 @@
   fill: color-mix(in srgb, var(--visual-hot) 18%, var(--visual-surface-strong));
   stroke: var(--visual-hot);
   stroke-width: 2;
-}
-
-.visual-firewall-label {
-  fill: var(--visual-hot);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
 }
 
 .visual-checkpoint {
@@ -454,28 +755,9 @@
   stroke-linejoin: round;
 }
 
-.visual-axis,
-.visual-axis-tick {
+.visual-axis {
   stroke: color-mix(in srgb, var(--visual-muted) 44%, transparent);
   stroke-width: 1.5;
-}
-
-.visual-axis-tick {
-  stroke-dasharray: 4 7;
-}
-
-.visual-duration-short {
-  fill: color-mix(in srgb, var(--visual-danger) 72%, transparent);
-}
-
-.visual-duration-long {
-  fill: color-mix(in srgb, var(--visual-line-secondary) 72%, transparent);
-}
-
-.visual-target-line {
-  stroke: var(--visual-hot);
-  stroke-width: 2;
-  stroke-dasharray: 6 5;
 }
 
 .visual-contour {
@@ -504,7 +786,7 @@
 
 .visual-editorial-panel {
   fill: color-mix(in srgb, var(--visual-surface-strong) 94%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
 }
@@ -572,13 +854,13 @@
 
 .visual-editorial-layer-outer {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 38%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 38%, var(--rule));
   stroke-width: 3;
 }
 
 .visual-editorial-layer-middle {
   fill: color-mix(in srgb, var(--visual-line-secondary) 7%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 52%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 52%, var(--rule));
   stroke-width: 3;
 }
 
@@ -608,7 +890,7 @@
 
 .visual-editorial-label {
   fill: var(--visual-ink);
-  font: 700 30px var(--font-display);
+  font: 600 30px var(--font-display);
   letter-spacing: -0.012em;
 }
 
@@ -648,7 +930,7 @@
 
 .visual-editorial-radar {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 54%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 54%, var(--rule));
   stroke-width: 3;
 }
 
@@ -729,7 +1011,7 @@
 
 .visual-editorial-matrix-cell {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--rule));
   stroke-width: 2;
 }
 
@@ -740,7 +1022,7 @@
 
 .visual-editorial-cloud-boundary {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--rule));
   stroke-width: 3;
   stroke-dasharray: 12 10;
 }
@@ -770,7 +1052,7 @@
 
 .visual-editorial-client-boundary {
   fill: color-mix(in srgb, var(--visual-line-secondary) 5%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 48%, var(--rule));
   stroke-width: 3;
   stroke-dasharray: 5 11;
 }
@@ -821,13 +1103,8 @@
 
 .visual-editorial-pool {
   fill: color-mix(in srgb, var(--visual-danger) 7%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-danger) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 72%, var(--rule));
   stroke-width: 3;
-}
-
-.visual-editorial-pool-fill {
-  fill: color-mix(in srgb, var(--visual-danger) 74%, transparent);
-  animation: visual-pool-pressure 4.8s ease-in-out infinite;
 }
 
 .visual-editorial-pool-slot,
@@ -838,7 +1115,7 @@
 
 .visual-editorial-pool-slot {
   fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
-  stroke: color-mix(in srgb, var(--visual-danger) 58%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 58%, var(--rule));
 }
 
 .visual-editorial-pool-slot-active {
@@ -859,20 +1136,20 @@
 
 .visual-editorial-ci-shard {
   fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--rule));
   stroke-width: 3;
 }
 
 .visual-editorial-book-page {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-book-page-current {
   fill: color-mix(in srgb, var(--visual-hot) 9%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-hot) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-hot) 72%, var(--rule));
 }
 
 .visual-editorial-book-spine {
@@ -897,7 +1174,7 @@
 
 .visual-editorial-buffer-slot {
   fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--rule));
 }
 
 .visual-editorial-buffer-slot-full {
@@ -951,13 +1228,6 @@
   animation: visual-node-breathe 4.8s ease-in-out infinite;
 }
 
-.visual-editorial-lever {
-  fill: none;
-  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--visual-muted));
-  stroke-width: 12;
-  stroke-linecap: round;
-}
-
 .visual-editorial-firewall {
   fill: color-mix(in srgb, var(--visual-hot) 10%, var(--visual-surface-strong));
   stroke: var(--visual-hot);
@@ -972,28 +1242,9 @@
   animation: visual-pulse-dot 3.8s ease-in-out infinite;
 }
 
-.visual-editorial-loop {
-  fill: none;
-  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--divider));
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 16 10;
-  animation: visual-flow-trace 5.2s linear infinite;
-}
-
-.visual-editorial-journey,
-.visual-editorial-elevation-profile {
-  fill: none;
-  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--visual-muted));
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .visual-editorial-foundation {
   fill: none;
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 68%, var(--rule));
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1012,21 +1263,21 @@
 
 .visual-editorial-ai-substrate {
   fill: color-mix(in srgb, var(--visual-line) 11%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-ai-substrate-edge {
   fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-ai-substrate-edge-side {
   fill: color-mix(in srgb, var(--visual-hot) 8%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-hot) 42%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-hot) 42%, var(--rule));
 }
 
 .visual-editorial-ai-circuit,
@@ -1051,7 +1302,6 @@
 .visual-editorial-ai-substrate-core-glow {
   fill: color-mix(in srgb, var(--visual-hot) 20%, transparent);
   animation: visual-node-breathe 4.8s ease-in-out infinite;
-  filter: drop-shadow(0 0 10px var(--visual-hot));
 }
 
 .visual-editorial-ai-substrate-core {
@@ -1075,7 +1325,7 @@
 
 .visual-editorial-ai-platform {
   fill: color-mix(in srgb, var(--visual-line-secondary) 6%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 64%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 64%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
 }
@@ -1089,7 +1339,7 @@
 .visual-editorial-ai-module-front,
 .visual-editorial-ai-module-top,
 .visual-editorial-ai-module-side {
-  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--rule));
   stroke-width: 2;
   stroke-linejoin: round;
 }
@@ -1120,7 +1370,7 @@
 
 .visual-editorial-ai-hologram rect {
   fill: color-mix(in srgb, var(--visual-line) 5%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--rule));
   stroke-width: 2;
 }
 
@@ -1160,7 +1410,7 @@
 
 .visual-editorial-face {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 66%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 66%, var(--rule));
   stroke-width: 4;
 }
 
@@ -1169,13 +1419,12 @@
   stroke: var(--visual-hot);
   stroke-width: 4;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--visual-hot) 52%, transparent));
   animation: visual-scan-line 3.6s ease-in-out infinite;
 }
 
 .visual-editorial-mesh {
   fill: color-mix(in srgb, var(--visual-line) 7%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 74%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 74%, var(--rule));
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-dasharray: 10 7;
@@ -1183,7 +1432,7 @@
 
 .visual-editorial-null {
   fill: var(--visual-surface-strong);
-  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--rule));
   stroke-width: 4;
   stroke-dasharray: 5 5;
 }
@@ -1199,13 +1448,13 @@
 
 .visual-editorial-memory-tank {
   fill: color-mix(in srgb, var(--visual-danger) 4%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 52%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 52%, var(--rule));
   stroke-width: 4;
 }
 
 .visual-editorial-memory-fill {
   fill: color-mix(in srgb, var(--visual-danger) 64%, transparent);
-  stroke: color-mix(in srgb, var(--visual-danger) 84%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 84%, var(--rule));
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -1222,14 +1471,14 @@
 
 .visual-editorial-audit-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 72%, var(--rule));
   stroke-width: 3;
   stroke-dasharray: 5 8;
 }
 
 .visual-editorial-watch-ring {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 70%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 70%, var(--rule));
   stroke-width: 12;
   stroke-dasharray: 620 180;
   stroke-linecap: round;
@@ -1382,12 +1631,10 @@
   .visual-editorial-radar-ping,
   .visual-editorial-flow-trace,
   .visual-editorial-compute,
-  .visual-editorial-pool-fill,
   .visual-editorial-selector,
   .visual-editorial-node-breathe,
   .visual-editorial-human-gate,
   .visual-editorial-pulse-dot,
-  .visual-editorial-loop,
   .visual-editorial-scan-line,
   .visual-editorial-null-bridge,
   .visual-editorial-memory-fill,
@@ -1405,30 +1652,8 @@
   }
 }
 
-@media (max-width: 900px) {
-
-  .post-system-visual-header {
-    max-width: 680px;
-  }
-
-  .post-editorial-art-header {
-    max-width: 680px;
-  }
-}
-
-@media (max-width: 720px) {
-
-  .post-system-visual-header {
-    border-radius: 16px;
-  }
-}
-
-@media (max-width: 600px) {
-
-  .post-system-visual-card {
-    height: 154px;
-  }
-
+@media (max-width: 760px) {
+  .post-system-visual-card,
   .post-editorial-art-card {
     height: 154px;
   }

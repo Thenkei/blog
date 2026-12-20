@@ -315,7 +315,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           const tone: Tone = frame >= T.missing ? "hot" : "muted";
           return <g key={index} opacity={lerp(.55, 1, finale)}>
             <g transform={`translate(${cx} ${cy}) scale(${frame >= T.missing ? .75 + .25 * rule : 1})`}>
-              <circle r={9} style={{ fill: frame >= T.missing ? TONE.hot : "var(--scene-card)" }} stroke={TONE[tone]} strokeWidth={1.25} strokeDasharray={frame >= T.missing ? undefined : "3 3"} className={frame >= T.missing ? "scene-glow" : undefined} />
+              <circle r={9} style={{ fill: frame >= T.missing ? TONE.hot : "var(--scene-card)" }} stroke={TONE[tone]} strokeWidth={1.25} strokeDasharray={frame >= T.missing ? undefined : "3 3"} />
               <Text x={0} y={1} size={11.5} weight={700} font="mono" tone={frame >= T.missing ? "ink" : "muted"} anchor="middle">{frame >= T.missing ? "" : "?"}</Text>
               {frame >= T.missing ? <path d="M0 -4.5V1.5M0 4.4v.1" stroke="var(--scene-card)" strokeWidth={2.2} strokeLinecap="round" /> : null}
             </g>

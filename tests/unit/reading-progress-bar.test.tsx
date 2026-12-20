@@ -1,6 +1,6 @@
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { useRef } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useRef, useState } from "react";
 import "../../src/i18n/config";
 import {
   ThemeProvider,
@@ -11,6 +11,15 @@ import {
   COMPACT_READING_QUERY,
   ReadingProgressBar,
 } from "../../src/features/reading/ReadingProgressBar";
+import { TRAIL_BAND_TRACE } from "../../src/features/reading/MountainReadingProgress";
+import { SPACE_BAND_TRACE } from "../../src/features/reading/RocketReadingProgress";
+import { TableOfContents } from "../../src/features/reading/TableOfContents";
+import {
+  ascentAltitudeKm,
+  computeTrailReadingState,
+} from "../../src/features/reading/readingProgressState";
+import { createReadingStore } from "../../src/features/reading/readingStore";
+import { TRAIL_PROFILE } from "../../src/shared/components/parallax/mountainRoute";
 
 const ARTICLE_TOP = 500;
 const ARTICLE_HEIGHT = 2400;
@@ -77,6 +86,22 @@ function ProgressThemeSwitchHarness() {
   );
 }
 
+function scrollTo(y: number) {
+  window.scrollY = y;
+  window.dispatchEvent(new Event("scroll"));
+}
+
+function readout(container: HTMLElement) {
+  return Array.from(
+    container.querySelectorAll(".reading-band-readout .reading-band-value"),
+  ).map((value) => value.textContent);
+}
+
+function carriage(container: HTMLElement) {
+  return container.querySelector<HTMLElement>(".reading-band-carriage")?.style
+    .transform;
+}
+
 describe("ReadingProgressBar", () => {
   beforeEach(() => {
     localStorage.clear();
@@ -111,38 +136,67 @@ describe("ReadingProgressBar", () => {
     );
   });
 
-  it("renders mountain variant and tracks direction changes", async () => {
-    const { container } = renderProgress("mountain");
+  it("names the ruler with its hidden label and grows its line with reading", async () => {
+    const { container } = renderProgress("light");
+    const ruler = container.querySelector(".clean-progress-light");
+    const label = container.querySelector(".clean-progress-label");
+    const fill = container.querySelector<HTMLElement>(".reading-ruler-fill");
 
-    window.scrollY = 1200;
-    window.dispatchEvent(new Event("scroll"));
-    window.scrollY = 700;
-    window.dispatchEvent(new Event("scroll"));
+    expect(ruler).toHaveAttribute("aria-labelledby", label?.id);
+    expect(label).toHaveClass("visually-hidden");
+    expect(fill?.style.transform).toBe("scaleX(0.0000)");
 
-    const mountainProgress = container.querySelector(".mountain-progress");
-    expect(mountainProgress).toBeTruthy();
-    expect(mountainProgress).toHaveAttribute("data-progress-placement", "right");
+    scrollTo(1200);
     await waitFor(() => {
-      expect(mountainProgress).toHaveAttribute("data-direction", "up");
+      expect(ruler).toHaveAttribute("aria-valuenow", "50");
     });
+    expect(label).toHaveTextContent("Reading 50%");
+    expect(fill?.style.transform).toBe("scaleX(0.5000)");
+    // No band in Light: nothing moves the page down under the header.
+    expect(container.querySelector(".reading-band")).toBeNull();
   });
 
-  it("draws the mountain climb with the trail, the summit and the hero's runner", () => {
+  it("renders the Trail band and follows the reader back up the route", async () => {
     const { container } = renderProgress("mountain");
-    const climb = container.querySelector(".mountain-progress-climb");
+    const mountainProgress = container.querySelector(".mountain-progress");
 
-    expect(climb).toHaveAttribute("aria-hidden", "true");
-    expect(climb?.querySelector(".mountain-progress-trail")).toBeTruthy();
-    expect(climb?.querySelector(".mountain-progress-trail-lit")).toBeTruthy();
-    expect(climb?.querySelector(".mountain-progress-summit")).toBeTruthy();
-    // The lit trail and the dotted trail are the same path, so they cannot diverge.
-    expect(
-      climb?.querySelector(".mountain-progress-trail-lit")?.getAttribute("d"),
-    ).toBe(climb?.querySelector(".mountain-progress-trail")?.getAttribute("d"));
+    expect(mountainProgress).toHaveClass("reading-band");
+    expect(container.querySelector(".clean-progress")).toBeNull();
 
-    const runner = climb?.querySelector(".mountain-progress-runner");
-    expect(runner).toHaveAttribute("data-stride", "a");
-    expect(runner?.querySelectorAll(".mountain-runner-pose")).toHaveLength(2);
+    scrollTo(1200);
+    await waitFor(() => {
+      expect(mountainProgress).toHaveAttribute("aria-valuenow", "50");
+    });
+    scrollTo(700);
+    await waitFor(() => {
+      expect(mountainProgress).toHaveAttribute("aria-valuenow", "22");
+    });
+    // (700 - 300) / 1800 of 12.38 km: back down to 2.8 km.
+    expect(readout(container)[0]).toBe("2.8\u00a0km");
+    expect(carriage(container)).toBe("translate3d(22.222%, 0, 0)");
+  });
+
+  it("draws the Trail band from the home plate's elevation profile", () => {
+    const { container } = renderProgress("mountain");
+    const track = container.querySelector(".reading-band-track");
+
+    expect(track).toHaveAttribute("aria-hidden", "true");
+    const plan = track?.querySelector(".reading-band-trace");
+    const lit = track?.querySelector(".reading-band-trace-lit");
+    // The lit trace and the plan are the same path, so they cannot diverge.
+    expect(lit?.getAttribute("d")).toBe(plan?.getAttribute("d"));
+    expect(plan?.getAttribute("d")).toBe(TRAIL_BAND_TRACE);
+    // One vertex per sample of the profile, from the start of the route.
+    expect(TRAIL_BAND_TRACE.match(/[ML]/g)).toHaveLength(TRAIL_PROFILE.length);
+    expect(TRAIL_BAND_TRACE.startsWith("M0.0 ")).toBe(true);
+    expect(TRAIL_BAND_TRACE.includes("L1000.0 9.00")).toBe(true);
+
+    expect(container.querySelector(".reading-band-end-label")?.textContent).toBe(
+      "Col de l’Aube · 2483\u00a0m",
+    );
+    const marker = container.querySelector(".reading-band-lift .mountain-marker");
+    expect(marker?.querySelector(".mountain-marker-ring")).toBeTruthy();
+    expect(marker?.querySelector(".mountain-marker-dot")).toBeTruthy();
   });
 
   it("exposes semantic Mountain progress and marks the summit at the end", async () => {
@@ -169,36 +223,45 @@ describe("ReadingProgressBar", () => {
     expect(mountainProgress).toHaveAttribute("data-summit", "true");
   });
 
-  it("runs mountain runner between 0 and 100 progress and stops at boundaries", async () => {
+  it("moves the Trail marker linearly with reading, from the start to the pass", async () => {
     const { container } = renderProgress("mountain");
-
     const mountainProgress = container.querySelector(".mountain-progress");
-    expect(mountainProgress).toBeTruthy();
-    expect(mountainProgress).toHaveAttribute("data-running", "false");
 
-    window.scrollY = 1200;
-    window.dispatchEvent(new Event("scroll"));
-    await waitFor(() => {
-      expect(mountainProgress).toHaveAttribute("data-running", "true");
-    });
+    expect(carriage(container)).toBe("translate3d(0.000%, 0, 0)");
+    expect(readout(container)).toEqual(["0.0\u00a0km", "1180\u00a0m"]);
 
-    window.scrollY = 2100;
-    window.dispatchEvent(new Event("scroll"));
+    scrollTo(1200);
     await waitFor(() => {
-      expect(mountainProgress).toHaveAttribute("data-running", "false");
+      expect(mountainProgress).toHaveAttribute("aria-valuenow", "50");
     });
+    const halfway = computeTrailReadingState(50);
+    expect(carriage(container)).toBe("translate3d(50.000%, 0, 0)");
+    expect(readout(container)).toEqual([
+      "6.2\u00a0km",
+      `${Math.round(halfway.altitude)}\u00a0m`,
+    ]);
+
+    scrollTo(2100);
+    await waitFor(() => {
+      expect(mountainProgress).toHaveAttribute("aria-valuenow", "100");
+    });
+    expect(carriage(container)).toBe("translate3d(100.000%, 0, 0)");
+    expect(readout(container)).toEqual(["12.4\u00a0km", "2483\u00a0m"]);
   });
 
-  it("keeps mountain runner stopped when progress is clamped at start", () => {
+  it("keeps the Trail marker at the start while the reader is above the text", async () => {
     const { container } = renderProgress("mountain");
-    const mountainProgress = container.querySelector(".mountain-progress");
-    expect(mountainProgress).toBeTruthy();
+    const lift = container.querySelector<HTMLElement>(".reading-band-lift");
+    const atStart = lift?.style.transform;
 
-    window.scrollY = 200;
-    window.dispatchEvent(new Event("scroll"));
-
-    expect(mountainProgress).toHaveAttribute("data-running", "false");
-    expect(mountainProgress).toHaveAttribute("data-direction", "down");
+    scrollTo(200);
+    await waitFor(() => {
+      expect(readout(container)).toEqual(["0.0\u00a0km", "1180\u00a0m"]);
+    });
+    expect(carriage(container)).toBe("translate3d(0.000%, 0, 0)");
+    // Lifted to the start of the profile, 1180 m: 29.33 in the plot, 4px down.
+    expect(atStart).toBe("translate3d(0, 33.33px, 0)");
+    expect(lift?.style.transform).toBe(atStart);
   });
 
   it("reuses the cinematic ship and exposes semantic Rocket progress", () => {
@@ -214,19 +277,24 @@ describe("ReadingProgressBar", () => {
     );
     expect(rocketProgress).toHaveAttribute("data-flight-phase", "ignition");
     expect(rocketProgress).toHaveAttribute("data-orbiting", "false");
-    expect(rocketProgress).toHaveAttribute("data-orbit-motion", "continuous");
+    expect(rocketProgress).toHaveAttribute("data-started", "false");
     expect(rocketProgress).toHaveAttribute("data-launch-sequence", "0");
+    // No liftoff before the reader leaves the pad.
+    expect(container.querySelector(".rocket-progress-launch-effects")).toBeNull();
+    // The ship of the home plate, riding the band.
     expect(
-      container.querySelectorAll(".rocket-progress-launch-ring"),
-    ).toHaveLength(2);
-    expect(
-      container.querySelectorAll(".rocket-progress-dust-particle"),
-    ).toHaveLength(8);
-    expect(container.querySelector(".rocket-ship-vector")).toBeTruthy();
-    expect(container.querySelector(".rocket-ship-exhaust-main")).toBeTruthy();
-    expect(
-      container.querySelector('[data-artwork-source="rocket-camera-ship"]'),
+      container.querySelector(".reading-band-lift .space-ship-marker"),
     ).toBeTruthy();
+    expect(
+      container.querySelector(".reading-band-trace")?.getAttribute("d"),
+    ).toBe(SPACE_BAND_TRACE);
+    expect(
+      container.querySelector(".reading-band-trace-lit")?.getAttribute("d"),
+    ).toBe(SPACE_BAND_TRACE);
+    expect(container.querySelector(".reading-band-end-label")?.textContent).toBe(
+      "Orbit · 200\u00a0km",
+    );
+    expect(readout(container)).toEqual(["T+00:00", "0\u00a0km"]);
     expect(container.querySelector(".rocket-body")).toBeNull();
   });
 
@@ -286,7 +354,7 @@ describe("ReadingProgressBar", () => {
     expect(rocketProgress).toHaveAttribute("data-launch-sequence", "0");
   });
 
-  it("keeps linear travel while changing boost power", async () => {
+  it("keeps the ship's travel linear while the altitude follows the ascent", async () => {
     const { container } = renderProgress("rocket");
     const rocketProgress = container.querySelector<HTMLElement>(
       ".rocket-progress",
@@ -294,24 +362,33 @@ describe("ReadingProgressBar", () => {
 
     expect(rocketProgress).toBeTruthy();
 
-    window.scrollY = 1200;
-    window.dispatchEvent(new Event("scroll"));
+    scrollTo(600);
+    await waitFor(() => {
+      expect(rocketProgress).toHaveAttribute("aria-valuenow", "17");
+    });
+    expect(carriage(container)).toBe("translate3d(16.667%, 0, 0)");
+    expect(readout(container)).toEqual([
+      "T+01:27",
+      `${Math.round(ascentAltitudeKm(1 / 6))}\u00a0km`,
+    ]);
 
+    scrollTo(1200);
     await waitFor(() => {
       expect(rocketProgress).toHaveAttribute("aria-valuenow", "50");
     });
-    expect(rocketProgress?.style.getPropertyValue("--reading-progress")).toBe(
-      "50",
-    );
+    // Twice the reading, twice the distance along the band.
+    expect(carriage(container)).toBe("translate3d(50.000%, 0, 0)");
     expect(rocketProgress).toHaveAttribute("data-flight-phase", "boost");
-    expect(
-      Number(rocketProgress?.style.getPropertyValue("--rocket-boost")),
-    ).toBeGreaterThan(0.64);
+    expect(readout(container)).toEqual([
+      "T+04:20",
+      `${Math.round(ascentAltitudeKm(0.5))}\u00a0km`,
+    ]);
   });
 
   it("enters orbit only at completion and exits when scrolling back", async () => {
     const { container } = renderProgress("rocket");
     const rocketProgress = container.querySelector(".rocket-progress");
+    const endLabel = container.querySelector(".reading-band-end-label");
 
     window.scrollY = 2098;
     window.dispatchEvent(new Event("scroll"));
@@ -320,6 +397,7 @@ describe("ReadingProgressBar", () => {
       expect(rocketProgress).toHaveAttribute("data-flight-phase", "approach");
     });
     expect(rocketProgress).toHaveAttribute("data-orbiting", "false");
+    expect(endLabel).toHaveAttribute("data-current", "false");
 
     window.scrollY = 2100;
     window.dispatchEvent(new Event("scroll"));
@@ -328,7 +406,7 @@ describe("ReadingProgressBar", () => {
       expect(rocketProgress).toHaveAttribute("data-orbiting", "true");
     });
     expect(rocketProgress).toHaveAttribute("data-flight-phase", "orbit");
-    expect(rocketProgress).toHaveAttribute("data-orbit-motion", "continuous");
+    expect(endLabel).toHaveAttribute("data-current", "true");
 
     window.scrollY = 1650;
     window.dispatchEvent(new Event("scroll"));
@@ -347,14 +425,14 @@ describe("ReadingProgressBar", () => {
       </ThemeProvider>,
     );
 
-    expect(container.querySelector(".rocket-ship-vector")).toBeTruthy();
+    expect(container.querySelector(".space-ship-marker")).toBeTruthy();
     fireEvent.click(getByRole("button", { name: "Mountain" }));
 
     await waitFor(() => {
       expect(container.querySelector(".rocket-progress")).toBeNull();
     });
     expect(container.querySelector(".mountain-progress")).toBeTruthy();
-    expect(container.querySelector(".rocket-ship-vector")).toBeNull();
+    expect(container.querySelector(".space-ship-marker")).toBeNull();
     expect(container.querySelector(".rocket-progress-launch-effects")).toBeNull();
   });
 
@@ -401,7 +479,15 @@ describe("ReadingProgressBar", () => {
       const rocketProgress = container.querySelector(".rocket-progress");
 
       expect(rocketProgress).toHaveAttribute("data-reduced-motion", "true");
-      expect(rocketProgress).toHaveAttribute("data-orbit-motion", "parked");
+
+      // A departure is still counted, but nothing is sent off the pad.
+      scrollTo(1200);
+      await waitFor(() => {
+        expect(rocketProgress).toHaveAttribute("data-launch-sequence", "1");
+      });
+      expect(
+        container.querySelector(".rocket-progress-launch-effects"),
+      ).toBeNull();
 
       window.scrollY = 2100;
       window.dispatchEvent(new Event("scroll"));
@@ -455,21 +541,29 @@ describe("ReadingProgressBar", () => {
     }
 
     it.each(["mountain", "rocket"] as const)(
-      "does not render or track the %s progress",
-      (theme) => {
+      "renders the ruler, not the %s band",
+      async (theme) => {
         const viewport = installCompactViewport(true);
         const addEventListener = vi.spyOn(window, "addEventListener");
 
         try {
           const { container } = renderProgress(theme);
 
-          expect(container.querySelector('[role="progressbar"]')).toBeNull();
-          expect(container.querySelector(".reading-progress-label")).toBeNull();
-          expect(addEventListener).not.toHaveBeenCalledWith(
-            "scroll",
-            expect.any(Function),
-            expect.anything(),
-          );
+          // The band is not rendered at all.
+          expect(container.querySelector(".reading-band")).toBeNull();
+          expect(container.querySelector(`.${theme}-progress`)).toBeNull();
+          // The thin line takes its place, and is the only progress bar.
+          const bars = container.querySelectorAll('[role="progressbar"]');
+          expect(bars).toHaveLength(1);
+          expect(bars[0]).toHaveClass("clean-progress", `clean-progress-${theme}`);
+          expect(
+            addEventListener.mock.calls.filter(([type]) => type === "scroll"),
+          ).toHaveLength(1);
+
+          scrollTo(1200);
+          await waitFor(() => {
+            expect(bars[0]).toHaveAttribute("aria-valuenow", "50");
+          });
         } finally {
           addEventListener.mockRestore();
           viewport.restore();
@@ -488,7 +582,7 @@ describe("ReadingProgressBar", () => {
       }
     });
 
-    it("brings the rail back at the current position when the viewport widens", async () => {
+    it("brings the band back at the current position when the viewport widens", async () => {
       const viewport = installCompactViewport(true);
 
       try {
@@ -511,6 +605,222 @@ describe("ReadingProgressBar", () => {
       } finally {
         viewport.restore();
       }
+    });
+  });
+
+  describe("with sections", () => {
+    // Text from 500 to 2900; sections open at 500, 1300 and 2200. With no
+    // header nor band in the harness, a section opens when its heading
+    // crosses 32px. The last one is short: the end waits until it has
+    // opened (2168) and a fifth of the window more, 2368.
+    const HEADINGS = [500, 1300, 2200];
+    const START = 300;
+    const END = 2368;
+    const markAt = (top: number) => ((top - 32 - START) / (END - START)) * 100;
+
+    let scrollHeight: PropertyDescriptor | undefined;
+
+    beforeEach(() => {
+      scrollHeight = Object.getOwnPropertyDescriptor(
+        document.documentElement,
+        "scrollHeight",
+      );
+      Object.defineProperty(document.documentElement, "scrollHeight", {
+        configurable: true,
+        value: 4000,
+      });
+    });
+
+    afterEach(() => {
+      if (scrollHeight) {
+        Object.defineProperty(document.documentElement, "scrollHeight", scrollHeight);
+      } else {
+        delete (document.documentElement as { scrollHeight?: number }).scrollHeight;
+      }
+    });
+
+    function placeAt(element: HTMLElement, documentTop: number, height: number) {
+      Object.defineProperty(element, "getBoundingClientRect", {
+        configurable: true,
+        value: () => {
+          const top = documentTop - window.scrollY;
+          return { top, bottom: top + height, left: 0, right: 900, width: 900, height, x: 0, y: top, toJSON: () => ({}) };
+        },
+      });
+    }
+
+    type Outline = { titles: string[]; tops: number[] };
+
+    function SectionsHarness({ ownNumbers = false, outline }: { ownNumbers?: boolean; outline?: Outline | undefined }) {
+      const articleRef = useRef<HTMLElement | null>(null);
+      const [store] = useState(createReadingStore);
+      const titles = outline?.titles ?? (ownNumbers
+        ? ["0. Setup", "1. Polling", "2. Streams"]
+        : ["Polling", "Streams", "Lessons"]);
+      const tops = outline?.tops ?? HEADINGS;
+
+      return (
+        <>
+          <ReadingProgressBar articleRef={articleRef} contentKey="post:sections" store={store} />
+          <article ref={articleRef}>
+            <TableOfContents articleRef={articleRef} contentKey="post:sections" store={store} />
+            <div
+              className="post-document"
+              data-section-numbers={ownNumbers ? "own" : undefined}
+              ref={(element) => {
+                if (element) {
+                  placeAt(element, ARTICLE_TOP, ARTICLE_HEIGHT);
+                  element.querySelectorAll<HTMLElement>(":scope > h2").forEach((heading, index) => {
+                    placeAt(heading, tops[index] ?? 0, 40);
+                  });
+                }
+              }}
+            >
+              {titles.map((title) => (
+                <h2 key={title}>{title}</h2>
+              ))}
+              <h2 aria-hidden="true"> </h2>
+            </div>
+          </article>
+        </>
+      );
+    }
+
+    function renderSections(theme: ThemeMode, ownNumbers = false, outline?: Outline) {
+      localStorage.setItem("themeMode", theme);
+      return render(
+        <ThemeProvider>
+          <SectionsHarness ownNumbers={ownNumbers} outline={outline} />
+        </ThemeProvider>,
+      );
+    }
+
+    it("places one mark per section where its heading opens it", () => {
+      const { container } = renderSections("light");
+      const marks = Array.from(
+        container.querySelectorAll<HTMLElement>(".reading-ruler-mark:not(.reading-ruler-end)"),
+      );
+
+      // An empty h2 is not a section.
+      expect(marks).toHaveLength(3);
+      marks.forEach((mark, index) => {
+        expect(Number.parseFloat(mark.style.left)).toBeCloseTo(markAt(HEADINGS[index] ?? 0), 6);
+      });
+      expect(
+        Array.from(container.querySelectorAll(".reading-ruler-number")).map(
+          (number) => number.textContent,
+        ),
+      ).toEqual(["01", "02", "03"]);
+    });
+
+    it("marks the section being read on the instrument and in the contents list", async () => {
+      const { container, getByRole } = renderSections("mountain");
+      const band = container.querySelector(".mountain-progress");
+      const currentNumber = () =>
+        container.querySelector('.reading-band-number[data-current="true"]')?.textContent;
+      const currentLink = () =>
+        container.querySelector('.toc-link[aria-current="location"]')?.textContent;
+
+      // Before the first heading, the first section.
+      expect(currentNumber()).toBe("01");
+      await waitFor(() => {
+        expect(currentLink()).toBe("01Polling");
+      });
+
+      // The second heading crosses the line at 1268.
+      scrollTo(1267);
+      await waitFor(() => {
+        expect(band).toHaveAttribute("aria-valuenow", String(Math.round(((1267 - START) / (END - START)) * 100)));
+      });
+      expect(currentNumber()).toBe("01");
+
+      scrollTo(1268);
+      await waitFor(() => {
+        expect(currentNumber()).toBe("02");
+      });
+      expect(currentLink()).toBe("02Streams");
+      expect(
+        container.querySelectorAll('.reading-band-mark[data-current="true"]'),
+      ).toHaveLength(1);
+
+      // At the end, the last section and the end of the route.
+      scrollTo(END);
+      await waitFor(() => {
+        expect(currentNumber()).toBe("03");
+      });
+      expect(currentLink()).toBe("03Lessons");
+      expect(band).toHaveAttribute("data-summit", "true");
+      expect(getByRole("button", { name: "Table of Contents" })).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+    });
+
+    it("prints the author's own numbers when the headings carry them", () => {
+      const { container } = renderSections("dark", true);
+
+      // "0. Setup" is section 00, not 01: the mark agrees with its heading.
+      expect(
+        Array.from(container.querySelectorAll(".reading-ruler-number")).map(
+          (number) => number.textContent,
+        ),
+      ).toEqual(["00", "01", "02"]);
+    });
+
+    it("leaves the sections the author did not number without a number", async () => {
+      // An outline numbered only in its middle, as some posts write it.
+      const outline: Outline = {
+        titles: ["Introduction", "1. Polling", "2. Streams", "3. Lessons", "Conclusion"],
+        tops: [500, 900, 1300, 1800, 2200],
+      };
+      const ruler = renderSections("light", true, outline);
+      const ticks = Array.from(
+        ruler.container.querySelectorAll<HTMLElement>(".reading-ruler-mark:not(.reading-ruler-end)"),
+      );
+      // Every section keeps its tick, where its heading opens it.
+      expect(ticks).toHaveLength(5);
+      ticks.forEach((tick, index) => {
+        expect(Number.parseFloat(tick.style.left)).toBeCloseTo(markAt(outline.tops[index] ?? 0), 6);
+      });
+      // Only the numbered ones carry a number, the author's own, at their own
+      // tick: no second "01" for the introduction, no gap before the last.
+      const numbers = Array.from(ruler.container.querySelectorAll<HTMLElement>(".reading-ruler-number"));
+      expect(numbers.map((number) => number.textContent)).toEqual(["01", "02", "03"]);
+      numbers.forEach((number, index) => {
+        expect(Number(number.dataset.at)).toBeCloseTo(markAt(outline.tops[index + 1] ?? 0), 6);
+      });
+      // The contents list prints no number either: the headings carry them.
+      expect(ruler.container.querySelector(".toc")).toHaveClass("toc-unnumbered");
+      expect(ruler.container.querySelector(".toc-number")).toBeNull();
+      ruler.unmount();
+
+      // The band agrees: no number while the introduction is read, the
+      // author's "01" once the first numbered heading opens its section.
+      const band = renderSections("mountain", true, outline);
+      const numbered = () =>
+        Array.from(band.container.querySelectorAll(".reading-band-number:not(.reading-band-end-label)")).map(
+          (number) => number.textContent,
+        );
+      const currentNumber = () =>
+        band.container.querySelector('.reading-band-number[data-current="true"]:not(.reading-band-end-label)')?.textContent;
+      expect(numbered()).toEqual(["01", "02", "03"]);
+      expect(band.container.querySelectorAll(".reading-band-mark:not(.reading-band-end)")).toHaveLength(5);
+      expect(band.container.querySelector('.reading-band-mark[data-current="true"]')).toBe(
+        band.container.querySelectorAll(".reading-band-mark")[0],
+      );
+      expect(currentNumber()).toBeUndefined();
+
+      scrollTo(900 - 32);
+      await waitFor(() => {
+        expect(currentNumber()).toBe("01");
+      });
+      scrollTo(END);
+      await waitFor(() => {
+        expect(band.container.querySelector('.reading-band-mark[data-current="true"]')).toBe(
+          band.container.querySelectorAll(".reading-band-mark")[4],
+        );
+      });
+      expect(currentNumber()).toBeUndefined();
     });
   });
 });

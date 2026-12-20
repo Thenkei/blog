@@ -285,15 +285,15 @@ export default defineScene({
   title: { en: "One path to the data", fr: "Un seul chemin vers la donnée" },
   caption: {
     en: "Every read and every write crosses authentication, access control and audit. Reads hit a read-only replica, writes go through the owning service, and sensitive fields are masked on the way back.",
-    fr: "Chaque lecture et chaque écriture traverse authentification, contrôle d'accès et audit. Les lectures vont sur un replica en lecture seule, les écritures passent par le service propriétaire, et les champs sensibles sont masqués au retour.",
+    fr: "Chaque lecture et chaque écriture traverse authentification, contrôle d’accès et audit. Les lectures vont sur un replica en lecture seule, les écritures passent par le service propriétaire, et les champs sensibles sont masqués au retour.",
   },
   beats: [
     { at: 0, text: { en: "A screen asks for contracts/4812. The request enters the engine, never the database.", fr: "Un écran demande contracts/4812. La requête entre dans le moteur, jamais directement en base." } },
-    { at: T.req[1] - 4, text: { en: "Three gates, in order: who is asking, what is allowed, and a line in the audit journal.", fr: "Trois contrôles, dans l'ordre : qui demande, quels droits, et une ligne au journal d'audit." } },
+    { at: T.req[1] - 4, text: { en: "Three gates, in order: who is asking, what is allowed, and a line in the audit journal.", fr: "Trois contrôles, dans l’ordre : qui demande, quels droits, et une ligne au journal d’audit." } },
     { at: T.req[7] - 4, text: { en: "Reads go to a PostgreSQL read replica with a read-only role. Production primaries never feel it.", fr: "Les lectures vont sur un replica PostgreSQL en lecture seule. Les primaires de production ne sentent rien." } },
-    { at: T.resp[2], text: { en: "On the way back, access control masks client assets. The screen never receives the value.", fr: "Au retour, le contrôle d'accès masque le patrimoine. L'écran ne reçoit jamais la valeur." } },
-    { at: T.write[0] - 4, text: { en: "A write crosses the same gates, then goes to the owning service's API. Never to SQL.", fr: "Une écriture traverse les mêmes contrôles, puis l'API du service propriétaire. Jamais de SQL." } },
-    { at: T.ack[2] - 20, text: { en: "Every read and every write is in the journal. There is no other path to the data.", fr: "Chaque lecture et chaque écriture est au journal. Il n'y a pas d'autre chemin vers la donnée." } },
+    { at: T.resp[2], text: { en: "On the way back, access control masks client assets. The screen never receives the value.", fr: "Au retour, le contrôle d’accès masque le patrimoine. L’écran ne reçoit jamais la valeur." } },
+    { at: T.write[0] - 4, text: { en: "A write crosses the same gates, then goes to the owning service's API. Never to SQL.", fr: "Une écriture traverse les mêmes contrôles, puis l’API du service propriétaire. Jamais de SQL." } },
+    { at: T.ack[2] - 20, text: { en: "Every read and every write is in the journal. There is no other path to the data.", fr: "Chaque lecture et chaque écriture est au journal. Il n’y a pas d’autre chemin vers la donnée." } },
   ],
   Stage,
 });

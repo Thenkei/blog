@@ -148,7 +148,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const w = lerp(w0, w1, ease(t, .5, 1));
     return <g transform={`translate(${x} ${y})`} opacity={Math.min(1, t * 5)}>
       <rect className="scene-card" x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: tint(tone, 16), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
+      <rect x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: tint(tone, 16), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
       <Text x={0} y={.5} size={13} font="mono" weight={600} tone={tone} anchor="middle">{text}</Text>
     </g>;
   };

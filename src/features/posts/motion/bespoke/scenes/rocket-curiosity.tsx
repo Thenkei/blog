@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Camera, Comet, ease, easeOut, hash, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -104,7 +103,6 @@ function Anchor({ x, y, appear, tone = "line", core = "ink" }: { x: number; y: n
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const c = copy(fr);
-  const uid = useId().replaceAll(":", "");
   const L = compact ? COMPACT_L : WIDE_L;
   const [ox, oy] = L.observer;
   const { horizon: H } = L;
@@ -172,70 +170,45 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     { at: T.converge - 10, dur: 70, zoom: 1 },
   ];
 
-  const sightTone: Tone = converge > .5 ? "hot" : "muted";
+  const sightTone: Tone = converge > .5 ? "line" : "muted";
   const sight = (to: Pt, draw: number) => {
     const end: Pt = [lerp(ox, to[0], draw), lerp(oy, to[1], draw)];
-    return <line x1={ox} y1={oy} x2={end[0]} y2={end[1]} stroke={converge > .5 ? TONE.hot : "var(--scene-hairline)"} strokeWidth={converge > .5 ? 1.5 : 1.25} strokeDasharray="3 6" strokeLinecap="round" />;
+    return <line x1={ox} y1={oy} x2={end[0]} y2={end[1]} stroke={converge > .5 ? TONE.line : "var(--scene-hairline)"} strokeWidth={converge > .5 ? 1.5 : 1.25} strokeDasharray="3 6" strokeLinecap="round" />;
   };
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
-    <defs>
-      <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.ink, stopOpacity: .07 }} />
-        <stop offset="1" style={{ stopColor: TONE.ink, stopOpacity: .01 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-horizon`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" style={{ stopColor: TONE.ink, stopOpacity: 0 }} />
-        <stop offset=".2" style={{ stopColor: TONE.ink, stopOpacity: .5 }} />
-        <stop offset=".8" style={{ stopColor: TONE.ink, stopOpacity: .5 }} />
-        <stop offset="1" style={{ stopColor: TONE.ink, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-cone`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: "var(--scene-card)", stopOpacity: 1 }} />
-        <stop offset="1" style={{ stopColor: "var(--scene-card)", stopOpacity: .55 }} />
-      </linearGradient>
-      <radialGradient id={`${uid}-magma`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: TONE.danger, stopOpacity: .55 }} />
-        <stop offset=".6" style={{ stopColor: TONE.danger, stopOpacity: .18 }} />
-        <stop offset="1" style={{ stopColor: TONE.danger, stopOpacity: 0 }} />
-      </radialGradient>
-      <radialGradient id={`${uid}-milky`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: "var(--accent-tertiary)", stopOpacity: .12 }} />
-        <stop offset="1" style={{ stopColor: "var(--accent-tertiary)", stopOpacity: 0 }} />
-      </radialGradient>
-    </defs>
-
-    {/* Rocket flourish: a faint galactic band across the sky. */}
+    {/* Rocket flourish: the galactic plane as a dotted ellipse across the sky. */}
     <g className="scene-only-rocket" opacity={easeOut(frame, T.up, T.up + 60)}>
-      <ellipse cx={width * .5} cy={H * .42} rx={width * .46} ry={H * .16} fill={`url(#${uid}-milky)`} transform={`rotate(-9 ${width * .5} ${H * .42})`} />
+      <ellipse cx={width * .5} cy={H * .42} rx={width * .46} ry={H * .16} fill="none" stroke="var(--scene-dot)" strokeWidth={1} strokeDasharray="1 5" transform={`rotate(-9 ${width * .5} ${H * .42})`} />
     </g>
 
-    {/* Ground: a quiet section of the crust, layered. */}
-    <rect x={0} y={H} width={width} height={height - H} fill={`url(#${uid}-ground)`} opacity={intro} />
+    {/* Ground: a quiet section of the crust, layered, on a flat tone zone. */}
+    <rect x={0} y={H} width={width} height={height - H} style={{ fill: tint("ink", 4) }} opacity={intro} />
     <g opacity={easeOut(frame, 10, 40)}>
       {L.strata.map((y, index) => <path key={y} d={strata(y, index)} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.7 - index * .12} strokeWidth={1} />)}
     </g>
 
-    {/* Magma chamber and conduit: forces out of view. */}
+    {/* Magma chamber and conduit: forces out of view, in ink (the ground is
+        the ink direction, the sky the signal one). */}
     <g opacity={rise}>
-      <ellipse cx={K.cx} cy={K.cy} rx={K.rx * 1.35 * breathe} ry={K.ry * 2 * breathe} fill={`url(#${uid}-magma)`} />
-      <ellipse cx={K.cx} cy={K.cy} rx={K.rx} ry={K.ry} fill="none" stroke={TONE.danger} strokeOpacity={.45} strokeWidth={1} />
-      <line x1={V.x} x2={V.x} y1={K.cy - K.ry} y2={peak + 4} stroke={TONE.danger} strokeOpacity={.4} strokeWidth={1.25} />
+      <ellipse cx={K.cx} cy={K.cy} rx={K.rx * 1.35 * breathe} ry={K.ry * 2 * breathe} style={{ fill: tint("ink", 12) }} />
+      <ellipse cx={K.cx} cy={K.cy} rx={K.rx} ry={K.ry} fill="none" stroke={TONE.ink} strokeOpacity={.45} strokeWidth={1} />
+      <line x1={V.x} x2={V.x} y1={K.cy - K.ry} y2={peak + 4} stroke={TONE.ink} strokeOpacity={.4} strokeWidth={1.25} />
     </g>
     {frame >= T.down + 6 ? [0, 1, 2].map((index) => {
       const cycle = 46;
       const local = (frame - T.down - 6 - index * 15);
       const t = local < 0 ? 0 : (local % cycle) / cycle;
-      return <Comet key={index} points={conduit} t={t} tone="danger" r={2.6} tail={.22} opacity={.9} />;
+      return <Comet key={index} points={conduit} t={t} tone="ink" r={2.6} tail={.22} opacity={.9} />;
     }) : null}
 
     {/* The volcano rises out of the horizon; the landscape keeps its traces. */}
     <g className="scene-only-mountain" opacity={rise * .8}>
       {[1, 2, 3].map((ring) => <path key={ring} d={`M${V.x - V.half - ring * 22} ${H}Q${V.x - V.half * .38 - ring * 12} ${H - 6} ${V.x - V.rim - ring * 10} ${peak - ring * 9}L${V.x + V.rim + ring * 10} ${peak - ring * 9}Q${V.x + V.half * .38 + ring * 12} ${H - 6} ${V.x + V.half + ring * 22} ${H}`} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.55 - ring * .12} strokeWidth={1} />)}
     </g>
-    {rise > 0 ? <path className="scene-card" d={volcanoPath} fill={`url(#${uid}-cone)`} /> : null}
+    {rise > 0 ? <path d={volcanoPath} style={{ fill: "var(--scene-card)" }} /> : null}
     {rise > 0 ? <path d={volcanoPath} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.25} strokeLinejoin="round" /> : null}
-    {traces > 0 ? <path className="scene-glow" d={flowD} fill="none" stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - traces} style={{ color: TONE.danger }} /> : null}
+    {traces > 0 ? <path d={flowD} fill="none" stroke={TONE.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - traces} /> : null}
     {/* A plume of ash drifting off the vent. */}
     {frame >= T.traces ? Array.from({ length: 6 }, (_, index) => {
       const period = 90;
@@ -246,7 +219,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     }) : null}
 
     {/* Horizon and sky. */}
-    <line x1={lerp(ox, L.left, intro)} x2={lerp(ox, L.right, intro)} y1={H} y2={H} stroke={`url(#${uid}-horizon)`} strokeWidth={1.25} />
+    <line x1={lerp(ox, L.left, intro)} x2={lerp(ox, L.right, intro)} y1={H} y2={H} stroke="var(--scene-hairline)" strokeWidth={1.25} />
     {field.map((star, index) => {
       const born = easeOut(frame, T.up + 4 + index * .7, T.up + 24 + index * .7);
       return born > 0 ? <circle key={index} cx={star.x} cy={star.y} r={star.r} style={{ fill: "var(--scene-ink)" }} opacity={born * (.28 + .22 * Math.sin(frame / 17 + star.phase)) * (1 - .3 * ease(frame, T.stable, T.stable + 30))} /> : null;
@@ -273,22 +246,22 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const t = easeOut(frame, stagger(index, T.rebuild + 22, 9), stagger(index, T.rebuild + 22, 9) + 20);
       return t > 0 ? <line key={index} x1={from[0]} y1={from[1]} x2={lerp(from[0], to[0], t)} y2={lerp(from[1], to[1], t)} stroke={TONE.line} strokeWidth={1.25} strokeOpacity={.85} /> : null;
     })}
-    {groundAnchors.map(([x, y], index) => <Anchor key={index} x={x} y={y} appear={pop(frame, stagger(index, T.rebuild, 7), 170)} core="danger" />)}
+    {groundAnchors.map(([x, y], index) => <Anchor key={index} x={x} y={y} appear={pop(frame, stagger(index, T.rebuild, 7), 170)} core="ink" />)}
 
     {/* Sight lines from the observer, and the observer itself. */}
     {sight(skyCentre, upLine)}
     {sight(groundTarget, downLine)}
     <g opacity={intro}>
-      <circle cx={ox} cy={oy} r={14 + 4 * converge} style={{ fill: tint(converge > .5 ? "hot" : "ink", 10 + 8 * converge) }} />
-      <circle className={converge > .5 ? "scene-glow" : undefined} cx={ox} cy={oy} r={6.5} style={{ fill: "var(--scene-card)", color: TONE.hot }} stroke={converge > .5 ? TONE.hot : TONE.ink} strokeWidth={2} />
-      <circle cx={ox} cy={oy} r={2.6} fill={converge > .5 ? TONE.hot : TONE.ink} />
-      <Text x={L.here[0]} y={L.here[1]} size={15} weight={600} anchor="middle" tone={sightTone === "hot" ? "hot" : "ink"}>{c.here}</Text>
+      <circle cx={ox} cy={oy} r={11} fill="none" stroke={converge > .5 ? TONE.line : "var(--scene-hairline)"} strokeWidth={1} />
+      <circle cx={ox} cy={oy} r={6.5} style={{ fill: "var(--scene-card)" }} stroke={converge > .5 ? TONE.line : TONE.ink} strokeWidth={2} />
+      <circle cx={ox} cy={oy} r={2.6} fill={converge > .5 ? TONE.line : TONE.ink} />
+      <Text x={L.here[0]} y={L.here[1]} size={15} weight={600} anchor="middle" tone={sightTone === "line" ? "line" : "ink"}>{c.here}</Text>
     </g>
-    {frame >= T.converge + 10 ? <Pulse x={ox} y={oy} frame={frame} at={T.converge + 10} period={60} r={14} tone="hot" /> : null}
+    {frame >= T.converge + 10 ? <Pulse x={ox} y={oy} frame={frame} at={T.converge + 10} period={60} r={14} tone="line" /> : null}
     {/* The two sight lines return to the observer: the attention comes home. */}
-    <Comet points={[skyCentre, [ox, oy]]} t={reach} tone="hot" r={4} tail={.35} />
-    <Comet points={[groundTarget, [ox, oy]]} t={reach} tone="hot" r={4} tail={.35} />
-    <Tag x={L.same[0]} y={L.same[1]} text={c.same} tone="hot" appear={pop(frame, T.converge + 34)} />
+    <Comet points={[skyCentre, [ox, oy]]} t={reach} tone="line" r={4} tail={.35} />
+    <Comet points={[groundTarget, [ox, oy]]} t={reach} tone="line" r={4} tail={.35} />
+    <Tag x={L.same[0]} y={L.same[1]} text={c.same} tone="line" appear={pop(frame, T.converge + 34)} />
 
     {/* The method, named once per direction. */}
     <g opacity={easeOut(frame, T.up, T.up + 20)}>
@@ -297,7 +270,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g>
     <g opacity={easeOut(frame, T.down, T.down + 20)}>
       {L.rail === "vertical" ? <Text x={L.groundEyebrow[0]} y={L.groundEyebrow[1]} size={11} weight={600} font="mono" tone="muted" caps>{c.groundLabel}</Text> : null}
-      <Rail items={c.ground} origin={L.groundRail} orientation={L.rail} active={groundActive} tone="danger" />
+      <Rail items={c.ground} origin={L.groundRail} orientation={L.rail} active={groundActive} tone="ink" />
     </g>
     {L.rail === "horizontal" ? <>
       <g opacity={easeOut(frame, T.up, T.up + 20)}><Text x={L.skyEyebrow[0]} y={L.skyEyebrow[1]} size={11} weight={600} font="mono" tone="muted" caps>{c.skyLabel}</Text></g>

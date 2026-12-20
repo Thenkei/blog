@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { usePostKeyboardNavigation } from "../../src/features/posts/hooks/usePostKeyboardNavigation";
@@ -89,5 +89,37 @@ describe("usePostKeyboardNavigation", () => {
 
     await user.keyboard("{Meta>}k{/Meta}{Control>}j{/Control}");
     expect(document.body).toHaveFocus();
+  });
+
+  it("brings the card into view, without the glide when the reader asked for less motion", async () => {
+    const user = userEvent.setup();
+    const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    const originalMatchMedia = window.matchMedia.bind(window);
+    let reduceMotion = false;
+    window.matchMedia = (query: string) => ({
+      ...originalMatchMedia(query),
+      matches: query === "(prefers-reduced-motion: reduce)" && reduceMotion,
+    });
+
+    try {
+      render(<Harness />);
+
+      await user.keyboard("j");
+      expect(scrollIntoView).toHaveBeenLastCalledWith({
+        behavior: "smooth",
+        block: "center",
+      });
+
+      reduceMotion = true;
+      await user.keyboard("j");
+      expect(screen.getByRole("link", { name: "Post 1" })).toHaveFocus();
+      expect(scrollIntoView).toHaveBeenLastCalledWith({
+        behavior: "auto",
+        block: "center",
+      });
+    } finally {
+      window.matchMedia = originalMatchMedia;
+      scrollIntoView.mockRestore();
+    }
   });
 });

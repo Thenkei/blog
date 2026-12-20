@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { interpolate } from "remotion";
-import { Box, Camera, Checkpoint, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, Camera, Checkpoint, ease, easeOut, enter, lerp, pop, Pulse, stagger, structure, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Trail du Saint-Jacques 100K (86 km, 3,500 m D+), drawn like a race broadcast:
@@ -167,10 +167,10 @@ function liveFor(fr: boolean, c: Copy): readonly Live[] {
 
 function Sun({ x, y, frame }: { x: number; y: number; frame: number }) {
   return <g transform={`translate(${x} ${y}) rotate(${frame * .4})`}>
-    <circle r={6.5} fill={TONE.hot} className="scene-glow" style={{ color: TONE.hot }} />
+    <circle r={6.5} fill={TONE.muted} />
     {Array.from({ length: 8 }, (_, index) => {
       const angle = index * Math.PI / 4;
-      return <line key={index} x1={Math.cos(angle) * 10} y1={Math.sin(angle) * 10} x2={Math.cos(angle) * 14} y2={Math.sin(angle) * 14} stroke={TONE.hot} strokeWidth={1.4} strokeLinecap="round" />;
+      return <line key={index} x1={Math.cos(angle) * 10} y1={Math.sin(angle) * 10} x2={Math.cos(angle) * 14} y2={Math.sin(angle) * 14} stroke={TONE.muted} strokeWidth={1.4} strokeLinecap="round" />;
     })}
   </g>;
 }
@@ -179,7 +179,7 @@ function Moon({ x, y }: { x: number; y: number }) {
   return <path d={`M${x + 3} ${y - 8}a8 8 0 1 0 5 13a6.5 6.5 0 1 1 -5 -13Z`} fill={TONE.muted} opacity={.85} />;
 }
 
-function Flag({ x, y, tone = "hot", scale = 1 }: { x: number; y: number; tone?: Tone; scale?: number }) {
+function Flag({ x, y, tone = "ink", scale = 1 }: { x: number; y: number; tone?: Tone; scale?: number }) {
   return <g transform={`translate(${x} ${y}) scale(${scale})`}>
     <line x1={0} y1={0} x2={0} y2={-22} stroke={TONE[tone]} strokeWidth={1.5} strokeLinecap="round" />
     <path d="M0 -22L12 -18L0 -14Z" fill={TONE[tone]} />
@@ -187,20 +187,14 @@ function Flag({ x, y, tone = "hot", scale = 1 }: { x: number; y: number; tone?: 
 }
 
 /** Condition band over a stretch of the course: sun from above, night from the right. */
-function Band({ geo, from, to, kind, appear, id }: { geo: Geo; from: number; to: number; kind: "sun" | "night"; appear: number; id: string }) {
+function Band({ geo, from, to, kind, appear }: { geo: Geo; from: number; to: number; kind: "sun" | "night"; appear: number }) {
   if (appear <= 0) return null;
   const x0 = xAt(geo, from);
   const x1 = xAt(geo, to);
   const top = geo.axis - geo.lift - geo.rise - 22;
-  const tone: Tone = kind === "sun" ? "hot" : "ink";
+  // A flat tone zone, like the plates': warm for the sun, ink for the night.
   return <g opacity={appear}>
-    <defs>
-      <linearGradient id={id} x1={kind === "sun" ? 0 : 0} y1={0} x2={kind === "sun" ? 0 : 1} y2={kind === "sun" ? 1 : 0}>
-        <stop offset="0" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .16 : .02 }} />
-        <stop offset="1" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .01 : .12 }} />
-      </linearGradient>
-    </defs>
-    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} fill={`url(#${id})`} />
+    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} style={{ fill: kind === "sun" ? tint("hot", 9) : tint("ink", 6) }} />
     <line x1={x0} x2={x0} y1={top} y2={geo.axis} stroke="var(--scene-hairline)" strokeDasharray="2 4" />
   </g>;
 }
@@ -267,37 +261,26 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   const chart = <g>
     <defs>
-      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .14 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-run`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .34 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: .03 }} />
-      </linearGradient>
-      <radialGradient id={`${uid}-lamp`} cx="0" cy=".5" r="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: .42 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-clip`}><rect x={geo.x0 - 2} y={0} width={Math.max(0, runner[0] - geo.x0 + 2)} height={geo.axis + 1} /></clipPath>
     </defs>
 
-    <Band geo={geo} from={CP.pont} to={CP.lac} kind="sun" appear={sun} id={`${uid}-sun`} />
-    <Band geo={geo} from={CP.stChristophe} to={1} kind="night" appear={night} id={`${uid}-night`} />
+    <Band geo={geo} from={CP.pont} to={CP.lac} kind="sun" appear={sun} />
+    <Band geo={geo} from={CP.stChristophe} to={1} kind="night" appear={night} />
 
     {/* Topographic echoes of the relief: a mountain-theme flourish only. */}
     <g className="scene-only-mountain" opacity={drawn}>
       {[16, 32, 48].map((offset, index) => <path key={offset} d={full} transform={`translate(0 ${-offset})`} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.5 - index * .13} strokeWidth={1} />)}
-      <g opacity={easeOut(frame, T.deves, T.deves + 20)}><Flag x={at(geo, CP.deves)[0]} y={at(geo, CP.deves)[1] - 3} tone="ok" scale={compact ? .8 : 1} /></g>
+      <g opacity={easeOut(frame, T.deves, T.deves + 20)}><Flag x={at(geo, CP.deves)[0]} y={at(geo, CP.deves)[1] - 3} tone="line" scale={compact ? .8 : 1} /></g>
     </g>
 
-    <path d={area} fill={`url(#${uid}-fill)`} opacity={easeOut(frame, 8, 40)} />
-    <path d={area} fill={`url(#${uid}-run)`} clipPath={`url(#${uid}-clip)`} />
+    {/* Flat washes: the relief, then the distance already run. */}
+    <path d={area} style={{ fill: tint("line", 5) }} opacity={easeOut(frame, 8, 40)} />
+    <path d={area} style={{ fill: tint("line", 9) }} clipPath={`url(#${uid}-clip)`} />
     <line x1={geo.x0} x2={geo.x1} y1={geo.axis} y2={geo.axis} stroke="var(--scene-hairline)" strokeWidth={1} opacity={drawn} />
     <path d={full} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.5} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - drawn} />
     {covered ? <path d={covered} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
-    {dry ? <path d={dry} fill="none" stroke={TONE.danger} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
-    {trail && frame < T.finish + 6 ? <path className="scene-glow" d={trail} fill="none" stroke={progress > CP.dry && progress <= CP.pont ? TONE.danger : TONE.line} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={.55} style={{ color: TONE.line }} /> : null}
+    {dry ? <path d={dry} fill="none" stroke={TONE.ink} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
+    {trail && frame < T.finish + 6 ? <path d={trail} fill="none" stroke={progress > CP.dry && progress <= CP.pont ? TONE.ink : TONE.line} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={.55} /> : null}
 
     {/* Summits on the map: named when the runner gets there. */}
     {([["recours", c.recours, T.leaveLac, "danger"], ["deves", c.deves, T.recours, "ok"]] as const).map(([key, name, start, tone]) => {
@@ -305,7 +288,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const reach = easeOut(frame, start, start + 18);
       const hot = key === "recours" ? within(frame, T.leaveLac + 6, T.recours + 6) : within(frame, T.recours + 6, T.deves + 8);
       return <g key={key} opacity={reach}>
-        <path d={`M${x - 4} ${y - 9}L${x} ${y - 15}L${x + 4} ${y - 9}Z`} fill={hot > .5 ? TONE[tone] : TONE.muted} />
+        <path d={`M${x - 4} ${y - 9}L${x} ${y - 15}L${x + 4} ${y - 9}Z`} fill={hot > .5 ? TONE[structure(tone)] : TONE.muted} />
         <Text x={key === "recours" ? x - 12 : x + 12} y={y - 6} size={compact ? 13 : 13.5} weight={600} anchor={key === "recours" ? "end" : "start"} tone={hot > .5 ? tone : "muted"}>{compact ? name.replace("Mont ", "") : name}</Text>
       </g>;
     })}
@@ -326,7 +309,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [x, y] = at(geo, CP.mirage);
       const tone: Tone = mirageNo ? "danger" : "hot";
       return <g opacity={Math.min(1, mirageAsk) * mirageFade}>
-        <line x1={x} x2={x} y1={y - (compact ? 20 : 34)} y2={y - 8} stroke={TONE[tone]} strokeWidth={1} strokeDasharray="2 3" />
+        <line x1={x} x2={x} y1={y - (compact ? 20 : 34)} y2={y - 8} stroke={TONE[structure(tone)]} strokeWidth={1} strokeDasharray="2 3" />
         <Tag x={compact ? x - 20 : x} y={y - (compact ? 30 : 44)} text={mirageNo ? c.hill : c.lakeQ} tone={tone} appear={mirageNo ? pop(frame, T.mirage) : mirageAsk} size={compact ? 12 : 13} />
       </g>;
     })() : null}
@@ -345,26 +328,25 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {/* Blandine: a quieter dot, sometimes ahead, sometimes behind. */}
     {herVisible ? <g opacity={easeOut(frame, 8, 26) * (frame > T.blandine - 4 ? 1 - ease(frame, T.blandine - 4, T.blandine + 4) : 1)}>
-      <circle cx={her[0]} cy={her[1]} r={compact ? 4.5 : 5} style={{ fill: "var(--scene-card)" }} stroke={TONE.ok} strokeWidth={2} />
+      <circle cx={her[0]} cy={her[1]} r={compact ? 4.5 : 5} style={{ fill: "var(--scene-card)" }} stroke={TONE.ink} strokeWidth={2} />
       <g opacity={herLabel}>
-        <Text x={her[0]} y={her[1] + (compact ? 18 : 20)} size={13} weight={600} font="mono" tone="ok" anchor="middle">{c.blandine}</Text>
+        <Text x={her[0]} y={her[1] + (compact ? 18 : 20)} size={13} weight={600} font="mono" tone="ink" anchor="middle">{c.blandine}</Text>
       </g>
     </g> : null}
 
-    {/* Headlamp: a warm cone ahead of the runner once night falls. */}
-    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} fill={`url(#${uid}-lamp)`} opacity={headlamp} /> : null}
+    {/* Headlamp: a flat warm cone ahead of the runner once night falls. */}
+    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} style={{ fill: tint("hot", 18) }} opacity={headlamp} /> : null}
 
-    {/* The runner: halo, ring, core. */}
+    {/* The runner: ring and core, the variant's marker. */}
     {frame >= 6 ? <g opacity={easeOut(frame, 6, 22)}>
-      <circle cx={runner[0]} cy={runner[1]} r={compact ? 13 : 15} style={{ fill: tint(frame < T.finish ? "line" : "ok", 16) }} />
-      <circle className="scene-glow" cx={runner[0]} cy={runner[1]} r={compact ? 6 : 7} style={{ fill: "var(--scene-card)", color: TONE.line }} stroke={frame < T.finish ? TONE.line : TONE.ok} strokeWidth={2.5} />
+      <circle cx={runner[0]} cy={runner[1]} r={compact ? 6 : 7} style={{ fill: "var(--scene-card)" }} stroke={frame < T.finish ? TONE.line : TONE.ok} strokeWidth={2} />
       <circle cx={runner[0]} cy={runner[1]} r={compact ? 2.5 : 3} fill={frame < T.finish ? TONE.line : TONE.ok} />
     </g> : null}
     {frame >= T.pont && frame < T.leavePont ? <Pulse x={runner[0]} y={runner[1]} frame={frame} at={T.pont} period={26} r={10} tone="danger" /> : null}
     {frame >= T.lac && frame < T.leaveLac ? <Pulse x={runner[0]} y={runner[1]} frame={frame} at={T.lac} period={24} r={10} tone="ok" /> : null}
     {frame >= T.finish ? <Pulse x={runner[0]} y={runner[1]} frame={frame} at={T.finish} period={46} r={11} tone="hot" /> : null}
     {frame >= T.blandine ? <Pulse x={runner[0]} y={runner[1]} frame={frame} at={T.blandine} period={46} r={8} tone="ok" /> : null}
-    <g opacity={easeOut(frame, T.finish - 6, T.finish + 12)}><Flag x={xAt(geo, 1) + (compact ? 0 : 0)} y={at(geo, 1)[1] - 12} tone="hot" scale={compact ? .8 : 1} /></g>
+    <g opacity={easeOut(frame, T.finish - 6, T.finish + 12)}><Flag x={xAt(geo, 1) + (compact ? 0 : 0)} y={at(geo, 1)[1] - 12} scale={compact ? .8 : 1} /></g>
   </g>;
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
@@ -401,7 +383,7 @@ function LiveCard({ frame, fr, c, runnerX, runnerY, progress }: { frame: number;
   const stemX = Math.max(x + 18, Math.min(x + w - 18, runnerX));
   const blandine = pop(frame, T.blandine);
   return <g opacity={appear}>
-    <line x1={stemX} x2={runnerX} y1={y + h} y2={runnerY - 17} stroke={TONE[current.tone === "ink" ? "muted" : current.tone]} strokeOpacity={.55} strokeWidth={1} />
+    <line x1={stemX} x2={runnerX} y1={y + h} y2={runnerY - 17} stroke={TONE[current.tone === "ink" ? "muted" : structure(current.tone)]} strokeOpacity={.55} strokeWidth={1} />
     <Box x={x} y={y} w={w} h={h} tone={current.tone === "ink" ? "line" : current.tone} focus={.25 + .5 * (1 - swap)} radius={12}>
       <rect x={x} y={y + 10} width={3} height={h - 20} rx={1.5} fill={TONE[current.tone === "ink" ? "line" : current.tone]} opacity={.9} />
       {previous && swap < 1 ? content(previous, 1 - swap, -6 * swap) : null}

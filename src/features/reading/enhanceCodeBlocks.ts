@@ -276,12 +276,91 @@ function watchScrollableCodeBlocks(
   };
 }
 
+// The name printed in the head of a listing, one per grammar: a fence written
+// `ts` and one written `typescript` read the same.
+const LANGUAGE_NAMES: Record<string, string> = {
+  ts: "typescript",
+  js: "javascript",
+  sh: "bash",
+  shell: "bash",
+  yml: "yaml",
+  hbs: "handlebars",
+  py: "python",
+  tf: "hcl",
+  terraform: "hcl",
+};
+// Plain text declares no language, and its lines (program output, a tree of
+// files, a drawing in box characters) are not numbered.
+const PLAIN_TEXT = new Set(["text", "plaintext", "txt"]);
+// A command or two needs no line numbers.
+const MIN_NUMBERED_LINES = 3;
+
+function countLines(source: string): number {
+  const lines = source.split("\n");
+  return source.endsWith("\n") ? lines.length - 1 : lines.length;
+}
+
+/**
+ * The head of a listing names its language (`data-code-language` on the
+ * `pre`, printed by the stylesheet), and a listing of three lines or more
+ * gets a column of line numbers. The numbers are a sibling of the `code`,
+ * hidden from assistive technology, so copying the code never copies them.
+ */
+function annotateCodeBlocks(codeBlocks: HTMLElement[]): () => void {
+  const added: Array<() => void> = [];
+
+  for (const code of codeBlocks) {
+    const pre = code.parentElement;
+    if (!(pre instanceof HTMLPreElement)) {
+      continue;
+    }
+
+    const language = languageFromClassName(code);
+    if (language && !PLAIN_TEXT.has(language)) {
+      pre.dataset.codeLanguage = LANGUAGE_NAMES[language] ?? language;
+      added.push(() => {
+        delete pre.dataset.codeLanguage;
+      });
+    }
+
+    const lines = countLines(code.textContent ?? "");
+    if (language && PLAIN_TEXT.has(language)) {
+      continue;
+    }
+    if (lines < MIN_NUMBERED_LINES || pre.querySelector(":scope > .code-lines")) {
+      continue;
+    }
+
+    const gutter = document.createElement("span");
+    gutter.className = "code-lines";
+    gutter.setAttribute("aria-hidden", "true");
+    const numbers = document.createElement("span");
+    numbers.textContent = Array.from({ length: lines }, (_, index) =>
+      String(index + 1).padStart(2, "0"),
+    ).join("\n");
+    gutter.append(numbers);
+    pre.insertBefore(gutter, code);
+    pre.classList.add("has-line-numbers");
+    added.push(() => {
+      gutter.remove();
+      pre.classList.remove("has-line-numbers");
+    });
+  }
+
+  return () => {
+    added.forEach((undo) => undo());
+  };
+}
+
 export function enhanceCodeBlocks(
   article: HTMLElement,
   { scrollRegionLabel }: EnhanceCodeBlocksOptions = {},
 ): () => void {
   let cancelled = false;
   const codeBlocks = Array.from(article.querySelectorAll<HTMLElement>("pre code"));
+  // The gutter of line numbers widens a listing: annotate before measuring
+  // which listings scroll.
+  const removeAnnotations = annotateCodeBlocks(codeBlocks);
   const scrollWatch = watchScrollableCodeBlocks(codeBlocks, scrollRegionLabel);
 
   void highlightCodeBlocks(codeBlocks, () => cancelled)
@@ -299,5 +378,6 @@ export function enhanceCodeBlocks(
   return () => {
     cancelled = true;
     scrollWatch.stop();
+    removeAnnotations();
   };
 }

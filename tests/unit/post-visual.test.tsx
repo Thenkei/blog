@@ -82,8 +82,8 @@ const localizedPrototypeLabels = [
   { id: "ai-force-multiplier", en: "Human direction", fr: "Direction humaine" },
   {
     id: "sse-outbound-channel",
-    en: "2 · Control plane → agent · SSE events",
-    fr: "2 · Plan de contrôle → agent · événements SSE",
+    en: "2 · Control plane to agent · SSE events",
+    fr: "2 · Plan de contrôle vers agent · événements SSE",
   },
   { id: "backend-to-data-engineer-rockfi", en: "Warehouse", fr: "Entrepôt" },
   {

@@ -80,7 +80,16 @@ export function useCinematicScroll({
 
     const measure = () => {
       const shellRect = shell.getBoundingClientRect();
-      startY = window.scrollY + shellRect.top;
+      // The stage pins under the sticky header (its parent's `top`), so the
+      // journey starts when the shell reaches that line, not the window top.
+      const sticky = stage.parentElement;
+      const pinnedTop = sticky
+        ? Number.parseFloat(window.getComputedStyle(sticky).top)
+        : 0;
+      startY =
+        window.scrollY +
+        shellRect.top -
+        (Number.isFinite(pinnedTop) ? pinnedTop : 0);
       range = Math.max(0, shell.offsetHeight - stage.offsetHeight);
     };
 

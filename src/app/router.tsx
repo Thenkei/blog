@@ -29,6 +29,7 @@ const NotFoundPage = lazy(() =>
     default: m.NotFoundPage,
   })),
 );
+import { ArrowIcon } from "../shared/components/ArrowIcon";
 import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
@@ -113,6 +114,7 @@ function LocaleLayout() {
         }}
       >
         {t("ui.skipToContent")}
+        <ArrowIcon direction="down" />
       </a>
       <GlobalHeader />
       <div className="view-transition">

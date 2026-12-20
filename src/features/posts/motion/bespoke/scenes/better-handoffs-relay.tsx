@@ -26,7 +26,7 @@ type RowState = "redo" | "skip" | "pending" | "running" | "pass" | "pause";
 
 const FACT = {
   en: "The error rate increased at 14:03.",
-  fr: "Le taux d'erreur a augmenté à 14 h 03.",
+  fr: "Le taux d’erreur a augmenté à 14 h 03.",
 } as const;
 
 // The article's structured handoff, condensed to one line per field.
@@ -41,7 +41,7 @@ const FIELDS = {
     ["next", "compare regions → escalate"],
   ],
   fr: [
-    ["objectif", "taux d'erreur ↑ · checkout"],
+    ["objectif", "taux d’erreur ↑ · checkout"],
     ["hypothèse", "retry du paiement"],
     ["confiance", "moyenne"],
     ["preuves", "après le déploiement · retries"],
@@ -270,15 +270,15 @@ export default defineScene({
   title: { en: "What crosses the handoff", fr: "Ce que contient le handoff" },
   caption: {
     en: "A handoff that carries only the last answer makes the next participant start over. Passing the investigation state lets them skip ruled-out paths, run the bounded diagnostic and stop where a human decision is needed.",
-    fr: "Un handoff qui ne transmet que la dernière réponse fait tout recommencer au participant suivant. Transmettre l'état de l'investigation lui permet de sauter les pistes écartées, de lancer le diagnostic borné et de s'arrêter là où une décision humaine est nécessaire.",
+    fr: "Un handoff qui ne transmet que la dernière réponse fait tout recommencer au participant suivant. Transmettre l’état de l’investigation lui permet de sauter les pistes écartées, de lancer le diagnostic borné et de s’arrêter là où une décision humaine est nécessaire.",
   },
   beats: [
-    { at: 0, text: { en: "Agent to agent, the handoff carries only the last answer: “The error rate increased at 14:03.”", fr: "Le handoff ne transmet que la dernière réponse : « Le taux d'erreur a augmenté à 14 h 03. »" } },
-    { at: T.redo[0], text: { en: "Nothing says which paths were ruled out, so the next agent checks the provider and the database again.", fr: "Rien ne dit quelles pistes sont écartées : l'agent suivant revérifie le fournisseur et la base." } },
+    { at: 0, text: { en: "Agent to agent, the handoff carries only the last answer: “The error rate increased at 14:03.”", fr: "Le handoff ne transmet que la dernière réponse : « Le taux d’erreur a augmenté à 14 h 03. »" } },
+    { at: T.redo[0], text: { en: "Nothing says which paths were ruled out, so the next agent checks the provider and the database again.", fr: "Rien ne dit quelles pistes sont écartées : l’agent suivant revérifie le fournisseur et la base." } },
     { at: T.restart, text: { en: "An isolated fact makes the next participant start over. The chain moves forward and loses the thread.", fr: "Un fait isolé fait tout recommencer au participant suivant. La chaîne avance en perdant le fil." } },
     { at: T.wipe, text: { en: "Same relay, but the handoff carries its state: objective, hypothesis, evidence, ruled-out paths.", fr: "Le handoff transmet maintenant l’état de l’investigation : objectif, hypothèse, preuves, pistes écartées." } },
     { at: T.rowsB[0], text: { en: "Ruled-out paths are skipped. The low-risk diagnostic, comparing regions, runs on its own.", fr: "Les pistes écartées sont sautées. Le diagnostic peu risqué, comparer les régions, part seul." } },
-    { at: T.rowsB[3], text: { en: "Changing production config is costly if wrong: the chain pauses and the person on duty decides.", fr: "Modifier la config de production coûte cher en cas d'erreur : la chaîne s'arrête, on-duty décide." } },
+    { at: T.rowsB[3], text: { en: "Changing production config is costly if wrong: the chain pauses and the person on duty decides.", fr: "Modifier la config de production coûte cher en cas d’erreur : la chaîne s’arrête, on-duty décide." } },
   ],
   Stage,
 });

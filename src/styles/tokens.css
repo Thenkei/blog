@@ -3,8 +3,8 @@
  * neutrals and exactly one signal colour per theme.
  *
  * Order of this file: system tokens (the same in every theme), the colours of
- * the four themes, the diagram tokens, then the legacy aliases that keep the
- * stylesheets not yet rewritten legible. Themes are applied on <html> only
+ * the four themes, the diagram tokens, then the shell's (the footer's fine
+ * print, the phone header's height). Themes are applied on <html> only
  * (data-theme), so a token defined from another one below resolves per theme.
  */
 
@@ -311,10 +311,14 @@
 
 /* ---------- Diagrams ---------- */
 
-/* What the system diagrams and the editorial artwork draw with. First mapping
-   onto the palette: the signal for the live path, ink and the neutrals for
-   everything else. The three status hues are the only colours outside the
-   palette; each is at least 4.5:1 on --bg-color and on --tone. */
+/* What the system diagrams, the editorial artwork and the article scenes draw
+   with (figures step): the signal for the live path, ink and the neutrals for
+   everything else. The three status hues (hot: a checkpoint, a boundary, a
+   human decision; danger: a failure; ok: a correct outcome) are the only
+   colours outside the palette. Each is at least 5:1 on --bg-color and on
+   --tone, and they were chosen apart from each other and from the signal,
+   also under deuteranopia and protanopia (OKLab distances in the figures
+   notes). A scene never tells them apart by colour alone. */
 
 :root {
   --visual-line: var(--signal);
@@ -328,87 +332,46 @@
 
 :root,
 [data-theme="light"] {
-  --visual-hot: #8F5200;
-  --visual-danger: #B4232A;
-  --visual-ok: #1F6F3A;
+  --visual-hot: #8A5100;
+  --visual-danger: #8E1F2C;
+  --visual-ok: #106F4C;
 }
 
 [data-theme="dark"] {
-  --visual-hot: #E0B25A;
-  --visual-danger: #FF8C7A;
-  --visual-ok: #7FD08C;
+  --visual-hot: #E8B030;
+  --visual-danger: #E8798A;
+  --visual-ok: #7FDCA4;
 }
 
 [data-theme="mountain"] {
-  --visual-hot: #E8C86A;
-  --visual-danger: #FF8FA3;
-  --visual-ok: #A5D67A;
+  --visual-hot: #F0C961;
+  --visual-danger: #F59AAA;
+  --visual-ok: #76B06F;
 }
 
 [data-theme="rocket"] {
-  --visual-hot: #FFB85C;
-  --visual-danger: #FF8198;
-  --visual-ok: #A8E06E;
+  --visual-hot: #FBCA39;
+  --visual-danger: #F69A9D;
+  --visual-ok: #7AB22C;
 }
 
-/* ---------- Legacy aliases ---------- */
-
-/* Names of the previous design that stylesheets and components not yet
-   rewritten still read, mapped onto the tokens above: three accents become
-   the one signal, gradients, glows and glass become flat. Nothing new may use
-   them. A step stops reading them in its own files and lists them in
-   NOTES.md; an alias is deleted, by the integration step, once nothing in
-   src/ reads it.
-   Legacy aliases: start */
+/* ---------- Shell (header, footer) ---------- */
 
 :root {
-  --text-primary: var(--ink);
-  --text-secondary: var(--muted);
-  --text-muted: var(--muted);
-
-  --accent-primary: var(--signal);
-  --accent-secondary: var(--signal);
-  --accent-tertiary: var(--signal);
-  --accent-text: var(--signal);
-  --accent-soft: var(--tone);
-
-  /* Its two remaining uses are text set on the accent. */
-  --surface-1: var(--on-signal);
-  --surface-2: var(--tone);
-  --surface-3: var(--plate-tone);
-  --surface-raised: var(--tone);
-  --card-bg: var(--bg-color);
-  --card-elevated-bg: var(--tone);
-  --card-border: var(--rule);
-  --code-bg: var(--tone);
-  --divider: var(--rule);
-  --switcher-bg: transparent;
-  --switcher-indicator: var(--tone);
-
-  --gradient-start: var(--bg-color);
-  --gradient-end: var(--bg-color);
-  --hero-atmosphere: transparent;
-  --hero-grid-color: transparent;
-
-  /* A shadow that draws nothing and stays valid inside a list of shadows. */
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --progress-glow: 0 0 0 0 transparent;
-  --progress-marker-shadow: 0 0 0 0 transparent;
-  /* Read as a box-shadow: a 2px signal ring, 2px away from the box. */
-  --focus-ring: 0 0 0 2px var(--bg-color), 0 0 0 4px var(--signal);
-
-  --progress-rail-bg: var(--rule);
-  --progress-fill: var(--signal);
-  --progress-marker-bg: var(--signal);
-
-  /* The old page column: paired with a 20px padding by its readers, it lines
-     up with .container. */
-  --content-width: calc(min(100%, var(--page-max)) - 2 * var(--margin) + 40px);
-  /* The old article column. Kept at its width: the figures inside were
-     composed for it. */
-  --reading-width: 760px;
+  /* Fine print: the footer's copyright line. 12/18. */
+  --type-fine: 400 0.75rem/1.125rem var(--font-main);
 }
 
-/* Legacy aliases: end */
+/* The phone header has two rows (shell.css): 54 + 44 + 2 + the hairline.
+   Like the 64px above, only the value before GlobalHeader measures it. */
+
+@media (max-width: 760px) {
+  :root {
+    --global-header-height: 101px;
+    --type-fine: 400 0.875rem/1.375rem var(--font-main); /* 14/22 */
+  }
+}
+
+/* The legacy aliases of the previous design (--text-primary, --card-bg,
+   --gradient-start and 31 more) are gone: the integration step deleted each
+   one once nothing in src/ read it. Nothing maps old names any more. */

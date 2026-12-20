@@ -1,966 +1,1511 @@
 /* Article page: header, prose, code, tables, table of contents, copy buttons, end-of-article navigation. */
 
-.post-document-fallback {
-  min-height: 60vh;
+/*
+  The grid of an article, above 1100px (NOTES.md, "article"):
+
+    columns 1-3   the contents list, pinned under the header
+    columns 4-12  the body (.post-document): paragraphs 604px (--measure),
+                  headings, lists and quotes 636px (--measure-wide), exhibits
+                  (code, tables, figures) the nine columns
+
+  At 1100px and below the contents list becomes a disclosure before the text
+  and the body takes the twelve columns, with the same measures.
+*/
+
+/* ---------- Header ---------- */
+
+.post-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-min);
+  color: var(--muted);
+  font: var(--type-small);
 }
 
-.post-header {
-  position: relative;
-  padding-top: var(--post-header-pad, 2rem);
-  padding-bottom: calc(var(--post-header-pad, 2rem) + 0.5rem);
-  background:
-    radial-gradient(circle at 8% 12%, var(--hero-atmosphere), transparent 58%),
-    linear-gradient(140deg, var(--gradient-start), var(--gradient-end));
-  border-bottom: 1px solid var(--divider);
-  overflow: hidden;
-}
-
-.post-header::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--hero-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-color) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.7), transparent 82%);
-}
-
-.post-header-inner {
-  position: relative;
-  z-index: 1;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0 20px;
+.post-back:hover {
+  color: var(--ink);
 }
 
 .post-header-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr);
-  align-items: center;
-  gap: clamp(1.4rem, 4vw, 3.2rem);
-}
-
-.post-header-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1.2rem;
-  margin-bottom: 1.9rem;
-  flex-wrap: wrap;
-}
-
-.breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-  margin-bottom: 1.45rem;
-}
-
-.breadcrumb-link {
-  color: var(--accent-text);
-  text-decoration: none;
-}
-
-.breadcrumb-link:hover,
-.breadcrumb-link:focus-visible {
-  text-decoration: underline;
-}
-
-.breadcrumb-current {
-  color: var(--text-primary);
-  max-width: min(64vw, 380px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.breadcrumb-separator {
-  opacity: 0.55;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  padding-top: 20px;
+  padding-bottom: var(--sp-7);
+  /* The cover is sized from the width of its columns (cqi). */
+  container-type: inline-size;
 }
 
 .post-header-title {
-  text-align: left;
-  max-width: 720px;
+  grid-column: 1 / span 7;
+  min-width: 0;
+}
+
+.post-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin-bottom: 20px;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.post-kicker-item:first-child {
+  color: var(--ink);
 }
 
 .post-hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 2.95rem);
-  font-weight: 760;
-  margin-bottom: calc(0.65rem - 0.15em);
-  letter-spacing: -0.02em;
-  background: linear-gradient(
-    115deg,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-bottom: 0.15em;
+  /* About thirty characters a line, wherever the column is wider. */
+  max-width: 14em;
+  color: var(--ink);
+  font: var(--type-title);
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .post-hero-subtitle {
-  max-width: 58ch;
-  margin-bottom: 1.1rem;
-  color: var(--text-secondary);
-  font-size: clamp(1.02rem, 1.6vw, 1.16rem);
-  line-height: 1.5;
+  max-width: 30em;
+  margin-top: 20px;
+  color: var(--muted);
+  font: var(--type-subtitle);
+  text-wrap: pretty;
 }
 
-.post-hero-meta {
-  font-size: 0.95rem;
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  max-width: 60ch;
+/* The cover hangs from the top of the kicker and ends with the subtitle: it
+   stretches to the height of the text, from a 2:1 band for a one-line title
+   to 3:2 at most; a longer title runs on below it. Its edges meet the type,
+   not the line boxes: the top of the kicker's capitals (4px into its line)
+   and the baseline of the subtitle's last line (8px above the line's foot). */
+
+.post-header-cover {
+  grid-column: 8 / span 5;
+  align-self: stretch;
   display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  align-items: center;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(((100cqi - 11 * var(--gutter)) * 5 / 12 + 4 * var(--gutter)) * 2 / 3);
+  margin-block: var(--sp-1) var(--sp-2);
+}
+
+.post-header-cover .post-editorial-art-header,
+.post-header-cover .post-system-visual-header {
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  aspect-ratio: 2 / 1;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: none;
+  background: var(--tone);
+}
+
+/* The title block: when, how long, what about, filed under which tags. */
+
+.post-hero-meta {
+  padding: 14px 0 var(--sp-4);
+  border-top: var(--line-strong);
+  border-bottom: var(--line);
+}
+
+.post-facts {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  row-gap: var(--sp-4);
+  color: var(--ink);
+  font: var(--type-small);
+}
+
+.post-fact {
+  min-width: 0;
+}
+
+.post-fact-date {
+  grid-column: 1 / span 3;
+}
+
+.post-fact-time {
+  grid-column: 4 / span 2;
+}
+
+.post-fact-topic {
+  grid-column: 6 / span 2;
+}
+
+.post-fact-tags {
+  grid-column: 8 / span 5;
+}
+
+.post-fact dt {
+  margin-bottom: var(--sp-1);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Measured values and tags in mono, set inside a line of the sans: every
+   cell keeps the baseline of the words beside it. */
+
+.post-fact-data {
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
 }
 
 .post-hero-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.48rem;
-  /* Shorthand on purpose: the global list rule indents every list. */
-  margin: 1.1rem 0 0;
-  padding: 0;
+  gap: var(--sp-1) var(--sp-4);
   list-style: none;
 }
 
-.post-hero-tags li {
-  margin: 0;
-}
-
 .post-hero-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 1.75rem;
-  padding: 0.2rem 0.7rem;
-  border: 1px solid var(--divider);
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  text-decoration: none;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard);
+  font: var(--type-data);
 }
 
-/* Links only: a tag the post list cannot filter on is plain text in the same
-   chip (`.post-hero-tag-plain`) and must not answer to the pointer. */
-
-a.post-hero-tag:hover,
-a.post-hero-tag:focus-visible {
-  border-color: color-mix(in srgb, var(--accent-primary) 58%, var(--divider));
-  color: var(--text-primary);
+a.post-hero-tag {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
+
+a.post-hero-tag:hover {
+  text-decoration-color: var(--signal);
+}
+
+/* A tag no public post shares: text, not a link. */
+
+.post-hero-tag-plain {
+  color: var(--muted);
+}
+
+/* The number of a Space transmission, first in the kicker. */
 
 .rocket-post-badge {
-  color: var(--accent-text);
-  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Body: contents beside the text ---------- */
+
+.post-body {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: start;
+  padding-top: 56px;
+}
+
+.post-document,
+.post-document-fallback {
+  grid-column: 4 / span 9;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.post-document-fallback {
+  min-height: 60vh;
+}
+
+/* ---------- Contents ---------- */
+
+.toc {
+  grid-column: 1 / span 3;
+  grid-row: 1;
+  position: sticky;
+  top: calc(var(--global-header-height) + var(--band-h) + var(--sp-6));
+  max-height: calc(100vh - var(--global-header-height) - var(--band-h) - var(--sp-6) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  /* Room at the left, inside the scrolling box, for the focus ring of an
+     entry (below): the box reaches into the margin by as much as it pads,
+     so the words stay on the column. Its rule is the title's. */
+  margin-left: calc(-1 * var(--sp-2));
+  padding-left: var(--sp-2);
+  padding-right: var(--gutter);
+}
+
+.toc-title {
+  padding-top: var(--sp-4);
+  padding-bottom: var(--sp-3);
+  border-top: var(--line-strong);
+  border-bottom: var(--line);
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
 }
 
-article {
-  max-width: var(--reading-width);
-  margin: 0 auto;
-  font-size: 1.08rem;
-  color: var(--text-primary);
-  line-height: 1.78;
-  /* A long URL or identifier wraps instead of widening the page. */
-  overflow-wrap: break-word;
+.toc-toggle {
+  display: none;
 }
 
-article h2,
-.related-posts h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.68rem, 4vw, 2.22rem);
-  margin: 3.7rem 0 1.15rem;
-  line-height: 1.15;
-  color: var(--text-primary);
-  letter-spacing: -0.025em;
+.toc-list,
+.toc-sublist {
+  list-style: none;
 }
 
-article h2::before {
-  content: "";
+.toc-list > li {
+  border-bottom: var(--line);
+}
+
+/* Each entry pads its words by the room its inset focus ring takes, and
+   reaches out by as much: the ring falls around the words, never through
+   the first number or letter. */
+.toc-link {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
+  margin-inline: calc(-1 * var(--sp-2));
+  padding: 10px var(--sp-2);
+  color: var(--muted);
+  font: var(--type-small);
+}
+
+.toc-unnumbered .toc-link {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.toc-number {
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-link:hover {
+  color: var(--ink);
+}
+
+/* The section being read: ink and 600, its number in the signal. */
+
+.toc-link[aria-current="location"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.toc-link[aria-current="location"] .toc-number {
+  color: var(--signal);
+}
+
+/* The list scrolls when it is taller than the window: the outline of a
+   focused entry is drawn inside it. */
+
+.toc-link:focus-visible {
+  outline-offset: var(--focus-inset);
+}
+
+.toc-sublist {
+  padding: 0 0 var(--sp-2) 28px;
+}
+
+.toc-sublink {
   display: block;
-  width: 2.4rem;
-  height: 3px;
-  margin-bottom: 0.9rem;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  padding: var(--sp-1) var(--sp-2);
+  font: var(--type-caption);
 }
 
-article h3 {
-  font-family: var(--font-display);
-  font-size: clamp(1.22rem, 2.6vw, 1.42rem);
-  margin: 2.3rem 0 0.7rem;
-  line-height: 1.25;
-  color: var(--text-primary);
-  letter-spacing: -0.015em;
+.toc-foot {
+  margin-top: 14px;
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
 }
 
-article h2 + h3 {
-  margin-top: 1.4rem;
+/* ---------- Prose ---------- */
+
+.post-document {
+  color: var(--body);
+  font: var(--type-body);
+  overflow-wrap: break-word;
+  counter-reset: section listing table figure;
 }
 
-p {
-  margin-bottom: 1.45rem;
-  color: var(--text-primary);
+.post-document > * {
+  max-width: var(--measure-wide);
+  margin-block: 0;
 }
 
-/* Links written in the article body. Components inside an article (cards,
-   navigation, copy buttons) carry a class and keep their own styling. */
-
-.post-document a:not([class]) {
-  color: var(--accent-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  text-underline-offset: 0.2em;
-  transition: text-decoration-color var(--motion-fast) var(--motion-ease-standard);
+.post-document > p {
+  max-width: var(--measure);
 }
 
-.post-document a:not([class]):hover,
-.post-document a:not([class]):focus-visible {
-  text-decoration-color: currentColor;
+/* No last line of one word. Words break with a hyphen only on a phone, where
+   a line holds some forty characters; at the full measure the rag is left
+   whole. */
+
+.post-document p,
+.post-document li {
+  text-wrap: pretty;
 }
 
-.post-document blockquote {
-  margin: 1.8rem 0;
-  padding: 0.35rem 0 0.35rem 1.25rem;
-  border-left: 3px solid var(--accent-primary);
-  color: var(--text-secondary);
+/* Vertical rhythm. One rule per relation, in order of precedence: what
+   follows a heading is bound to it, a heading opens space above itself,
+   exhibits and quotes stand apart, text follows text. */
+
+.post-document > * + * {
+  margin-top: 20px;
 }
 
-.post-document blockquote p {
-  color: inherit;
+.post-document > * + :where(blockquote, .highlight),
+.post-document > :where(blockquote, .highlight) + * {
+  margin-top: 36px;
 }
 
-.post-document blockquote > :last-child {
-  margin-bottom: 0;
+.post-document > * + :where(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media, hr),
+.post-document > :where(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media, hr) + * {
+  margin-top: var(--sp-7);
 }
 
-.post-document li > ul,
-.post-document li > ol {
-  margin-top: 0.45rem;
-  margin-bottom: 0.45rem;
+.post-document > * + h2 {
+  margin-top: 72px;
+}
+
+.post-document > * + h3 {
+  margin-top: 44px;
+}
+
+.post-document > h2 + * {
+  margin-top: 18px;
+}
+
+.post-document > h3 + * {
+  margin-top: 10px;
+}
+
+.post-document > h2 + h3,
+.post-document > :is(h2, h3) + :where(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media) {
+  margin-top: var(--sp-5);
+}
+
+/* The opening paragraph, larger and in ink. */
+
+.post-document > p:first-child:not(.post-note),
+.post-document > .post-note:first-child + p,
+.post-document > h2:first-child + p {
+  color: var(--ink);
+  font: var(--type-lede);
+  letter-spacing: var(--tracking-lede);
+}
+
+.post-document strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.post-document em {
+  font-style: italic;
 }
 
 .post-document img {
+  display: block;
   max-width: 100%;
   height: auto;
 }
 
-ul,
-ol {
-  margin-left: 1.35rem;
-  margin-bottom: 1.3rem;
-}
+/* Inline code: mono at 0.86em on the quiet tone. Where it breaks across two
+   lines, the ends at the break stay open (no repeated padding), so nothing
+   passes the measure. The mono has no italic: in an italic sentence the code
+   stays upright rather than slanted by the browser. */
 
-li {
-  margin-bottom: 0.45rem;
-}
-
-code {
+.post-document :not(pre) > code {
+  padding: 1px 5px;
+  background: var(--tone);
+  color: var(--ink);
   font-family: var(--font-mono);
-  background: var(--code-bg);
-  padding: 0.16rem 0.36rem;
-  border-radius: 6px;
-  font-size: 0.88em;
+  font-size: var(--code-inline-size);
+  font-style: normal;
+  hyphens: manual;
 }
 
-pre {
-  margin: 2rem 0;
-  overflow-x: auto;
-  border-radius: 16px;
-  border: 1px solid var(--divider);
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
+/* A link to an article that is not published yet, or not visible from this
+   theme: the words stay, without the link. */
+
+.article-link-pending-note {
+  color: var(--muted);
 }
 
-pre code {
+.post-document > hr {
+  height: 0;
+  border: 0;
+  border-top: var(--line);
+}
+
+/* A paragraph that is a single italic sentence set apart ("Note: …"),
+   marked by articleOutline.ts. */
+
+.post-document > * + .post-note {
+  margin-top: 44px;
+}
+
+.post-document > .post-note {
+  padding-top: 14px;
+  border-top: var(--line);
+  color: var(--muted);
+  font: var(--type-ui);
+}
+
+.post-document > .post-note:first-child {
+  padding: 0 0 14px;
+  border-top: 0;
+  border-bottom: var(--line);
+}
+
+.post-document > .post-note:first-child + * {
+  margin-top: var(--sp-6);
+}
+
+/* ---------- Headings: numbered by counters ---------- */
+
+.post-document > h2 {
+  position: relative;
+  padding-top: var(--sp-4);
+  border-top: var(--line-strong);
+  color: var(--ink);
+  font: var(--type-h2);
+  letter-spacing: var(--tracking-h2);
+  text-wrap: balance;
+  hyphens: manual;
+  counter-increment: section;
+  counter-reset: subsection;
+}
+
+/* The section number in mono above the title. Its alternative text is
+   empty: the heading's name stays its words. */
+
+.post-document > h2::before {
+  content: counter(section, decimal-leading-zero);
+  content: counter(section, decimal-leading-zero) / "";
   display: block;
-  padding: 1rem 1.1rem;
-  border-radius: 12px;
-  background: transparent;
-  font-size: 0.84em;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font: var(--type-data-small);
+  letter-spacing: 0;
 }
 
-/* With the syntax theme it is the code that scrolls sideways and takes the
-   keyboard focus, and the pre clips whatever leaves its box: the shared focus
-   outline, drawn outside the code, would be cut off. The block shows it. */
+/* The author numbered the sections: the row stays, empty. */
 
-pre:has(> code:focus-visible) {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
+.post-document[data-section-numbers="own"] > h2::before {
+  content: "\00a0";
+  content: "\00a0" / "";
 }
 
-pre > code:focus-visible {
-  outline: none;
+.post-document > h3 {
+  color: var(--ink);
+  font: var(--type-h3);
+  letter-spacing: var(--tracking-h3);
+  text-wrap: balance;
+  hyphens: manual;
+  counter-increment: subsection;
 }
 
-/* Focus scrolls the block into view: keep its top clear of the sticky header. */
-
-pre > code[tabindex] {
-  scroll-margin-top: calc(var(--global-header-height, 5rem) + 1.25rem);
+.post-document > h3::before {
+  content: counter(section) "." counter(subsection);
+  content: counter(section) "." counter(subsection) / "";
+  margin-right: var(--sp-3);
+  color: var(--muted);
+  font: var(--type-data);
+  letter-spacing: 0;
 }
 
-article table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 1.5rem 0;
-  font-size: 0.92em;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
+.post-document[data-subsection-numbers="own"] > h3::before {
+  content: none;
 }
 
-/* Every article table sits in a wrapper (see mdxComponents) that scrolls
-   sideways when the table is wider than the column. */
+/* ---------- Lists ---------- */
 
-.article-table-wrap,
-.article-table-scroll {
-  max-width: 100%;
-  margin: 1.5rem 0;
+.post-document ul,
+.post-document ol {
+  list-style: none;
+}
+
+.post-document li {
+  position: relative;
+}
+
+.post-document li + li,
+.post-document li > :is(ul, ol),
+.post-document li > p + * {
+  margin-top: var(--sp-2);
+}
+
+/* A short rule at the height of the lowercase letters. */
+
+.post-document ul > li {
+  padding-left: 28px;
+}
+
+.post-document ul > li::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  top: calc(0.5lh + 1px);
+  left: 0;
+  width: 8px;
+  border-top: 1px solid var(--ink);
+}
+
+.post-document li ul > li {
+  padding-left: 22px;
+}
+
+.post-document li ul > li::before {
+  width: 6px;
+  border-top-color: var(--muted);
+}
+
+/* Ordered lists are ruled steps: a mono numeral in the signal, a hairline
+   under each step. The browser's own counter keeps a list that starts at 3
+   starting at 3. */
+
+.post-document > ol {
+  border-top: var(--line);
+}
+
+.post-document > ol > li {
+  padding: 14px 0 14px 56px;
+  border-bottom: var(--line);
+}
+
+.post-document > ol > li + li {
+  margin-top: 0;
+}
+
+/* The numeral takes the line height of the step's text; in a line of the
+   same height the mono's baseline rides 2px above the sans's (1px on a
+   phone), hence the offset: both sit on one baseline. */
+
+.post-document > ol > li::before {
+  content: counter(list-item, decimal-leading-zero);
+  position: absolute;
+  top: calc(14px + 2px);
+  left: 0;
+  color: var(--signal);
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+
+.post-document li ol > li {
+  padding-left: 32px;
+}
+
+.post-document li ol > li::before {
+  content: counter(list-item) ".";
+  position: absolute;
+  top: 2px;
+  left: 0;
+  color: var(--muted);
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  line-height: inherit;
+}
+
+/* ---------- Quotes ---------- */
+
+.post-document > blockquote,
+.post-document > .highlight {
+  padding: var(--sp-1) 0 var(--sp-1) 28px;
+  border-left: var(--line-signal);
+  color: var(--ink);
+  font: var(--type-quote);
+  letter-spacing: var(--tracking-quote);
+  text-wrap: balance;
+  hyphens: manual;
+}
+
+.post-document > blockquote > * + * {
+  margin-top: var(--sp-3);
+}
+
+/* ---------- Exhibits: code, tables, figures ---------- */
+
+/* Widths. Every block of the body takes the text width (636px) unless it is
+   an exhibit, which takes the nine columns of the body (966px on the 1440px
+   page). The full grid is not offered: the contents are pinned in columns
+   1-3 beside the text. */
+
+.post-document > :is(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media, .post-visual) {
+  max-width: none;
+}
+
+/* figures.css spaces its frames; in the body the root of a figure carries
+   the spacing, and what is inside it starts and ends flush. */
+
+.post-document > .post-visual {
+  margin-bottom: 0;
+}
+
+.post-document > * + .post-visual {
+  margin-top: var(--sp-7);
+}
+
+.post-document > :is(h2, h3) + .post-visual {
+  margin-top: var(--sp-5);
+}
+
+.post-document > .post-visual:first-child,
+.post-document > .inline-motion-root > .post-visual {
+  margin-block: 0;
+}
+
+/* The head of an exhibit: an ink rule, its name and number at the left, its
+   reference in mono at the right. */
+
+.post-document > pre::before,
+.article-table::before {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-min);
+  border-top: var(--line-strong);
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Code */
+
+.post-document > pre {
+  position: relative;
+  font: var(--type-code);
+  counter-increment: listing;
+}
+
+.post-document > pre::before {
+  content: var(--exhibit-listing, "Listing") " " counter(listing);
+  /* Room at the right for the language and the copy button. */
+  padding-right: 160px;
+}
+
+.post-document > pre[data-code-language]::after {
+  content: attr(data-code-language);
+  content: attr(data-code-language) / "";
+  position: absolute;
+  top: 1px;
+  right: var(--control-min);
+  display: flex;
+  align-items: center;
+  height: var(--control-min);
+  color: var(--muted);
+  font: var(--type-data-small);
+}
+
+/* The element that scrolls sideways is the code itself, from the first
+   paint: enhanceCodeBlocks.ts finds it by its computed overflow and makes it
+   a focusable, named group. Long lines scroll, they never wrap. */
+
+.post-document > pre > code {
+  display: block;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-sm);
+  padding: 18px var(--sp-5) 20px;
+  background: var(--tone);
+  color: var(--body);
+  font: inherit;
+  white-space: pre;
+  tab-size: 2;
+  hyphens: manual;
 }
 
-.article-table-wrap table,
-.article-table-scroll table {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+.post-document > pre.has-line-numbers > code {
+  padding-left: 52px;
 }
 
-/* Three columns and more need room to stay readable; two fit a phone. */
+/* Line numbers: a column beside the code that stays put while the code
+   scrolls under it (enhanceCodeBlocks.ts). The numbers sit on the code's
+   baselines: a smaller size inside the code's own strut, which alone sets
+   the height of each line. (With the strut's line height, the 11px numbers
+   added a pixel to every line on desktop: the twentieth number stood a line
+   below its code.) */
 
-.article-table-wrap table:has(th:nth-child(3)) {
+.code-lines {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--control-min) + 1px);
+  left: 0;
+  width: 52px;
+  padding: 18px var(--sp-4) 0 0;
+  background: var(--tone);
+  color: var(--muted);
+  text-align: right;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+}
+
+.code-lines > span {
+  font: var(--type-data-micro);
+  line-height: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Syntax: four roles. Keywords in ink at 600, strings and numbers in the
+   signal, comments muted, the rest in the body colour. */
+
+.post-document .hljs-keyword,
+.post-document .hljs-built_in,
+.post-document .hljs-type,
+.post-document .hljs-selector-tag,
+.post-document .hljs-section,
+.post-document .hljs-doctag,
+.post-document .hljs-name,
+.post-document .hljs-meta .hljs-keyword {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.post-document .hljs-string,
+.post-document .hljs-number,
+.post-document .hljs-literal,
+.post-document .hljs-regexp,
+.post-document .hljs-symbol,
+.post-document .hljs-char.escape_,
+.post-document .hljs-template-tag,
+.post-document .hljs-meta .hljs-string {
+  color: var(--signal);
+}
+
+.post-document .hljs-comment,
+.post-document .hljs-quote {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.post-document .hljs-subst {
+  color: var(--body);
+  font-weight: 400;
+}
+
+/* The focus of a code block that scrolls: around the whole block. */
+
+.post-document > pre > code:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* Tables */
+
+.article-table {
+  position: relative;
+  counter-increment: table;
+}
+
+.article-table::before {
+  content: var(--exhibit-table, "Table") " " counter(table);
+}
+
+/* A table wider than its frame says so in the right of its head, where a
+   listing prints its language: how many columns it has, and that it
+   scrolls. mdxComponents.tsx prints it only while the table overflows. A
+   figure whose stage scrolls on a phone says it the same way
+   (SceneViewport.tsx; figures.css keeps its title clear of the note). */
+
+.article-table-note,
+.scene-scroll-note {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: var(--control-min);
+  color: var(--muted);
+  font: var(--type-data-small);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.article-table-wrap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.article-table table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--body);
+  font: var(--type-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Three columns and more need room to stay readable; on a narrow screen the
+   table scrolls instead of crushing its cells. */
+
+.article-table table:has(th:nth-child(3)) {
   min-width: 34rem;
 }
 
-.article-table-scroll table {
-  min-width: 760px;
+.article-table th,
+.article-table td {
+  padding: var(--sp-3) 20px var(--sp-3) 0;
+  border-bottom: var(--line);
+  text-align: left;
+  vertical-align: baseline;
+  text-wrap: pretty;
 }
 
-/* A table wrapped by hand in the article is not wrapped twice. */
+.article-table th:last-child,
+.article-table td:last-child {
+  padding-right: 0;
+}
 
-.article-table-scroll .article-table-wrap {
+.article-table thead th {
+  padding-block: 10px;
+  border-bottom: var(--line-strong);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  vertical-align: bottom;
+}
+
+.article-table td:first-child {
+  color: var(--ink);
+}
+
+/* A column set right holds measured values ("1,127 ms", "8.0×"): set in the
+   mono at the data size, as mono means measured, and on one line; a narrow
+   screen scrolls the table instead. Labels and text cells stay in Inter, on
+   the row's line height, and every cell of a row starts on the same
+   baseline. */
+
+.article-table td[style*="text-align: right"] {
+  font: var(--type-data);
+  line-height: inherit;
+  white-space: nowrap;
+}
+
+.article-table code {
+  white-space: nowrap;
+}
+
+/* A table the article already wraps by hand (one post): one scroller only,
+   the inner one, under the head. The wrapper has no box, so its table takes
+   the spacing of an exhibit itself. */
+
+.post-document > .article-table-scroll {
   display: contents;
 }
 
-/* The wrapper draws the outer border; drop the cells' copy of it. */
-
-.article-table-wrap tr > :first-child,
-.article-table-scroll tr > :first-child {
-  border-left: 0;
+.post-document > * + .article-table-scroll > .article-table {
+  margin-top: var(--sp-7);
 }
 
-.article-table-wrap tr > :last-child,
-.article-table-scroll tr > :last-child {
-  border-right: 0;
+.post-document > :is(h2, h3) + .article-table-scroll > .article-table {
+  margin-top: var(--sp-5);
 }
 
-.article-table-wrap thead tr:first-child > *,
-.article-table-scroll thead tr:first-child > * {
-  border-top: 0;
-}
+/* ---------- Copy buttons ---------- */
 
-.article-table-wrap tbody tr:last-child > *,
-.article-table-scroll tbody tr:last-child > * {
-  border-bottom: 0;
-}
-
-article th,
-article td {
-  border: 1px solid var(--divider);
-  padding: 0.62rem 0.8rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-article th {
-  color: var(--text-primary);
-  background: var(--accent-soft);
-  font-family: var(--font-mono);
-}
-
-.highlight {
-  color: var(--accent-secondary);
-  font-weight: 600;
-}
-
-.back-btn {
-  background: transparent;
-  border: 1px solid
-    color-mix(in srgb, var(--accent-primary) 50%, var(--card-border));
-  color: var(--accent-text);
-  padding: 0.55rem 0.95rem;
-  border-radius: 999px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  margin-bottom: 1.8rem;
-  transition:
-    background var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.back-btn:hover,
-.back-btn:focus-visible {
-  background: var(--accent-primary);
-  color: var(--surface-1);
-  border-color: var(--accent-primary);
-  transform: translateY(-1px);
-}
-
-.toc {
-  position: fixed;
-  bottom: max(2rem, env(safe-area-inset-bottom));
-  right: 2rem;
-  z-index: 50;
-  border: none;
-  background: transparent;
-  padding: 0;
-  box-shadow: none;
-  margin: 0;
-}
-
-.toc-bubble {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 56px;
-  height: 56px;
-  background: var(--card-elevated-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 50%;
-  box-shadow: var(--shadow-md);
-  color: var(--text-primary);
-  cursor: pointer;
-  transition: opacity var(--motion-fast) var(--motion-ease-standard);
-  position: relative;
-  z-index: 51;
-}
-
-.toc-bubble:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring), var(--shadow-md);
-}
-
-.toc-icon {
-  stroke: var(--accent-primary);
-}
-
-.toc-content {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 300px;
-  max-width: calc(100vw - 2rem);
-  max-height: min(70vh, calc(100vh - 8rem));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 16px;
-  padding: 1.2rem 1.3rem;
-  box-shadow: var(--shadow-lg);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateY(10px) scale(0.95);
-  transform-origin: bottom right;
-  transition:
-    opacity var(--motion-base) var(--motion-ease-emphasis),
-    transform var(--motion-base) var(--motion-ease-emphasis),
-    visibility var(--motion-base);
-  z-index: 52;
-}
-
-/* Opened from the button (touch, keyboard): the panel sits above it, so the
-   same button closes it. */
-
-.toc.open .toc-content {
-  bottom: calc(100% + 0.75rem);
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateY(0) scale(1);
-}
-
-/* With a mouse, hovering is enough: the panel opens over the button. Touch
-   screens report a sticky hover after a tap, so they are left out. */
-
-@media (hover: hover) and (pointer: fine) {
-  .toc:not(.open):hover .toc-content {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0) scale(1);
-  }
-
-  .toc:not(.open):hover .toc-bubble {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-.toc-title {
-  font-size: 0.78rem;
-  font-family: var(--font-mono);
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  margin-bottom: 0.85rem;
-}
-
-.toc-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.toc-list li {
-  margin-bottom: 0.32rem;
-}
-
-.toc-link {
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 0.93rem;
-  display: inline-block;
-  padding: 0.22rem 0 0.22rem 0.72rem;
-  border-left: 2px solid transparent;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard);
-}
-
-.toc-link:hover,
-.toc-link:focus-visible {
-  color: var(--accent-text);
-  border-left-color: var(--accent-primary);
-}
-
-/* The section being read. */
-
-.toc-link[aria-current="location"] {
-  color: var(--accent-text);
-  border-left-color: var(--accent-primary);
-  font-weight: 600;
-}
-
-.article-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 5vw, 3.45rem);
-  margin-bottom: 1.8rem;
-  line-height: 1.05;
-  letter-spacing: -0.025em;
-}
-
-.article-end-line {
-  margin-top: 4rem;
-}
-
-.post-nav {
-  margin: 2.4rem 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.post-nav-link {
-  display: flex;
-  align-items: center;
-  min-height: 6.8rem;
-  padding: 1.1rem 1.2rem;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-family: var(--font-mono);
-  font-size: 0.86rem;
-  line-height: 1.5;
-  background: var(--card-bg);
-  border: 1px solid var(--divider);
-  border-radius: 14px;
-  transition:
-    background var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    color var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.post-nav-link:hover,
-.post-nav-link:focus-visible,
-.related-post-link:hover,
-.related-post-link:focus-visible {
-  color: var(--accent-text);
-  border-color: color-mix(in srgb, var(--accent-primary) 52%, var(--divider));
-  text-decoration: none;
-}
-
-.post-nav-link:hover,
-.post-nav-link:focus-visible {
-  transform: translateY(-2px);
-}
-
-.post-nav-placeholder {
-  display: inline-block;
-  min-width: 1px;
-}
-
-.related-posts {
-  margin-top: 3rem;
-  padding: clamp(1.25rem, 3vw, 1.8rem);
-  background: var(--accent-soft);
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-}
-
-.related-posts h2 {
-  margin: 0 0 1.1rem;
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-}
-
-.related-posts h2::before {
-  display: none;
-}
-
-.related-post-list {
-  display: grid;
-  gap: 0.65rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.related-post-link {
-  display: block;
-  padding: 0.76rem 0.86rem;
-  color: var(--text-primary);
-  text-decoration: none;
-  border-left: 2px solid var(--accent-primary);
-  background: color-mix(in srgb, var(--surface-raised) 62%, transparent);
-  border-radius: 0 10px 10px 0;
-}
-
-.next-recommended {
-  margin-top: 3rem;
-  padding: clamp(1.25rem, 3vw, 1.8rem);
-  background: linear-gradient(135deg, var(--accent-soft), color-mix(in srgb, var(--surface-raised) 72%, transparent));
-  border: 1px solid var(--divider);
-  border-radius: 18px;
-}
-
-.next-recommended h2 {
-  margin: 0 0 0.85rem;
-  font-size: clamp(1.35rem, 3vw, 1.7rem);
-}
-
-.next-recommended h2::before {
-  display: none;
-}
-
-.next-recommended-link {
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.next-recommended-link:hover,
-.next-recommended-link:focus-visible {
-  color: var(--accent-text);
-}
-
-.copy-link-heading {
-  position: relative;
-  scroll-margin-top: 5rem;
-}
+/* The icon sits at the right end of its 44px target, flush with the end of
+   the rule above it. */
 
 .copy-link-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  min-height: 2rem;
-  padding: 0.28rem 0.58rem;
-  color: var(--text-secondary);
-  font: 0.7rem var(--font-mono);
-  line-height: 1;
-  white-space: nowrap;
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  min-width: var(--control-min);
+  height: var(--control-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   cursor: pointer;
-  transition:
-    color var(--motion-fast) var(--motion-ease-standard),
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.copy-link-button:hover {
+  color: var(--ink);
 }
 
 .copy-link-button svg {
-  width: 0.95rem;
-  height: 0.95rem;
-  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 
-.copy-section-button {
-  position: relative;
-  width: 2.25rem;
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  margin-left: 0.28em;
-  padding: 0.48rem;
-  vertical-align: 0.15em;
-  color: var(--text-secondary);
-  background: transparent;
-  border-color: transparent;
-  opacity: 0.62;
+.copy-link-button svg path {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
 }
 
-.copy-section-button .copy-link-button-label {
-  position: fixed;
-  z-index: 20;
-  bottom: 1.5rem;
-  left: 50%;
-  width: max-content;
-  max-width: min(12rem, calc(100vw - 2.5rem));
-  padding: 0.42rem 0.6rem;
-  color: var(--text-primary);
-  font: 0.68rem/1.2 var(--font-mono);
-  background: var(--surface-raised);
-  border: 1px solid var(--divider);
-  border-radius: 8px;
-  box-shadow: var(--shadow-sm);
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, 0.2rem);
-  transition:
-    opacity var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
+/* The words are for assistive technology until the copy is done; then they
+   show beside the check: "Copied", or "Try again". */
 
-.copy-link-heading:hover .copy-section-button,
-.copy-section-button:focus-visible,
-.copy-section-button[data-copy-state] {
-  opacity: 1;
-}
-
-.copy-section-button[data-copy-state] .copy-link-button-label {
-  opacity: 1;
-  transform: translate(-50%, 0);
-}
-
-.copy-code-block {
-  position: relative;
-}
-
-.copy-code-block code {
-  padding-top: 3.1rem;
-}
-
-.copy-code-button {
+.copy-link-button-label {
   position: absolute;
-  top: 0.65rem;
-  right: 0.65rem;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.copy-link-button:hover,
-.copy-link-button:focus-visible {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
-  background: var(--accent-soft);
-  transform: translateY(-1px);
+.copy-link-button[data-copy-state] {
+  padding-left: var(--sp-2);
+  color: var(--ink);
 }
 
-.copy-section-button:hover,
-.copy-section-button:focus-visible {
-  transform: none;
+.copy-link-button[data-copy-state] .copy-link-button-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
 }
 
-.copy-link-button:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.copy-link-button:disabled {
+.copy-link-button[aria-disabled="true"] {
   cursor: default;
 }
 
-.copy-link-button[data-copy-state="copied"] {
-  color: var(--accent-text);
-  border-color: var(--accent-primary);
+/* At the right end of the number row of a section, under its rule. */
+
+.copy-section-button {
+  position: absolute;
+  top: 3px;
+  right: 0;
+  font-weight: 500;
 }
 
-.copy-section-button[data-copy-state="copied"] {
-  background: var(--accent-soft);
+/* In the head of a listing, at the right. */
+
+.copy-code-button {
+  position: absolute;
+  top: 1px;
+  right: 0;
 }
 
-.copy-link-button[data-copy-state="failed"] {
-  color: var(--text-primary);
-  border-color: var(--divider);
-}
-
-/* Page or article body that could not be downloaded (LoadErrorBoundary). */
-
-.load-error-retry {
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
+/* ---------- States ---------- */
 
 .post-load-error {
-  min-height: 30vh;
-  color: var(--text-secondary);
+  padding-top: var(--sp-4);
+  border-top: var(--line-strong);
 }
 
-/* A link to an article that is not published yet renders as plain text. */
-
-.article-link-pending-note {
-  color: var(--text-secondary);
-  font-size: 0.85em;
+.post-load-error > p {
+  max-width: var(--measure);
+  color: var(--body);
+  font: var(--type-body);
 }
 
-article {
-  animation: fadeInUp var(--motion-slow) var(--motion-ease-enter);
+.post-load-error .load-error-retry {
+  margin-top: var(--sp-4);
 }
 
-.toc {
-  animation: fadeInUp var(--motion-base) var(--motion-ease-enter) 0.16s backwards;
+/* While the text loads: the rule that opens the column, as for the error,
+   and a quiet label. It waits 600ms before it shows, so that a quick load
+   does not flash it; with reduced motion it shows at once. */
+
+.post-document-loading {
+  padding-top: var(--sp-4);
+  border-top: var(--line-strong);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  animation: post-document-loading-in var(--motion-base) linear 600ms both;
 }
 
-.back-btn {
-  animation: fadeIn var(--motion-base) var(--motion-ease-standard);
+@keyframes post-document-loading-in {
+  from {
+    opacity: 0;
+  }
 }
 
-.toc,
-article,
-.post-header {
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard),
-    border-color var(--motion-base) var(--motion-ease-standard),
-    box-shadow var(--motion-base) var(--motion-ease-standard);
+/* ---------- End of the article ---------- */
+
+.post-end {
+  margin-top: var(--section-gap);
 }
 
-@media (prefers-reduced-motion: reduce) {
+.post-end:empty {
+  display: none;
+}
+
+/* Previous and next: two cells under the closing rule. */
+
+.post-nav {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  border-top: var(--line-strong);
+  border-bottom: var(--line);
+}
+
+.post-nav-link,
+.post-nav-placeholder {
+  grid-column: span 6;
+}
+
+.post-nav-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-4) 0 20px;
+  color: var(--ink);
+}
+
+.post-nav-next {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.post-nav-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.post-nav-title {
+  max-width: 24em;
+  font: var(--type-entry);
+  letter-spacing: var(--tracking-entry);
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-wrap: balance;
+  transition: text-decoration-color var(--motion-fast) linear;
+}
+
+.post-nav-link:hover .post-nav-title,
+.post-nav-link:focus-visible .post-nav-title {
+  text-decoration-color: var(--signal);
+}
+
+.post-nav-link:hover .post-nav-label {
+  color: var(--ink);
+}
+
+/* Next recommended, then more related posts: the rows of the home index. */
+
+.next-recommended,
+.post-nav + .related-posts {
+  margin-top: var(--section-gap);
+}
+
+.post-end-head {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding: 20px 0 var(--sp-5);
+  border-top: var(--line-strong);
+}
+
+.post-end-head h2 {
+  grid-column: 1 / span 8;
+  color: var(--ink);
+  font: var(--type-h2);
+  letter-spacing: var(--tracking-h2);
+}
+
+.post-end-reason {
+  grid-column: 9 / span 4;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.post-end-subhead {
+  padding: var(--sp-7) 0 10px;
+  border-bottom: var(--line);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.related-posts:first-child .post-end-subhead,
+.post-nav + .related-posts .post-end-subhead {
+  padding-top: 20px;
+  border-top: var(--line-strong);
+}
+
+/* ---------- 1100px and below: the contents before the text ---------- */
+
+@media (max-width: 1100px) {
+  .post-header-grid {
+    row-gap: var(--sp-6);
+    container-type: normal;
+  }
+
+  .post-header-title {
+    grid-column: 1 / -1;
+  }
+
+  .post-header-cover {
+    grid-column: 1 / -1;
+    align-self: start;
+    max-height: none;
+    margin-block: 0;
+  }
+
+  /* Under the text, across the page: a 2:1 band, so the article still
+     starts within the first screen of a tablet held either way. */
+
+  .post-header-cover .post-editorial-art-header,
+  .post-header-cover .post-system-visual-header {
+    flex: none;
+    aspect-ratio: 2 / 1;
+  }
+
+  .post-fact-date {
+    grid-column: 1 / span 3;
+  }
+
+  .post-fact-time {
+    grid-column: 4 / span 3;
+  }
+
+  .post-fact-topic {
+    grid-column: 7 / span 6;
+  }
+
+  .post-fact-tags {
+    grid-column: 1 / -1;
+  }
+
+  .post-body {
+    display: block;
+    padding-top: var(--sp-7);
+  }
 
   .toc {
-    opacity: 1;
-    transform: none;
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: var(--sp-7);
+    margin-left: 0;
+    padding: 0;
+    border-top: var(--line-strong);
+    border-bottom: var(--line);
+  }
+
+  .toc-title,
+  .toc-foot,
+  .toc-sublist {
+    display: none;
+  }
+
+  .toc-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: var(--field-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .toc-toggle-label {
+    font: var(--type-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .toc-toggle::after {
+    content: attr(data-count);
+    content: attr(data-count) / "";
+    order: 1;
+    color: var(--muted);
+    font: var(--type-data-small);
+  }
+
+  .toc-chevron {
+    order: 2;
+    width: 10px;
+    height: 10px;
+    margin-left: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform var(--motion-base) var(--motion-ease-standard);
+  }
+
+  .toc.open .toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .toc:not(.open) .toc-content {
+    display: none;
+  }
+
+  .toc-content {
+    border-top: var(--line);
+  }
+
+  .toc-list > li:last-child {
+    border-bottom: 0;
+  }
+
+  .toc-link {
+    align-items: center;
+    min-height: var(--control-min);
+    padding: 11px var(--sp-2);
+  }
+
+  .toc-link:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  .post-document {
+    grid-column: auto;
   }
 }
 
-@media (max-width: 900px) {
+/* ---------- Phones ---------- */
 
-  .post-header-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 760px) {
+  .post-back {
+    font: var(--type-small);
   }
 
-  .article-title {
-    font-size: clamp(2rem, 7vw, 2.6rem);
+  .post-header-grid {
+    padding-top: var(--sp-2);
+    padding-bottom: 28px;
+    row-gap: var(--sp-5);
+  }
+
+  .post-kicker {
+    margin-bottom: 14px;
+  }
+
+  .post-hero-subtitle {
+    margin-top: 14px;
+  }
+
+  .post-header-cover .post-editorial-art-header,
+  .post-header-cover .post-system-visual-header {
+    aspect-ratio: 3 / 2;
+  }
+
+  .post-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4) var(--sp-6);
+  }
+
+  .post-fact-tags {
+    flex-basis: 100%;
+  }
+
+  /* Every tag is a 44px target, widened by the same space on both sides of
+     its word: enough for a two-letter tag ("ai", "dx") to reach 44px. The
+     list hands that space back at its edges, so the words stand evenly
+     apart and the first word of each line starts on the column's edge. (A
+     minimum width alone left 45px after "ai" and 18px after "engineering".)
+     The list is set in the tags' mono, so 1ch is one of their letters. */
+  .post-hero-tags {
+    gap: 0;
+    margin-inline: calc((2ch - var(--control-min)) / 2);
+    font: var(--type-data);
+  }
+
+  .post-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--control-min);
+    min-height: var(--control-min);
+    padding-inline: calc((var(--control-min) - 2ch) / 2);
+  }
+
+  /* The target reaches past the column, nearly to the screen's edge: the
+     ring is drawn inside it, clear of the word. */
+  a.post-hero-tag:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  .post-body {
+    padding-top: 28px;
+  }
+
+  .toc {
+    margin-bottom: var(--sp-6);
+  }
+
+  .post-document > p {
+    max-width: none;
+  }
+
+  .post-document p,
+  .post-document li {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 4 3;
+  }
+
+  .post-document > * + h2 {
+    margin-top: 56px;
+  }
+
+  .post-document > * + h3 {
+    margin-top: 36px;
+  }
+
+  .post-document > h3::before {
+    display: block;
+    margin: 0 0 var(--sp-1);
+  }
+
+  .post-document > blockquote,
+  .post-document > .highlight {
+    padding-left: 18px;
+  }
+
+  .post-document > * + :where(blockquote, .highlight),
+  .post-document > :where(blockquote, .highlight) + * {
+    margin-top: 28px;
+  }
+
+  .post-document > * + :where(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media, hr),
+  .post-document > :where(pre, .article-table, .article-table-scroll, .inline-motion-root, .bespoke-scene-media, hr) + *,
+  .post-document > * + .post-visual,
+  .post-document > * + .article-table-scroll > .article-table {
+    margin-top: var(--sp-6);
+  }
+
+  .post-document > ol > li {
+    padding-left: 40px;
+  }
+
+  .post-document > ol > li::before {
+    top: calc(14px + 1px);
+  }
+
+  /* Code and tables run to the edges of the screen; their heads stay on the
+     margins. */
+
+  .post-document > pre,
+  .post-document > .article-table,
+  .post-document > .article-table-scroll > .article-table {
+    margin-inline: calc(-1 * var(--margin));
+  }
+
+  .post-document > pre::before,
+  .post-document > .article-table::before,
+  .post-document > .article-table-scroll > .article-table::before {
+    margin-inline: var(--margin);
+  }
+
+  .post-document > pre[data-code-language]::after {
+    right: calc(var(--margin) + var(--control-min));
+  }
+
+  .copy-code-button {
+    right: var(--margin);
+  }
+
+  .post-document > pre > code {
+    padding-inline: var(--margin);
+  }
+
+  .post-document > pre.has-line-numbers > code {
+    padding-left: 44px;
+  }
+
+  .code-lines {
+    width: 44px;
+    padding-right: var(--sp-3);
+  }
+
+  .post-document > pre > code:focus-visible,
+  .article-table-wrap:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  /* The ring is drawn inside the code here, where the column of line
+     numbers covered its left side and top-left corner: while the code has
+     the focus the column steps clear of the ring, its numbers where they
+     were. */
+  .post-document > pre:has(> code:focus-visible) > .code-lines {
+    top: calc(var(--control-min) + 1px - var(--focus-inset));
+    left: calc(-1 * var(--focus-inset));
+    width: calc(44px + var(--focus-inset));
+    padding-top: calc(18px + var(--focus-inset));
+  }
+
+  .article-table-wrap {
+    padding-inline: var(--margin);
+  }
+
+  .post-document > .article-table > .article-table-note,
+  .post-document > .article-table-scroll > .article-table > .article-table-note {
+    right: var(--margin);
+  }
+
+  /* Columns of figures keep their width (one line), so in a table of five
+     or six columns the columns of words were left what remained of 34rem:
+     about 80px, five lines a row. Such a table scrolls anyway: a column of
+     words keeps 10em, and six columns get 46rem. */
+  .article-table table:has(th:nth-child(5)) td:not([style*="text-align: right"]) {
+    min-width: 10em;
+  }
+
+  .article-table table:has(th:nth-child(6)) {
+    min-width: 46rem;
   }
 
   .post-nav {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .post-nav-link {
-    min-height: auto;
+  .post-nav-link,
+  .post-nav-placeholder {
+    grid-column: auto;
   }
 
   .post-nav-placeholder {
     display: none;
   }
-}
 
-@media (max-width: 720px) {
-
-  .post-header {
-    padding-top: var(--post-header-pad, 2.8rem);
-    padding-bottom: calc(var(--post-header-pad, 2.8rem) + 0.45rem);
+  .post-nav-next {
+    border-top: var(--line);
   }
 
-  .post-header-actions {
-    align-items: flex-start;
+  .post-end-head {
+    row-gap: var(--sp-2);
   }
 
-  .breadcrumb {
-    flex-wrap: wrap;
+  .post-end-head h2,
+  .post-end-reason {
+    grid-column: 1 / -1;
+    text-align: left;
   }
 
-  .post-hero-title {
-    font-size: clamp(1.7rem, 7vw, 2.2rem);
-  }
-
-
-  .copy-link-button {
-    width: 2.75rem;
-    min-width: 2.75rem;
-    min-height: 2.75rem;
-    padding: 0.65rem;
-  }
-
-  .copy-code-button .copy-link-button-label {
-    display: none;
-  }
-
-  .copy-section-button {
-    margin-left: 0.12em;
-    vertical-align: 0.2em;
-    opacity: 0.78;
-  }
-
-  .copy-link-heading {
-    scroll-margin-top: 8rem;
-  }
-
-  .copy-code-button {
-    top: 0.55rem;
-    right: 0.55rem;
-  }
-
-  .copy-code-block code {
-    padding-top: 3.4rem;
+  .post-end-subhead {
+    padding-top: var(--sp-6);
   }
 }
 
-@media (max-width: 600px) {
+/* ---------- Forced colours ---------- */
 
-  /* Smaller and closer to the corner, so it covers less of the text. */
-  .toc {
-    right: 1rem;
-    bottom: max(1rem, env(safe-area-inset-bottom));
+@media (forced-colors: active) {
+  .post-document > pre > code,
+  .code-lines,
+  .post-document :not(pre) > code {
+    border: 1px solid CanvasText;
   }
 
-  .toc-bubble {
-    width: 48px;
-    height: 48px;
-  }
-
-  .related-posts {
-    border-radius: 14px;
+  .post-document ul > li::before {
+    border-top-color: CanvasText;
   }
 }

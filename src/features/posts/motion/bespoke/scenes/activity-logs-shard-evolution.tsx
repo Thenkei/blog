@@ -1,4 +1,4 @@
-import { Boundary, Box, Comet, ease, easeOut, enter, hash, lerp, pop, Pulse, Tag, Text, tint, TONE, Wire, type Tone } from "../primitives";
+import { Boundary, Box, Comet, ease, easeOut, enter, hash, lerp, pop, Pulse, structure, Tag, tagWidth, Text, tint, TONE, Wire, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). Logs pour into the newest index. First one shard holds
@@ -79,23 +79,27 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     return <g key={key} opacity={opacity}>
       <rect className="scene-card" x={x} y={y} width={w} height={h} rx={radius} style={{ fill: "var(--scene-card)" }} />
       <rect x={x + 3} y={y + 3 + (h - 6) * (1 - level)} width={w - 6} height={(h - 6) * level} rx={Math.max(2, radius - 3)} style={{ fill: tint(tone, 30) }} />
-      <rect x={x + 3} y={y + 3 + (h - 6) * (1 - level)} width={w - 6} height={1.5} style={{ fill: TONE[tone] }} opacity={level > .02 ? .9 : 0} />
-      <rect x={x + .5} y={y + .5} width={w - 1} height={h - 1} rx={radius - .5} fill="none" stroke={TONE[tone]} strokeOpacity={.45} />
+      <rect x={x + 3} y={y + 3 + (h - 6) * (1 - level)} width={w - 6} height={1.5} style={{ fill: TONE[structure(tone)] }} opacity={level > .02 ? .9 : 0} />
+      <rect x={x + .5} y={y + .5} width={w - 1} height={h - 1} rx={radius - .5} fill="none" stroke={TONE[structure(tone)]} strokeOpacity={.45} />
     </g>;
   };
 
   // ── Cluster topology.
   const topo = ease(frame, T.topology, T.topology + 22);
   const oldOut = 1 - ease(frame, T.topology - 4, T.topology + 10);
-  const nodeW = compact ? 148 : 124;
+  // Wide nodes fit "nœud · écritures" (16 mono characters at 11px) with 12px to spare.
+  const nodeW = compact ? 148 : 132;
   const nodeH = compact ? 44 : 48;
   const ingestNodes = compact
     ? [0, 1].map((index) => ({ x: kx + 16 + index * (nodeW + 12), y: ky + 30 }))
-    : [0, 1].map((index) => ({ x: kx + 24 + index * (nodeW + 14), y: ky + 24 }));
+    : [0, 1].map((index) => ({ x: kx + 24 + index * (nodeW + 12), y: ky + 24 }));
   const dataNodes = compact
     ? [0, 1, 2].map((index) => ({ x: kx + 16 + index * (nodeW + 12), y: ky + 104 }))
-    : [0, 1, 2].map((index) => ({ x: kx + 336 + index * (nodeW + 14), y: ky + 24 }));
+    : [0, 1, 2].map((index) => ({ x: kx + 336 + index * (nodeW + 10), y: ky + 24 }));
   const searchFrom: [number, number] = compact ? [kx + kw - 16, ky + 30 + nodeH / 2] : [kx + kw - 16, ky + 24 + nodeH / 2];
+  const searchText = fr ? "recherche ✓" : "search ✓";
+  // Wide: the queries leave 8px left of the chip, whatever its language's width.
+  const searchStart = searchFrom[0] - tagWidth(searchText, 11) - 8;
 
   return <g>
     {/* Header: what the index layout is right now, and the ingest rate */}
@@ -172,13 +176,13 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     {topo > 0 ? <g>
       {ingestNodes.map((node, index) => <g key={`i${index}`} {...enter(frame, T.topology + index * 5)}>
         <Box x={node.x} y={node.y} w={nodeW} h={nodeH} tone="hot" focus={.6 * ease(frame, T.search, T.search + 16)} radius={11}>
-          <Text x={node.x + 14} y={node.y + nodeH / 2 - 8} size={13} font="mono" weight={600} tone="hot">{fr ? "ingestion" : "ingest"}</Text>
+          <Text x={node.x + 14} y={node.y + nodeH / 2 - 8} size={13} font="mono" weight={600} tone="ink">{fr ? "ingestion" : "ingest"}</Text>
           <Text x={node.x + 14} y={node.y + nodeH / 2 + 10} size={11} font="mono" weight={500} tone="muted">{fr ? "nœud · écritures" : "node · writes"}</Text>
         </Box>
       </g>)}
       {dataNodes.map((node, index) => <g key={`d${index}`} {...enter(frame, T.topology + 12 + index * 5)}>
         <Box x={node.x} y={node.y} w={nodeW} h={nodeH} tone="ok" radius={11}>
-          <Text x={node.x + 14} y={node.y + nodeH / 2 - 8} size={13} font="mono" weight={600} tone="ok">{fr ? "données" : "data"}</Text>
+          <Text x={node.x + 14} y={node.y + nodeH / 2 - 8} size={13} font="mono" weight={600} tone="ink">{fr ? "données" : "data"}</Text>
           <Text x={node.x + 14} y={node.y + nodeH / 2 + 10} size={11} font="mono" weight={500} tone="muted">{fr ? "nœud · recherche" : "node · search"}</Text>
         </Box>
       </g>)}
@@ -191,14 +195,14 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       })()}
       {/* search requests reach the data nodes unhindered */}
       {frame >= T.search ? <>
-        <Tag x={searchFrom[0]} y={searchFrom[1]} anchor="end" size={11} tone="ok" appear={pop(frame, T.search)} text={fr ? "recherche ✓" : "search ✓"} />
+        <Tag x={searchFrom[0]} y={searchFrom[1]} anchor="end" size={11} tone="ok" appear={pop(frame, T.search)} text={searchText} />
         {dataNodes.map((node, index) => {
           const t = ((frame - T.search - index * 9) % 36) / 36;
           // Over the top corridor (wide) or down the middle lane (compact), into each data node.
           const cx = node.x + nodeW / 2;
           const points: [number, number][] = compact
             ? [[searchFrom[0] - 40, searchFrom[1] + 12], [searchFrom[0] - 40, ky + 92], [cx, ky + 92], [cx, node.y]]
-            : [[searchFrom[0] - 76, searchFrom[1]], [searchFrom[0] - 76, ky + 12], [cx, ky + 12], [cx, node.y]];
+            : [[searchStart, searchFrom[1]], [searchStart, ky + 12], [cx, ky + 12], [cx, node.y]];
           return frame >= T.search + index * 9 ? <Comet key={index} points={points} t={t} tone="ok" r={3} tail={.2} /> : null;
         })}
       </> : null}

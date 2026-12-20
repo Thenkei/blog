@@ -141,15 +141,15 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 460,
-  title: { en: "A broader scope from one terminal", fr: "Un périmètre qui s'élargit" },
+  title: { en: "A broader scope from one terminal", fr: "Un périmètre qui s’élargit" },
   caption: {
     en: "The staff role already spans several concerns. Agents make adjacent work and initiatives such as release videos more accessible, with new skills to learn.",
-    fr: "Le rôle de staff engineer est déjà transverse. Les agents facilitent les pratiques voisines et des initiatives comme la vidéo de release, avec d'autres compétences à acquérir.",
+    fr: "Le rôle de staff engineer est déjà transverse. Les agents facilitent les pratiques voisines et des initiatives comme la vidéo de release, avec d’autres compétences à acquérir.",
   },
   beats: [
     { at: 0, text: { en: "Staff engineering: framing, tradeoffs and delivery.", fr: "Staff engineer : cadrer, arbitrer, coordonner." } },
-    { at: T.practices, text: { en: "Data, BI, analysis and SRE-ish work need other skills.", fr: "Data engineering, BI, analyse, SRE-ish : d'autres savoir-faire." } },
-    { at: T.design, text: { en: "Prepare designs: user journeys and interface states.", fr: "Préparer des designs : parcours et états de l'interface." } },
+    { at: T.practices, text: { en: "Data, BI, analysis and SRE-ish work need other skills.", fr: "Data engineering, BI, analyse, SRE-ish : d’autres savoir-faire." } },
+    { at: T.design, text: { en: "Prepare designs: user journeys and interface states.", fr: "Préparer des designs : parcours et états de l’interface." } },
     { at: T.factory, text: { en: "Video factory: brief, storyboard, narration and scenes.", fr: "Vidéo factory : brief, storyboard, narration et scènes." } },
     { at: T.communication, text: { en: "Another initiative: communicating our releases.", fr: "Une initiative en plus : communiquer sur nos releases." } },
   ],

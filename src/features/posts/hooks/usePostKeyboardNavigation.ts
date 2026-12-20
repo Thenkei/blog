@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 type UsePostKeyboardNavigationParams = {
   enabled: boolean;
@@ -68,12 +68,27 @@ export function usePostKeyboardNavigation({
 
       event.preventDefault();
       card.focus({ preventScroll: true });
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      // A reader who asked for less motion gets the jump without the glide.
+      const reduceMotion =
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+      card.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "center",
+      });
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [count, enabled]);
 
-  return { cardRefs };
+  // Records the focusable element of the card at `index`, in the order of
+  // the page; a ref callback calls it with null when the card goes away.
+  const registerCard = useCallback(
+    (index: number, element: HTMLElement | null) => {
+      cardRefs.current[index] = element;
+    },
+    [],
+  );
+
+  return { cardRefs, registerCard };
 }

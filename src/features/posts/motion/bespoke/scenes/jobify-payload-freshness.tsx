@@ -236,7 +236,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const tone: Tone = actB ? "ok" : "danger";
       return <g key={slot} transform={`translate(${cx} ${cy})`} opacity={Math.min(1, t * 5) * (1 - ease(t, .88, 1))}>
         <rect className="scene-card" x={-w / 2} y={-h / 2} width={w} height={h} rx={9} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={-w / 2} y={-h / 2} width={w} height={h} rx={9} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
+        <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={9} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
         <Text x={0} y={.5} size={13} font="mono" weight={600} tone={tone} anchor="middle">{`${keys[slot]} · ${PAYLOADS[slot]}`}</Text>
       </g>;
     })}

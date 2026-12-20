@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { PostLocale } from "../posts/content";
 import { PageMeta } from "../../shared/seo/PageMeta";
+import { ArrowIcon } from "../../shared/components/ArrowIcon";
+import { StatusPage, toAddress } from "./StatusPage";
 
 type NotFoundPageProps = {
   locale: PostLocale;
@@ -13,27 +15,35 @@ export function NotFoundPage({ locale, path }: NotFoundPageProps) {
   const { t } = useTranslation();
 
   return (
-    <main className="blog-content" id="main-content" tabIndex={-1}>
-      <div className="container not-found-page">
-        <PageMeta
-          title={t("ui.notFoundTitle")}
-          description={t("ui.notFoundText")}
-          path={path}
-          type="website"
-          indexable={false}
-        />
-        <p className="section-eyebrow">404</p>
-        <h1>{t("ui.notFoundTitle")}</h1>
-        <p className="topic-index-intro">{t("ui.notFoundText")}</p>
-        <div className="not-found-actions">
-          <Link className="not-found-link" to={`/${locale}`}>
-            {t("ui.notFoundHome")} →
-          </Link>
-          <Link className="not-found-link" to={`/${locale}/topics`}>
-            {t("ui.allTopics")} →
-          </Link>
-        </div>
-      </div>
-    </main>
+    <StatusPage
+      kicker="404"
+      title={t("ui.notFoundTitle")}
+      text={t("ui.notFoundText")}
+      address={toAddress(path)}
+      actions={
+        <>
+          <li>
+            <Link className="not-found-link" to={`/${locale}`}>
+              {t("ui.notFoundHome")}
+              <ArrowIcon direction="right" />
+            </Link>
+          </li>
+          <li>
+            <Link className="not-found-link" to={`/${locale}/topics`}>
+              {t("ui.allTopics")}
+              <ArrowIcon direction="right" />
+            </Link>
+          </li>
+        </>
+      }
+    >
+      <PageMeta
+        title={t("ui.notFoundTitle")}
+        description={t("ui.notFoundText")}
+        path={path}
+        type="website"
+        indexable={false}
+      />
+    </StatusPage>
   );
 }

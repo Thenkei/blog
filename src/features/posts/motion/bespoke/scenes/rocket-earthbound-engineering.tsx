@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Box, Camera, Checkpoint, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, hash } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -53,7 +52,9 @@ const COMPACT_L: Layout = {
   panel: { x: 16, y: 64, w: 180, h: 258 }, rowTop: 108, rowH: 24,
   teamsY: 256, geniusY: 300,
   engTag: [270, 318], visionTag: [456, 330], cutTag: [520, 118, "end"], home: [360, 408],
-  orbitLabel: [516, 226, "end"], satSpan: [-.2, .2],
+  // Over the orbit's crown, left of the trajectory and above the satellites'
+  // band (orbit ± 9.5): right of the ascent the French label would touch it.
+  orbitLabel: [380, 214, "end"], satSpan: [-.2, .2],
   needs: [[60, 448], [310, 448], [60, 478], [310, 478]], bothTag: [372, 30],
 };
 
@@ -102,7 +103,6 @@ function orbitCrossing(L: Layout) {
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const c = copy(fr);
-  const uid = useId().replaceAll(":", "");
   const L = compact ? COMPACT_L : WIDE_L;
   const E = L.earth;
   const cross = orbitCrossing(L);
@@ -159,22 +159,11 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const genius = pop(frame, T.genius);
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
-    <defs>
-      <radialGradient id={`${uid}-atmo`} cx=".5" cy=".5" r=".5">
-        <stop offset=".92" style={{ stopColor: TONE.ok, stopOpacity: .16 }} />
-        <stop offset="1" style={{ stopColor: TONE.ok, stopOpacity: 0 }} />
-      </radialGradient>
-      <linearGradient id={`${uid}-earth`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.ok, stopOpacity: .14 }} />
-        <stop offset=".25" style={{ stopColor: TONE.ok, stopOpacity: .05 }} />
-        <stop offset="1" style={{ stopColor: TONE.ok, stopOpacity: 0 }} />
-      </linearGradient>
-    </defs>
-
-    {/* Earth: a limb with its atmosphere, the environment that makes us possible. */}
+    {/* Earth: a limb with its atmosphere, the environment that makes us possible.
+        Flat washes and a dotted atmosphere line, like the plates. */}
     <g opacity={intro}>
-      <circle cx={E.cx} cy={E.cy} r={E.r + 26} fill={`url(#${uid}-atmo)`} />
-      <circle cx={E.cx} cy={E.cy} r={E.r} fill={`url(#${uid}-earth)`} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
+      <circle cx={E.cx} cy={E.cy} r={E.r + 14} fill="none" stroke={TONE.muted} strokeOpacity={.45} strokeWidth={1} strokeDasharray="1 4" />
+      <circle cx={E.cx} cy={E.cy} r={E.r} style={{ fill: tint("ink", 7) }} stroke={TONE.ink} strokeOpacity={.4} strokeWidth={1.25} />
       {[34, 70].map((inset) => <circle key={inset} cx={E.cx} cy={E.cy} r={E.r - inset} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.5} strokeWidth={1} />)}
     </g>
     {/* The shared orbit. */}
@@ -203,8 +192,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <Comet points={sample(L.path, 0, cross)} t={climb > 0 && climb < 1 ? climb : 0} tone="line" r={5} tail={.18} />
     {frame >= T.lift && frame < T.lift + 36 ? <Pulse x={pad[0]} y={pad[1]} frame={frame} at={T.lift} period={36} r={10} tone="line" /> : null}
     {/* The booster comes back and lands: almost absurdly spectacular. */}
-    {landingT > 0 ? <path d={toPath(landingPoints.slice(0, Math.max(2, Math.ceil(landingT * landingPoints.length))))} fill="none" stroke={TONE.ok} strokeWidth={1.25} strokeDasharray="3 5" /> : null}
-    <Comet points={landingPoints} t={landingT < 1 ? landingT : 0} tone="ok" r={4} tail={.2} />
+    {landingT > 0 ? <path d={toPath(landingPoints.slice(0, Math.max(2, Math.ceil(landingT * landingPoints.length))))} fill="none" stroke={TONE.line} strokeWidth={1.25} strokeDasharray="3 5" /> : null}
+    <Comet points={landingPoints} t={landingT < 1 ? landingT : 0} tone="line" r={4} tail={.2} />
     {landed ? <g transform={`translate(${L.landing[0]} ${L.landing[1] - 8}) scale(${.5 + .5 * pop(frame, T.landing + 16)}) translate(${-L.landing[0]} ${-(L.landing[1] - 8)})`}>
       <Checkpoint x={L.landing[0]} y={L.landing[1] - 8} r={8} state="pass" />
     </g> : null}
@@ -218,8 +207,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <circle cx={L.mars[0]} cy={L.mars[1]} r={7} style={{ fill: "var(--scene-card)" }} stroke={TONE.muted} strokeWidth={1.25} />
       <Text x={L.mars[0] - 16} y={L.mars[1] + (compact ? 20 : 0)} size={14} weight={600} tone="muted" anchor={compact ? "end" : "end"}>Mars</Text>
     </g>
-    {vision.length > 1 ? <path d={toPath(vision)} fill="none" stroke={TONE.hot} strokeWidth={1.5} strokeDasharray="4 6" strokeLinecap="round" /> : null}
-    <Comet points={sample(L.path, cross, cutAt)} t={marsDraw > 0 && marsDraw < 1 ? marsDraw : 0} tone="hot" r={4.5} tail={.25} />
+    {vision.length > 1 ? <path d={toPath(vision)} fill="none" stroke={TONE.muted} strokeWidth={1.5} strokeDasharray="4 6" strokeLinecap="round" /> : null}
+    <Comet points={sample(L.path, cross, cutAt)} t={marsDraw > 0 && marsDraw < 1 ? marsDraw : 0} tone="muted" r={4.5} tail={.25} />
     <g opacity={Math.min(1, cut) * .9}>
       <path d={toPath(sample(L.path, cutAt, 1, 20))} fill="none" stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray="1.5 6" />
     </g>
@@ -233,7 +222,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g> : null}
     {frame >= T.cut && frame < T.cut + 40 ? <Pulse x={cutPoint[0]} y={cutPoint[1]} frame={frame} at={T.cut} period={40} r={11} tone="danger" /> : null}
     <Tag x={L.cutTag[0]} y={L.cutTag[1]} text={c.exit} tone="danger" anchor={L.cutTag[2]} appear={pop(frame, T.cut + 6)} size={compact ? 12 : 13} />
-    <Comet points={homePath} t={homeT > 0 && homeT < 1 ? homeT : 0} tone="ok" r={4.5} tail={.3} />
+    <Comet points={homePath} t={homeT > 0 && homeT < 1 ? homeT : 0} tone="line" r={4.5} tail={.3} />
     <g {...enter(frame, T.home + 16, { distance: 8 })}>
       <Text x={L.home[0]} y={L.home[1]} size={compact ? 15 : 17} weight={600} tone="ok" anchor="middle">{c.home}</Text>
     </g>
@@ -241,7 +230,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {/* Two reactions at liftoff, kept separate. */}
     <Tag x={L.engTag[0]} y={L.engTag[1]} text={c.engineering} tone="ok" appear={split(0)} size={compact ? 12 : 13} />
     <Tag x={L.visionTag[0]} y={L.visionTag[1]} text={c.vision} tone="hot" appear={split(1)} size={compact ? 12 : 13} />
-    {!compact ? <path d={`M${L.engTag[0] - 64} ${L.engTag[1]}L${P.x + P.w + 6} ${L.engTag[1]}`} fill="none" stroke={TONE.ok} strokeOpacity={.6} strokeWidth={1} strokeDasharray="3 5" opacity={easeOut(frame, T.stack - 16, T.stack)} /> : null}
+    {!compact ? <path d={`M${L.engTag[0] - 64} ${L.engTag[1]}L${P.x + P.w + 6} ${L.engTag[1]}`} fill="none" stroke={TONE.muted} strokeOpacity={.6} strokeWidth={1} strokeDasharray="3 5" opacity={easeOut(frame, T.stack - 16, T.stack)} /> : null}
 
     {/* What the launch footage never shows: one system, many disciplines. */}
     <g {...enter(frame, T.stack - 14, { from: "left", distance: 16 })}>

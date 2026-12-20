@@ -137,13 +137,14 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           <Text x={G.card.x + 16} y={y + 17} size={14.5} weight={600} tone={failing ? "danger" : reviewed ? "ink" : "muted"}>{lines[0]}</Text>
           <Text x={G.card.x + 16} y={y + 34} size={14.5} weight={600} tone={failing ? "danger" : reviewed ? "ink" : "muted"}>{lines[1]}</Text>
         </Box>
-        {failing ? <Tag x={G.card.x + G.card.w - 12} y={y} anchor="end" size={11} tone="danger" appear={broken} text={`✗ ${c.fail}`} /> : null}
+        {/* A stamp on the card's corner, clear of its first line in either language. */}
+        {failing ? <Tag x={G.card.x + G.card.w + 8} y={y} anchor="end" size={11} tone="danger" appear={broken} text={`✗ ${c.fail}`} /> : null}
       </g>
 
       {/* The pass that catches it. */}
       <g {...enter(frame, stagger(i, 20, 6))}>
         <rect x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: "var(--scene-card)" }} />
-        <rect className={inStation > .05 ? "scene-glow" : undefined} x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: tint("hot", 6 + 18 * inStation), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.3 + .6 * Math.max(inStation, reviewed ? .3 : 0)} strokeWidth={1 + .5 * inStation} />
+        <rect x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: tint("hot", 6 + 18 * inStation), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.3 + .6 * Math.max(inStation, reviewed ? .3 : 0)} strokeWidth={1 + .5 * inStation} />
         <Text x={pill.x + pill.w / 2} y={midY + .5} size={13.5} font="mono" weight={600} tone={inStation > .3 || reviewed ? "hot" : "muted"} anchor="middle">{l.pass}</Text>
       </g>
 
@@ -187,8 +188,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         <Text x={strip.x + 18} y={strip.y + 22} size={11} font="mono" weight={600} tone="danger" caps>{c.tomorrow}</Text>
       </Box>
       <line x1={railFrom[0]} y1={railFrom[1]} x2={railTo[0]} y2={railTo[1]} stroke="var(--scene-hairline)" strokeWidth={1} />
-      <line x1={railFrom[0]} y1={railFrom[1]} x2={lerp(railFrom[0], stepPos(1)[0], hop1)} y2={lerp(railFrom[1], stepPos(1)[1], hop1)} stroke={TONE.danger} strokeWidth={1.5} strokeOpacity={.6} />
-      <line x1={stepPos(1)[0]} y1={stepPos(1)[1]} x2={lerp(stepPos(1)[0], railTo[0], hop2)} y2={lerp(stepPos(1)[1], railTo[1], hop2)} stroke={TONE.ok} strokeWidth={1.5} strokeOpacity={.6} />
+      <line x1={railFrom[0]} y1={railFrom[1]} x2={lerp(railFrom[0], stepPos(1)[0], hop1)} y2={lerp(railFrom[1], stepPos(1)[1], hop1)} stroke={TONE.ink} strokeWidth={1.5} strokeOpacity={.6} />
+      <line x1={stepPos(1)[0]} y1={stepPos(1)[1]} x2={lerp(stepPos(1)[0], railTo[0], hop2)} y2={lerp(stepPos(1)[1], railTo[1], hop2)} stroke={TONE.line} strokeWidth={1.5} strokeOpacity={.6} />
       <Comet points={[stepPos(0), stepPos(1)]} t={hop1} tone="danger" r={5} tail={.3} />
       <Comet points={[stepPos(1), stepPos(2)]} t={hop2} tone="ok" r={5} tail={.3} />
       {c.steps.map(([main, sub], index) => {

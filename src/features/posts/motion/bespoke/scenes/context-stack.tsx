@@ -281,7 +281,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           <ItemCard rect={{ ...bTarget, x: lerp(width + 20, bTarget.x, rivalIn) }} item={SOURCE_B} locale={locale} tone={hot ? "hot" : "line"} focus={hot ? .6 : .3} compact={compact} />
         </g> : null}
         {hot ? <g transform={`translate(${clashX} ${contractsY}) scale(${.5 + .5 * clash})`}>
-          <circle r={12} style={{ fill: "var(--scene-card)" }} stroke={TONE.hot} strokeWidth={1.5} className="scene-glow" />
+          <circle r={12} style={{ fill: "var(--scene-card)" }} stroke={TONE.hot} strokeWidth={1.5} />
           <Text x={0} y={1} size={15} weight={700} font="mono" tone="hot" anchor="middle">≠</Text>
         </g> : null}
         {hot && frame < T.clash + 90 ? <Pulse x={clashX} y={contractsY} frame={frame} at={T.clash} period={45} r={12} tone="hot" /> : null}

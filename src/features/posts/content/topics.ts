@@ -23,7 +23,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Architecture", fr: "Architecture" },
     description: {
       en: "Backend systems, data consistency, asynchronous workflows, performance, and the trade-offs behind reliable software.",
-      fr: "Systèmes backend, cohérence des données, workflows asynchrones, performance et compromis d'un logiciel fiable.",
+      fr: "Systèmes backend, cohérence des données, workflows asynchrones, performance et compromis d’un logiciel fiable.",
     },
   },
   {
@@ -33,7 +33,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Platform", fr: "Plateforme" },
     description: {
       en: "Cloud infrastructure, delivery systems, and operating services at scale.",
-      fr: "Infrastructure cloud, systèmes de delivery et exploitation de services à l'échelle.",
+      fr: "Infrastructure cloud, systèmes de delivery et exploitation de services à l’échelle.",
     },
   },
   {
@@ -43,7 +43,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Security", fr: "Sécurité" },
     description: {
       en: "Identity, access control, and the engineering details of secure enterprise systems.",
-      fr: "Identité, contrôle d'accès et détails d'ingénierie des systèmes d'entreprise sécurisés.",
+      fr: "Identité, contrôle d’accès et détails d’ingénierie des systèmes d’entreprise sécurisés.",
     },
   },
   {
@@ -53,7 +53,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Data", fr: "Data" },
     description: {
       en: "Data platforms from ingestion to analytics: pipelines, contracts, freshness, and governance.",
-      fr: "Plateformes data, de l'ingestion à l'analytique : pipelines, contrats, fraîcheur et gouvernance.",
+      fr: "Plateformes data, de l’ingestion à l’analytique : pipelines, contrats, fraîcheur et gouvernance.",
     },
   },
   {
@@ -63,7 +63,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "AI and engineering", fr: "IA et ingénierie" },
     description: {
       en: "How AI is changing software delivery, engineering judgment, and team operating models.",
-      fr: "Comment l'IA transforme la livraison logicielle, le jugement d'ingénierie et les modèles d'équipe.",
+      fr: "Comment l’IA transforme la livraison logicielle, le jugement d’ingénierie et les modèles d’équipe.",
     },
   },
   {
@@ -73,7 +73,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Career and craft", fr: "Carrière et pratique" },
     description: {
       en: "Career decisions, leadership, and looking back on what the engineering job is becoming.",
-      fr: "Décisions de carrière, leadership et regard sur ce que devient le métier d'ingénieur.",
+      fr: "Décisions de carrière, leadership et regard sur ce que devient le métier d’ingénieur.",
     },
   },
   {
@@ -93,7 +93,7 @@ export const topics: TopicDefinition[] = [
     title: { en: "Product", fr: "Produit" },
     description: {
       en: "Product building at the intersection of technology, developer experience, and strategy.",
-      fr: "Construire des produits au croisement de la technologie, de l'expérience développeur et de la stratégie.",
+      fr: "Construire des produits au croisement de la technologie, de l’expérience développeur et de la stratégie.",
     },
   },
 ];

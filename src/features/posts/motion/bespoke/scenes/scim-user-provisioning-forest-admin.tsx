@@ -109,7 +109,7 @@ function Flying({ x, y, w, h, text, tone, opacity = 1, size = 13 }: { x: number;
   if (opacity <= 0) return null;
   return <g opacity={opacity} transform={`translate(${x} ${y})`}>
     <rect className="scene-card" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2.4} style={{ fill: "var(--scene-card)" }} />
-    <rect className="scene-glow" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2.4} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2.4} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
     <Text x={0} y={.5} size={size} font="mono" weight={600} tone={tone} anchor="middle">{text}</Text>
   </g>;
 }
@@ -196,7 +196,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       return <g key={run.id} {...enter(frame, stagger(i, 2, 5), { from: compact ? "up" : "right" })}>
         <Box {...r} tone="hot" focus={focus} radius={14}>
           <Text x={r.x + 16} y={r.y + 22} size={compact ? 16 : 17} weight={650}>{run.name}</Text>
-          <Text x={r.x + 16} y={r.y + r.h - 18} size={compact ? 11.5 : 12} weight={500} font="mono" tone={focus > .5 ? "hot" : "muted"}>{run.dialect[locale]}</Text>
+          {/* 11px: "« values » imbriqués" (20 mono characters) keeps 12px clear of the card's right side. */}
+          <Text x={r.x + 16} y={r.y + r.h - 18} size={11} weight={500} font="mono" tone={focus > .5 ? "hot" : "muted"}>{run.dialect[locale]}</Text>
         </Box>
       </g>;
     })}
@@ -275,7 +276,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           <Text x={A.x + L.cols[2]} y={y} size={L.auditSize} weight={600} font="mono" tone={tone}>{run.diff[locale]}</Text>
         </g> : <g transform={`translate(${fx} ${fy})`} opacity={.4 + .6 * Math.min(1, k * 3)}>
           <rect className="scene-card" x={-rowW / 2} y={-L.rowH / 2 + 1} width={rowW} height={L.rowH - 2} rx={7} style={{ fill: "var(--scene-card)" }} />
-          <rect className="scene-glow" x={-rowW / 2} y={-L.rowH / 2 + 1} width={rowW} height={L.rowH - 2} rx={7} style={{ fill: tint(tone, 20), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} />
+          <rect x={-rowW / 2} y={-L.rowH / 2 + 1} width={rowW} height={L.rowH - 2} rx={7} style={{ fill: tint(tone, 20), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} />
           <Text x={0} y={.5} size={L.auditSize - .5} font="mono" weight={600} tone={tone} anchor="middle">{`${run.actor[locale]} · ${run.rolePassed ? "Viewer → Admin" : fr ? "rôle absent" : "no role"}`}</Text>
         </g>}
       </g>;

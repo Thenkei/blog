@@ -115,7 +115,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* The purge: a sweep through the deleted project only. */}
     {purgeT > 0 && purgeT < 1 ? <g>
-      <line x1={purgeX} x2={purgeX} y1={L.rowY(deletedRow) - L.rowH / 2 - 8} y2={L.rowY(deletedRow) + L.rowH / 2 + 8} stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" className="scene-glow" style={{ color: TONE.danger }} />
+      <line x1={purgeX} x2={purgeX} y1={L.rowY(deletedRow) - L.rowH / 2 - 8} y2={L.rowY(deletedRow) + L.rowH / 2 + 8} stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" style={{ color: TONE.danger }} />
       <rect x={L.colX(0) - 20} y={L.rowY(deletedRow) - 1} width={purgeX - L.colX(0) + 20} height={2} rx={1} style={{ fill: tint("danger", 40) }} />
     </g> : null}
 
@@ -140,6 +140,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 function Fixes({ frame, compact, fr, rect, active }: { frame: number; compact: boolean; fr: boolean; rect: { x: number; y: number; w: number; h: number }; active: number }) {
   const { x, y, w, h } = rect;
   const rowY = (index: number) => compact ? y + 19 + index * 26 : y + 64 + index * 42;
+  // The wide column has 182px for the text: "purger les projets supprimés" measures 200px at 14.5px.
+  const textSize = compact ? 14 : fr ? 13 : 14.5;
   return <g {...enter(frame, 30)}>
     <Box x={x} y={y} w={w} h={h} tone="line" radius={16}>
       {!compact ? <Text x={x + 18} y={y + 26} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "côté données" : "data side"}</Text> : null}
@@ -153,7 +155,7 @@ function Fixes({ frame, compact, fr, rect, active }: { frame: number; compact: b
           <g transform={`translate(${x + 30} ${cy}) scale(${done ? .75 + .25 * pop(frame, fix.done) : 1}) translate(${-(x + 30)} ${-cy})`}>
             <Checkpoint x={x + 30} y={cy} r={10} state={done ? "pass" : "pending"} />
           </g>
-          <Text x={x + 52} y={cy} size={compact ? 14 : 14.5} weight={600} tone={done ? "ink" : "muted"}>{fix.text[fr ? "fr" : "en"]}</Text>
+          <Text x={x + 52} y={cy} size={textSize} weight={600} tone={done ? "ink" : "muted"}>{fix.text[fr ? "fr" : "en"]}</Text>
           {done && frame < fix.done + 40 ? <Pulse x={x + 30} y={cy} frame={frame} at={fix.done} period={40} r={10} tone="ok" /> : null}
         </g>;
       })}
@@ -177,13 +179,13 @@ function Lane({ frame, compact, fr, rect }: { frame: number; compact: boolean; f
   return <g {...enter(frame, 36)}>
     <Box x={x} y={y} w={w} h={h} tone={faster ? "ok" : "line"} focus={faster ? 1 - .6 * ease(frame, T.https + 20, T.https + 60) : 0} radius={16}>
       <Text x={x + 18} y={y + 22} size={11} font="mono" weight={600} tone="muted" caps>https</Text>
-      <Tag x={x + w - 14} y={y + 22} anchor="end" size={11} tone="ok" text={fr ? "plus petit · plus rapide" : "smaller · faster"} appear={pop(frame, T.https)} />
+      <Tag x={x + w - 14} y={y + 22} anchor="end" size={11} tone="ok" text={fr ? "plus petit · plus vite" : "smaller · faster"} appear={pop(frame, T.https)} />
       <line x1={x0} x2={x1} y1={laneY} y2={laneY} stroke="var(--scene-hairline)" strokeWidth={1} />
       <circle cx={x0} cy={laneY} r={3} style={{ fill: "var(--scene-hairline)" }} />
       <circle cx={x1} cy={laneY} r={3} style={{ fill: "var(--scene-hairline)" }} />
       <g opacity={fade}>
         <rect x={px - 26} y={laneY - 1} width={26} height={2} rx={1} style={{ fill: tint(c > .5 ? "ok" : "line", 45) }} />
-        <rect className="scene-glow" x={px} y={laneY - 8} width={size} height={16} rx={8} fill={TONE[c > .5 ? "ok" : "line"]} style={{ color: TONE[c > .5 ? "ok" : "line"] }} />
+        <rect x={px} y={laneY - 8} width={size} height={16} rx={8} fill={TONE[c > .5 ? "ok" : "line"]} style={{ color: TONE[c > .5 ? "ok" : "line"] }} />
       </g>
     </Box>
   </g>;

@@ -89,11 +89,11 @@ function Firewall({ vertical, at, from, to, appear }: Layout["wall"] & { appear:
   const ticks = Array.from({ length: Math.floor(length / 16) }, (_, index) => from + 8 + index * 16);
   return <g>
     {vertical
-      ? <rect x={at - 5} y={from} width={10} height={length} rx={5} style={{ fill: tint("hot", 14) }} stroke={TONE.hot} strokeOpacity={.5} strokeWidth={1} />
-      : <rect x={from} y={at - 5} width={length} height={10} rx={5} style={{ fill: tint("hot", 14) }} stroke={TONE.hot} strokeOpacity={.5} strokeWidth={1} />}
+      ? <rect x={at - 5} y={from} width={10} height={length} rx={5} style={{ fill: tint("muted", 14) }} stroke={TONE.muted} strokeOpacity={.5} strokeWidth={1} />
+      : <rect x={from} y={at - 5} width={length} height={10} rx={5} style={{ fill: tint("muted", 14) }} stroke={TONE.muted} strokeOpacity={.5} strokeWidth={1} />}
     {ticks.map((tick) => vertical
-      ? <line key={tick} x1={at - 5} x2={at + 5} y1={tick} y2={tick} stroke={TONE.hot} strokeOpacity={.32} strokeWidth={1} />
-      : <line key={tick} x1={tick} x2={tick} y1={at - 5} y2={at + 5} stroke={TONE.hot} strokeOpacity={.32} strokeWidth={1} />)}
+      ? <line key={tick} x1={at - 5} x2={at + 5} y1={tick} y2={tick} stroke={TONE.muted} strokeOpacity={.32} strokeWidth={1} />
+      : <line key={tick} x1={tick} x2={tick} y1={at - 5} y2={at + 5} stroke={TONE.muted} strokeOpacity={.32} strokeWidth={1} />)}
   </g>;
 }
 
@@ -104,7 +104,7 @@ function Packet({ x, y, text, tone, opacity = 1, scale = 1 }: { x: number; y: nu
   const h = 30;
   return <g opacity={opacity} transform={`translate(${x} ${y}) scale(${scale})`}>
     <rect className="scene-card" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
-    <rect className="scene-glow" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
     <Text x={0} y={.5} size={13} font="mono" weight={600} tone={tone} anchor="middle">{text}</Text>
   </g>;
 }
@@ -153,7 +153,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const aside = ease(frame, T.dial - 14, T.dial + 4) * (1 - ease(frame, T.open, T.open + 22));
   const chipPos = riding ? [rx, ry] : [recoil[0]! + aside * L.aside[0], recoil[1]! + aside * L.aside[1]];
   const chipOpacity = easeOut(frame, T.chipIn, T.chipIn + 16) * (1 - ease(frame, T.arrive - 8, T.arrive + 2));
-  const chipTone: Tone = denied ? "danger" : riding ? "ok" : "hot";
+  // The change itself: plain data until it rides the live path; refused, a state.
+  const chipTone: Tone = denied ? "danger" : riding ? "line" : "ink";
 
   // Act 2: the agent dials out; the GET travels agent → control plane.
   const dialT = ease(frame, T.dial, T.docked);
@@ -198,16 +199,16 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <Boundary x={net.x} y={net.y} w={net.w} h={net.h} label={t.network} labelAt="top-end" appear={easeOut(frame, 0, 18)} />
     <Firewall {...L.wall} appear={easeOut(frame, 4, 30)} />
     <g opacity={easeOut(frame, 14, 30)}>
-      <Tag x={L.wallLabel.x} y={L.wallLabel.y} text={t.firewall} tone="hot" size={11} anchor={L.wallLabel.anchor} />
+      <Tag x={L.wallLabel.x} y={L.wallLabel.y} text={t.firewall} tone="muted" size={11} anchor={L.wallLabel.anchor} />
     </g>
 
     {/* The lane: faint until a connection actually exists on it. */}
     <path d={laneD} fill="none" stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray="2 6" opacity={easeOut(frame, 20, 36) * (1 - openOn)} />
     {frame >= T.dial && frame < T.open + 20 ? <path d={dialD} fill="none" stroke={TONE.line} strokeWidth={1.5} strokeLinecap="round" opacity={.8 * (1 - openOn)} /> : null}
     {openOn > 0 ? <g opacity={openOn}>
-      <path d={laneD} fill="none" style={{ stroke: tint("ok", 12) }} strokeWidth={16} strokeLinecap="round" />
-      <path d={laneD} fill="none" stroke={TONE.ok} strokeWidth={1.5} strokeOpacity={.45} />
-      <path className="scene-glow" d={laneD} fill="none" stroke={TONE.ok} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1.5 13" strokeDashoffset={-frame * 1.1} style={{ color: TONE.ok }} />
+      <path d={laneD} fill="none" style={{ stroke: tint("line", 12) }} strokeWidth={16} strokeLinecap="round" />
+      <path d={laneD} fill="none" stroke={TONE.line} strokeWidth={1.5} strokeOpacity={.45} />
+      <path d={laneD} fill="none" stroke={TONE.line} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1.5 13" strokeDashoffset={-frame * 1.1} style={{ color: TONE.line }} />
     </g> : null}
 
     <g {...enter(frame, stagger(0, 8, 6), { from: "right" })}>
@@ -216,15 +217,15 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g {...enter(frame, stagger(1, 8, 6), { from: "left" })}>
       <Box
         x={agent.x} y={agent.y} w={agent.w} h={agent.h} label="Agent" sub={t.agentSub} labelSize={compact ? 18 : 19}
-        tone={frame >= T.arrive - 4 ? "ok" : "line"}
+        tone="line"
         focus={frame >= T.dial - 6 && frame < T.cross ? ease(frame, T.dial - 6, T.dial + 4) : frame >= T.arrive - 4 ? ease(frame, T.arrive - 4, T.arrive + 4) * (1 - ease(frame, T.applied, T.applied + 16)) : 0}
       />
     </g>
     <g {...enter(frame, stagger(2, 8, 6), { from: "left" })}>
-      <Box x={db.x} y={db.y} w={db.w} h={db.h} label={t.db} sub={t.dbSub} labelSize={compact ? 18 : 19} tone={frame >= T.applied ? "ok" : "line"} fill={applied * .8} focus={applied * (1 - ease(frame, T.applied + 40, T.applied + 70))} />
+      <Box x={db.x} y={db.y} w={db.w} h={db.h} label={t.db} sub={t.dbSub} labelSize={compact ? 18 : 19} tone="line" fill={applied * .8} focus={applied * (1 - ease(frame, T.applied + 40, T.applied + 70))} />
       <line x1={toDb[0]![0]} y1={toDb[0]![1]} x2={toDb[1]![0]} y2={toDb[1]![1]} stroke="var(--scene-hairline)" strokeWidth={1} />
     </g>
-    <Comet points={toDb} t={dbT} tone="ok" r={5} tail={.5} />
+    <Comet points={toDb} t={dbT} tone="line" r={5} tail={.5} />
     <Tag x={db.x + db.w / 2} y={db.y + db.h + (compact ? 16 : 18)} text={t.received} tone="ok" size={12} appear={applied} />
     <Once x={db.x + db.w / 2} y={db.y + db.h / 2} frame={frame} at={T.applied} tone="ok" />
 
@@ -252,7 +253,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       highlight={frame >= T.headers + 40 ? 1 : undefined}
       lines={[
         { text: "HTTP/1.1 200 OK", appearAt: T.headers },
-        { text: "Content-Type: text/event-stream", tone: frame >= T.headers + 40 ? "ok" : undefined, appearAt: T.headers + 18 },
+        { text: "Content-Type: text/event-stream", tone: frame >= T.headers + 40 ? "line" : undefined, appearAt: T.headers + 18 },
         { text: t.never, appearAt: T.open + 8 },
       ]}
     />
@@ -268,7 +269,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g> : null}
 
     <Tag
-      x={L.open.x} y={L.open.y} anchor={L.open.anchor} tone="ok" size={12}
+      x={L.open.x} y={L.open.y} anchor={L.open.anchor} tone="line" size={12}
       text={fr ? `connexion ouverte · ${openSeconds} s` : `connection open · ${openSeconds} s`}
       appear={openOn * (compact ? 1 - ease(frame, T.push - 10, T.push) + ease(frame, T.arrive, T.arrive + 10) : 1)}
     />

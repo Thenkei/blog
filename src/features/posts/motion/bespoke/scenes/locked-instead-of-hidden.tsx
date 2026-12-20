@@ -333,16 +333,16 @@ export default defineScene({
   posterFrame: T.recap + 44,
   title: { fr: "La même page sous deux règles", en: "The same page under two rules" },
   caption: {
-    fr: "Un utilisateur sans la permission, la même page aux mêmes positions. La pull request propose de garder le bouton et la section à leur place, verrouillés, avec le nom du groupe qui détient la permission. Le serveur vérifie la permission dans les deux cas. Les noms sont inventés pour l'article.",
+    fr: "Un utilisateur sans la permission, la même page aux mêmes positions. La pull request propose de garder le bouton et la section à leur place, verrouillés, avec le nom du groupe qui détient la permission. Le serveur vérifie la permission dans les deux cas. Les noms sont inventés pour l’article.",
     en: "One user without the permission, the same page at the same positions. The pull request proposes keeping the button and the section in place, locked, with the name of the group that holds the permission. The server checks the permission either way. The names are made up for the article.",
   },
   beats: [
-    { at: 0, text: { fr: `La même page du back office, deux fois${NBSP}: un bouton d'écriture et deux sections.`, en: "The same back-office page, twice: one write button and two sections." } },
-    { at: T.user, text: { fr: `Un utilisateur sans orders.edit ouvre la page. Règle actuelle${NBSP}: le bouton d'écriture n'est pas rendu.`, en: "A user without orders.edit opens the page. Current rule: the write button is not rendered." } },
-    { at: T.hideSection - 6, text: { fr: "La section qu'il n'a pas le droit de lire disparaît aussi. La page a des morceaux en moins, sans explication.", en: "The section they are not allowed to read disappears too. The page has pieces missing and no explanation." } },
+    { at: 0, text: { fr: `La même page du back office, deux fois${NBSP}: un bouton d’écriture et deux sections.`, en: "The same back-office page, twice: one write button and two sections." } },
+    { at: T.user, text: { fr: `Un utilisateur sans orders.edit ouvre la page. Règle actuelle${NBSP}: le bouton d’écriture n’est pas rendu.`, en: "A user without orders.edit opens the page. Current rule: the write button is not rendered." } },
+    { at: T.hideSection - 6, text: { fr: "La section qu’il n’a pas le droit de lire disparaît aussi. La page a des morceaux en moins, sans explication.", en: "The section they are not allowed to read disappears too. The page has pieces missing and no explanation." } },
     { at: T.lock, text: { fr: `Règle proposée, même page${NBSP}: le bouton reste à sa place, désactivé, avec un cadenas.`, en: "Proposed rule, same page: the button stays in place, disabled, with a lock." } },
     { at: T.notice, text: { fr: `Une notice de lecture seule nomme le groupe Opérations. La section garde sa place, en accès restreint.`, en: "A read-only notice names the Operations group. The section keeps its place, with restricted access." } },
-    { at: T.server, text: { fr: "Le verrouillage est de l'affichage. Dans les deux cas, le serveur vérifie la permission et refuse l'appel.", en: "Locking is display. Either way, the server checks the permission and refuses the call." } },
+    { at: T.server, text: { fr: "Le verrouillage est de l’affichage. Dans les deux cas, le serveur vérifie la permission et refuse l’appel.", en: "Locking is display. Either way, the server checks the permission and refuses the call." } },
   ],
   Stage,
 });

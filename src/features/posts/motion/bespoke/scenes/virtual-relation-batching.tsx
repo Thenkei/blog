@@ -171,13 +171,13 @@ export default defineScene({
   title: { en: "A virtual relation, no N+1", fr: "Une relation virtuelle, sans N+1" },
   caption: {
     en: "The engine resolves a relation across databases with one local query and one IN query on the other side, whatever the number of rows. The naive loop costs one query per row.",
-    fr: "Le moteur résout une relation entre bases avec une requête locale et une seule requête IN de l'autre côté, quel que soit le nombre de lignes. La boucle naïve coûte une requête par ligne.",
+    fr: "Le moteur résout une relation entre bases avec une requête locale et une seule requête IN de l’autre côté, quel que soit le nombre de lignes. La boucle naïve coûte une requête par ligne.",
   },
   beats: [
     { at: 0, text: { en: "The developer writes one query. product lives in another database: a virtual relation.", fr: "Le développeur écrit une requête. product vit dans une autre base : une relation virtuelle." } },
-    { at: T.naive, text: { en: "The naive way loops over rows: one query, then one per product. Twelve rows, thirteen queries.", fr: "L'approche naïve boucle : une requête, puis une par produit. Douze lignes, treize requêtes." } },
+    { at: T.naive, text: { en: "The naive way loops over rows: one query, then one per product. Twelve rows, thirteen queries.", fr: "L’approche naïve boucle : une requête, puis une par produit. Douze lignes, treize requêtes." } },
     { at: T.steps[0], text: { en: "The engine runs the local query, then keeps unique keys: 12 rows, 9 distinct products.", fr: "Le moteur lance la requête locale, puis garde les clés uniques : 12 lignes, 9 produits." } },
-    { at: T.steps[2], text: { en: "One query on the other database, WHERE id IN (…), then a merge in memory by product_id.", fr: "Une seule requête sur l'autre base, WHERE id IN (…), puis une fusion en mémoire par product_id." } },
+    { at: T.steps[2], text: { en: "One query on the other database, WHERE id IN (…), then a merge in memory by product_id.", fr: "Une seule requête sur l’autre base, WHERE id IN (…), puis une fusion en mémoire par product_id." } },
     { at: T.grow[0] - 6, text: { en: "500 rows or 12, still 2 queries. The cost follows the hops, never the rows.", fr: "500 lignes ou 12, toujours 2 requêtes. Le coût suit les sauts, jamais les lignes." } },
   ],
   Stage,

@@ -1,5 +1,4 @@
-import { useId } from "react";
-import { Box, Checkpoint, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, Checkpoint, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, structure, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). The viewer on the left shows the one face the whole chain
@@ -86,18 +85,11 @@ const TRIANGLES: readonly (readonly [number, number, number])[] = EDGES.flatMap(
 const HEAD = "M0 -92C50 -92 71 -54 70 -10C69 36 44 84 0 94C-44 84 -69 36 -70 -10C-71 -54 -50 -92 0 -92Z";
 
 function Head({ cx, cy, s, scan, mesh }: { cx: number; cy: number; s: number; scan: number; mesh: number }) {
-  const id = useId().replaceAll(":", "");
   const p = ([x, y]: P2): [number, number] => [cx + x * s, cy + y * s];
   const scanY = lerp(-104, 104, scan);
   const scanning = scan > 0 && scan < 1;
   return <g>
-    <defs>
-      <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: .22 }} />
-      </linearGradient>
-    </defs>
-    <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s})`} style={{ fill: tint("line", 6) }} stroke={TONE.line} strokeOpacity={.4} strokeWidth={1 / s} />
+    <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s})`} style={{ fill: tint("line", 6) }} stroke="var(--scene-hairline)" strokeWidth={1 / s} />
     {TRIANGLES.map(([a, b, c], index) => {
       const on = Math.max(0, Math.min(1, mesh * (TRIANGLES.length + 6) - index));
       if (on <= 0) return null;
@@ -106,14 +98,14 @@ function Head({ cx, cy, s, scan, mesh }: { cx: number; cy: number; s: number; sc
       const [x1, y1] = p(LANDMARKS[a]!);
       const [x2, y2] = p(LANDMARKS[b]!);
       const [x3, y3] = p(LANDMARKS[c]!);
-      return <path key={index} d={`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}Z`} fill={TONE.line} opacity={light * on} />;
+      return <path key={index} d={`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}Z`} style={{ fill: "var(--scene-ink)" }} opacity={light * on * .8} />;
     })}
     {EDGES.map(([a, b], index) => {
       const on = Math.min(1, Math.max(0, mesh * EDGES.length - index));
       if (on <= 0) return null;
       const [x1, y1] = p(LANDMARKS[a]!);
       const [x2, y2] = p(LANDMARKS[b]!);
-      return <line key={index} x1={x1} y1={y1} x2={lerp(x1, x2, on)} y2={lerp(y1, y2, on)} stroke={TONE.line} strokeWidth={.9} strokeOpacity={.6} />;
+      return <line key={index} x1={x1} y1={y1} x2={lerp(x1, x2, on)} y2={lerp(y1, y2, on)} stroke="var(--scene-hairline)" strokeWidth={1} />;
     })}
     {LANDMARKS.map((point, index) => {
       const passed = scanY - point[1];
@@ -121,13 +113,13 @@ function Head({ cx, cy, s, scan, mesh }: { cx: number; cy: number; s: number; sc
       const [px, py] = p(point);
       const ripple = scan >= 1 ? 1 : Math.min(1, passed / 34);
       return <g key={index}>
-        {ripple < 1 ? <circle cx={px} cy={py} r={2.4 + 9 * ripple} fill="none" stroke={TONE.hot} strokeWidth={1.25} opacity={1 - ripple} /> : null}
+        {ripple < 1 ? <circle cx={px} cy={py} r={2.4 + 9 * ripple} fill="none" stroke={TONE.line} strokeWidth={1.25} opacity={1 - ripple} /> : null}
         <circle cx={px} cy={py} r={2.4 * Math.min(1, .4 + ripple * 3)} fill={TONE.line} />
       </g>;
     })}
     {scanning ? <g>
-      <rect x={cx - 90 * s} y={cy + scanY * s - 26} width={180 * s} height={26} fill={`url(#${id}-beam)`} />
-      <line className="scene-glow" x1={cx - 90 * s} x2={cx + 90 * s} y1={cy + scanY * s} y2={cy + scanY * s} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
+      <rect x={cx - 90 * s} y={cy + scanY * s - 26} width={180 * s} height={26} style={{ fill: tint("hot", 10) }} />
+      <line x1={cx - 90 * s} x2={cx + 90 * s} y1={cy + scanY * s} y2={cy + scanY * s} stroke={TONE.line} strokeWidth={1.5} />
     </g> : null}
   </g>;
 }
@@ -140,7 +132,7 @@ function Glasses({ cx, cy, s, fit, solid, tone }: { cx: number; cy: number; s: n
   const temple = lerp(52, 69, fit);
   const x = (u: number) => cx + u * s;
   const y = cy - 12 * s;
-  const stroke = { stroke: TONE[tone], strokeWidth: 1.75, strokeDasharray: solid ? undefined : "4 3", strokeLinecap: "round" as const, fill: "none" };
+  const stroke = { stroke: TONE[structure(tone)], strokeWidth: 1.75, strokeDasharray: solid ? undefined : "4 3", strokeLinecap: "round" as const, fill: "none" };
   return <g>
     {[-1, 1].map((side) => <rect key={side} x={x(side * centre - lensW / 2)} y={y - (lensH / 2) * s} width={lensW * s} height={lensH * s} rx={10 * s} style={{ fill: tint(tone, solid ? 16 : 8) }} {...stroke} />)}
     <path d={`M${x(-centre + lensW / 2)} ${y}Q${cx} ${y - 8 * s} ${x(centre - lensW / 2)} ${y}`} {...stroke} />
@@ -206,7 +198,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       {(() => {
         const half = lerp(52, 69, fit) * face.s;
         const y = face.cy - 44 * face.s;
-        return <g stroke={TONE.hot} strokeWidth={1} strokeOpacity={.8}>
+        return <g stroke={TONE.ink} strokeWidth={1} strokeOpacity={.8}>
           <line x1={face.cx - half} x2={face.cx + half} y1={y} y2={y} />
           <line x1={face.cx - half} x2={face.cx - half} y1={y - 5} y2={y + 5} />
           <line x1={face.cx + half} x2={face.cx + half} y1={y - 5} y2={y + 5} />
@@ -219,7 +211,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       tone={fitOk ? "ok" : "hot"} appear={templateIn} size={12}
     />
     {/* AR viewfinder: the customer's own head, at scale. */}
-    <g opacity={arIn} stroke={TONE.hot} strokeWidth={1.5} fill="none" strokeLinecap="round">
+    <g opacity={arIn} stroke={TONE.ink} strokeWidth={1.5} fill="none" strokeLinecap="round">
       {[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => {
         const reach = lerp(1.1, 1, arIn);
         const bx = face.cx + sx! * (compact ? 92 : 104) * face.s * reach;
@@ -253,11 +245,11 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           {compact
             ? <>
               <Text x={checkX + 22} y={y} size={14.5} weight={600}>{main}</Text>
-              <Text x={panel.x + panel.w - 44} y={y} size={12} font="mono" weight={600} tone={isGate ? "hot" : done ? "ok" : "muted"} anchor="end">{c.short[i]}</Text>
+              <Text x={panel.x + panel.w - 44} y={y} size={12} font="mono" weight={600} tone={isGate || done ? "ink" : "muted"} anchor="end">{c.short[i]}</Text>
             </>
             : <>
               <Text x={checkX + 26} y={y - 9} size={16} weight={600}>{main}</Text>
-              <Text x={checkX + 26} y={y + 11} size={12.5} font="mono" weight={500} tone={isGate ? "hot" : "muted"}>{sub}</Text>
+              <Text x={checkX + 26} y={y + 11} size={12.5} font="mono" weight={500} tone="muted">{sub}</Text>
             </>}
         </g>
         {done && frame < STEP_DONE[i]! + 36 ? <Pulse x={checkX} y={y} frame={frame} at={STEP_DONE[i]} period={36} r={12} tone="ok" /> : null}
@@ -265,8 +257,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     })}
 
     {/* Closed loop. */}
-    <path d={loopD} fill="none" stroke={TONE.ok} strokeWidth={1.5} strokeOpacity={.7} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - loopIn} strokeLinecap="round" />
-    {loopIn >= 1 ? [0, .5].map((offset) => <Comet key={offset} points={loopPts} t={lap(offset)} tone="ok" r={4} tail={.18} />) : null}
+    <path d={loopD} fill="none" stroke={TONE.line} strokeWidth={1.5} strokeOpacity={.7} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - loopIn} strokeLinecap="round" />
+    {loopIn >= 1 ? [0, .5].map((offset) => <Comet key={offset} points={loopPts} t={lap(offset)} tone="line" r={4} tail={.18} />) : null}
 
     {/* The digital model in flight to the floor. */}
     {flying ? <g transform={`translate(${gx} ${gy}) scale(${gs / face.s}) translate(${-from[0]} ${-from[1]})`}>

@@ -1,4 +1,4 @@
-import { Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, Wire, type Tone } from "../primitives";
+import { Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, structure, Tag, Text, tint, TONE, Wire, type Tone } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). Steady flow, S3 slows, each bounded buffer fills from the
@@ -48,7 +48,7 @@ function Cells({ x, y, w, h, value, tone }: { x: number; y: number; w: number; h
       const cx = x + index * (cellW + gap);
       return <g key={index}>
         <rect x={cx} y={y} width={cellW} height={h} rx={3} style={{ fill: tint("ink", 8) }} />
-        {share > 0 ? <rect x={cx} y={y} width={cellW} height={h} rx={3} fill={TONE[tone]} opacity={.25 + .55 * share} /> : null}
+        {share > 0 ? <rect x={cx} y={y} width={cellW} height={h} rx={3} fill={TONE[structure(tone)]} opacity={.25 + .55 * share} /> : null}
       </g>;
     })}
   </g>;
@@ -71,8 +71,8 @@ function Parts({ x, y, w, h, frame }: { x: number; y: number; w: number; h: numb
       const tone: Tone = slot === 0 && committing ? "ok" : full ? "hot" : "line";
       return <g key={slot}>
         <rect x={px} y={y} width={partW} height={h} rx={3} style={{ fill: tint("ink", 8) }} />
-        {on ? <rect x={px} y={y} width={partW * progress} height={h} rx={3} fill={TONE[tone]} opacity={.75} /> : null}
-        {slot === 0 && committing ? <rect className="scene-glow" x={px} y={y} width={partW} height={h} rx={3} fill={TONE.ok} style={{ color: TONE.ok }} opacity={1 - ease(frame, T.commit + 4, T.commit + 14)} /> : null}
+        {on ? <rect x={px} y={y} width={partW * progress} height={h} rx={3} fill={TONE[structure(tone)]} opacity={.75} /> : null}
+        {slot === 0 && committing ? <rect x={px} y={y} width={partW} height={h} rx={3} fill={TONE.ok} style={{ color: TONE.ok }} opacity={1 - ease(frame, T.commit + 4, T.commit + 14)} /> : null}
       </g>;
     })}
   </g>;
@@ -98,7 +98,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   // Pressure rail: runs against the data, from the S3 stage back to ES.
   const rail = wide
     ? { from: [card(3).x + card(3).w / 2, 236] as const, to: [card(0).x + card(0).w / 2, 236] as const }
-    : { from: [506, card(3).y + card(3).h / 2] as const, to: [506, card(0).y + card(0).h / 2] as const };
+    // Phones: 16px right of the cards, so the upright label beside it ends
+    // inside the stage margin (520) even when the camera leans.
+    : { from: [496, card(3).y + card(3).h / 2] as const, to: [496, card(0).y + card(0).h / 2] as const };
   const chart: Rect = wide ? { x: 40, y: 272, w: 880, h: 104 } : { x: 36, y: 424, w: 468, h: 72 };
 
   const pressureT = ease(frame, T.full[3], T.full[0], (x) => x);
@@ -156,12 +158,12 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g opacity={easeOut(frame, T.full[3] - 8, T.full[3] + 4) * (1 - ease(frame, T.resume[0] + 30, T.resume[0] + 50))}>
       <Wire d={`M${rail.from[0]} ${rail.from[1]}L${rail.to[0]} ${rail.to[1]}`} tone="muted" width={1} opacity={.5} />
       {pressureOn ? <g opacity={1 - ease(frame, T.resume[3], T.resume[3] + 14)}>
-        <path d={`M${rail.from[0]} ${rail.from[1]}L${lerp(rail.from[0], rail.to[0], pressureT)} ${lerp(rail.from[1], rail.to[1], pressureT)}`} stroke={TONE.hot} strokeWidth={2} strokeLinecap="round" />
+        <path d={`M${rail.from[0]} ${rail.from[1]}L${lerp(rail.from[0], rail.to[0], pressureT)} ${lerp(rail.from[1], rail.to[1], pressureT)}`} stroke={TONE.ink} strokeWidth={2} strokeLinecap="round" />
         <Comet points={[rail.from, rail.to]} t={Math.max(.001, pressureT)} tone="hot" r={5} tail={.12} />
         {pressureT >= 1 ? <Dot x={rail.to[0]} y={rail.to[1]} r={5} tone="hot" /> : null}
       </g> : null}
       {drainOn ? <g>
-        <path d={`M${rail.from[0]} ${rail.from[1]}L${lerp(rail.from[0], rail.to[0], drainT)} ${lerp(rail.from[1], rail.to[1], drainT)}`} stroke={TONE.ok} strokeWidth={2} strokeLinecap="round" />
+        <path d={`M${rail.from[0]} ${rail.from[1]}L${lerp(rail.from[0], rail.to[0], drainT)} ${lerp(rail.from[1], rail.to[1], drainT)}`} stroke={TONE.line} strokeWidth={2} strokeLinecap="round" />
         {drainT < 1 ? <Comet points={[rail.from, rail.to]} t={Math.max(.001, drainT)} tone="ok" r={5} tail={.12} /> : null}
       </g> : null}
       {(() => {
@@ -201,15 +203,15 @@ function MemoryChart({ frame, c, wide, fr }: { frame: number; c: Rect; wide: boo
     <Text x={c.x} y={c.y - 10} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "mémoire du worker · RSS" : "worker memory · RSS"}</Text>
     {[0, .5, 1].map((v) => <line key={v} x1={c.x} x2={c.x + c.w} y1={toY(v)} y2={toY(v)} stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray={v === 0 ? undefined : "2 5"} opacity={v === 0 ? 1 : .6} />)}
     {ghostOn > 0 ? <g opacity={ghostOn}>
-      <path d={path(ghost)} fill="none" stroke={TONE.danger} strokeWidth={1.5} strokeDasharray="5 5" opacity={.8} />
-      <Dot x={headG[0]} y={headG[1]} r={3.5} tone="danger" halo={false} />
-      <Text x={wide ? c.x + c.w * .52 : c.x + c.w} y={wide ? toY(.93) : c.y - 10} size={12} font="mono" weight={600} tone="danger" anchor={wide ? "end" : "end"} opacity={ease(frame, T.full[3], T.full[3] + 16)}>
+      <path d={path(ghost)} fill="none" stroke={TONE.ink} strokeWidth={1.5} strokeDasharray="5 5" opacity={.8} />
+      <Dot x={headG[0]} y={headG[1]} r={3.5} tone="ink" halo={false} />
+      <Text x={wide ? c.x + c.w * .52 : c.x + c.w} y={wide ? toY(.93) : c.y - 10} size={12} font="mono" weight={600} tone="ink" anchor={wide ? "end" : "end"} opacity={ease(frame, T.full[3], T.full[3] + 16)}>
         {fr ? "sans backpressure\u00a0: tout s’empile" : "without backpressure: it all piles up"}
       </Text>
     </g> : null}
     <path d={area(bounded)} style={{ fill: tint("ok", 12) }} />
-    <path d={path(bounded)} fill="none" stroke={TONE.ok} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-    <Dot x={headB[0]} y={headB[1]} r={4} tone="ok" />
+    <path d={path(bounded)} fill="none" stroke={TONE.line} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+    <Dot x={headB[0]} y={headB[1]} r={4} tone="line" />
     <Tag x={c.x + c.w} y={toY(.5) + (wide ? 2 : 4)} anchor="end" size={11} text={fr ? "avec\u00a0: mémoire bornée" : "with it: memory stays bounded"} tone="ok" appear={pop(frame, T.full[0] + 6)} />
   </g>;
 }

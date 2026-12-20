@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PostLocale } from "../../features/posts/content";
+import { bindFrenchPunctuation } from "../../features/posts/postIndex";
 import { normalizeLocale } from "../routing";
 
 // Playable games embedded in an article: `<ArticleGame id="…" />`.
@@ -51,12 +52,22 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
   const game = getArticleGame(id, locale);
   const [playing, setPlaying] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+
+  // The button the reader pressed gives way to the frame: focus follows it
+  // into the game they asked for, instead of falling back to the page.
+  useEffect(() => {
+    if (playing) {
+      frameRef.current?.focus();
+    }
+  }, [playing]);
 
   return (
     <figure className="post-visual article-game" aria-label={game.title} data-article-game={id}>
       <div className="article-game-stage">
         {playing ? (
           <iframe
+            ref={frameRef}
             src={game.src}
             title={game.title}
             // Scripts only. The games are served from this site's own origin,
@@ -71,12 +82,29 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
           />
         ) : (
           <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
-            {t("ui.playGame")}
+            {/* The board before the first tap: each shape inscribed in the
+                previous one, and the growing one, live, still inside. */}
+            <svg className="article-game-board" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+              <circle className="article-game-board-shape" cx="100" cy="100" r="90" />
+              <rect className="article-game-board-shape" x="36.36" y="36.36" width="127.28" height="127.28" transform="rotate(12 100 100)" />
+              <circle className="article-game-board-shape" cx="100" cy="100" r="63.64" />
+              <rect className="article-game-board-shape" x="55" y="55" width="90" height="90" transform="rotate(-8 100 100)" />
+              <circle className="article-game-board-shape" cx="100" cy="100" r="45" />
+              <rect className="article-game-board-live" x="72" y="72" width="56" height="56" transform="rotate(21 100 100)" />
+            </svg>
+            <span className="article-game-play-label">
+              <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                <path d="M3.5 2v10l8.5-5z" fill="currentColor" />
+              </svg>
+              {t("ui.playGame")}
+            </span>
           </button>
         )}
       </div>
       <figcaption>
-        <span className="article-game-description">{game.description}</span>{" "}
+        <span className="article-game-description">
+          {bindFrenchPunctuation(game.description, locale)}
+        </span>{" "}
         <a href={game.src} target="_blank" rel="noopener noreferrer">
           {t("ui.openGameInNewTab")}
         </a>

@@ -293,7 +293,7 @@ export default defineScene({
     {
       at: T.sweepA,
       text: {
-        fr: `Dans Chromium, l'intervalle entre deux images reste proche de 16,7${NBSP}ms. Dans WebKit, il est proche de 90${NBSP}ms.`,
+        fr: `Dans Chromium, l’intervalle entre deux images reste proche de 16,7${NBSP}ms. Dans WebKit, il est proche de 90${NBSP}ms.`,
         en: `In Chromium, the interval between two frames stays close to 16.7${NBSP}ms. In WebKit, it is close to 90${NBSP}ms.`,
       },
     },

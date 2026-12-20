@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, useLocation, useParams } from "react-router-dom";
 import { useTheme } from "../../app/providers/ThemeProvider";
 import { normalizeLocale } from "../routing";
+import { BrandMark } from "./BrandMark";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ThemeSwitcher } from "./ThemeSwitcher";
 
@@ -14,9 +15,10 @@ export function GlobalHeader() {
   const locale = normalizeLocale(params.locale);
   const headerRef = useRef<HTMLElement | null>(null);
 
-  // The header is sticky and wraps onto two rows on narrow screens. Anything
-  // pinned below it (reading progress) reads its real height from this token
-  // instead of guessing, so it can never end up hidden behind the header.
+  // The header is sticky and has two rows on phones. Anything pinned below it
+  // (the hero stages, reading progress, the contents list) reads its real
+  // height from this token instead of guessing, so it can never end up hidden
+  // behind the header. tokens.css holds the designed height as the fallback.
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) {
@@ -47,27 +49,47 @@ export function GlobalHeader() {
     };
   }, []);
 
+  const sections = [
+    { to: `/${locale}/topics`, label: t("ui.topics") },
+    { to: `/${locale}/about`, label: t("ui.about") },
+  ];
+
   return (
     <header className="global-header" ref={headerRef}>
-      <div className="global-header-inner">
-        <Link
-          to={`/${locale}`}
-          className="global-header-title"
-          onClick={() => {
-            // Already on the home page: the title acts as "back to top".
-            // Arriving from another page is handled by useScrollManagement.
-            if (pathname === `/${locale}`) {
-              window.scrollTo(0, 0);
-            }
-          }}
-        >
-          {t("header.title")}
-        </Link>
+      <div className="global-header-inner container">
+        {/* The wrapper takes the brand's columns; the link stays the size of
+            what it shows. */}
+        <div className="global-header-brand">
+          <Link
+            to={`/${locale}`}
+            className="global-header-title"
+            onClick={() => {
+              // Already on the home page: the title acts as "back to top".
+              // Arriving from another page is handled by useScrollManagement.
+              if (pathname === `/${locale}`) {
+                window.scrollTo(0, 0);
+              }
+            }}
+          >
+            <BrandMark className="global-header-mark" />
+            <span className="global-header-name">{t("header.title")}</span>
+          </Link>
+        </div>
 
-        {/* NavLink sets aria-current="page" on the section being viewed. */}
+        {/* NavLink sets aria-current="page" on the section being viewed.
+            data-label lets the stylesheet reserve the width of the current
+            (heavier) weight, so the links never shift. */}
         <nav className="global-header-nav" aria-label={t("ui.primaryNavigation")}>
-          <NavLink to={`/${locale}/topics`}>{t("ui.topics")}</NavLink>
-          <NavLink to={`/${locale}/about`}>{t("ui.about")}</NavLink>
+          {sections.map((section) => (
+            <NavLink
+              key={section.to}
+              className="global-header-link"
+              to={section.to}
+              data-label={section.label}
+            >
+              {section.label}
+            </NavLink>
+          ))}
         </nav>
 
         <div className="global-header-actions">
@@ -81,9 +103,8 @@ export function GlobalHeader() {
               mountainTheme: t("ui.mountainTheme"),
               rocketTheme: t("ui.rocketTheme"),
             }}
-            variant="compact"
           />
-          <LanguageSwitcher variant="compact" />
+          <LanguageSwitcher />
         </div>
       </div>
     </header>

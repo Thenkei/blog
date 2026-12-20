@@ -154,8 +154,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       if (appear <= 0) return null;
       const y = rowY(band.from) - 21;
       return <g key={b} opacity={appear} transform={`translate(${-6 * (1 - appear)} 0)`}>
-        <Text x={L.labelX} y={y} size={10.5} weight={600} font="mono" tone="hot" caps>{band.label[locale]}</Text>
-        <line x1={L.labelX + band.label[locale].length * 7.6 + 10} x2={card.x + card.w - 20} y1={y} y2={y} stroke={TONE.hot} strokeOpacity={.35} strokeWidth={1} />
+        <Text x={L.labelX} y={y} size={10.5} weight={600} font="mono" tone="muted" caps>{band.label[locale]}</Text>
+        <line x1={L.labelX + band.label[locale].length * 7.6 + 10} x2={card.x + card.w - 20} y1={y} y2={y} stroke="var(--scene-hairline)" strokeWidth={1} />
       </g>;
     })}
 
@@ -198,26 +198,26 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           const s = .6 + .4 * Math.min(1.2, lit);
           const pulse = walking && colFocus(c) > .5;
           return <g key={`${c}-${k}`}>
-            <g transform={`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`}><Dot x={cx} y={cy} r={7} tone="ok" /></g>
-            {pulse ? <Pulse x={cx} y={cy} frame={frame} at={T.walk + c * WALK_STEP + 2} period={30} r={8} tone="ok" /> : null}
+            <g transform={`translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`}><Dot x={cx} y={cy} r={7} tone="line" /></g>
+            {pulse ? <Pulse x={cx} y={cy} frame={frame} at={T.walk + c * WALK_STEP + 2} period={30} r={8} tone="line" /> : null}
           </g>;
         }
         if (settled) return <circle key={`${c}-${k}`} cx={cx} cy={cy} r={4.5} style={{ fill: "var(--scene-card)" }} stroke="var(--scene-hairline)" strokeWidth={1.25} />;
         const fill = c === 0 ? 70 : 38;
         return <rect key={`${c}-${k}`} x={cx - w / 2} y={cy - hh / 2} width={w} height={hh} rx={lerp(k === 0 ? 6 : 1.5, hh / 2, t)}
-          style={{ fill: tint(t > .6 && leader ? "ok" : "line", lerp(fill, leader ? 90 : 26, t)) }} />;
+          style={{ fill: tint("line", lerp(fill, leader ? 90 : 26, t)) }} />;
 
       });
     })}
     {/* The benchmark baseline and its "winner". */}
     <g opacity={easeOut(frame, T.bars, T.bars + 20) * (1 - ease(frame, T.split, T.split + 14))}>
       <line x1={L.colX[0] - 34} x2={L.colX[3] + 34} y1={bar.base + 1} y2={bar.base + 1} stroke="var(--scene-hairline)" strokeWidth={1} />
-      <Tag x={L.colX[0]} y={bar.base - bar.max - 22} text={fr ? "le meilleur ?" : "best?"} tone="hot" size={12} appear={pop(frame, T.crown, 170)} />
+      <Tag x={L.colX[0]} y={bar.base - bar.max - 22} text={fr ? "le meilleur ?" : "best?"} tone="ink" size={12} appear={pop(frame, T.crown, 170)} />
     </g>
 
     {/* Side panel: one idea per beat. */}
     <g {...enter(frame, 4, { from: compact ? "up" : "right", distance: 14 })}>
-      <Box x={panel.x} y={panel.y} w={panel.w} h={panel.h} tone={frame >= T.bands ? "hot" : "line"} focus={during(frame, T.bands + 24, T.end + 30, 12) * .7} radius={16} />
+      <Box x={panel.x} y={panel.y} w={panel.w} h={panel.h} tone="line" focus={during(frame, T.bands + 24, T.end + 30, 12) * .7} radius={16} />
     </g>
 
     <Slide frame={frame} from={10} to={T.split + 4}>
@@ -243,7 +243,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       {compact
         ? <Text x={px} y={panel.y + 56} size={15} weight={650}>{PROFILES[c]![locale].join(" ")}</Text>
         : PROFILES[c]![locale].map((line, l) => <Text key={l} x={px} y={panel.y + 70 + oy + l * 26} size={18} weight={650}>{line}</Text>)}
-      <Tag x={px} y={panel.y + (compact ? 86 : 138 + oy)} anchor="start" tone="ok" size={11.5}
+      <Tag x={px} y={panel.y + (compact ? 86 : 138 + oy)} anchor="start" tone="line" size={11.5}
         text={(() => {
           const count = ROWS.filter((row) => row.leader === c).length;
           return fr ? `● en tête sur ${count} axe${count > 1 ? "s" : ""}` : `● leads ${count} ax${count > 1 ? "es" : "is"}`;
@@ -258,8 +258,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       ].map((note, n) => {
         const ny = compact ? panel.y + 58 + n * 30 : panel.y + 92 + n * 100;
         return <g key={n} {...enter(frame, note.at, { from: "left", distance: 10 })}>
-          <circle cx={px + 13} cy={compact ? ny : ny + 12} r={12} style={{ fill: tint("hot", 16) }} stroke={TONE.hot} strokeOpacity={.4} strokeWidth={1} />
-          <Text x={px + 13} y={(compact ? ny : ny + 12) + 1} size={12.5} weight={700} font="mono" tone="hot" anchor="middle">{note.model}</Text>
+          <circle cx={px + 13} cy={compact ? ny : ny + 12} r={12} style={{ fill: tint("line", 12) }} stroke={TONE.line} strokeOpacity={.45} strokeWidth={1} />
+          <Text x={px + 13} y={(compact ? ny : ny + 12) + 1} size={12.5} weight={700} font="mono" tone="line" anchor="middle">{note.model}</Text>
           {compact
             ? <Text x={px + 34} y={ny} size={14} weight={600}>{note.lines.join(" ")}</Text>
             : note.lines.map((line, l) => <Text key={l} x={px + 36} y={ny + l * 24} size={16} weight={600} tone={l === 0 ? "ink" : "muted"}>{line}</Text>)}
@@ -268,15 +268,15 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </Slide>
 
     <Slide frame={frame} from={T.bands + 8} to={Infinity}>
-      <Text x={px} y={panel.y + 26} size={11} weight={600} font="mono" tone="hot" caps>{fr ? "avant de désigner un leader" : "before naming a leader"}</Text>
+      <Text x={px} y={panel.y + 26} size={11} weight={600} font="mono" tone="muted" caps>{fr ? "avant de désigner un leader" : "before naming a leader"}</Text>
       <Text x={px} y={panel.y + (compact ? 54 : 66 + oy / 2)} size={compact ? 18 : 22} weight={700}>{fr ? "4 leaders · 7 axes" : "4 leaders · 7 axes"}</Text>
       {!compact ? <Text x={px} y={panel.y + 100 + oy / 2} size={14.5} weight={600} tone="muted">{fr ? "Comparer :" : "Compare:"}</Text> : null}
       {compareItems.map((item, n) => {
         const at = stagger(n, T.bands + 20, 6);
         return compact
-          ? <Tag key={n} x={px + chipOffset(n)} y={panel.y + 86} anchor="start" text={item} tone="hot" size={10.5} appear={pop(frame, at)} />
+          ? <Tag key={n} x={px + chipOffset(n)} y={panel.y + 86} anchor="start" text={item} tone="line" size={10.5} appear={pop(frame, at)} />
           : <g key={n} {...enter(frame, at, { from: "left", distance: 8 })}>
-            <Text x={px} y={panel.y + 132 + oy / 2 + n * 28} size={13} weight={700} font="mono" tone="hot">{`${n + 1}`}</Text>
+            <Text x={px} y={panel.y + 132 + oy / 2 + n * 28} size={13} weight={700} font="mono" tone="line">{`${n + 1}`}</Text>
             <Text x={px + 20} y={panel.y + 132 + oy / 2 + n * 28} size={15.5} weight={600}>{item}</Text>
           </g>;
       })}

@@ -1,4 +1,4 @@
-import { topics, type PostCategorySlug } from "./topics";
+import { topics, type PostCategorySlug, type TopicDefinition } from "./topics";
 import type { PostLocale } from "./types";
 
 type LocalizedText = Record<PostLocale, string>;
@@ -269,4 +269,60 @@ export function collectPostTags(
   return [...tags].sort((a, b) =>
     getPostTagLabel(a, locale).localeCompare(getPostTagLabel(b, locale), locale),
   );
+}
+
+// ---------- Derived data for the index and the article header ----------
+
+// The one topic an article is filed under: the topic of its first tag that
+// belongs to one. Tags are tried in the order the article lists them, topics
+// in the order of topics.ts (a tag shared by two topics goes to the first).
+// Null when no tag maps to a topic.
+export function getPostTopic(
+  tags: readonly string[],
+): TopicDefinition | null {
+  for (const tag of tags) {
+    const canonical = canonicalPostTag(tag);
+    const topic = topics.find((candidate) => candidate.tags.includes(canonical));
+    if (topic) {
+      return topic;
+    }
+  }
+  return null;
+}
+
+// What an entry prints as its topic: the derived topic's title in the
+// reader's language or, when no tag maps to a topic, the first tag as the
+// article writes it. Null for an article without tags.
+export function getPostTopicLabel(
+  tags: readonly string[],
+  locale: PostLocale,
+): string | null {
+  return getPostTopic(tags)?.title[locale] ?? tags[0] ?? null;
+}
+
+// Posts per category, for the counts on the category buttons. Counted on
+// every given post whatever the other filters, so a count never changes (nor
+// the width of its button) while the reader types.
+export function countPostsByCategory(
+  posts: readonly Pick<DiscoverablePost, "tags">[],
+): Record<PostCategorySlug, number> {
+  const counts = {} as Record<PostCategorySlug, number>;
+  for (const category of postCategories) {
+    counts[category.slug] = posts.filter((post) =>
+      matchesPostCategory(post.tags, category),
+    ).length;
+  }
+  return counts;
+}
+
+// Topics that hold at least one of the given posts, by the same membership
+// as the topic pages (any tag of the topic).
+export function countPostTopics(
+  posts: readonly Pick<DiscoverablePost, "tags">[],
+): number {
+  return topics.filter((topic) =>
+    posts.some((post) =>
+      post.tags.some((tag) => topic.tags.includes(canonicalPostTag(tag))),
+    ),
+  ).length;
 }

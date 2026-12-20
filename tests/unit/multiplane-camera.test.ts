@@ -1,10 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  PLANE_DRIFT,
+  POSTER_DAWN,
+  POSTER_JOURNEY,
+  SHORT_VIEWPORT_QUERY,
   computeCameraProgress,
   computeMultiplaneVars,
-  computeRunnerPlacement,
-  computeTrailEntry,
+  useMultiplaneCamera,
+  type MultiplaneCameraVars,
 } from "../../src/shared/components/parallax/useMultiplaneCamera";
+
+const STEPS = 500;
+
+function sweep(compact: boolean): MultiplaneCameraVars[] {
+  return Array.from({ length: STEPS + 1 }, (_, index) =>
+    computeMultiplaneVars(index / STEPS, compact),
+  );
+}
 
 describe("mountain cinematic camera math", () => {
   it("normalizes and clamps progress from the available scrub range", () => {
@@ -16,30 +29,41 @@ describe("mountain cinematic camera math", () => {
   it("uses restrained, depth-ordered camera travel", () => {
     const vars = computeMultiplaneVars(0.5, false);
 
-    expect(vars.skyShift).toBeCloseTo(-9, 3);
-    expect(vars.farShift).toBeCloseTo(-28, 3);
-    expect(vars.nearShift).toBeCloseTo(-46, 3);
-    expect(Math.abs(vars.skyShift)).toBeLessThan(Math.abs(vars.farShift));
-    expect(Math.abs(vars.farShift)).toBeLessThan(Math.abs(vars.nearShift));
-    expect(vars.farScale).toBeGreaterThan(1);
-    expect(vars.nearScale).toBeGreaterThan(vars.farScale);
+    // A technical drawing must not swim: a few pixels, the nearest plane most.
+    expect(vars.skyShift).toBeCloseTo(PLANE_DRIFT.wide.sky / 2, 5);
+    expect(vars.farShift).toBeCloseTo(PLANE_DRIFT.wide.far / 2, 5);
+    expect(vars.nearShift).toBeCloseTo(PLANE_DRIFT.wide.near / 2, 5);
+    expect(vars.skyShift).toBeGreaterThan(0);
+    expect(vars.skyShift).toBeLessThan(vars.farShift);
+    expect(vars.farShift).toBeLessThan(vars.nearShift);
+
+    const end = computeMultiplaneVars(1, false);
+    expect(end.nearShift).toBe(PLANE_DRIFT.wide.near);
+    expect(end.nearShift).toBeLessThanOrEqual(12);
   });
 
-  it("carries the runner from the trailhead to the pass, never backwards", () => {
-    const steps = Array.from({ length: 101 }, (_, index) =>
-      computeMultiplaneVars(index / 100, false),
-    );
+  it("carries the runner from its first position to the pass, never backwards", () => {
+    const steps = sweep(false);
 
-    expect(steps[0]?.routeProgress).toBe(0);
-    expect(steps[100]?.routeProgress).toBe(1);
+    expect(steps[0]?.journey).toBe(0);
+    expect(steps[STEPS]?.journey).toBe(1);
     steps.slice(1).forEach((step, index) => {
-      expect(step.routeProgress).toBeGreaterThanOrEqual(
-        steps[index]?.routeProgress ?? 0,
-      );
+      expect(step.journey).toBeGreaterThan(steps[index]?.journey ?? 1);
+      expect(step.skyShift).toBeGreaterThanOrEqual(steps[index]?.skyShift ?? 0);
+      expect(step.farShift).toBeGreaterThanOrEqual(steps[index]?.farShift ?? 0);
+      expect(step.nearShift).toBeGreaterThanOrEqual(steps[index]?.nearShift ?? 0);
     });
-    // The runner shrinks as the trail recedes towards the pass.
-    expect(steps[100]?.runnerScale).toBeLessThan(steps[0]?.runnerScale ?? 0);
-    expect(steps[100]?.handoff).toBe(1);
+  });
+
+  it("has no dead scroll: the runner answers the first pixel and climbs to the last", () => {
+    // Strictly rising across the whole range (above), so also at both ends:
+    expect(computeMultiplaneVars(0.002, false).journey).toBeGreaterThan(0.001);
+    expect(computeMultiplaneVars(0.998, false).journey).toBeLessThan(1);
+    expect(computeMultiplaneVars(0.998, false).journey).toBeGreaterThan(0.998);
+    // The stage lets go exactly when the runner reaches the pass.
+    expect(computeMultiplaneVars(1, false).journey).toBe(1);
+    expect(computeMultiplaneVars(1.4, false)).toEqual(computeMultiplaneVars(1, false));
+    expect(computeMultiplaneVars(-0.3, false)).toEqual(computeMultiplaneVars(0, false));
   });
 
   it("turns first light into sunrise over the scrub", () => {
@@ -49,95 +73,168 @@ describe("mountain cinematic camera math", () => {
 
     expect(start.dawn).toBe(0);
     expect(middle.dawn).toBeGreaterThan(start.dawn);
+    expect(middle.dawn).toBeLessThan(1);
+    // The sun is up before the runner reaches the pass.
+    expect(computeMultiplaneVars(0.85, false).dawn).toBe(1);
     expect(end.dawn).toBe(1);
-    expect(start.passGlow).toBe(0);
-    expect(end.passGlow).toBe(1);
+    const steps = sweep(false);
+    steps.slice(1).forEach((step, index) => {
+      expect(step.dawn).toBeGreaterThanOrEqual(steps[index]?.dawn ?? 1);
+    });
   });
 
-  it("shows the scroll cue only before the journey starts", () => {
-    expect(computeMultiplaneVars(0, false).hintOpacity).toBe(1);
-    expect(computeMultiplaneVars(0.2, false).hintOpacity).toBe(0);
+  it("pins the end states: everything at rest at 0, everything arrived at 1", () => {
+    expect(computeMultiplaneVars(0, false)).toEqual({
+      progress: 0,
+      journey: 0,
+      dawn: 0,
+      skyShift: 0,
+      farShift: 0,
+      nearShift: 0,
+    });
+    expect(computeMultiplaneVars(1, false)).toEqual({
+      progress: 1,
+      journey: 1,
+      dawn: 1,
+      skyShift: PLANE_DRIFT.wide.sky,
+      farShift: PLANE_DRIFT.wide.far,
+      nearShift: PLANE_DRIFT.wide.near,
+    });
   });
 
   it("stays continuous: no value jumps between two adjacent frames", () => {
-    for (let index = 0; index < 500; index += 1) {
-      const before = computeMultiplaneVars(index / 500, false);
-      const after = computeMultiplaneVars((index + 1) / 500, false);
-
-      expect(Math.abs(after.routeProgress - before.routeProgress)).toBeLessThan(0.01);
-      expect(Math.abs(after.dawn - before.dawn)).toBeLessThan(0.01);
-      expect(Math.abs(after.handoff - before.handoff)).toBeLessThan(0.04);
+    for (const compact of [false, true]) {
+      const steps = sweep(compact);
+      steps.slice(1).forEach((after, index) => {
+        const before = steps[index];
+        if (!before) {
+          throw new Error("missing step");
+        }
+        expect(Math.abs(after.journey - before.journey)).toBeLessThan(0.01);
+        expect(Math.abs(after.dawn - before.dawn)).toBeLessThan(0.01);
+        expect(Math.abs(after.nearShift - before.nearShift)).toBeLessThan(0.05);
+        expect(Math.abs(after.farShift - before.farShift)).toBeLessThan(0.05);
+        expect(Math.abs(after.skyShift - before.skyShift)).toBeLessThan(0.05);
+      });
     }
   });
 
-  it("reduces travel for compact layouts and enlarges the runner to compensate", () => {
+  it("reduces travel for compact layouts and tells the same story", () => {
     const desktop = computeMultiplaneVars(0.5, false);
     const compact = computeMultiplaneVars(0.5, true);
 
-    expect(Math.abs(compact.skyShift)).toBeLessThan(Math.abs(desktop.skyShift));
-    expect(Math.abs(compact.farShift)).toBeLessThan(Math.abs(desktop.farShift));
-    expect(Math.abs(compact.nearShift)).toBeLessThan(Math.abs(desktop.nearShift));
-    // The compact framing shows the scene at a smaller scale.
-    expect(compact.runnerScale).toBeGreaterThan(desktop.runnerScale);
+    expect(compact.skyShift).toBeLessThan(desktop.skyShift);
+    expect(compact.farShift).toBeLessThan(desktop.farShift);
+    expect(compact.nearShift).toBeLessThan(desktop.nearShift);
+    expect(compact.skyShift).toBeLessThan(compact.farShift);
+    expect(compact.farShift).toBeLessThan(compact.nearShift);
+    // The runner and the sun keep the same timing in both framings.
+    expect(compact.journey).toBe(desktop.journey);
+    expect(compact.dawn).toBe(desktop.dawn);
   });
 
   it("returns a complete, readable reduced-motion poster state", () => {
     const poster = computeMultiplaneVars(0, false, true);
 
-    expect(poster.routeProgress).toBeGreaterThan(0.4);
-    expect(poster.routeProgress).toBeLessThan(1);
-    expect(poster.runnerOpacity).toBe(1);
-    expect(poster.titleShift).toBe(0);
+    // On the last climb, with the pass still ahead.
+    expect(poster.journey).toBe(POSTER_JOURNEY);
+    expect(poster.journey).toBeGreaterThan(0.4);
+    expect(poster.journey).toBeLessThan(1);
+    // The sun is clearing the ridge.
+    expect(poster.dawn).toBe(POSTER_DAWN);
     expect(poster.dawn).toBeGreaterThan(0.5);
-    expect(poster.hintOpacity).toBe(0);
-    expect(poster.handoff).toBe(0);
+    // A still: no plane is displaced.
+    expect(poster.skyShift).toBe(0);
+    expect(poster.farShift).toBe(0);
+    expect(poster.nearShift).toBe(0);
+    expect(poster.progress).toBe(0);
+    // Whatever the scroll and the framing.
     expect(computeMultiplaneVars(0.9, false, true)).toEqual(poster);
+    expect(computeMultiplaneVars(0.3, true, true)).toEqual(poster);
   });
 });
 
-describe("mountain trail geometry", () => {
-  const samples = [
-    { x: 60, length: 0 },
-    { x: 400, length: 350 },
-    { x: 900, length: 860 },
-    // A switchback: the trail comes back left before climbing again.
-    { x: 700, length: 1080 },
-    { x: 1300, length: 1700 },
-  ];
+describe("the camera hook", () => {
+  // The test setup's stand-in, restored after a test replaces it.
+  const setupMatchMedia = Object.getOwnPropertyDescriptor(window, "matchMedia")
+    ?.value as typeof window.matchMedia;
 
-  it("starts at the trailhead when it is inside the frame", () => {
-    expect(computeTrailEntry(samples, 0)).toBe(0);
-    expect(computeTrailEntry(samples, 60)).toBe(0);
+  afterEach(() => {
+    window.matchMedia = setupMatchMedia;
   });
 
-  it("starts where the trail first enters a narrower frame", () => {
-    expect(computeTrailEntry(samples, 380)).toBe(350);
-    expect(computeTrailEntry(samples, 650)).toBe(860);
+  function mediaMatching(queries: string[]) {
+    return vi.fn((query: string) => ({
+      matches: queries.includes(query),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  }
+
+  function renderCamera(options: { isReducedMotion: boolean; compactLayout: boolean }) {
+    const shell = document.createElement("div");
+    const sticky = document.createElement("div");
+    const stage = document.createElement("div");
+    sticky.append(stage);
+    shell.append(sticky);
+    document.body.append(shell);
+    const hook = renderHook(() =>
+      useMultiplaneCamera({
+        shellRef: { current: shell },
+        stageRef: { current: stage },
+        enabled: true,
+        ...options,
+      }),
+    );
+    return { ...hook, cleanup: () => shell.remove() };
+  }
+
+  it("draws a scene the moment it registers, at the current scroll", () => {
+    const { result, cleanup } = renderCamera({ isReducedMotion: false, compactLayout: false });
+    const draw = vi.fn();
+
+    expect(result.current.showPoster).toBe(false);
+    act(() => {
+      result.current.attach({ draw });
+    });
+    expect(draw).toHaveBeenCalledTimes(1);
+    expect(draw).toHaveBeenLastCalledWith(computeMultiplaneVars(0, false));
+
+    // Unregistered, it is left alone.
+    act(() => {
+      result.current.attach(null);
+    });
+    expect(draw).toHaveBeenCalledTimes(1);
+    cleanup();
   });
 
-  it("falls back to the trailhead when the trail never enters the frame", () => {
-    expect(computeTrailEntry(samples, 5000)).toBe(0);
-    expect(computeTrailEntry([], 100)).toBe(0);
+  it("shows the poster when motion is reduced", () => {
+    const { result, cleanup } = renderCamera({ isReducedMotion: true, compactLayout: true });
+    const draw = vi.fn();
+
+    expect(result.current.showPoster).toBe(true);
+    act(() => {
+      result.current.attach({ draw });
+    });
+    expect(draw).toHaveBeenLastCalledWith(computeMultiplaneVars(0, true, true));
+    cleanup();
   });
 
-  it("faces the direction of travel and leans only partly with the slope", () => {
-    const climbingRight = computeRunnerPlacement({ x: 10, y: 20, dx: 4, dy: -4 });
-    const climbingLeft = computeRunnerPlacement({ x: 10, y: 20, dx: -4, dy: -4 });
-    const flat = computeRunnerPlacement({ x: 10, y: 20, dx: 4, dy: 0 });
+  it("shows the poster on windows too short to pin the stage", () => {
+    window.matchMedia = mediaMatching([SHORT_VIEWPORT_QUERY]);
+    const { result, cleanup } = renderCamera({ isReducedMotion: false, compactLayout: false });
+    const draw = vi.fn();
 
-    expect(climbingRight.facing).toBe(1);
-    expect(climbingLeft.facing).toBe(-1);
-    expect(climbingRight.rotate).toBeLessThan(0);
-    expect(climbingRight.rotate).toBeGreaterThan(-45);
-    // Mirrored figure, mirrored lean: both stay tilted into their own slope.
-    expect(climbingLeft.rotate).toBeCloseTo(-climbingRight.rotate, 5);
-    expect(flat.rotate).toBeCloseTo(0, 5);
-    expect(flat).toMatchObject({ x: 10, y: 20 });
-  });
-
-  it("caps the lean on very steep sections", () => {
-    const wall = computeRunnerPlacement({ x: 0, y: 0, dx: 0.1, dy: -9 });
-
-    expect(Math.abs(wall.rotate)).toBeLessThanOrEqual(14);
+    expect(result.current.showPoster).toBe(true);
+    act(() => {
+      result.current.attach({ draw });
+    });
+    expect(draw).toHaveBeenLastCalledWith(computeMultiplaneVars(0, false, true));
+    cleanup();
   });
 });

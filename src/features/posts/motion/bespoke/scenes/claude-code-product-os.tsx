@@ -127,8 +127,8 @@ function EngineerRow({ rect, index, engineer, frame, locale, compact, zone }: {
   const tone: Tone = outcomeIn <= 0 ? "line" : current.tone;
   const bounce = after ? pop(frame, engineer.flipAt + 9, 200) : 1;
   return <Box x={rect.x} y={rect.y} w={rect.w} h={rect.h} tone={tone} focus={during(frame, engineer.flipAt - 4, engineer.flipAt + 46, 10)} radius={14}>
-    <circle cx={cx} cy={cy} r={compact ? 13 : 15} style={{ fill: tint(after ? "ok" : "line", 14) }} stroke={TONE[after ? "ok" : "line"]} strokeOpacity={.5} strokeWidth={1} />
-    <Text x={cx} y={cy + 1} size={compact ? 13 : 14} weight={700} font="mono" tone={after ? "ok" : "line"} anchor="middle">{letter}</Text>
+    <circle cx={cx} cy={cy} r={compact ? 13 : 15} style={{ fill: tint("line", 14) }} stroke={TONE.line} strokeOpacity={.5} strokeWidth={1} />
+    <Text x={cx} y={cy + 1} size={compact ? 13 : 14} weight={700} font="mono" tone="line" anchor="middle">{letter}</Text>
     {!compact ? <Text x={textX} y={rect.y + 26} size={11} weight={600} font="mono" tone="muted" caps>{`${fr ? "ingénieur" : "engineer"} ${letter}`}</Text> : null}
     <g opacity={outcomeIn * Math.max(0, swap)} transform={`translate(${(after ? 1 - bounce : 0) * -6} 0)`}>
       <Text x={textX} y={titleY} size={compact ? 14.5 : 16} weight={650}>{current.title[locale]}</Text>
@@ -166,13 +166,13 @@ function Diff({ x, y, w, frame, appear, compact, fr }: { x: number; y: number; w
       const bx = x + index * step + groupOf(index) * gap;
       const h = barH * value;
       return <rect key={index} x={bx} y={y + barH - h} width={Math.max(2, step - 2.5)} height={h} rx={1.5}
-        style={{ fill: done ? TONE.ok : `color-mix(in srgb, var(--scene-ink) ${lerp(34, 26, split)}%, transparent)` }} opacity={done ? .75 : 1} />;
+        style={{ fill: done ? TONE.line : `color-mix(in srgb, var(--scene-ink) ${lerp(34, 26, split)}%, transparent)` }} opacity={done ? .75 : 1} />;
     })}
     <line x1={x} x2={x + w} y1={y + barH + 3} y2={y + barH + 3} stroke="var(--scene-hairline)" strokeWidth={1} opacity={1 - split} />
     {/* Slice brackets once the change is split. */}
     {[0, 1, 2].map((group) => {
       const gx = x + group * 5 * step + group * gap;
-      return <line key={group} x1={gx} x2={gx + 5 * step - 2.5} y1={y + barH + 5} y2={y + barH + 5} stroke={TONE.ok} strokeWidth={1.5} strokeLinecap="round" opacity={ease(frame, T.split + 14, T.split + 26)} />;
+      return <line key={group} x1={gx} x2={gx + 5 * step - 2.5} y1={y + barH + 5} y2={y + barH + 5} stroke={TONE.line} strokeWidth={1.5} strokeLinecap="round" opacity={ease(frame, T.split + 14, T.split + 26)} />;
     })}
     <Meter x={x} y={y + (compact ? 44 : 64)} w={w} h={compact ? 5 : 6} value={score} limit={.6} tone="line" label={compact ? undefined : (fr ? "complexité" : "complexity")} appear={scoreIn} />
   </g>;
@@ -256,7 +256,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           const progress = ease(frame, T.ticks, T.ticks + 60);
           return <>
             <line x1={x0} x2={x0 + 9 * stepX} y1={trackY} y2={trackY} stroke="var(--scene-hairline)" strokeWidth={1} />
-            <line x1={x0} x2={x0 + 9 * stepX * progress} y1={trackY} y2={trackY} stroke={TONE.ok} strokeWidth={1.5} />
+            <line x1={x0} x2={x0 + 9 * stepX * progress} y1={trackY} y2={trackY} stroke={TONE.line} strokeWidth={1.5} />
             {Array.from({ length: 10 }, (_, index) => {
               const at = T.ticks + index * 6.5;
               const passed = frame >= at;
@@ -275,7 +275,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           </g>}
       </Box>
     </g>
-    <Comet points={practiceLink} t={ease(frame, T.practice, T.practiceFlip)} tone="ok" r={5.5} tail={.3} />
+    <Comet points={practiceLink} t={ease(frame, T.practice, T.practiceFlip)} tone="line" r={5.5} tail={.3} />
 
     {/* Slack-first, failure-friendly. */}
     <g {...enter(frame, T.slack - 8)}>
@@ -309,7 +309,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {/* The workflow chip in flight. */}
     {liftT > 0 && liftT < 1 ? <g transform={`translate(${chipX} ${chipY}) scale(${1 + .12 * Math.sin(Math.PI * liftT)})`}>
-      <g className="scene-glow" style={{ color: TONE.hot }}>
+      <g style={{ color: TONE.hot }}>
         <Tag x={0} y={0} text="workflow" tone="hot" size={12} />
       </g>
     </g> : null}
@@ -320,7 +320,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const at = stagger(index, T.install, 4);
       return <g key={index}>
         <Wire d={toPath(points)} draw={ease(frame, at, at + 20)} tone="ok" width={1.25} opacity={.55 * (1 - ease(frame, T.installed + 40, T.installed + 70))} />
-        <Comet points={points} t={ease(frame, at, at + 22)} tone="ok" r={5} tail={.3} />
+        <Comet points={points} t={ease(frame, at, at + 22)} tone="line" r={5} tail={.3} />
         {frame >= at + 22 && frame < at + 62 ? <Pulse x={points.at(-1)![0]} y={points.at(-1)![1]} frame={frame} at={at + 22} period={40} r={8} tone="ok" /> : null}
       </g>;
     })}

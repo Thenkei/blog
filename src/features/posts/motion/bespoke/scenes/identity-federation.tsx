@@ -1,5 +1,5 @@
-import { Actor, at, Gate, gapsAt, inFlight, Label, Lifeline, Message, Orbit, Ping, spanOf, SummitFlag, TokenCard, tr, travel, type Point, type Span } from "../identityKit";
-import { Boundary, during, ease, easeOut, lerp, pop, Tag, Text, type Tone } from "../primitives";
+import { Actor, at, Gate, gapsAt, inFlight, Label, Lifeline, Message, Orbit, Ping, spanOf, SummitFlag, TokenCard, textWidth, tr, travel, type Point, type Span } from "../identityKit";
+import { Boundary, during, ease, easeOut, lerp, pop, Tag, tagWidth, Text, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Forest's split brain as a sequence diagram: one Forest card, two lifelines
@@ -89,8 +89,11 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
     flat: tr(locale, "same ID token, as is", "même ID token, tel quel"),
   };
   const midOf = (a: number, b: number) => (a + b) / 2;
+  // The first label ends clear of the SP face's chip, which sits just above it.
+  const faceTag = compact ? "SP" : "SP · RP";
+  const m1Clear = base.sp - tagWidth(faceTag, compact ? 11.5 : 12) / 2 - 10 - textWidth(text.m1, labelSize) / 2;
   const labels = {
-    m1: [midOf(base.idp, base.sp), rows[0]! - 20] as const,
+    m1: [Math.min(midOf(base.idp, base.sp), m1Clear), rows[0]! - 20] as const,
     m2: [midOf(base.idp, base.sp), rows[1]! - 20] as const,
     ctx: [midOf(base.sp, base.fidp), rows[2]! - 20] as const,
     jwt: [midOf(base.fidp, base.front), rows[3]! - 20] as const,
@@ -134,9 +137,10 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
   const motto = tr(locale, "upstream authentication ≠ downstream authorization", "authentification amont ≠ autorisation aval");
 
   return <g>
-    <Boundary {...upZone} labelAt="bottom-start" label={compact ? tr(locale, "upstream", "amont") : tr(locale, "upstream IdPs", "IdP amont")} appear={easeOut(frame, 8, 26)} />
-    <Boundary {...forestZone} tone={merge > .5 ? "danger" : "line"} label="Forest" labelAt="top-end" appear={easeOut(frame, 12, 30)} />
-    <Boundary {...custZone} tone="hot" label={compact ? tr(locale, "customer", "client") : tr(locale, "customer network", "réseau client")} labelAt="top-end" appear={easeOut(frame, 16, 34)} />
+    {/* The zones' sides break where a message label crosses them, like the lifelines. */}
+    <Boundary {...upZone} labelAt="bottom-start" label={compact ? tr(locale, "upstream", "amont") : tr(locale, "upstream IdPs", "IdP amont")} appear={easeOut(frame, 8, 26)} cuts={actOne > .5 ? spans : undefined} />
+    <Boundary {...forestZone} tone={merge > .5 ? "danger" : "line"} label="Forest" labelAt="top-end" appear={easeOut(frame, 12, 30)} cuts={actOne > .5 ? spans : undefined} />
+    <Boundary {...custZone} tone="hot" label={compact ? tr(locale, "customer", "client") : tr(locale, "customer network", "réseau client")} labelAt="top-end" appear={easeOut(frame, 16, 34)} cuts={actOne > .5 ? spans : undefined} />
 
     {(["idp", "sp", "fidp", "front", "agent"] as const).map((col, index) => <Lifeline key={col} x={X[col]} top={col === "sp" || col === "fidp" ? lifeTop : headerY + headerH} bottom={lifeBottom}
       grow={ease(frame, 18 + index * 4, 50 + index * 4)} gaps={actOne > .5 ? gapsAt(X[col], spans) : []} tone={merge > .02 && (col === "sp" || col === "fidp") ? "danger" : undefined} />)}
@@ -151,7 +155,7 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
 
     {/* The two faces: SP toward upstream IdPs, IdP toward agents. */}
     <g opacity={(1 - merge) * easeOut(frame, 26, 42)}>
-      <Tag x={X.sp} y={faceY} text={compact ? "SP" : "SP · RP"} tone="line" size={compact ? 11.5 : 12} />
+      <Tag x={X.sp} y={faceY} text={faceTag} tone="line" size={compact ? 11.5 : 12} />
       <Tag x={X.fidp} y={faceY} text="IdP" tone="ok" size={compact ? 11.5 : 12} />
     </g>
     <Tag x={mid} y={faceY} text={tr(locale, "generic auth", "auth générique")} tone="danger" size={compact ? 11.5 : 12} appear={merge} />

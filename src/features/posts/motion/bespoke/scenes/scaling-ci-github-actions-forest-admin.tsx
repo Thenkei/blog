@@ -1,4 +1,4 @@
-import { Axis, Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, tint, TONE } from "../primitives";
+import { Axis, Box, Camera, Comet, Dot, ease, easeOut, enter, lerp, pop, Pulse, structure, Tag, Text, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). One 45-minute runner; its bar is cut into 10 pieces that fly
@@ -162,6 +162,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const fill = Math.min(clock, planned) * fillsOn;
       const done = (balanced ? frame >= T.clockB : frame >= T.clockA) && clock >= planned;
       const heavy = index === HEAVY && !balanced;
+      // The bar is drawn through `structure` (signal, ink when late); the ✓
+      // and the tag carry the state.
       const barTone = heavy && heavyLate ? "danger" : done ? "ok" : "line";
       const idleFrom = x(planned) + 20;
       const idleTo = x(clock);
@@ -169,7 +171,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         <Text x={L.labelX} y={y} size={13} font="mono" weight={heavy && heavyLate ? 600 : 500} tone={heavy && heavyLate ? "danger" : "muted"}>{compact ? `chunk_${index + 1}` : `test_chunk_${index + 1}`}</Text>
         {landed(index) ? <>
           <rect x={L.x0} y={y - L.bar / 2} width={x(planned) - L.x0} height={L.bar} rx={L.bar / 2} style={{ fill: tint(heavy ? "danger" : "line", heavy ? 20 : 24) }} />
-          {fill > 0 ? <rect className={heavy && heavyLate && running ? "scene-glow" : undefined} x={L.x0} y={y - L.bar / 2} width={Math.max(L.bar, x(fill) - L.x0)} height={L.bar} rx={L.bar / 2} fill={TONE[barTone]} style={{ color: TONE[barTone] }} /> : null}
+          {fill > 0 ? <rect x={L.x0} y={y - L.bar / 2} width={Math.max(L.bar, x(fill) - L.x0)} height={L.bar} rx={L.bar / 2} fill={TONE[structure(barTone)]} style={{ color: TONE[structure(barTone)] }} /> : null}
           {done && fillsOn > .5 && !heavy ? <Text x={x(planned) + 10} y={y + .5} size={13} font="mono" weight={700} tone="ok" opacity={pop(frame, (balanced ? T.clockB : T.clockA) + planned / RATE)}>✓</Text> : null}
           {/* idle time: a finished job waiting for the slowest one */}
           {done && !balanced && idleTo > idleFrom ? <line x1={idleFrom} x2={idleTo} y1={y} y2={y} stroke="var(--scene-hairline)" strokeWidth={1.25} strokeDasharray="2 4" opacity={1 - ease(frame, T.balance, T.balance + 10)} /> : null}
@@ -187,7 +189,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [px, py] = bezier(from, [from[0], to[1]], to, t);
       const w = x(minutes) - L.x0;
       const h = lerp(12, L.bar, t);
-      return <rect key={index} className="scene-glow" x={px} y={py - h / 2} width={w} height={h} rx={h / 2} fill={TONE[index === HEAVY ? "danger" : "line"]} style={{ color: TONE.line }} opacity={.55 + .45 * t} />;
+      return <rect key={index} x={px} y={py - h / 2} width={w} height={h} rx={h / 2} fill={TONE[index === HEAVY ? "ink" : "line"]} style={{ color: TONE.line }} opacity={.55 + .45 * t} />;
     })}
 
     {/* Playhead: one clock for all jobs */}
@@ -196,7 +198,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const faded = balanced ? (frame >= T.clockB ? 1 : 0) : 1 - ease(frame, T.balance, T.balance + 10);
       const tone = balanced ? (clockB >= BY_TIME ? "ok" : "line") : clockA >= BY_COUNT[HEAVY] ? "danger" : "line";
       return <g opacity={faded * (1 - .6 * reconOn)}>
-        <line x1={px} x2={px} y1={L.chip + 12} y2={laneY(SHARDS - 1) + 12} stroke={TONE[tone]} strokeWidth={running ? 1.5 : 1.25} strokeDasharray={running ? undefined : "3 4"} />
+        <line x1={px} x2={px} y1={L.chip + 12} y2={laneY(SHARDS - 1) + 12} stroke={TONE[structure(tone)]} strokeWidth={running ? 1.5 : 1.25} strokeDasharray={running ? undefined : "3 4"} />
         <Dot x={px} y={L.chip + 12} r={3} tone={tone} halo={running} />
       </g>;
     })() : null}
@@ -229,7 +231,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
             const slotW = (rw - 36 - 9 * 5) / SHARDS;
             const sx = rx + 18 + index * (slotW + 5);
             const lit = pop(frame, artifactAt(index) + ARTIFACT_DUR, 200);
-            return <rect key={index} x={sx} y={ry + 80} width={slotW} height={6} rx={3} style={{ fill: frame >= artifactAt(index) + ARTIFACT_DUR ? tint("ok", 40 + 60 * Math.min(1, lit)) : tint("ink", 10) }} />;
+            return <rect key={index} x={sx} y={ry + 80} width={slotW} height={6} rx={3} style={{ fill: frame >= artifactAt(index) + ARTIFACT_DUR ? tint("line", 40 + 60 * Math.min(1, lit)) : tint("ink", 10) }} />;
           })}
           <Tag x={rx + 18} y={ry + rh - 24} anchor="start" size={12} tone="ok" appear={pop(frame, T.lcov)} text={fr ? "→ 1 fichier LCOV unifié" : "→ 1 unified LCOV file"} />
         </Box>

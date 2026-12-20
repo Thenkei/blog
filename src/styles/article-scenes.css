@@ -1,33 +1,32 @@
 /* Bespoke animated scenes of the articles (src/features/posts/motion/bespoke). */
 
-/* Bespoke article scenes (src/features/posts/motion/bespoke).
-   Composition units: 960×540 wide (stage 420), 540×720 compact (stage 520).
-   Every colour below is a scene token derived per theme; the scenes only use
-   TONE / tint() and these tokens, so a theme can restyle all of them at once. */
+/* Composition units: 960×540 wide (stage 420), 540×720 compact (stage 520).
+   A scene is drawn like the plates: on the page itself, in 1px lines. Boxes
+   are the page colour inside a 1px edge, zones are the quiet tone, hairlines
+   are the drawing ink at a lower strength, and the signal marks only what is
+   live. Every colour below derives from the theme's palette (tokens.css), so
+   the four themes restyle all 73 scenes at once; the scenes only use TONE,
+   tint() and these tokens. */
 
 .bespoke-scene {
-  /* night console (default = dark) */
-  --scene-bg-a: #121c33;
-  --scene-bg-b: #0a1120;
-  --scene-glow-top: .16;
-  --scene-glow-corner: .10;
-  --scene-dot: rgba(172, 191, 220, .13);
-  --scene-card: #16223b;
-  --scene-card-edge: rgba(172, 191, 220, .12);
-  --scene-shadow: rgba(2, 6, 18, .55);
-  --scene-glow: .9;
-  --scene-ink: var(--text-primary);
-  --scene-ink-soft: var(--text-secondary);
-  --scene-hairline: rgba(172, 191, 220, .28);
-  --scene-strip: rgba(13, 21, 38, .96);
-  --scene-code-bg: #0b1324;
-  --scene-code-edge: rgba(172, 191, 220, .10);
-  --scene-code-ink: #d9e4f5;
-  --scene-code-muted: #7a8cad;
-  --scene-code-kw: #7cc4ff;
-  --scene-code-str: #9fe6c6;
-  --scene-code-num: #f3c27d;
-  --scene-code-com: #66789a;
+  --scene-bg-a: var(--bg-color);
+  --scene-bg-b: var(--bg-color);
+  --scene-card: var(--bg-color);
+  --scene-card-edge: var(--plot-3);
+  --scene-zone: var(--tone);
+  --scene-dot: var(--plot-1);
+  --scene-hairline: var(--plot-2);
+  --scene-ink: var(--ink);
+  --scene-ink-soft: var(--muted);
+  --scene-strip: var(--bg-color);
+  --scene-code-bg: var(--tone);
+  --scene-code-edge: var(--rule);
+  --scene-code-ink: var(--body);
+  --scene-code-muted: var(--muted);
+  --scene-code-kw: var(--ink);
+  --scene-code-str: var(--signal);
+  --scene-code-num: var(--signal);
+  --scene-code-com: var(--muted);
 
   position: relative;
   width: 100%;
@@ -36,86 +35,11 @@
   color: var(--scene-ink);
 }
 
-/* drafting paper: shadows instead of glow, dark editor for contrast */
-
-[data-theme="light"] .bespoke-scene {
-  --scene-bg-a: #fdfdfb;
-  --scene-bg-b: #eef3fa;
-  --scene-glow-top: .07;
-  --scene-glow-corner: .05;
-  --scene-dot: rgba(18, 36, 63, .14);
-  --scene-card: #ffffff;
-  --scene-card-edge: rgba(18, 36, 63, .09);
-  --scene-shadow: rgba(30, 56, 100, .16);
-  --scene-glow: 0;
-  --scene-hairline: rgba(18, 36, 63, .22);
-  --scene-strip: rgba(255, 255, 255, .97);
-  --scene-code-bg: #111c30;
-  --scene-code-edge: rgba(18, 36, 63, .2);
-  --scene-code-ink: #dde6f3;
-  --scene-code-muted: #8193b2;
-  --scene-code-kw: #7cc4ff;
-  --scene-code-str: #8fe0bb;
-  --scene-code-num: #f0b86e;
-  --scene-code-com: #6c7d9c;
-}
-
-/* topographic map: warm contour lines on deep green */
-
-[data-theme="mountain"] .bespoke-scene {
-  --scene-bg-a: #163631;
-  --scene-bg-b: #0b1d1a;
-  --scene-glow-top: .13;
-  --scene-glow-corner: .10;
-  --scene-dot: rgba(184, 209, 200, .12);
-  --scene-card: #173a34;
-  --scene-card-edge: rgba(184, 209, 200, .12);
-  --scene-shadow: rgba(2, 12, 10, .5);
-  --scene-glow: .6;
-  --scene-hairline: rgba(184, 209, 200, .28);
-  --scene-strip: rgba(12, 31, 28, .96);
-  --scene-code-bg: #0b1f1b;
-  --scene-code-edge: rgba(184, 209, 200, .1);
-  --scene-code-ink: #e2efe8;
-  --scene-code-muted: #83a497;
-  --scene-code-kw: #7de0bf;
-  --scene-code-str: #f0c277;
-  --scene-code-num: #b9e27a;
-  --scene-code-com: #6a8a7e;
-}
-
-/* deep space: stars, strong glow, violet horizon */
-
-[data-theme="rocket"] .bespoke-scene {
-  --scene-bg-a: #0e1236;
-  --scene-bg-b: #04060f;
-  --scene-glow-top: .12;
-  --scene-glow-corner: .22;
-  --scene-dot: rgba(178, 190, 223, .10);
-  --scene-card: #121834;
-  --scene-card-edge: rgba(178, 190, 223, .14);
-  --scene-shadow: rgba(0, 0, 8, .6);
-  --scene-glow: 1;
-  --scene-hairline: rgba(178, 190, 223, .28);
-  --scene-strip: rgba(8, 11, 28, .96);
-  --scene-code-bg: #080b1d;
-  --scene-code-edge: rgba(178, 190, 223, .12);
-  --scene-code-ink: #e6ebff;
-  --scene-code-muted: #7f8aaf;
-  --scene-code-kw: #8be4ff;
-  --scene-code-str: #d6a4ff;
-  --scene-code-num: #7df0b4;
-  --scene-code-com: #66719a;
-}
-
-/* Theme atmospheres (Backdrop.tsx draws them all; exactly one is shown). */
+/* Theme atmospheres (Backdrop.tsx draws them all; exactly one is shown).
+   Light and dark are a clean sheet; Trail adds faint contours, Space a
+   still star field and an orbit. None of them moves. */
 
 .bespoke-scene .scene-bd { display: none; }
-
-.bespoke-scene .scene-bd-grid { display: inline; }
-
-[data-theme="mountain"] .bespoke-scene .scene-bd-grid,
-[data-theme="rocket"] .bespoke-scene .scene-bd-grid { display: none; }
 
 [data-theme="mountain"] .bespoke-scene .scene-bd-mountain,
 [data-theme="rocket"] .bespoke-scene .scene-bd-rocket { display: inline; }
@@ -135,110 +59,410 @@
 [data-theme="mountain"] .bespoke-scene .scene-only-dark,
 [data-theme="rocket"] .bespoke-scene .scene-only-dark { display: none; }
 
-/* Depth: cards cast shadows, live signals glow in their own colour. */
+/* Surfaces. The class names stay as hooks in the scenes: a card is a box
+   with a 1px edge in the drawing ink, and nothing casts a shadow or glows. */
 
-.bespoke-scene .scene-card { filter: drop-shadow(0 8px 18px var(--scene-shadow)) drop-shadow(0 1px 1px var(--scene-shadow)); }
+.bespoke-scene .scene-card {
+  stroke: var(--scene-card-edge);
+  stroke-width: 1px;
+}
 
-.bespoke-scene .scene-card { stroke: var(--scene-card-edge); stroke-width: 1px; }
+/* Square corners everywhere: bars, chips and boxes of the scenes were drawn
+   with rounded rects. Rings and dots are circles and keep their shape. */
 
-.bespoke-scene .scene-glow { filter: drop-shadow(0 0 calc(7px * var(--scene-glow)) color-mix(in srgb, currentColor calc(70% * var(--scene-glow)), transparent)); }
-
-[data-theme="light"] .bespoke-scene .scene-glow { filter: drop-shadow(0 2px 5px color-mix(in srgb, currentColor 28%, transparent)); }
+.bespoke-scene-stage rect {
+  rx: 0;
+  ry: 0;
+}
 
 .bespoke-scene-composition {
-  background: var(--visual-surface);
-  color: var(--text-primary);
+  background: var(--bg-color);
+  color: var(--ink);
   overflow: hidden;
 }
 
-.bespoke-scene-stage { display: block; width: 100%; height: auto; aspect-ratio: 960 / 420; }
+.bespoke-scene-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 420;
+}
 
 .bespoke-scene-compact .bespoke-scene-stage { aspect-ratio: 540 / 520; }
 
+/* The stage in an article (SceneViewport.tsx), around the player or the
+   poster. The figure's width chooses the composition (sceneLayout.ts): the
+   wide one (960 units) from 900px, where it shows at 0.94px a unit or more,
+   the compact one (540 units) below. The compact drawing never shrinks under
+   1.1px a unit, so the smallest label of the 73 scenes (10 units) is 11px:
+   in a column under 594px (a phone) it scrolls sideways inside the figure
+   like a listing, from one edge of the screen to the other. Its crop shows
+   the stage alone; the narration is told under it at the page's size
+   (BespokePlayer.tsx), and full screen shows the whole composition.
+
+   --scene-top (stage units, set by SceneViewport from sceneTopInsets.ts) is
+   the part of the stage's top band that the scene never draws in: the crop
+   pulls the drawing up by it, so the figure's head sits on the drawing. A
+   percentage margin is a share of the crop's width, so the pull is exact at
+   any scale. Full screen is not cropped (the browser resets the margin of
+   the element shown full screen). */
+
+.bespoke-scene-viewport {
+  position: relative;
+}
+
+/* One stacking context for the player's layers, so the ring below paints
+   over them. */
+.bespoke-scene-scroll {
+  position: relative;
+  z-index: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.bespoke-scene-crop {
+  overflow: hidden;
+}
+
+.bespoke-scene-crop > :first-child {
+  margin-top: calc(var(--scene-top, 0) / -960 * 100%);
+}
+
+.bespoke-scene-viewport.is-compact .bespoke-scene-crop {
+  min-width: calc(540px * 1.1);
+  aspect-ratio: 540 / calc(520 - var(--scene-top, 0));
+}
+
+.bespoke-scene-viewport.is-compact .bespoke-scene-crop > :first-child {
+  margin-top: calc(var(--scene-top, 0) / -540 * 100%);
+}
+
+/* In the compact composition the figure takes the text width (636px), like
+   a block of the body, and not the nine columns: from 761 to 1376px a
+   column of 712 to 900px would make its near-square stage taller than a
+   laptop's window. The head, the controls and the caption follow it. */
+
+.post-document > .inline-motion-root[data-scene-layout="compact"] > :is(.post-visual, .bespoke-scene-loading) {
+  max-width: var(--measure-wide);
+}
+
+.post-document > .inline-motion-root[data-scene-layout="compact"] > .bespoke-scene-loading {
+  aspect-ratio: 540 / calc(520 - var(--scene-top, 0));
+}
+
+/* The ring is drawn inside the scroller, which reaches the screen's edges,
+   on a layer over the stage: the player's own layers would cover a ring
+   drawn on the scroller itself. */
+.bespoke-scene-scroll:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-inset);
+}
+
+@supports selector(:has(*)) {
+  .bespoke-scene-scroll:focus-visible {
+    outline: none;
+  }
+
+  .bespoke-scene-viewport:has(> .bespoke-scene-scroll:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-inset);
+    pointer-events: none;
+  }
+
+  /* Forced colours repaint the outline but not the stage, whose SVG keeps
+     the theme's own ground: a CanvasText ring would vanish on a dark stage
+     under a light palette, and on a light one under a dark palette. Two
+     bands, CanvasText outside and Canvas inside, so one of them stands out
+     on any stage under any palette. */
+  @media (forced-colors: active) {
+    .bespoke-scene-viewport:has(> .bespoke-scene-scroll:focus-visible)::after {
+      border: 4px solid Canvas;
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* The narration under the stage on a phone: the segments, then the beat's
+   number in mono and its sentence at the size of the page's text. The box
+   keeps the height of the longest sentence, so nothing under it moves. */
+
+.bespoke-scene-page-narration {
+  padding-block: var(--sp-4);
+}
+
+.bespoke-scene-page-narration .bespoke-scene-narration {
+  position: static;
+  gap: var(--sp-4);
+  padding: 0;
+  background: none;
+}
+
+.bespoke-scene-page-narration .bespoke-scene-caption {
+  gap: var(--sp-3);
+  padding-inline: 0;
+}
+
+.bespoke-scene-page-narration .bespoke-scene-beat-index {
+  font: var(--type-data);
+}
+
+.bespoke-scene-page-narration .bespoke-scene-lines p {
+  font: var(--type-caption);
+  letter-spacing: normal;
+}
+
+.bespoke-scene-line-reserve {
+  visibility: hidden;
+}
+
+/* The scene's title. In an article the figure's head carries it, so the
+   kicker only shows where the head does not: full screen and the lab. */
+
 .bespoke-scene-kicker {
   position: absolute;
-  top: 14px;
-  left: 22px;
-  display: flex;
+  top: 16px;
+  left: 24px;
+  display: none;
   align-items: center;
-  gap: 9px;
-  max-width: calc(100% - 44px);
+  gap: 10px;
+  max-width: calc(100% - 48px);
   /* Room inside the clip box for accents on capitals (« Étaler »). */
   padding-block: 4px;
-  color: var(--scene-ink);
-  font: 600 13px/1.2 var(--font-display);
-  letter-spacing: .02em;
-  opacity: .88;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+:fullscreen .bespoke-scene-kicker,
+.scene-lab .bespoke-scene-kicker {
+  display: flex;
+}
+
 .bespoke-scene-kicker i {
   flex: none;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-primary) 20%, transparent);
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--signal);
 }
+
+/* Narration strip of the animation: the beats as a ruled line of segments
+   (the one being told grows in the signal colour), then the beat's number
+   and its sentence. */
 
 .bespoke-scene-narration {
   position: absolute;
   inset: 420px 0 0;
   display: grid;
   grid-template-rows: auto 1fr;
-  gap: 14px;
-  padding: 16px 32px 18px;
+  gap: 18px;
+  padding: 0 0 18px;
   box-sizing: border-box;
-  border-top: 1px solid var(--scene-card-edge);
   background: var(--scene-strip);
 }
 
-.bespoke-scene-compact .bespoke-scene-narration { inset-block-start: 520px; padding: 18px 26px 22px; gap: 16px; }
+.bespoke-scene-compact .bespoke-scene-narration {
+  inset-block-start: 520px;
+  gap: 20px;
+  padding-bottom: 22px;
+}
 
-.bespoke-scene-segments { display: flex; gap: 6px; }
+.bespoke-scene-segments {
+  display: flex;
+  gap: 6px;
+}
 
-.bespoke-scene-segments span { flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--scene-ink) 12%, transparent); }
+.bespoke-scene-segments span {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--rule);
+}
 
-.bespoke-scene-segments i { display: block; height: 100%; background: var(--accent-primary); transform-origin: left; }
+.bespoke-scene-segments i {
+  display: block;
+  height: 100%;
+  background: var(--plot-3);
+  transform-origin: left;
+}
 
-.bespoke-scene-segments span.is-active i { background: var(--accent-secondary); }
+.bespoke-scene-segments span.is-active i { background: var(--signal); }
 
-.bespoke-scene-caption { display: flex; gap: 18px; align-items: baseline; min-width: 0; }
+.bespoke-scene-caption {
+  display: flex;
+  gap: 20px;
+  align-items: baseline;
+  min-width: 0;
+  padding-inline: 24px;
+}
 
-.bespoke-scene-beat-index { flex: none; color: var(--accent-primary); font: 600 13px var(--font-mono); letter-spacing: .08em; }
+.bespoke-scene-compact .bespoke-scene-caption { padding-inline: 20px; gap: 16px; }
 
-.bespoke-scene-lines { display: grid; min-width: 0; }
+.bespoke-scene-beat-index {
+  flex: none;
+  color: var(--signal);
+  font: 400 15px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
 
-.bespoke-scene-lines p { grid-area: 1 / 1; margin: 0; color: var(--scene-ink); font: 500 22px/1.32 var(--font-display); letter-spacing: -.005em; text-wrap: balance; }
+.bespoke-scene-lines {
+  display: grid;
+  min-width: 0;
+}
+
+.bespoke-scene-lines p {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--ink);
+  font: 400 22px/1.36 var(--font-main);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
 
 .bespoke-scene-compact .bespoke-scene-lines p { font-size: 24px; }
 
-/* Static poster: same drawing, narration listed as an ordered text alternative. */
+/* Static poster: the same drawing, and the narration listed as an ordered
+   text alternative under a hairline: one column per beat, one row on a
+   phone. */
 
 .bespoke-scene-poster .bespoke-scene { height: auto; }
 
-.bespoke-scene-beats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--divider); }
+.bespoke-scene-beats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  border-top: var(--line);
+  list-style: none;
+}
 
-.bespoke-scene-beats li { position: relative; display: grid; align-content: start; gap: 6px; padding: 16px 18px 18px; }
+.bespoke-scene-beats li {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+}
 
-.bespoke-scene-beats li + li::before { content: ""; position: absolute; inset: 16px auto 16px 0; width: 1px; background: var(--divider); }
+.bespoke-scene-beats li:first-child { padding-left: 0; }
 
-.bespoke-scene-beats li > span { color: var(--accent-primary); font: 600 11px var(--font-mono); letter-spacing: .08em; }
+.bespoke-scene-beats li:last-child { padding-right: 0; }
 
-.bespoke-scene-beats p { margin: 0; color: var(--text-secondary); font: 500 14px/1.45 var(--font-main); }
+/* The body's list rules (article.css) would space these items apart; the
+   beats keep their own grid. */
 
-.bespoke-scene-media { margin-block: 2rem 0; }
+.bespoke-scene-beats li + li {
+  margin-top: 0;
+  border-left: var(--line);
+}
 
-.bespoke-scene-media img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.bespoke-scene-beats li > span {
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+}
 
-.bespoke-scene-loading { aspect-ratio: 16 / 9; margin-block: 2rem; border-radius: 18px; background: var(--visual-surface); }
+.bespoke-scene-beats p {
+  margin: 0;
+  color: var(--body);
+  font: var(--type-caption);
+}
 
-@media (max-width: 640px) {
-  .bespoke-scene-poster .bespoke-scene-kicker { top: 5px; left: 11px; gap: 6px; font-size: 10px; }
-  .bespoke-scene-poster .bespoke-scene-kicker i { width: 5px; height: 5px; box-shadow: none; }
-  .bespoke-scene-beats { grid-auto-flow: row; }
-  .bespoke-scene-beats li { padding: 12px 16px; }
-  .bespoke-scene-beats li + li::before { inset: 0 16px auto; width: auto; height: 1px; }
+/* An article's own picture shown above the scene that explains it. The body
+   spaces it like any exhibit. */
+
+.bespoke-scene-media {
+  margin: 0;
+}
+
+.bespoke-scene-media img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+}
+
+/* While a scene's chunk loads (MotionScene): the place it will take, on the
+   quiet tone, under the ink rule of an exhibit, less the band the stage's
+   crop leaves out (--scene-top, set on the figure's root). */
+
+.bespoke-scene-loading {
+  aspect-ratio: 960 / calc(540 - var(--scene-top, 0));
+  margin: 0;
+  border-top: var(--line-strong);
+  background: var(--tone);
+}
+
+/* Under the compact stage, at the text width, the beats are rows. */
+
+.bespoke-scene-poster.is-compact .bespoke-scene-beats { grid-auto-flow: row; }
+
+.bespoke-scene-poster.is-compact .bespoke-scene-beats li {
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+}
+
+.bespoke-scene-poster.is-compact .bespoke-scene-beats li + li {
+  border-top: var(--line);
+  border-left: 0;
+}
+
+.bespoke-scene-poster.is-compact .bespoke-scene-beats li > span {
+  font: var(--type-data);
+  line-height: 1.5rem;
+}
+
+@media (max-width: 760px) {
+  .post-document .bespoke-scene-viewport {
+    margin-inline: calc(-1 * var(--margin));
+  }
+
+  .post-document .bespoke-scene-viewport > .bespoke-scene-scroll {
+    padding-inline: var(--margin);
+  }
+}
+
+@media print {
+  .bespoke-scene-scroll {
+    overflow: visible;
+  }
+
+  /* Still cut at the top: the band left out (--scene-top) would cover the
+     figure's head. */
+  .bespoke-scene-crop {
+    overflow-x: visible;
+    overflow-y: clip;
+  }
+
+  .bespoke-scene-viewport.is-compact .bespoke-scene-crop,
+  .bespoke-scene-viewport:not(.is-compact) .bespoke-scene-crop {
+    min-width: 0;
+  }
+
+  .post-document .bespoke-scene-viewport {
+    margin-inline: 0;
+  }
+
+  .post-document .bespoke-scene-viewport > .bespoke-scene-scroll {
+    padding-inline: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .bespoke-scene-segments span { background: GrayText; }
+
+  .bespoke-scene-segments i,
+  .bespoke-scene-segments span.is-active i,
+  .bespoke-scene-kicker i { background: CanvasText; }
 }

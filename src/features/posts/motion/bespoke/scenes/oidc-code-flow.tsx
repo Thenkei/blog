@@ -1,5 +1,5 @@
 import { Activation, Actor, at, ClaimList, Gate, gapsAt, inFlight, Label, Lifeline, Message, Orbit, Ping, spanOf, SummitFlag, TokenCard, tr, travel, type Claim, type Point, type Span } from "../identityKit";
-import { Boundary, Box, during, ease, easeOut, lerp, pop, Tag, Text, type Tone } from "../primitives";
+import { Boundary, Box, during, ease, easeOut, lerp, pop, Tag, tagWidth, Text, textWidth, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Authorization Code flow in the series' sequence language (IdP | browser |
@@ -31,10 +31,11 @@ const RIDE = {
 
 type RowSpec = { key: string; rule: [string, string]; decideAt: number };
 const ROWS: readonly RowSpec[] = [
-  { key: "state", rule: ["= the one Forest sent", "= celui envoyé par Forest"], decideAt: T.state + 4 },
+  // Rules stay within 23 mono characters: the column has 178px inside the panel.
+  { key: "state", rule: ["= the one Forest sent", "= celui émis par Forest"], decideAt: T.state + 4 },
   { key: "signature", rule: ["IdP key from metadata", "clé IdP (métadonnées)"], decideAt: T.checks },
   { key: "iss", rule: ["allowed upstream issuer", "émetteur amont autorisé"], decideAt: T.checks + T.step },
-  { key: "aud", rule: ["exactly Forest’s client", "exactement le client Forest"], decideAt: T.checks + T.step * 2 },
+  { key: "aud", rule: ["exactly Forest’s client", "= le client de Forest"], decideAt: T.checks + T.step * 2 },
   { key: "exp · nbf", rule: ["within clock-skew policy", "dans la dérive tolérée"], decideAt: T.checks + T.step * 3 },
   { key: "nonce", rule: ["= the login nonce", "= nonce de la connexion"], decideAt: T.checks + T.step * 4 },
   { key: "tenant", rule: ["from trusted claims only", "via claims approuvés"], decideAt: T.checks + T.step * 5 },
@@ -47,7 +48,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const cardW = compact ? 132 : 150;
   // Six messages; a wider gap after /authorize while the user signs in.
   const rows = compact ? [138, 170, 234, 266, 298, 330] : [150, 186, 260, 296, 332, 368];
-  const authMid = rows[1]! + (compact ? 30 : 35);
+  // The sign-in chip sits midway between the /authorize arrow and the next label's capitals.
+  const authMid = rows[1]! + (compact ? 22 : 26);
   const lifeBottom = compact ? 340 : 380;
   const labelSize = compact ? 11.5 : 12.5;
   const tokenSize = compact ? 10.5 : 11.5;
@@ -93,18 +95,25 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     m7: "ID token + access token",
   };
   const between = (a: number, b: number) => (a + b) / 2;
+  // The redirect's label starts 6px clear of the IdP's activation bar (the French one is wider than the gap).
+  const m4X = Math.max(between(X.idp, X.browser), X.idp + 4.5 + 6 + textWidth(text.m4, labelSize) / 2);
   const labelPos: Record<keyof typeof text, readonly [number, number]> = {
     m2: [between(X.browser, X.forest), rows[0]! - lift],
     m3: [between(X.idp, X.browser), rows[1]! - lift],
-    m4: [between(X.idp, X.browser), rows[2]! - lift],
+    m4: [m4X, rows[2]! - lift],
     m5: [between(X.browser, X.forest), rows[3]! - lift],
     m6: [compact ? between(X.browser, X.forest) : between(X.idp, X.forest), rows[4]! - lift],
     m7: [between(X.browser, X.forest), rows[5]! - lift],
   };
-  const authTag = tr(locale, "user signs in", "l’utilisateur se connecte");
+  // Short enough to stay between the IdP's activation bar and the browser's lifeline.
+  const authTag = tr(locale, "user signs in", "connexion utilisateur");
+  const authSize = compact ? 11 : 12;
+  const authHalf = tagWidth(authTag, authSize) / 2;
   const spans: Span[] = [
     ...(Object.keys(text) as (keyof typeof text)[]).map((key) => spanOf(labelPos[key][0], labelPos[key][1], text[key], labelSize)),
   ];
+  // The upstream zone's side also breaks behind the sign-in chip, which is translucent once past.
+  const authSpan: Span = { x0: between(X.idp, X.browser) - authHalf, x1: between(X.idp, X.browser) + authHalf, y0: authMid - authSize - 1, y1: authMid + authSize + 1 };
 
   const tokenAt = (points: readonly Point[], t: number, start: number, arrive: number, kind: string, body: string | undefined, tone: Tone) => {
     const appear = easeOut(frame, start + 4, start + 14) * (1 - ease(frame, arrive, arrive + 12));
@@ -136,8 +145,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   };
 
   return <g>
-    <Boundary x={compact ? 12 : 24} y={46} w={compact ? 140 : 160} h={compact ? 304 : lifeBottom - 30} label={tr(locale, "upstream", "amont")} labelAt="bottom-start" appear={easeOut(frame, 6, 24)} />
-    <Boundary {...zone} tone="hot" label="Forest · RP" labelAt="top-end" appear={easeOut(frame, 10, 28)} />
+    <Boundary x={compact ? 12 : 24} y={46} w={compact ? 140 : 160} h={compact ? 304 : lifeBottom - 30} label={tr(locale, "upstream", "amont")} labelAt="bottom-start" appear={easeOut(frame, 6, 24)} cuts={[...spans, authSpan]} />
+    <Boundary {...zone} tone="hot" label="Forest · RP" labelAt="top-end" appear={easeOut(frame, 10, 28)} cuts={spans} />
 
     {(["idp", "browser", "forest"] as const).map((col, index) => <Lifeline key={col} x={X[col]} top={headerY + headerH} bottom={lifeBottom}
       grow={ease(frame, 8 + index * 4, 40 + index * 4)} gaps={gapsAt(X[col], spans)} />)}
@@ -154,7 +163,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* The IdP authenticates the user between the two redirects. */}
     <Activation x={X.idp} y0={rows[1]! + 8} y1={rows[2]! - 8} t={easeOut(frame, T.auth, T.auth + 24)} />
-    <Tag x={between(X.idp, X.browser)} y={authMid} text={authTag} tone="hot" size={compact ? 11 : 12} appear={pop(frame, T.auth + 8) * (.55 + .45 * L.auth)} />
+    <Tag x={between(X.idp, X.browser)} y={authMid} text={authTag} tone="hot" size={authSize} appear={pop(frame, T.auth + 8) * (.55 + .45 * L.auth)} />
 
     {/* 3–4 · code + state back through the browser to Forest's callback */}
     <Message points={pCode.slice(0, 2)} progress={s4} live={L.m4} tone="hot" dashed />

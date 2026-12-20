@@ -1,4 +1,4 @@
-import { Axis, Box, during, easeOut, hash, lerp, NBSP, pop, Pulse, Tag, Text, TONE, type Tone } from "../primitives";
+import { Axis, Box, during, easeOut, hash, lerp, NBSP, pop, Pulse, structure, Tag, Text, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The same 24 first attempts replayed under three waiting rules, on the same
@@ -115,6 +115,8 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
           stroke="var(--scene-ink)" strokeOpacity={.28 * sweeping} strokeWidth={1} strokeDasharray="3 4"
         /> : null}
 
+        {/* Attempts are data: ink for the bunched cases, the signal for the
+            spread one. The verdict is the peak tag and the count. */}
         {arrived.map((attempt) => {
           const settle = easeOut(frame, attempt.land, attempt.land + 7);
           const column = attempt.rank % L.perRow;
@@ -124,7 +126,7 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
             x={x0 + attempt.second * columnW + (columnW - stackW) / 2 + column * pitch}
             y={base - 3 - (row + 1) * pitch + L.gap - lerp(8, 0, settle)}
             width={L.unit} height={L.unit} rx={2}
-            fill={TONE[rule.tone]} opacity={.25 + .7 * settle}
+            fill={TONE[structure(rule.tone)]} opacity={.25 + .7 * settle}
           />;
         })}
 
@@ -146,7 +148,7 @@ export default defineScene({
   posterFrame: T.settled + 40,
   title: { fr: "Étaler les reconnexions", en: "Spreading reconnections" },
   caption: {
-    fr: "24 clients fictifs, une première tentative chacun, la même échelle sur les trois graphiques. Une attente fixe déplace le pic ; une attente aléatoire l'étale, sans garantir un plafond de débit. Ce schéma ne représente pas des mesures de Forest.",
+    fr: "24 clients fictifs, une première tentative chacun, la même échelle sur les trois graphiques. Une attente fixe déplace le pic ; une attente aléatoire l’étale, sans garantir un plafond de débit. Ce schéma ne représente pas des mesures de Forest.",
     en: "24 illustrative clients, one first attempt each, the same scale in all three charts. A fixed delay moves the peak; a randomized delay spreads it, without guaranteeing a rate limit. This diagram does not show Forest measurements.",
   },
   beats: [
@@ -154,7 +156,7 @@ export default defineScene({
     { at: T.sweep, text: { fr: "Sans attente, les 24 premières tentatives arrivent dans la même seconde.", en: "Without a delay, the 24 first attempts arrive within the same second." } },
     { at: T.spread, text: { fr: "Avec une attente aléatoire entre 0 et 10 s, elles arrivent quelques-unes à la fois.", en: "With a randomized delay between 0 and 10 s, they arrive a few at a time." } },
     { at: T.fixed - 4, text: { fr: "Une attente fixe de 5 s déplace le pic de 5 s. Il est aussi haut.", en: "A fixed 5 s delay moves the peak by 5 s. It is just as high." } },
-    { at: T.settled + 10, text: { fr: "24 tentatives dans les trois cas. Seule l'attente aléatoire réduit le pic.", en: "24 attempts in all three cases. Only the randomized delay lowers the peak." } },
+    { at: T.settled + 10, text: { fr: "24 tentatives dans les trois cas. Seule l’attente aléatoire réduit le pic.", en: "24 attempts in all three cases. Only the randomized delay lowers the peak." } },
   ],
   Stage,
 });

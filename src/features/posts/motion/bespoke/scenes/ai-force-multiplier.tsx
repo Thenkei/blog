@@ -72,12 +72,12 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     const letter = "ABC"[i]!;
     return <g key={i} opacity={lerp(1, .28, recede) * (rejected(i) ? 1 - .4 * ease(frame, T.land, T.land + 20) : 1)} transform={`translate(${shift} ${recede * (compact ? 6 : 0)})`}>
       {ghost
-        ? <rect x={d.x + .5} y={d.y + .5} width={d.w - 1} height={d.h - 1} rx={12} fill="none" stroke={TONE.ok} strokeOpacity={.45} strokeWidth={1} strokeDasharray="4 5" />
+        ? <rect x={d.x + .5} y={d.y + .5} width={d.w - 1} height={d.h - 1} rx={12} fill="none" stroke={TONE.muted} strokeOpacity={.45} strokeWidth={1} strokeDasharray="4 5" />
         : <Box x={d.x} y={d.y} w={d.w} h={d.h} tone={tone} appear={Math.min(1, appear)} radius={12} focus={i === KEEP && judged(i) ? ease(frame, T.checks[i], T.checks[i] + 10) : 0}>
           <Text x={d.x + 14} y={d.y + 18} size={11} font="mono" weight={600} tone={judged(i) ? tone : "muted"} caps>{`draft ${letter}`}</Text>
           {DRAFT_LINES[i]!.map((len, k) => <rect key={k} x={d.x + 14 + (k === 1 ? 12 : 0)} y={d.y + 34 + k * 10} width={(d.w - 40) * len * Math.min(1, easeOut(frame, at + k * 3, at + 14 + k * 3))} height={3.5} rx={1.75} style={{ fill: tint(k === 0 ? "line" : "ink", k === 0 ? 55 : 22 + 8 * hash(i * 7 + k)) }} />)}
           {judged(i) ? <g transform={`translate(${d.x + d.w - 18} ${d.y + 18}) scale(${pop(frame, T.checks[i]!, 200)})`}>
-            <circle r={9} fill={TONE[tone]} className="scene-glow" style={{ color: TONE[tone] }} />
+            <circle r={9} fill={TONE[tone]} style={{ color: TONE[tone] }} />
             {i === KEEP
               ? <path d="M-3.6 .2L-1 2.9L3.8 -2.8" fill="none" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
               : <path d="M-3 -3L3 3M3 -3L-3 3" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" />}
@@ -132,7 +132,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {flying ? <g>
       <rect className="scene-card" x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: tint("ok", 16), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.7} />
+      <rect x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: tint("ink", 16), color: TONE.line }} stroke={TONE.line} strokeOpacity={.7} />
       <Text x={flyCx} y={flyCy} size={13} font="mono" weight={600} tone="ok" anchor="middle">draft B</Text>
     </g> : null}
     {landed ? <g>
@@ -161,13 +161,13 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 278,
-  title: { en: "Comparing architecture proposals", fr: "Comparer des propositions d'architecture" },
+  title: { en: "Comparing architecture proposals", fr: "Comparer des propositions d’architecture" },
   caption: {
     en: "AI drafts several approaches. The engineer checks their assumptions against transaction boundaries, retries, and consumer lag before choosing what to validate in the repository.",
-    fr: "L'IA prépare plusieurs approches. L'ingénieur vérifie leurs hypothèses : transactions, retries et retard des consommateurs, avant de choisir ce qu'il faut valider dans le repo.",
+    fr: "L’IA prépare plusieurs approches. L’ingénieur vérifie leurs hypothèses : transactions, retries et retard des consommateurs, avant de choisir ce qu’il faut valider dans le repo.",
   },
   beats: [
-    { at: 0, text: { en: "Start with the system's constraints and the architecture question.", fr: "Partir des contraintes du système et de la question d'architecture." } },
+    { at: 0, text: { en: "Start with the system's constraints and the architecture question.", fr: "Partir des contraintes du système et de la question d’architecture." } },
     { at: T.ai, text: { en: "Ask for several approaches, with their assumptions.", fr: "Demander plusieurs approches, avec leurs hypothèses." } },
     { at: T.drafts[0], text: { en: "These drafts are alternatives to examine, not validated implementations.", fr: "Ces drafts sont des propositions à examiner, pas des implémentations validées." } },
     { at: T.question, text: { en: "Check transactions, retries, and what happens when a consumer falls behind.", fr: "Vérifier les transactions, les retries et le comportement quand un consommateur prend du retard." } },

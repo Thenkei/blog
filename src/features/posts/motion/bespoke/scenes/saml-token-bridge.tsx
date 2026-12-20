@@ -1,4 +1,4 @@
-import { Actor, Gate, Label, Lifeline, Message, Orbit, Ping, SummitFlag, TokenCard, partial, pathOf, tr, travel, inFlight, type Point } from "../identityKit";
+import { Actor, Gate, Label, Lifeline, Message, Orbit, Ping, SummitFlag, TokenCard, partial, pathOf, textWidth, tr, travel, inFlight, type Point } from "../identityKit";
 import { Boundary, Box, ease, easeOut, lerp, pop, Tag, Text, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -49,6 +49,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const act2 = frame >= T.reset;
   const act1 = 1 - ease(frame, T.reset, T.reset + 18);
   const pick = (pair: readonly [string, string]) => (fr ? pair[1] : pair[0]);
+  // Wide: the detail column starts 20px after the longest step name (512 in English, further right in French),
+  // and the active row's band runs 14px past the longest detail.
+  const wideDetailX = Math.max(512, Math.ceil(262 + 56 + Math.max(...PIPELINE.map((step) => textWidth(pick(step.name), 13.5))) + 20));
+  const wideBandEnd = Math.max(712, Math.ceil(wideDetailX + Math.max(...PIPELINE.map((step) => textWidth(pick(step.detail), 12))) + 14));
 
   // ── Geometry: a vertical run of six stations inside Forest ──
   const idp: Point = compact ? [100, 54] : [110, 64];
@@ -141,7 +145,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* The spine: in, six stations, out. */}
     <path d={pathOf([entry, top, ...outPath.slice(1)])} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.1} opacity={spineAppear} />
-    {act2 && frame >= T.ride2[0] ? <path d={pathOf(trace)} fill="none" stroke={TONE.ok} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /> : null}
+    {act2 && frame >= T.ride2[0] ? <path d={pathOf(trace)} fill="none" stroke={TONE.line} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /> : null}
 
     {/* Stations */}
     {PIPELINE.map((step, index) => {
@@ -151,17 +155,17 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       // Labels start clear of the card riding the spine.
       const nameX = sx + (compact ? 52 : 56);
       const nameY = compact ? sy - 8 : sy;
-      const detailX = compact ? nameX : 512;
+      const detailX = compact ? nameX : wideDetailX;
       const detailY = compact ? sy + 10 : sy;
       const band = active ? ease(frame, stepAt(index) - 16, stepAt(index) - 10) * (1 - ease(frame, stepAt(index) + 4, stepAt(index) + 14)) : 0;
       const recede = act2 ? 1 : lerp(1, .38, ease(frame, T.hop[0] - 16, T.hop[0]));
       return <g key={index} opacity={easeOut(frame, 18 + index * 4, 34 + index * 4) * recede}>
-        {band > 0 ? <rect x={nameX - 14} y={sy - (compact ? 19 : 15)} width={compact ? 300 : 408} height={compact ? 38 : 30} rx={compact ? 12 : 15} style={{ fill: tint("hot", 12 * band) }} /> : null}
+        {band > 0 ? <rect x={nameX - 14} y={sy - (compact ? 19 : 15)} width={compact ? 300 : wideBandEnd - (nameX - 14)} height={compact ? 38 : 30} rx={compact ? 12 : 15} style={{ fill: tint("hot", 12 * band) }} /> : null}
         {act2 && frame >= stepAt(index) - 16
           ? <Gate x={sx} y={sy} frame={frame} decideAt={stepAt(index)} result="pass" r={10} />
           : <circle cx={sx} cy={sy} r={8} style={{ fill: "var(--scene-card)" }} stroke="var(--scene-hairline)" strokeWidth={1.2} />}
         <Label x={nameX} y={nameY} text={pick(step.name)} anchor="start" size={compact ? 13 : 13.5} live={active || passed ? 1 : 0}
-          tone={passed ? "ok" : active ? "ink" : act2 ? "muted" : "ink"} />
+          tone={passed || active || !act2 ? "ink" : "muted"} />
         {index === 5
           ? <Tag x={detailX} y={detailY + (compact ? 1 : 0)} anchor="start" text="a-17 → j-9" tone={passed ? "hot" : "muted"} size={11} appear={passed ? pop(frame, stepAt(5)) : .75} />
           : <Label x={detailX} y={detailY} text={pick(step.detail)} anchor="start" size={compact ? 11.5 : 12} tone="muted" />}
@@ -172,7 +176,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* Act 1 · the bypass: straight past the pipeline. */}
     <g opacity={act1}>
-      <Message points={bypass} progress={b1} live={1} tone="danger" dashed />
+      <Message points={bypass} progress={b1} live={1} tone="ink" dashed />
       <Tag x={bypassTag[0]} y={bypassTag[1]} anchor={compact ? "end" : "middle"} text={tr(locale, "convert as-is", "conversion telle quelle")} tone="danger" size={12} appear={pop(frame, T.hop[0] + 10)} />
     </g>
 
@@ -201,7 +205,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     })}
     <Tag x={verdictAt[0]} y={verdictAt[1]} anchor={compact ? "end" : "middle"} text={tr(locale, "✗ broad-scope bearer", "✗ bearer trop large")} tone="danger" size={11} appear={broadVerdict} />
     <Tag x={verdictAt[0]} y={verdictAt[1]} anchor={compact ? "end" : "middle"} text={tr(locale, "✓ one agent, one tenant", "✓ un agent, un tenant")} tone="ok" size={11} appear={narrowVerdict} />
-    <SummitFlag x={agentBox.x + agentBox.w - 18} y={agentBox.y + (compact ? 12 : 40)} appear={easeOut(frame, FILL2 + 36, FILL2 + 56)} />
+    {/* Trail flourish: a flag inside the token panel's top-right corner, clear of
+        its edge and of the zone's label. Phones only: in the wide layout the
+        panel's top holds the verdict chip and, above it, the agent card. */}
+    {compact ? <SummitFlag x={agentBox.x + agentBox.w - 18} y={agentBox.y + 32} appear={easeOut(frame, FILL2 + 36, FILL2 + 56)} /> : null}
 
     {/* The artifact itself: a-17, then (act 2, at station 4) j-9. */}
     <TokenCard x={act1Card[0]} y={act1Card[1]} kind={morphed1 ? "JWT" : "SAML"} text={morphed1 ? "aud * · scope *" : "a-17"} tone={morphed1 ? "danger" : "hot"} size={tokenSize}

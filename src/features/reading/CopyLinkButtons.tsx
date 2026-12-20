@@ -117,23 +117,30 @@ function createCopyButton(
 
   setState("idle");
 
-  button.addEventListener("click", () => {
-    if (button.disabled) return;
+  // Busy while the copy runs and its result shows. aria-disabled, not
+  // disabled: a disabled button drops the keyboard focus to the page.
+  const setBusy = (busy: boolean) => {
+    if (busy) button.setAttribute("aria-disabled", "true");
+    else button.removeAttribute("aria-disabled");
+  };
 
-    button.disabled = true;
+  button.addEventListener("click", () => {
+    if (button.getAttribute("aria-disabled") === "true") return;
+
+    setBusy(true);
     void copyText(options.getValue())
       .then(() => {
         setState("copied");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          setBusy(false);
         });
       })
       .catch(() => {
         setState("failed");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          setBusy(false);
         });
       });
   });

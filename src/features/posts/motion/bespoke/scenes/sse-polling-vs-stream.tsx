@@ -29,7 +29,9 @@ type Layout = { poll: Lane; sse: Lane; x0: number; x1: number; server: number; a
 const WIDE_LAYOUT: Layout = {
   poll: { x: 40, y: 64, w: 880, h: 146 },
   sse: { x: 40, y: 220, w: 880, h: 146 },
-  x0: 164, x1: 862, server: 58, agent: 112, axisY: 388, changeY: 44,
+  // The axis's figures end above the camera's 12px bottom band, so a zoom
+  // never presses them onto the stage's edge.
+  x0: 164, x1: 862, server: 58, agent: 112, axisY: 380, changeY: 44,
   fleetTag: { x: 920, y: 44, anchor: "end" },
 };
 
@@ -116,8 +118,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const midP = (pS + pA) / 2;
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
-    {lane(P, "Polling", t.every, `${pollCounter}`, frame >= T.fleet ? "danger" : "line", 0, frame >= T.fleet ? "danger" : "line", fleet * .7)}
-    {lane(S, "SSE", t.stream, `${sseCounter}`, "ok", 1, "line", 0)}
+    {lane(P, "Polling", t.every, `${pollCounter}`, frame >= T.fleet ? "danger" : "line", 0, "ink", fleet * .7)}
+    {lane(S, "SSE", t.stream, `${sseCounter}`, "line", 1, "line", 0)}
 
     <Axis x={L.x0} y={L.axisY} w={L.x1 - L.x0} ticks={POLLS} format={(s) => `${s} s`} appear={easeOut(frame, 16, 32)} />
     {/* Playhead: the shared clock. */}
@@ -128,10 +130,10 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {/* The config change, on the shared clock, for both lanes. */}
     <g opacity={easeOut(frame, T.change - 4, T.change + 8)}>
-      <line x1={x(CHANGE_AT)} x2={x(CHANGE_AT)} y1={L.changeY + 12} y2={L.axisY} stroke={TONE.hot} strokeWidth={1.25} strokeDasharray="3 5" />
-      <Tag x={x(CHANGE_AT)} y={L.changeY} text={t.change} tone="hot" size={12} appear={pop(frame, T.change - 2)} />
+      <line x1={x(CHANGE_AT)} x2={x(CHANGE_AT)} y1={L.changeY + 12} y2={L.axisY} stroke={TONE.muted} strokeWidth={1.25} strokeDasharray="3 5" />
+      <Tag x={x(CHANGE_AT)} y={L.changeY} text={t.change} tone="ink" size={12} appear={pop(frame, T.change - 2)} />
     </g>
-    <Pulse x={x(CHANGE_AT)} y={pS} frame={frame} at={T.change} period={40} r={7} tone="hot" />
+    <Pulse x={x(CHANGE_AT)} y={pS} frame={frame} at={T.change} period={40} r={7} tone="line" />
 
     {/* Polling lane: request up, answer down, a trace left behind, almost always "no". */}
     {POLLS.map((s) => {
@@ -179,16 +181,16 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {getT > 0 ? <path d={`M${x(0)} ${sA}L${lerp(x(0), x(HOP), getT)} ${lerp(sA, sS, getT)}`} fill="none" stroke={TONE.line} strokeOpacity={.55} strokeWidth={1.25} /> : null}
     {getT > 0 ? <Text x={x(0) + 2} y={sA + 16} size={11} font="mono" weight={600} tone="muted" opacity={easeOut(frame, simFrame(0), simFrame(0) + 10)}>GET</Text> : null}
     {openOn > 0 ? <g opacity={openOn}>
-      <rect x={openFrom} y={sS + 1} width={openTo - openFrom} height={sA - sS - 2} style={{ fill: tint("ok", 9) }} />
-      <line x1={openFrom} x2={openTo} y1={sS + .5} y2={sS + .5} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
-      <line x1={openFrom} x2={openTo} y1={sA - .5} y2={sA - .5} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
-      <path className="scene-glow" d={`M${openFrom} ${(sS + sA) / 2}H${openTo}`} fill="none" stroke={TONE.ok} strokeWidth={2} strokeLinecap="round" strokeDasharray="1.5 12" strokeDashoffset={-frame * .9} strokeOpacity={.6} style={{ color: TONE.ok }} />
-      <Text x={openFrom + 12} y={sS - 13} size={11} font="mono" weight={600} tone="ok" opacity={easeOut(frame, simFrame(1), simFrame(1) + 14)}>text/event-stream</Text>
+      <rect x={openFrom} y={sS + 1} width={openTo - openFrom} height={sA - sS - 2} style={{ fill: tint("line", 9) }} />
+      <line x1={openFrom} x2={openTo} y1={sS + .5} y2={sS + .5} stroke={TONE.line} strokeOpacity={.55} strokeWidth={1.25} />
+      <line x1={openFrom} x2={openTo} y1={sA - .5} y2={sA - .5} stroke={TONE.line} strokeOpacity={.55} strokeWidth={1.25} />
+      <path d={`M${openFrom} ${(sS + sA) / 2}H${openTo}`} fill="none" stroke={TONE.line} strokeWidth={2} strokeLinecap="round" strokeDasharray="1.5 12" strokeDashoffset={-frame * .9} strokeOpacity={.6} style={{ color: TONE.line }} />
+      <Text x={openFrom + 12} y={sS - 13} size={11} font="mono" weight={600} tone="line" opacity={easeOut(frame, simFrame(1), simFrame(1) + 14)}>text/event-stream</Text>
     </g> : null}
-    <Comet points={[[x(CHANGE_AT), sS], [x(CHANGE_AT), sA]]} t={pushT} tone="ok" r={5} tail={.6} />
+    <Comet points={[[x(CHANGE_AT), sS], [x(CHANGE_AT), sA]]} t={pushT} tone="line" r={5} tail={.6} />
     {frame >= T.change + 5 ? <Dot x={x(CHANGE_AT)} y={sA} r={4.5} tone="ok" /> : null}
     <Pulse x={x(CHANGE_AT)} y={sA} frame={frame} at={T.change + 5} period={40} r={7} tone="ok" />
-    <Tag x={x(CHANGE_AT) + 14} y={(sS + sA) / 2} anchor="start" text={t.instant} tone="ok" size={12} appear={pushed * (1 - ease(frame, T.fleet + 6, T.fleet + 18))} />
+    <Tag x={x(CHANGE_AT) + 14} y={(sS + sA) / 2} anchor="start" text={t.instant} tone="ink" size={12} appear={pushed * (1 - ease(frame, T.fleet + 6, T.fleet + 18))} />
     <Tag x={x(CHANGE_AT) + 14} y={(sS + sA) / 2} anchor="start" text={t.quiet} tone="muted" size={12} appear={pop(frame, T.fleet + 22)} />
   </Camera>;
 }

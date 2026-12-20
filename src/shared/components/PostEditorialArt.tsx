@@ -1,7 +1,9 @@
 import type { CSSProperties } from "react";
 import type { PostLocale } from "../../features/posts/content";
 
-export type PostEditorialArtVariant = "card" | "header";
+// "card": an entry of a list (index row, lead story); "logbook": a Space
+// Logbook transmission, a third of the page; "header": an article's cover.
+export type PostEditorialArtVariant = "card" | "logbook" | "header";
 
 type EditorialArtCopy = {
   alt: Record<PostLocale, string>;
@@ -436,18 +438,25 @@ export function hasPostEditorialArt(slug: string): boolean {
 
 /**
  * Rendered width of each placement, for the browser to pick a source from.
- * These mirror the grids in home.css, article.css and figures.css: the content
- * column is 1120px with 20px gutters. Stating the real width matters: a
- * compact card is about 350px wide, and without it every card on the home
- * page downloaded the 1600px file.
+ * These mirror the 12-column grid of home.css and article.css: 72px margins
+ * and 24px gutters up to 1440px (40/20px at 1100px and below, 16/12px on
+ * phones). Stating the real width matters: a thumbnail is 168px wide, and
+ * without it every entry of the home page downloaded the 1600px file.
  */
 const ARTWORK_SIZES = {
-  // Three columns, two below 900px, one below 720px.
-  card: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 32px), 352px",
-  // The featured card gives the picture a little over half of its width.
-  featured: "(max-width: 720px) calc(100vw - 40px), (max-width: 1160px) 52vw, 580px",
-  // Beside the title on wide screens, full width (capped) under it otherwise.
-  header: "(max-width: 900px) min(calc(100vw - 40px), 680px), 420px",
+  // The thumbnail of an index row (home.css): 4 of 12 columns on phones, 3
+  // up to 1100px, then 2 columns capped at 168px.
+  card: "(max-width: 760px) calc(33.33vw - 19px), (max-width: 1100px) calc(25vw - 35px), (max-width: 1272px) calc(16.67vw - 44px), 168px",
+  // The lead story's cover (home.css): the page width above its text up to
+  // 1100px (margins 16px, then 40px), then 7 of 12 columns beside it (548px
+  // at 1101, 746px on the 1440px page).
+  featured: "(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) calc(100vw - 80px), (max-width: 1440px) calc(58.33vw - 94px), 746px",
+  // A Logbook transmission's cover (home.css): the page width on phones, then
+  // a third of the page (216px at 768, 303px at 1101, 416px from 1440 up).
+  logbook: "(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) calc(33.33vw - 40px), (max-width: 1440px) calc(33.33vw - 64px), 416px",
+  // The article's cover (article.css): the page width under the title up to
+  // 1100px, then 5 of 12 columns beside it (526px on the 1440px page).
+  header: "(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) calc(100vw - 80px), (max-width: 1440px) calc(41.67vw - 74px), 526px",
 } as const;
 
 export function PostEditorialArt({
@@ -473,10 +482,12 @@ export function PostEditorialArt({
     return null;
   }
 
-  const isCard = variant === "card";
-  const sizes = isCard
-    ? ARTWORK_SIZES[featured ? "featured" : "card"]
-    : ARTWORK_SIZES.header;
+  // Covers of list entries load as they come near; an article's cover at once.
+  const isCard = variant !== "header";
+  const sizes =
+    variant === "card"
+      ? ARTWORK_SIZES[featured ? "featured" : "card"]
+      : ARTWORK_SIZES[variant];
 
   return (
     <div

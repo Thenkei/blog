@@ -404,16 +404,16 @@ export default defineScene({
   posterFrame: T.miss + 70,
   title: { fr: "Ce que state:modified sélectionne", en: "What state:modified selects" },
   caption: {
-    fr: "@state:modified construit le modèle modifié, ses descendants et tous les ancêtres de ces descendants ; state:modified+ ne lance que les tests du modèle et de ses descendants. Une fixture modifiée ne rend pas le modèle state:modified : le modèle propriétaire de l'entrée YAML s'ajoute aux deux sélecteurs.",
+    fr: "@state:modified construit le modèle modifié, ses descendants et tous les ancêtres de ces descendants ; state:modified+ ne lance que les tests du modèle et de ses descendants. Une fixture modifiée ne rend pas le modèle state:modified : le modèle propriétaire de l’entrée YAML s’ajoute aux deux sélecteurs.",
     en: "@state:modified builds the modified model, its descendants and all the ancestors of those descendants; state:modified+ only runs the tests of the model and its descendants. A changed fixture does not make the model state:modified: the owning model of the YAML entry is added to both selectors.",
   },
   beats: [
     { at: 0, text: { fr: "Une PR modifie le SQL de int_active_contracts. Pour dbt, le modèle est state:modified.", en: "A PR changes the SQL of int_active_contracts. For dbt, the model is state:modified." } },
     { at: T.build, text: { fr: "@state:modified construit le modèle, ses descendants et tous les ancêtres de ces descendants.", en: "@state:modified builds the model, its descendants and all the ancestors of those descendants." } },
     { at: T.test, text: { fr: "state:modified+ ne lance que les tests unitaires du modèle et de ses descendants.", en: "state:modified+ only runs the unit tests of the model and its descendants." } },
-    { at: T.fixture, text: { fr: "Autre PR : seule une ligne de given change. Le test unitaire est un nœud à part, le SQL n'a pas bougé.", en: "Another PR: only a row in given changes. The unit test is a separate node; the SQL has not moved." } },
-    { at: T.miss, text: { fr: "Le modèle n'est pas state:modified. Ses descendants et leurs tests restent hors de la sélection.", en: "The model is not state:modified. Its descendants and their tests stay out of the selection." } },
-    { at: T.fix, text: { fr: "Le modèle propriétaire de l'entrée YAML modifiée s'ajoute aux deux sélecteurs. Les mêmes tests passent.", en: "The owning model of the changed YAML entry is added to both selectors. The same tests pass." } },
+    { at: T.fixture, text: { fr: "Autre PR : seule une ligne de given change. Le test unitaire est un nœud à part, le SQL n’a pas bougé.", en: "Another PR: only a row in given changes. The unit test is a separate node; the SQL has not moved." } },
+    { at: T.miss, text: { fr: "Le modèle n’est pas state:modified. Ses descendants et leurs tests restent hors de la sélection.", en: "The model is not state:modified. Its descendants and their tests stay out of the selection." } },
+    { at: T.fix, text: { fr: "Le modèle propriétaire de l’entrée YAML modifiée s’ajoute aux deux sélecteurs. Les mêmes tests passent.", en: "The owning model of the changed YAML entry is added to both selectors. The same tests pass." } },
   ],
   Stage,
 });

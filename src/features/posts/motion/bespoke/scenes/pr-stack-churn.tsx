@@ -348,16 +348,16 @@ export default defineScene({
   posterFrame: T.end - 30,
   title: { fr: "Le même refactoring découpé deux fois", en: "The same refactor sliced twice" },
   caption: {
-    fr: "Le premier empilement suit l'ordre du travail\u00a0: 24 fichiers y sont créés par une PR puis supprimés par une autre, et il faut lire 32 381 lignes de diff pour un changement de 22 051. Le second, redécoupé en 11 PR, n'en a aucun\u00a0: 24 120 lignes à lire pour un diff final de 24 118.",
+    fr: "Le premier empilement suit l’ordre du travail\u00a0: 24 fichiers y sont créés par une PR puis supprimés par une autre, et il faut lire 32 381 lignes de diff pour un changement de 22 051. Le second, redécoupé en 11 PR, n’en a aucun\u00a0: 24 120 lignes à lire pour un diff final de 24 118.",
     en: "The first stack follows the order of the work: 24 files are created by one PR then deleted by another, and there are 32,381 lines of diff to read for a change of 22,051. The second, sliced again into 11 PRs, has none: 24,120 lines to read for a final diff of 24,118.",
   },
   beats: [
-    { at: 0, text: { fr: "Le même refactoring, découpé deux fois\u00a0: 29 PR dans l'ordre du travail, puis 11 PR.", en: "The same refactor, sliced twice: 29 PRs in the order of the work, then 11 PRs." } },
-    { at: T.sweepA[0], text: { fr: "Relues dans l'ordre\u00a0: les PR 4, 6, 8 et 14 créent des fichiers que des PR suivantes suppriment.", en: "Read in order: PRs 4, 6, 8 and 14 create files that later PRs delete." } },
-    { at: T.finalA, text: { fr: "32 381 lignes à lire pour un changement de 22 051. L'écart, 10 330 lignes, est du travail fait puis défait.", en: "32,381 lines to read for a change of 22,051. The gap, 10,330 lines, is work done then undone." } },
+    { at: 0, text: { fr: "Le même refactoring, découpé deux fois\u00a0: 29 PR dans l’ordre du travail, puis 11 PR.", en: "The same refactor, sliced twice: 29 PRs in the order of the work, then 11 PRs." } },
+    { at: T.sweepA[0], text: { fr: "Relues dans l’ordre\u00a0: les PR 4, 6, 8 et 14 créent des fichiers que des PR suivantes suppriment.", en: "Read in order: PRs 4, 6, 8 and 14 create files that later PRs delete." } },
+    { at: T.finalA, text: { fr: "32 381 lignes à lire pour un changement de 22 051. L’écart, 10 330 lignes, est du travail fait puis défait.", en: "32,381 lines to read for a change of 22,051. The gap, 10,330 lines, is work done then undone." } },
     { at: T.stackB, text: { fr: "Second empilement\u00a0: le code mort part en premier, le nouveau code arrive sans être branché.", en: "Second stack: dead code goes first, new code arrives without being wired." } },
-    { at: SWITCH_AT, text: { fr: "La bascule tient dans une seule PR. Aucun fichier n'est créé par une PR puis supprimé par une autre.", en: "The switch fits in a single PR. No file is created by one PR then deleted by another." } },
-    { at: T.finalB, text: { fr: "24 120 lignes à lire pour un diff final de 24 118. L'écart est de deux lignes.", en: "24,120 lines to read for a final diff of 24,118. The gap is two lines." } },
+    { at: SWITCH_AT, text: { fr: "La bascule tient dans une seule PR. Aucun fichier n’est créé par une PR puis supprimé par une autre.", en: "The switch fits in a single PR. No file is created by one PR then deleted by another." } },
+    { at: T.finalB, text: { fr: "24 120 lignes à lire pour un diff final de 24 118. L’écart est de deux lignes.", en: "24,120 lines to read for a final diff of 24,118. The gap is two lines." } },
   ],
   Stage,
 });

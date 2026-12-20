@@ -231,7 +231,8 @@ function SharedInstance({ frame, compact, fr, rect, level, oom }: { frame: numbe
     <Box x={x} y={y} w={w} h={h} tone={tone} focus={oom ? 1 - .5 * ease(frame, T.limit + 30, T.limit + 70) : 0} fill={flash} radius={18}>
       <Text x={x + 20} y={y + 24} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "redis · partagé" : "redis · shared"}</Text>
       <rect x={gauge.x} y={gauge.y} width={gauge.w} height={gauge.h} rx={gauge.w / 2} style={{ fill: tint("ink", 8) }} />
-      <rect className={oom ? "scene-glow" : undefined} x={gauge.x} y={gauge.y + gauge.h - filled} width={gauge.w} height={filled} rx={gauge.w / 2} fill={TONE[tone]} style={{ color: TONE[tone] }} />
+      {/* The level is a quantity, in the signal; the limit, the tag and the pulse tell its state. */}
+      <rect x={gauge.x} y={gauge.y + gauge.h - filled} width={gauge.w} height={filled} rx={gauge.w / 2} fill={TONE.line} style={{ color: TONE.line }} />
       <line x1={gauge.x - 6} x2={gauge.x + gauge.w + 6} y1={gauge.y} y2={gauge.y} stroke={TONE.danger} strokeWidth={1.5} strokeDasharray="2 3" />
       <Text x={gauge.x + gauge.w + 16} y={gauge.y} size={11} font="mono" weight={600} tone="danger" caps>{fr ? "limite mémoire" : "memory limit"}</Text>
       <Text x={gauge.x + gauge.w + 16} y={gauge.y + gauge.h - 14} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "mémoire" : "memory"}</Text>
@@ -263,7 +264,7 @@ function IsolatedCard({ frame, compact, rect, name, level, full, fr }: { frame: 
     </Box>;
   }
   return <Box x={x} y={y} w={w} h={h} tone={tone} focus={focus} radius={12}>
-    <Text x={x + 16} y={y + 17} size={12.5} font="mono" weight={600} tone={full ? "danger" : "ink"}>{name}</Text>
+    <Text x={x + 16} y={y + 17} size={12.5} font="mono" weight={600} tone="ink">{name}</Text>
     <Meter x={x + 16} y={y + 31} w={w - 96} h={7} value={level} limit={.999} />
     {oomTag}
     {full && frame < T.limitB + 44 ? <Pulse x={x + w - 80} y={y + 34} frame={frame} at={T.limitB} period={44} r={8} tone="danger" /> : null}

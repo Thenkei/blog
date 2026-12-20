@@ -263,46 +263,7 @@ main:focus {
   text-align: center;
 }
 
-/* Rule: the strong line that opens or closes a block, across its column. */
-
-.trail-line {
-  height: 0;
-  margin-block: var(--sp-6);
-  border: 0;
-  border-top: var(--line-strong);
-}
-
-/* Its quiet form: the hairline between two entries. */
-
-.trail-line-small {
-  margin-block: var(--sp-4) 0;
-  border-top: var(--line);
-}
-
 /* ---------- Motion ---------- */
-
-/* Entrances still referenced by stylesheets of the previous design. Remove
-   each one when its last reader is rewritten. */
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -312,18 +273,5 @@ main:focus {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* ---------- Transitional ---------- */
-
-/* Not a foundation: it belongs to the Space reading device of the previous
-   design, which is a rail fixed in the right margin. It keeps that rail off
-   the article text on narrow windows and matches nothing else. Delete it
-   with the rail. */
-
-@media (max-width: 1024px) {
-  .blog-content .container:has(> .rocket-progress[data-progress-placement="right"]) > article {
-    padding-right: 6rem;
   }
 }

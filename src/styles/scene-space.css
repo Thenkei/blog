@@ -1,428 +1,1022 @@
-/* Home hero of the rocket theme: the space scene and its scroll-driven camera. */
+/* ==========================================================================
+   Space: the home hero of the Space theme
+
+   Plate 02, a Saturn flyby (SpaceScene.tsx): the star field, the planet and
+   its rings at their real proportions, three moons on their orbits, and the
+   spacecraft's hyperbola with an hour tick every hour, the TCM-3 burn and
+   closest approach; under it the velocity profile, with the three Logbook
+   transmissions as squares on its axis. The stage pins under the header while
+   the ship flies; it lets go when the flight window ends (spacePlate.ts).
+
+   Inks are the theme's tokens, so the plate dissolves into the page colour:
+   halos and the night side in --bg-color, lines in --plot-1/2/3, the lit
+   globe in --plate-tone, the course and the ship in --signal. Every stroke
+   keeps its width on screen whatever the framing (non-scaling-stroke). Label
+   type: names in --type-label, values in --type-data-small, the frame in
+   --type-data-micro; spacePlate.ts places labels with the same sizes (11, 12
+   and 11px; 13, 14 and 14px on phones).
+
+   What moves during the scroll, and only by transform or opacity: the star
+   layer (a few px), the ship, the lit segments of the course and of the
+   profile, the profile's marker and the received transmissions.
+   ========================================================================== */
+
+/* ---------- Shell and stage ---------- */
+
+/* The shell is the stage plus the scroll the flight takes. The stage starts
+   under the opaque header (variant decision 10). */
 
 .rocket-camera-shell {
+  --space-stage-h: calc(100svh - var(--global-header-height));
+  --space-journey: clamp(600px, 120svh, 1200px);
+
   position: relative;
-  height: calc(100svh + clamp(760px, 120svh, 1400px));
-  border-bottom: 1px solid var(--card-border);
+  z-index: 1;
+  height: calc(var(--space-stage-h) + var(--space-journey));
+  background: var(--bg-color);
 }
 
 .rocket-camera-sticky {
   position: sticky;
+  top: var(--global-header-height);
+  height: var(--space-stage-h);
+}
+
+.parallax-container.rocket-camera-stage {
+  display: block;
+  height: 100%;
+  background: var(--bg-color);
+}
+
+/* No pinned scroll when motion is reduced, nor on windows too short to hold
+   the plate: the stage then shows the still (useRocketCamera.ts). */
+
+@media (prefers-reduced-motion: reduce) {
+  .rocket-camera-shell {
+    --space-journey: 0px;
+  }
+}
+
+@media (max-height: 520px) {
+  .rocket-camera-shell {
+    --space-stage-h: 560px;
+    --space-journey: 0px;
+  }
+
+  .rocket-camera-sticky {
+    position: relative;
+    top: auto;
+  }
+}
+
+/* ---------- Hero copy over the plate ---------- */
+
+/* As on the Trail plate: the nameplate on the page's columns, then the
+   tagline and the sentence about the author. The framing keeps the planet
+   and its rings, the course and every label off this text, and the stars
+   and orbits stop short of it (spacePlate.ts). */
+
+.parallax-container.rocket-camera-stage .hero-content {
+  container-type: inline-size;
+  position: absolute;
   top: 0;
-  height: 100svh;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  /* home.css centres the scenes' copy; justify-items also aligns blocks. */
+  place-items: normal;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 44px var(--margin) 0;
+  text-align: start;
+}
+
+.rocket-camera-stage .hero-title {
+  font-size: min(
+    clamp(56px, 10.6vw, 176px),
+    calc((var(--space-stage-h) - var(--strip-h)) * 0.21),
+    calc((75cqi - 0.25 * var(--gutter)) / var(--hero-title-ems, 6))
+  );
+  /* The M's side bearing: the stem sits on the margin. */
+  margin-left: -0.055em;
+}
+
+/* As on the masthead: the tagline on three columns, breaking before its last
+   slash where they cannot hold it, and the sentence on column 4. */
+
+.rocket-camera-stage .hero-meta {
+  display: grid;
+  grid-template-columns: calc(25% - 0.75 * var(--gutter)) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: start;
+  margin-top: 20px;
+  padding-top: 14px;
+}
+
+.rocket-camera-stage .hero-subtitle {
+  grid-column: 1;
+  text-wrap: wrap;
+}
+
+.rocket-camera-stage .hero-about {
+  grid-column: 2;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ---------- The link to the Logbook ---------- */
+
+/* Above 1100px, the velocity profile's last line, on columns 1 to 4 of the
+   strip: the key to the three transmissions drawn on the profile's axis (the
+   outlined square), and the way down to them. It sits on the strip's opaque
+   ground, never on the drawing. Up to 1100px it closes the copy (below). */
+
+/* The slot is the strip's lower half on columns 1 to 4; the link sits at its
+   foot. Where it takes two lines, the strip leaves out the flyby's line above
+   it (SpaceScene.tsx measures the link: data-signal-wraps). */
+
+.rocket-camera-stage .hero-signal-slot {
+  position: absolute;
+  top: calc(var(--space-stage-h) - var(--strip-h) + 56px);
+  left: var(--margin);
+  display: flex;
+  align-items: flex-end;
+  width: calc((100cqi - 11 * var(--gutter)) / 3 + 3 * var(--gutter));
+  height: calc(var(--strip-h) - 62px);
+}
+
+.space-scene[data-signal-wraps="true"] .space-strip-flyby {
+  display: none;
+}
+
+.rocket-camera-stage .hero-signal {
+  display: inline-block;
+  max-width: 100%;
+  padding-block: 4px;
+  color: var(--ink);
+  font: var(--type-small);
+  text-decoration-line: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  text-wrap: balance;
+  transition: text-decoration-thickness var(--motion-fast) linear;
+}
+
+/* Where the link takes two lines (phones narrower than 375px, 395px in
+   French; 1101 to 1150px in French), it breaks after the "//": the words
+   before it and the count with its noun are two unbreakable halves
+   (PostListPage.tsx). */
+
+.rocket-camera-stage .hero-signal-lead,
+.rocket-camera-stage .hero-signal-count {
+  white-space: nowrap;
+}
+
+/* The key: the outline of a transmission square on the profile. */
+
+.rocket-camera-stage .hero-signal::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border: 1px solid var(--plot-3);
+  vertical-align: 0.06em;
+}
+
+.rocket-camera-stage .hero-signal:hover {
+  text-decoration-thickness: 2px;
+}
+
+.rocket-camera-stage .hero-signal:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- The scene ---------- */
+
+.space-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* The drawing fades in once it is framed; the strip's title is there from
+   the first paint. */
+
+.space-scene[data-ready="true"] .space-plate,
+.space-scene[data-ready="true"] .space-strip-chart,
+.space-scene[data-ready="true"] .space-strip-data {
+  animation: space-scene-in var(--motion-slow) var(--motion-ease-standard) both;
+}
+
+@keyframes space-scene-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Nothing is drawn where the camera has not put it yet. */
+
+.space-scene:not([data-ready="true"]) .space-ship {
+  visibility: hidden;
+}
+
+/* The plate: everything above the strip. Its layers move inside it. */
+
+.space-plate {
+  position: absolute;
+  inset: 0 0 var(--strip-h) 0;
   overflow: hidden;
 }
 
-.rocket-camera-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: var(--cinematic-handoff);
-  background: linear-gradient(180deg, transparent 55%, var(--bg-color) 100%);
-}
-
-.rocket-layer {
-  position: absolute;
-  inset: -6% -5% -10%;
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  will-change: transform, opacity;
-}
-
-.rocket-flight-journey {
+.space-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.rocket-flight-map {
+.space-layer-stars {
+  will-change: transform;
+}
+
+.space-layer-art,
+.space-annotations,
+.space-course,
+.space-frame {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
 
-.rocket-flight-ghost,
-.rocket-flight-glow,
-.rocket-flight-line {
-  fill: none;
+.space-scene path,
+.space-scene circle,
+.space-scene ellipse,
+.space-scene rect,
+.space-scene line {
   vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Plate inks ---------- */
+
+/* Stars: zero-length round-capped strokes, four sizes, two strengths. */
+
+.space-stars {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-opacity: 0.5;
+}
+
+.space-stars-bright {
+  stroke-opacity: 0.86;
+}
+
+.space-stars-0 {
+  stroke-width: 1.1px;
+}
+
+.space-stars-1 {
+  stroke-width: 1.6px;
+}
+
+.space-stars-2 {
+  stroke-width: 2.2px;
+}
+
+.space-stars-3 {
+  stroke-width: 3px;
+}
+
+.space-reference-star {
+  fill: var(--ink);
+}
+
+.space-orbit {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+
+.space-ring {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+}
+
+.space-ring-edge {
+  stroke: var(--plot-3);
+}
+
+.space-ring-faint {
+  stroke-dasharray: 1 3;
+}
+
+.space-ring-f {
+  stroke-dasharray: 6 5;
+}
+
+.space-planet-lit {
+  fill: var(--plate-tone);
+}
+
+.space-planet-night {
+  fill: var(--bg-color);
+}
+
+.space-planet-limb {
+  fill: none;
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+.space-parallel {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+}
+
+.space-parallel-equator {
+  stroke: var(--plot-2);
+}
+
+.space-asymptote {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+  stroke-dasharray: 8 6;
+}
+
+.space-leader,
+.space-ca-leader,
+.space-tick,
+.space-frame-ticks {
+  fill: none;
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+/* The radius to closest approach, dotted: a construction line. */
+
+.space-ca-leader {
+  stroke-dasharray: 1 4;
+}
+
+.space-arrow {
+  fill: var(--plot-3);
+}
+
+.space-moon {
+  fill: var(--bg-color);
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+/* The course: dotted ahead of the ship, a line behind it. */
+
+.space-route-plan,
+.space-route-flown {
+  fill: none;
+  stroke: var(--signal);
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.rocket-flight-reveal-clip {
-  transform-box: fill-box;
-  transform-origin: left center;
+.space-route-plan {
+  stroke-width: 1.8;
+  stroke-dasharray: 0 5.5;
 }
 
-.rocket-camera-stage .hero-content {
-  z-index: 9;
-  opacity: var(--cinematic-title-opacity);
-  transform: translate3d(0, calc(var(--cinematic-title-shift) * 1px), 0)
-    scale(var(--cinematic-title-scale));
-  transform-origin: center;
-  will-change: transform, opacity;
-  isolation: isolate;
+.space-route-flown {
+  stroke-width: 1.75;
 }
 
-.rocket-camera-stage .hero-content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -54% -14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--gradient-end) 62%, transparent),
-    transparent 70%
-  );
+.space-lit-segment {
+  stroke: var(--signal);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0;
 }
 
-.rocket-camera-stage {
-  --rocket-camera-progress: 0;
-  --space-shift: 0;
-  --planet-shift: 0;
-  --asteroid-shift: 0;
-  --asteroid-drift: 0;
-  --planet-scale: 1;
-  --planet-opacity: 1;
-  --asteroid-opacity: 1;
-  --flight-progress: 0;
-  --flight-reveal: 0.0625;
-  --rocket-x: 3;
-  --rocket-y: 79;
-  --rocket-rotate: 38;
-  --rocket-scale: 0.72;
-  --rocket-opacity: 0.76;
-  --rocket-boost: 0.18;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --rocket-arrival: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
-  isolation: isolate;
-  /* Lets the ship place itself in stage units (cqw / cqh). */
-  container-type: size;
-  background: #050817;
+.space-burn {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.5;
 }
 
-.rocket-camera-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  background:
-    radial-gradient(circle at 88% 10%, rgba(255, 170, 116, 0.2), transparent 27%),
-    radial-gradient(circle at 20% 76%, rgba(107, 192, 255, 0.16), transparent 40%);
+.space-arrival-mark {
+  fill: var(--bg-color);
+  stroke: var(--signal);
+  stroke-width: 1.5;
 }
 
-.rocket-layer-space {
-  z-index: 1;
-  background-image: url("../assets/images/rocket_camera_space.svg");
-  transform: translate3d(0, calc(var(--space-shift) * 1px), 0) scale(1.035);
+/* ---------- Plate labels ---------- */
+
+/* A halo in the page colour knocks the stars and lines out behind each
+   label, as wide as the Trail plate's (12px; 16px on phones), so it closes
+   the gaps between words and around the separator dot as well. */
+
+.space-annotations text,
+.space-frame text {
+  fill: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
 }
 
-.rocket-layer-planet {
-  z-index: 2;
-  opacity: var(--planet-opacity);
-  background-image: url("../assets/images/rocket_camera_planet.svg");
-  transform: translate3d(0, calc(var(--planet-shift) * 1px), 0)
-    scale(var(--planet-scale));
-  transform-origin: 72% 38%;
+.space-halo {
+  paint-order: stroke fill;
+  stroke: var(--bg-color);
+  stroke-width: 12px;
+  stroke-linejoin: round;
 }
 
-.rocket-layer-asteroids {
-  z-index: 4;
-  opacity: var(--asteroid-opacity);
-  background-image: url("../assets/images/rocket_camera_asteroids.svg");
-  transform: translate3d(
-    calc(var(--asteroid-drift) * 1px),
-    calc(var(--asteroid-shift) * 1px),
-    0
-  );
-}
-
-.rocket-flight-journey {
-  z-index: 7;
-}
-
-.rocket-flight-map {
-  opacity: calc(1 - (var(--cinematic-handoff) * 0.7));
-}
-
-.rocket-flight-ghost {
-  stroke: rgba(138, 214, 255, 0.15);
-  stroke-width: 2;
-  stroke-dasharray: 4 12;
-}
-
-.rocket-flight-glow,
-.rocket-flight-line {
-  --flight-line-width: clamp(2px, 0.28vw, 4.5px);
-  stroke: url("#rocket-flight-gradient");
-}
-
-.rocket-flight-line {
-  stroke-width: var(--flight-line-width);
-  opacity: calc(0.28 + (var(--rocket-boost) * 0.72));
-}
-
-/* Halo of the line: each stroke is wider and fainter than the one inside it. */
-
-.rocket-flight-glow {
-  stroke-width: calc(var(--flight-line-width) * var(--flight-glow-spread));
-  opacity: calc(
-    (0.28 + (var(--rocket-boost) * 0.72)) * var(--flight-glow-strength)
-  );
-}
-
-.rocket-flight-glow-inner {
-  --flight-glow-spread: 2.4;
-  --flight-glow-strength: 0.2;
-}
-
-.rocket-flight-glow-mid {
-  --flight-glow-spread: 4.2;
-  --flight-glow-strength: 0.1;
-}
-
-.rocket-flight-glow-outer {
-  --flight-glow-spread: 6.5;
-  --flight-glow-strength: 0.06;
-}
-
-.rocket-flight-reveal-clip {
-  transform: scaleX(var(--flight-reveal));
-}
-
-.rocket-layer-ship {
-  z-index: 8;
-  inset: 0 auto auto 0;
-  width: clamp(112px, 12vw, 178px);
-  aspect-ratio: 420 / 520;
-  opacity: var(--rocket-opacity);
-  background-image: url("../assets/images/rocket_camera_ship.svg");
-  background-size: contain;
-  background-position: center;
-  /* The flight is a transform, measured against the stage (cqw / cqh), so
-     moving the ship never asks for a layout. */
-  transform: translate3d(
-      calc(var(--rocket-x) * 1cqw - 50%),
-      calc(var(--rocket-y) * 1cqh - 50%),
-      0
-    )
-    rotate(calc(var(--rocket-rotate) * 1deg)) scale(var(--rocket-scale));
-  transform-origin: center;
-  filter: drop-shadow(0 14px 24px rgba(202, 120, 255, 0.28));
-  will-change: transform, opacity;
-}
-
-.rocket-layer-ship::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 42%;
-  top: 79%;
-  width: 16%;
-  height: 55%;
-  border-radius: 50%;
-  opacity: calc(var(--rocket-boost) * 0.72);
-  transform: scaleY(calc(0.52 + (var(--rocket-boost) * 0.72)));
-  transform-origin: center top;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 244, 190, 0.92),
-    rgba(255, 129, 87, 0.42) 42%,
-    transparent 100%
-  );
-  filter: blur(5px);
-}
-
-.rocket-arrival {
-  position: absolute;
-  left: 91%;
-  top: 15%;
-  width: clamp(80px, 10vw, 150px);
-  aspect-ratio: 1;
-  opacity: var(--rocket-arrival);
-  transform: translate(-50%, -50%)
-    scale(calc(0.62 + (var(--rocket-arrival) * 0.38)));
-}
-
-.rocket-arrival-orbit,
-.rocket-arrival-core {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.rocket-arrival-orbit {
-  inset: 0;
-  border: 1px solid rgba(154, 224, 255, 0.54);
-  box-shadow: 0 0 28px rgba(202, 120, 255, 0.26);
-}
-
-.rocket-arrival-orbit-inner {
-  inset: 23%;
-  border-color: rgba(255, 155, 112, 0.7);
-  transform: rotate(54deg) scaleY(0.56);
-}
-
-.rocket-arrival-orbit-outer {
-  transform: rotate(-18deg) scaleY(0.42);
-}
-
-.rocket-arrival-core {
-  inset: 42%;
-  background: #fff4ce;
-  box-shadow:
-    0 0 16px rgba(255, 244, 206, 0.95),
-    0 0 42px rgba(202, 120, 255, 0.72);
-}
-
-.rocket-camera-stage .topographic-field {
-  z-index: 3;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.42) 48%, transparent 82%);
-}
-
-.hero-signal-slot {
-  min-height: 2.8rem;
-}
-
-.hero-signal {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--accent-primary) 55%, var(--divider));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 1.5vw, 0.78rem);
-  letter-spacing: 0.045em;
-  text-decoration: none;
+.space-annotations .space-label-name {
+  fill: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  box-shadow: var(--shadow-sm);
-  transition:
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
 }
 
-.hero-signal:hover,
-.hero-signal:focus-visible {
-  border-color: var(--accent-primary);
-  background: var(--surface-raised);
-  outline: none;
-  transform: translateY(-1px);
-  box-shadow: var(--focus-ring), var(--shadow-sm);
+.space-annotations .space-label-strong .space-label-name {
+  fill: var(--ink);
 }
 
-@keyframes arrivalOrbitOuter {
-  from {
-    transform: rotate(-18deg) scaleY(0.42);
+.space-frame .space-frame-label {
+  font: var(--type-data-micro);
+}
+
+/* ---------- The ship ---------- */
+
+/* One reusable marker (rocket/ShipMarker.tsx): the camera moves and turns
+   its wrapper; the heading tick points along the course. */
+
+.space-ship,
+.space-ship-tag,
+.space-strip-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+/* The ship's reading, beside it on the wide plate (spacePlate.ts,
+   SHIP_TAG): in the body colour, as the comp sets it, on the labels'
+   halo. Where it has no room it fades out rather than cover a label. */
+
+.space-ship-tag {
+  width: 0;
+}
+
+/* An SVG with no size paints nothing: give it a pixel, its text overflows. */
+
+.space-ship-tag .space-annotations {
+  width: 1px;
+  height: 1px;
+}
+
+.space-annotations .space-ship-tag-text {
+  fill: var(--body);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.space-ship {
+  width: 0;
+}
+
+.space-ship-marker {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  display: block;
+  width: 44px;
+  height: 24px;
+}
+
+.space-ship-marker svg,
+.space-strip-marker-mark svg {
+  display: block;
+  overflow: visible;
+}
+
+.space-ship-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+.space-ship-dot {
+  fill: var(--signal);
+}
+
+.space-ship-heading {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+/* ---------- The velocity profile ---------- */
+
+.space-strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: var(--strip-h);
+  border-top: var(--line);
+  background: var(--bg-color);
+}
+
+.space-strip-grid {
+  height: 100%;
+  align-items: stretch;
+}
+
+.space-strip-id {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / span 4;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 16px;
+}
+
+.space-strip-title {
+  color: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The strip's name in one word, for the narrowest phones (below). */
+
+.space-strip-profile-short {
+  display: none;
+}
+
+.space-strip-data {
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.space-strip-data b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* Fixed fields: the line keeps its length while the figures change. */
+
+.space-readout-time {
+  display: inline-block;
+  min-width: 7ch;
+}
+
+.space-strip-chart {
+  position: relative;
+  grid-column: 5 / span 8;
+  height: 110px;
+}
+
+/* The plot: x along the time axis (the SVG stretches, labels use
+   percentages), y in px. */
+
+.space-strip-plot {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  bottom: 0;
+  left: 2px;
+}
+
+.space-strip-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.space-strip-area {
+  fill: var(--tone);
+}
+
+.space-strip-axis,
+.space-strip-ticks,
+.space-strip-leader {
+  fill: none;
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+.space-strip-trace {
+  fill: none;
+  stroke: var(--plot-3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.space-strip-tick,
+.space-strip-start,
+.space-strip-value {
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.space-strip-tick {
+  position: absolute;
+  top: 88px;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+}
+
+.space-strip-burn,
+.space-strip-closest {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+}
+
+/* TCM-3: the plate's two bars across the trace. */
+
+.space-strip-burn-mark {
+  position: absolute;
+  top: calc(var(--y) - 6px);
+  left: -3px;
+  box-sizing: border-box;
+  width: 6px;
+  height: 12px;
+  border-inline: 1.5px solid var(--signal);
+}
+
+.space-strip-closest-mark {
+  position: absolute;
+  top: calc(var(--y) - 4px);
+  left: -4px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--signal);
+  border-radius: var(--radius-round);
+  background: var(--bg-color);
+}
+
+/* Each label keeps 4px from the marker's ring wherever it passes, and 6px
+   from the transmission squares (spacePlate.ts, STRIP_MARKS, which a test
+   holds to the flight). A label starts 7px right of its leader. */
+
+.space-strip-label {
+  position: absolute;
+  top: 12px;
+  left: 7px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TCM-3 ends 7px left of its leader: the ship passes there before the
+   burn, low on the trace, whereas on the right the trace climbs into the
+   label. */
+
+.space-strip-burn .space-strip-label {
+  right: 7px;
+  left: auto;
+  align-items: flex-end;
+}
+
+/* Closest approach: its value alone, on one line 9px right of the leader,
+   under the trace and over the squares. The ring passes above it until the
+   end of the flight (T+2.0 h). */
+
+.space-strip-closest .space-strip-label {
+  top: 56px;
+  left: 9px;
+}
+
+.space-strip-name {
+  color: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.space-strip-start {
+  position: absolute;
+  top: calc(var(--y) - 24px);
+  left: 0;
+}
+
+/* The transmissions: squares on the axis that fill as the ship passes
+   them. */
+
+.space-strip-transmission {
+  position: absolute;
+  top: 77px;
+  left: calc(var(--at) * 100%);
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border: 1px solid var(--plot-3);
+  background: var(--bg-color);
+}
+
+.space-strip-received {
+  position: absolute;
+  inset: 1px;
+  background: var(--signal);
+  opacity: 0;
+}
+
+.space-strip-marker {
+  width: 100%;
+}
+
+.space-strip-marker-mark {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* ---------- Between the phone and the full grid ---------- */
+
+/* The strip keeps its marks; closest approach is named on the plate and on
+   the axis (CA). Four columns no longer hold the link on one line (English
+   below 1024px, French throughout) nor the flyby's line in French: the link
+   joins the copy, under the tagline, as on phones (a 44px target on tablets
+   too), and the strip names the profile and reads the ship's time and
+   speed. */
+
+@media (max-width: 1100px) {
+  .space-strip-plate,
+  .space-strip-flyby,
+  .space-strip-closest .space-strip-label,
+  .space-strip-leader-closest {
+    display: none;
   }
-  to {
-    transform: rotate(-378deg) scaleY(0.42);
+
+  .rocket-camera-stage .hero-signal-slot {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    margin-top: var(--sp-2);
+  }
+
+  .rocket-camera-stage .hero-signal {
+    padding-block: 11px;
+    font: var(--type-ui);
   }
 }
 
-@keyframes arrivalOrbitInner {
-  from {
-    transform: rotate(54deg) scaleY(0.56);
-  }
-  to {
-    transform: rotate(414deg) scaleY(0.56);
-  }
-}
+/* ---------- Phones ---------- */
 
-.rocket-arrival-orbit-outer {
-  animation: arrivalOrbitOuter 9s linear infinite;
-}
-
-.rocket-arrival-orbit-inner {
-  animation: arrivalOrbitInner 6s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .rocket-camera-shell {
-    height: 100svh !important;
+@media (max-width: 760px) {
+  .parallax-container.rocket-camera-stage .hero-content {
+    padding-top: 28px;
   }
 
-  .rocket-camera-sticky {
-    position: relative;
-    height: 100svh;
-  }
-
-  .rocket-camera-stage {
-    height: 100svh;
-  }
-
-  .rocket-camera-stage::after {
-    opacity: 0 !important;
-  }
-}
-
-@media (max-width: 900px) {
-  .rocket-camera-shell {
-    height: calc(100svh + clamp(620px, 92svh, 900px));
-  }
-}
-
-@media (max-width: 720px) {
-
-  .rocket-camera-shell {
-    height: calc(100svh + clamp(560px, 85svh, 780px));
-  }
-
-  .rocket-camera-sticky,
-  .rocket-camera-stage.parallax-container {
-    height: 100svh;
-  }
-
-  .rocket-layer {
-    inset: -4% -12% -8%;
-  }
-
-  .rocket-layer-space,
-  .rocket-layer-planet,
-  .rocket-layer-asteroids {
-    background-position: 62% bottom;
-  }
-
-  .rocket-layer-ship {
-    inset: 0 auto auto 0;
-    width: clamp(92px, 20vw, 138px);
-  }
-
-  .rocket-arrival {
-    left: 89%;
-    top: 20%;
-    width: clamp(68px, 17vw, 108px);
-  }
-
-  .rocket-camera-stage .hero-content {
-    width: min(94%, 720px);
-  }
+  /* --type-nameplate's phone size, capped by the width. */
 
   .rocket-camera-stage .hero-title {
-    font-size: clamp(2.3rem, 10vw, 3.8rem);
+    font-size: min(
+      15.6vw,
+      calc(100cqi / var(--hero-title-ems, 6)),
+      calc((var(--space-stage-h) - var(--strip-h)) * 0.21)
+    );
+  }
+
+  .rocket-camera-stage .hero-meta {
+    display: block;
+    margin-top: 10px;
+  }
+
+  .rocket-camera-stage .hero-about {
+    max-width: 30ch;
+    margin-top: var(--sp-2);
+    text-wrap: balance;
+  }
+
+  /* In the copy, under the sentence: 24px lines, a 44px target. */
+
+  .rocket-camera-stage .hero-signal {
+    padding-block: 10px;
+  }
+
+  .space-halo {
+    stroke-width: 16px;
+  }
+
+  /* One row: the strip's name and the ship's time and speed; the chart
+     under it, full width. */
+
+  .space-strip-grid {
+    display: block;
+  }
+
+  .space-strip-id {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-top: 8px;
+  }
+
+  .space-strip-flyby,
+  .space-strip-now-name {
+    display: none;
+  }
+
+  .space-readout-time {
+    text-align: end;
+  }
+
+  .space-readout-speed {
+    display: inline-block;
+    min-width: 10ch;
+    text-align: end;
+  }
+
+  .space-strip-chart {
+    height: 66px;
+    margin-top: -2px;
+  }
+
+  .space-strip-plot {
+    right: 10px;
+  }
+
+  .space-strip-plot-compact .space-strip-tick {
+    top: 50px;
+  }
+
+  /* The phones' TCM-3 is the name alone, on a 13px line 3px into the
+     plot: 9px of air under the heading's line, as in the comp, and the
+     ring keeps 4px under it at the burn (STRIP_MARKS.compact). */
+
+  .space-strip-plot-compact .space-strip-label {
+    top: 3px;
+  }
+
+  .space-strip-plot-compact .space-strip-name {
+    line-height: 13px;
+  }
+
+  .space-strip-plot-compact .space-strip-transmission {
+    top: 42px;
   }
 }
 
-@media (max-width: 600px) {
-  .rocket-camera-shell {
-    height: calc(100svh + clamp(520px, 75svh, 680px));
+/* Under 360px the name and the readout share 288px: the name takes one
+   word. */
+
+@media (max-width: 359px) {
+  .space-strip-profile {
+    display: none;
+  }
+
+  .space-strip-profile-short {
+    display: inline;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .space-scene[data-ready="true"] .space-plate,
+  .space-scene[data-ready="true"] .space-strip-chart,
+  .space-scene[data-ready="true"] .space-strip-data {
+    animation: none;
+  }
+
+  .rocket-camera-stage .hero-signal,
+  .space-annotations .space-ship-tag-text {
+    transition: none;
+  }
+}
+
+/* ---------- Forced colours ---------- */
+
+/* The system palette replaces the page colour under the plate and the colour
+   of the HTML text, but not the drawing's inks: draw the plate in system
+   colours too, so it stays one drawing on the reader's Canvas. Lines in
+   CanvasText, the faint ones at half strength as in the normal palette (a
+   static opacity: GrayText is a text colour and can be a loud hue), the
+   course and the ship in Highlight, the labels in CanvasText on a Canvas
+   halo, no tone fills. */
+
+@media (forced-colors: active) {
+  /* The globe stays opaque, so the rings behind it stay hidden. */
+
+  .space-planet-lit,
+  .space-planet-night,
+  .space-moon,
+  .space-arrival-mark {
+    fill: Canvas;
+  }
+
+  .space-strip-area {
+    fill: none;
+  }
+
+  /* The backplate the system draws behind the nameplate's line reaches up
+     into the frame's numbers; the plate keeps the title clear, so it needs
+     none. */
+
+  .rocket-camera-stage .hero-title {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .space-stars,
+  .space-orbit,
+  .space-ring,
+  .space-planet-limb,
+  .space-parallel,
+  .space-asymptote,
+  .space-leader,
+  .space-ca-leader,
+  .space-tick,
+  .space-frame-ticks,
+  .space-moon,
+  .space-strip-axis,
+  .space-strip-ticks,
+  .space-strip-leader,
+  .space-strip-trace {
+    stroke: CanvasText;
+  }
+
+  .space-orbit,
+  .space-ring,
+  .space-parallel,
+  .space-asymptote {
+    opacity: 0.5;
+  }
+
+  .space-ring-edge {
+    opacity: 1;
+  }
+
+  .space-reference-star,
+  .space-arrow {
+    fill: CanvasText;
+  }
+
+  .space-route-plan,
+  .space-route-flown,
+  .space-lit-segment,
+  .space-burn,
+  .space-arrival-mark,
+  .space-ship-ring,
+  .space-ship-heading {
+    stroke: Highlight;
+  }
+
+  .space-ship-dot {
+    fill: Highlight;
+  }
+
+  .space-annotations text,
+  .space-frame text,
+  .space-annotations .space-label-name,
+  .space-annotations .space-label-strong .space-label-name {
+    fill: CanvasText;
+  }
+
+  .space-halo {
+    stroke: Canvas;
+  }
+
+  .space-strip-burn-mark,
+  .space-strip-closest-mark {
+    border-color: Highlight;
+  }
+
+  .space-strip-received {
+    background: Highlight;
+  }
+
+  .space-strip-transmission,
+  .rocket-camera-stage .hero-signal::before {
+    border-color: CanvasText;
   }
 }

@@ -90,7 +90,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     capacity: fr ? "capacité serveur" : "server capacity",
     melt: fr ? "même milliseconde" : "same millisecond",
     window: fr ? "jitter · 1 à 10 s" : "jitter · 1 to 10 s",
-    cpu: fr ? "CPU du plan de contrôle · pic" : "control plane CPU · peak",
+    // Wide: the title shares its line with the status chip (148px in French), so it stays under 200px.
+    cpu: fr ? "CPU serveur · pic" : "control plane CPU · peak",
     overload: fr ? "le CPU fond ✗" : "CPU melts ✗",
     ok: fr ? "sous la capacité ✓" : "under capacity ✓",
     comment: fr ? "// serveur saturé → on recule plus" : "// server at capacity → back off more",
@@ -114,7 +115,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const code: CodeLine[] = act2
     ? [
       { text: "agent.on(\"disconnect\", async () => {" },
-      { text: "  await sleep(jitter(1_000, 10_000));", tone: "ok", appearAt: T.fix },
+      { text: "  await sleep(jitter(1_000, 10_000));", tone: "line", appearAt: T.fix },
       { text: "  reconnect();" },
       { text: "});" },
       { text: t.comment, appearAt: T.fix + 50 },
@@ -156,7 +157,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g {...enter(frame, 10)}>
       {L.cpu ? <Box x={L.cpu.x} y={L.cpu.y} w={L.cpu.w} h={L.cpu.h} tone={over && load > 0 ? "danger" : "line"} focus={over ? ease(frame, T.melt - 6, T.melt + 4) * clear : 0} radius={16} /> : null}
       <Meter
-        x={L.meter.x} y={L.meter.y} w={L.meter.w} h={12} value={load} limit={LIMIT} tone="ok"
+        x={L.meter.x} y={L.meter.y} w={L.meter.w} h={12} value={load} limit={LIMIT} tone="line"
         label={L.cpu ? undefined : t.cpu} limitLabel={fr ? "capacité" : "capacity"}
       />
       {L.cpu ? <Text x={L.cpu.x + 20} y={L.cpu.y + 24} size={11} weight={600} font="mono" tone="muted" caps>{t.cpu}</Text> : null}
@@ -170,21 +171,21 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g>
     <Axis x={L.x0} y={L.base} w={L.x1 - L.x0} ticks={[0, 2, 4, 6, 8, 10, 12]} format={(s) => `${s} s`} appear={easeOut(frame, 14, 30)} />
     <g opacity={easeOut(frame, 18, 34)}>
-      <line x1={L.x0} x2={L.x1} y1={capY} y2={capY} stroke={TONE.hot} strokeWidth={1.25} strokeDasharray="4 5" />
-      <Text x={L.x1} y={capY + 12} size={11} weight={600} font="mono" tone="hot" anchor="end">{t.capacity}</Text>
+      <line x1={L.x0} x2={L.x1} y1={capY} y2={capY} stroke={TONE.muted} strokeWidth={1.25} strokeDasharray="4 5" />
+      <Text x={L.x1} y={capY + 12} size={11} weight={600} font="mono" tone="muted" anchor="end">{t.capacity}</Text>
     </g>
 
     {/* Jitter window: a soft band where act 2's reconnects are allowed to land. */}
     {windowOn > 0 ? <g opacity={windowOn}>
-      <rect x={x(1)} y={capY - 22} width={(x(10) - x(1)) * windowOn} height={L.base - capY + 22} rx={6} style={{ fill: tint("ok", 8) }} />
-      <line x1={x(1)} x2={x(1) + (x(10) - x(1)) * windowOn} y1={capY - 22} y2={capY - 22} stroke={TONE.ok} strokeOpacity={.5} strokeWidth={1} />
-      <Tag x={(x(1) + x(10)) / 2} y={capY - 22} text={t.window} tone="ok" size={11} appear={pop(frame, T.fix + 44)} />
+      <rect x={x(1)} y={capY - 22} width={(x(10) - x(1)) * windowOn} height={L.base - capY + 22} rx={6} style={{ fill: tint("line", 8) }} />
+      <line x1={x(1)} x2={x(1) + (x(10) - x(1)) * windowOn} y1={capY - 22} y2={capY - 22} stroke={TONE.line} strokeOpacity={.5} strokeWidth={1} />
+      <Tag x={(x(1) + x(10)) / 2} y={capY - 22} text={t.window} tone="line" size={11} appear={pop(frame, T.fix + 44)} />
     </g> : null}
 
     {/* Deploy marker. */}
     <g opacity={easeOut(frame, drain - 6, drain + 6) * clear}>
-      <line x1={x(0)} x2={x(0)} y1={L.fleetY + 14} y2={L.base} stroke={TONE.hot} strokeWidth={1.25} strokeDasharray="3 4" />
-      <Tag x={x(0) + 22} y={L.fleetY + 26} anchor="start" text={t.drain} tone="hot" size={11} appear={pop(frame, drain - 2) * clear} />
+      <line x1={x(0)} x2={x(0)} y1={L.fleetY + 14} y2={L.base} stroke={TONE.muted} strokeWidth={1.25} strokeDasharray="3 4" />
+      <Tag x={x(0) + 22} y={L.fleetY + 26} anchor="start" text={t.drain} tone="line" size={11} appear={pop(frame, drain - 2) * clear} />
     </g>
     {sweeping ? <line x1={x(Math.min(now, SECONDS))} x2={x(Math.min(now, SECONDS))} y1={L.fleetY + 12} y2={L.base} stroke="var(--scene-ink)" strokeOpacity={.2} strokeWidth={1} /> : null}
 
@@ -197,7 +198,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const falling = fallT > 0;
       const landed = drained && frame >= land;
       const above = slot.row >= capRows;
-      const landTone: Tone = act2 ? "ok" : above ? "danger" : "line";
+      const landTone: Tone = above && !act2 ? "danger" : "line";
       // Gravity: horizontal glide eases out, the drop accelerates.
       const px = lerp(tx, sx, 1 - (1 - fallT) ** 2);
       const py = lerp(ty, sy, fallT * fallT);
@@ -205,9 +206,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       return <g key={i}>
         {drained && clear > .01 && !(act2 && landed)
           ? <circle cx={tx} cy={ty} r={L.r} fill="none" stroke={TONE.muted} strokeOpacity={.45} strokeWidth={1} />
-          : <circle cx={tx} cy={ty} r={L.r} fill={TONE.ok} opacity={appear * (act2 ? (landed ? easeOut(frame, land, land + 8) : easeOut(frame, T.reset, T.reset + 20)) : 1)} />}
+          : <circle cx={tx} cy={ty} r={L.r} fill={TONE.line} opacity={appear * (act2 ? (landed ? easeOut(frame, land, land + 8) : easeOut(frame, T.reset, T.reset + 20)) : 1)} />}
         {falling ? <circle
-          className={landed && landTone !== "line" ? "scene-glow" : undefined}
           cx={px} cy={py} r={L.r}
           fill={TONE[landed ? landTone : "muted"]}
           style={{ color: TONE[landTone] }}

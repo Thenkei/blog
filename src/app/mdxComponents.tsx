@@ -1,6 +1,8 @@
-import { lazy, type ComponentProps } from "react";
+import { lazy, useEffect, useRef, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
+import { useOverflowsSideways } from "../features/reading/useOverflowsSideways";
+import { ArrowIcon } from "../shared/components/ArrowIcon";
 import { normalizeLocale } from "../shared/routing";
 import { getPostLinkState } from "../features/posts/content";
 import { useTheme } from "./providers/ThemeProvider";
@@ -140,19 +142,39 @@ function ArticleLink({ href, children, ...props }: ComponentProps<"a">) {
  * sideways on a phone. The wrapper scrolls instead; it is a focusable, named
  * group so the overflow is reachable from the keyboard. A group and not a
  * region: an article with several tables would otherwise expose as many
- * landmarks with the same name.
+ * landmarks with the same name. The outer block carries the exhibit head
+ * ("Table 2", printed by the stylesheet), which stays put while the table
+ * scrolls under it. While the table is wider than the screen, the head says
+ * so at its right, for the eye: the columns past the edge give no other
+ * sign, and the group's name already tells a screen reader.
  */
 function ArticleTable(props: ComponentProps<"table">) {
   const { t } = useTranslation();
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const overflows = useOverflowsSideways(wrapRef);
+  const [columns, setColumns] = useState(0);
+
+  useEffect(() => {
+    setColumns(wrapRef.current?.querySelector("tr")?.children.length ?? 0);
+  }, []);
 
   return (
-    <div
-      className="article-table-wrap"
-      role="group"
-      aria-label={t("ui.scrollableTable")}
-      tabIndex={0}
-    >
-      <table {...props} />
+    <div className="article-table">
+      {overflows && columns > 0 ? (
+        <span className="article-table-note" aria-hidden="true">
+          {t("ui.tableScrolls", { count: columns })}
+          <ArrowIcon direction="right" />
+        </span>
+      ) : null}
+      <div
+        ref={wrapRef}
+        className="article-table-wrap"
+        role="group"
+        aria-label={t("ui.scrollableTable")}
+        tabIndex={0}
+      >
+        <table {...props} />
+      </div>
     </div>
   );
 }

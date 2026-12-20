@@ -117,7 +117,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         {ghost}
         <rect x={r.x} y={r.y} width={r.w} height={r.h} rx={8} style={{ fill: tint(tone, blocking ? 12 : 6) }} opacity={landed} />
         <rect x={barX} y={cy - 3} width={barW} height={6} rx={3} style={{ fill: tint("ink", 8) }} opacity={landed} />
-        <rect className={blocking ? "scene-glow" : undefined} x={barX} y={cy - 3} width={Math.max(6, barW * progress)} height={6} rx={3} fill={TONE[tone]} style={{ color: TONE[tone] }} opacity={landed * (done ? .7 : 1)} />
+        <rect x={barX} y={cy - 3} width={Math.max(6, barW * progress)} height={6} rx={3} fill={TONE[tone]} style={{ color: TONE[tone] }} opacity={landed * (done ? .7 : 1)} />
         {done ? <Text x={r.x + r.w - 16} y={cy + .5} size={13} font="mono" weight={700} tone="hot" anchor="middle" opacity={pop(frame, item.finish)}>✓</Text> : null}
         {blocking ? <Pulse x={barX + barW * progress} y={cy} frame={frame} at={HOL_AT} period={36} r={6} tone="danger" /> : null}
       </g>;

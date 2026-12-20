@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Box, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -70,19 +69,12 @@ function Head({ cx, cy, s, sx = 1, sy = 1, scan, mesh, detail = 1 }: {
   /** Opacity of landmarks and mesh (the head outline stays). */
   detail?: number;
 }) {
-  const id = useId().replaceAll(":", "");
   const p = ([x, y]: P2): [number, number] => [cx + x * s * sx, cy + y * s * sy];
   const scanY = lerp(-104, 104, scan);
   const scanning = scan > 0 && scan < 1;
   const halfW = 90 * s * sx;
   return <g>
-    <defs>
-      <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: .22 }} />
-      </linearGradient>
-    </defs>
-    <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s * sx} ${s * sy})`} style={{ fill: tint("line", 6) }} stroke={TONE.line} strokeOpacity={.4} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+    <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s * sx} ${s * sy})`} style={{ fill: tint("line", 6) }} stroke="var(--scene-hairline)" strokeWidth={1} vectorEffect="non-scaling-stroke" />
     <g opacity={detail}>
       {TRIANGLES.map(([a, b, c], index) => {
         const on = Math.max(0, Math.min(1, mesh * (TRIANGLES.length + 6) - index));
@@ -92,14 +84,14 @@ function Head({ cx, cy, s, sx = 1, sy = 1, scan, mesh, detail = 1 }: {
         const [x1, y1] = p(LANDMARKS[a]!);
         const [x2, y2] = p(LANDMARKS[b]!);
         const [x3, y3] = p(LANDMARKS[c]!);
-        return <path key={index} d={`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}Z`} fill={TONE.line} opacity={light * on} />;
+        return <path key={index} d={`M${x1} ${y1}L${x2} ${y2}L${x3} ${y3}Z`} style={{ fill: "var(--scene-ink)" }} opacity={light * on * .8} />;
       })}
       {EDGES.map(([a, b], index) => {
         const on = Math.min(1, Math.max(0, mesh * EDGES.length - index));
         if (on <= 0) return null;
         const [x1, y1] = p(LANDMARKS[a]!);
         const [x2, y2] = p(LANDMARKS[b]!);
-        return <line key={index} x1={x1} y1={y1} x2={lerp(x1, x2, on)} y2={lerp(y1, y2, on)} stroke={TONE.line} strokeWidth={.9} strokeOpacity={.6} />;
+        return <line key={index} x1={x1} y1={y1} x2={lerp(x1, x2, on)} y2={lerp(y1, y2, on)} stroke="var(--scene-hairline)" strokeWidth={1} />;
       })}
       {LANDMARKS.map((point, index) => {
         const passed = scanY - point[1];
@@ -107,14 +99,14 @@ function Head({ cx, cy, s, sx = 1, sy = 1, scan, mesh, detail = 1 }: {
         const [px, py] = p(point);
         const ripple = scan >= 1 ? 1 : Math.min(1, passed / 34);
         return <g key={index}>
-          {ripple < 1 ? <circle cx={px} cy={py} r={2.4 + 9 * ripple} fill="none" stroke={TONE.hot} strokeWidth={1.25} opacity={1 - ripple} /> : null}
+          {ripple < 1 ? <circle cx={px} cy={py} r={2.4 + 9 * ripple} fill="none" stroke={TONE.line} strokeWidth={1.25} opacity={1 - ripple} /> : null}
           <circle cx={px} cy={py} r={Math.max(1.4, 2.4 * s) * Math.min(1, .4 + ripple * 3)} fill={TONE.line} />
         </g>;
       })}
     </g>
     {scanning ? <g>
-      <rect x={cx - halfW} y={cy + scanY * s * sy - 26} width={halfW * 2} height={26} fill={`url(#${id}-beam)`} />
-      <line className="scene-glow" x1={cx - halfW} x2={cx + halfW} y1={cy + scanY * s * sy} y2={cy + scanY * s * sy} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
+      <rect x={cx - halfW} y={cy + scanY * s * sy - 26} width={halfW * 2} height={26} style={{ fill: tint("line", 10) }} />
+      <line x1={cx - halfW} x2={cx + halfW} y1={cy + scanY * s * sy} y2={cy + scanY * s * sy} stroke={TONE.line} strokeWidth={1.5} />
     </g> : null}
   </g>;
 }
@@ -221,15 +213,15 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
             const start = i === 0 ? 0 : SPLIT[i - 1]!;
             const width = Math.max(0, Math.min(fill, end) - start) * track.w;
             if (width <= 0) return null;
-            return <rect key={i} x={tx(start) + (i === 0 ? 0 : 1)} y={track.y} width={Math.max(track.h, width - (i === 0 ? 0 : 1))} height={track.h} rx={track.h / 2} fill={done ? TONE.ok : TONE.line} opacity={.55 + .15 * i} />;
+            return <rect key={i} x={tx(start) + (i === 0 ? 0 : 1)} y={track.y} width={Math.max(track.h, width - (i === 0 ? 0 : 1))} height={track.h} rx={track.h / 2} fill={TONE.line} opacity={.55 + .15 * i} />;
           })}
-          {fill > 0 && !done ? <circle className="scene-glow" cx={tx(fill)} cy={track.y + track.h / 2} r={6} fill={TONE.line} style={{ color: TONE.line }} /> : null}
+          {fill > 0 && !done ? <circle cx={tx(fill)} cy={track.y + track.h / 2} r={6} fill={TONE.line} style={{ color: TONE.line }} /> : null}
           {c.stages.map((stage, i) => {
             const reached = stageIndex >= i && fill > 0;
             const centre = tx(((i === 0 ? 0 : SPLIT[i - 1]!) + SPLIT[i]!) / 2);
             return <g key={stage} opacity={reached ? 1 : .35}>
               {i > 0 ? <line x1={tx(SPLIT[i - 1]!)} x2={tx(SPLIT[i - 1]!)} y1={track.y - 4} y2={track.y + track.h + 4} stroke="var(--scene-hairline)" strokeWidth={1} /> : null}
-              <Text x={centre} y={track.y + track.h + 18} size={12} font="mono" weight={600} tone={stageIndex === i && !done ? "line" : done ? "ok" : "muted"} anchor="middle">{stage}</Text>
+              <Text x={centre} y={track.y + track.h + 18} size={12} font="mono" weight={600} tone={stageIndex === i && !done ? "line" : done ? "ink" : "muted"} anchor="middle">{stage}</Text>
             </g>;
           })}
         </g>
@@ -246,7 +238,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     {[0, 1].map(slot)}
     {flights}
     <g {...enter(frame, ACT[1].land + 12, { distance: 8 })}>
-      <Text x={compact ? 270 : 646} y={L.noteY} size={13} font="mono" weight={600} tone="ok" anchor="middle">{c.note}</Text>
+      <Text x={compact ? 270 : 646} y={L.noteY} size={13} font="mono" weight={600} tone="ink" anchor="middle">{c.note}</Text>
     </g>
   </g>;
 }

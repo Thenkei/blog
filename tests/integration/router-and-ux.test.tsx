@@ -1,16 +1,24 @@
 import { useEffect } from "react";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
 import { MDXProvider } from "@mdx-js/react";
-import { MemoryRouter, useNavigate } from "react-router-dom";
+import { MemoryRouter, useLocation, useNavigate } from "react-router-dom";
 import "../../src/i18n/config";
 import { ThemeProvider } from "../../src/app/providers/ThemeProvider";
 import { AppRouter } from "../../src/app/router";
 import { mdxComponents, preloadArticleFigures } from "../../src/app/mdxComponents";
 import { enhanceCodeBlocks } from "../../src/features/reading/enhanceCodeBlocks";
 import { getPost } from "../../src/features/posts/content";
+import { setPendingLocale } from "../../src/shared/components/languageSwitch";
 
 const lazyContentTimeout = 3_000;
 
@@ -25,6 +33,17 @@ function HistoryProbe() {
   return null;
 }
 
+// The address the router holds, for the tests that check what it carries.
+const currentAddress = { search: "" };
+
+function AddressProbe() {
+  const { search } = useLocation();
+  useEffect(() => {
+    currentAddress.search = search;
+  }, [search]);
+  return null;
+}
+
 function renderApp(initialPath: string) {
   return render(
     <HelmetProvider>
@@ -32,6 +51,7 @@ function renderApp(initialPath: string) {
         <MDXProvider components={mdxComponents}>
           <MemoryRouter initialEntries={[initialPath]}>
             <HistoryProbe />
+            <AddressProbe />
             <AppRouter />
           </MemoryRouter>
         </MDXProvider>
@@ -240,23 +260,159 @@ describe("routing and UX", () => {
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
   });
 
-  it("features the latest post once and returns to a regular grid when filtering", async () => {
+  it("keeps the typed search across filters and follows an address changed elsewhere", async () => {
+    renderApp("/en");
+    const user = userEvent.setup();
+    const status = await screen.findByRole("status");
+    const everyPost = status.textContent;
+
+    const searchbox = screen.getByRole("searchbox");
+    await user.type(searchbox, "BullMQ");
+    await user.click(screen.getByRole("button", { name: "Engineering" }));
+    expect(searchbox).toHaveValue("BullMQ");
+    expect(screen.getByText(/Idempotency and Debounce in BullMQ/i)).toBeInTheDocument();
+    expect(
+      screen.queryByText(/From Smart to Sport: Why I Traded My Apple Watch/i),
+    ).not.toBeInTheDocument();
+
+    // The home link sets the address from outside the field: the search goes.
+    await user.click(screen.getByRole("link", { name: "Morgan's Blog" }));
+    expect(searchbox).toHaveValue("");
+    expect(screen.getByRole("button", { name: "All posts", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(everyPost);
+  });
+
+  it("shows the filters of the address again when the reader goes back to a filtered list", async () => {
+    renderApp("/en");
+    const user = userEvent.setup();
+    const status = await screen.findByRole("status");
+    const everyPost = status.textContent;
+    const searchbox = screen.getByRole("searchbox");
+    const sortSelect = screen.getByRole("combobox", { name: "Sort by" });
+    const filtersButton = screen.getByRole("button", { name: /Filters/ });
+    expect(filtersButton).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(screen.getByRole("button", { name: "Data" }));
+    await user.selectOptions(sortSelect, "oldest");
+    await user.type(searchbox, "sql");
+    await waitFor(() =>
+      expect(currentAddress.search).toBe("?category=data&sort=oldest&q=sql"),
+    );
+    const filtered = status.textContent;
+    expect(filtered).not.toBe(everyPost);
+
+    // The home link clears every filter, then the browser's Back returns to
+    // the filtered address: the controls show it again, not what the home
+    // link had set.
+    await user.click(screen.getByRole("link", { name: "Morgan's Blog" }));
+    expect(screen.getByRole("button", { name: "All posts", pressed: true })).toBeInTheDocument();
+    expect(searchbox).toHaveValue("");
+    expect(sortSelect).toHaveValue("newest");
+
+    act(() => browserHistory.back());
+
+    await waitFor(() =>
+      expect(currentAddress.search).toBe("?category=data&sort=oldest&q=sql"),
+    );
+    await waitFor(() => expect(searchbox).toHaveValue("sql"));
+    expect(screen.getByRole("button", { name: "Data", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "All posts", pressed: false })).toBeInTheDocument();
+    expect(sortSelect).toHaveValue("oldest");
+    expect(screen.getByRole("status")).toHaveTextContent(filtered);
+    // On phones the sort sits in the collapsed panel: an applied one opens it.
+    expect(filtersButton).toHaveAttribute("aria-expanded", "true");
+
+    // And the controls still write the address from there.
+    await user.type(searchbox, "x");
+    await waitFor(() =>
+      expect(currentAddress.search).toBe("?category=data&sort=oldest&q=sqlx"),
+    );
+  });
+
+  it("brings a category reached from the keyboard wholly into its row's view", async () => {
+    renderApp("/en");
+    const user = userEvent.setup();
+    const allPosts = await screen.findByRole("button", { name: "All posts" });
+    const data = screen.getByRole("button", { name: "Data" });
+    const row = allPosts.parentElement!;
+    // A phone's row: 0 to 210px on screen (the Filters button from 210), the
+    // first category on the column at 16px; "Data" from 175 to 287px while
+    // the row is at its start.
+    let scrollLeft = 0;
+    Object.defineProperty(row, "scrollLeft", {
+      configurable: true,
+      get: () => scrollLeft,
+      set: (value: number) => {
+        scrollLeft = value;
+      },
+    });
+    const rect = (left: number, right: number) =>
+      ({ left, right, top: 0, bottom: 48, width: right - left, height: 48, x: left, y: 0 }) as DOMRect;
+    row.getBoundingClientRect = () => rect(0, 210);
+    let left = 16;
+    for (const button of Array.from(row.children) as HTMLElement[]) {
+      const start = left;
+      const end = button === data ? 287 : start + (button === allPosts ? 94 : 65);
+      button.getBoundingClientRect = () => rect(start - scrollLeft, end - scrollLeft);
+      // jsdom does not always tell a keyboard's focus from a pointer's: a
+      // category reached with Tab is one the browser rings.
+      Object.defineProperty(button, "matches", {
+        configurable: true,
+        value: (selector: string) =>
+          selector === ":focus-visible"
+            ? document.activeElement === button
+            : Element.prototype.matches.call(button, selector),
+      });
+      left = end;
+    }
+
+    // From the keyboard, by the least scroll: its end on the row's edge.
+    screen.getByRole("searchbox").focus();
+    await user.tab();
+    await user.tab();
+    await user.tab();
+    expect(data).toHaveFocus();
+    expect(scrollLeft).toBe(287 - 210);
+
+    // Back to the first, which is now partly past the column's edge: it
+    // returns to the column.
+    await user.tab({ shift: true });
+    await user.tab({ shift: true });
+    expect(allPosts).toHaveFocus();
+    expect(scrollLeft).toBe(0);
+  });
+
+  it("leads with the latest post once, above the controls, and filters only the list", async () => {
     const view = renderApp("/en");
     const featured = await screen.findByText("Featured");
     const featuredCard = featured.closest(".post-card");
     expect(featuredCard).toHaveClass("post-card-featured");
-    const featuredHref = featuredCard?.querySelector("a")?.getAttribute("href");
+    const featuredLink = featuredCard?.querySelector("a");
+    const featuredHref = featuredLink?.getAttribute("href");
     expect(featuredHref).toMatch(/^\/en\/posts\//);
     expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
+    // The lead story sits above the search and the categories: whatever the
+    // filters do to the list, nothing above the controls changes.
+    const searchbox = screen.getByRole("searchbox");
+    expect(
+      featuredCard!.compareDocumentPosition(searchbox) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Trail running" }));
-    expect(screen.queryByText("Featured")).not.toBeInTheDocument();
+    expect(screen.getByText("Featured").closest(".post-card")).toBe(featuredCard);
     expect(screen.getByText(/From Smart to Sport: Why I Traded My Apple Watch/i)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^Your Back Office Is a Product/i })).not.toBeInTheDocument();
+    expect(view.container.querySelectorAll(`a[href="${featuredHref}"]`)).toHaveLength(1);
 
+    // A search the lead post matches lists it too, as an ordinary entry.
     await user.click(screen.getByRole("button", { name: "All posts" }));
-    expect(screen.getByText("Featured")).toBeInTheDocument();
+    await user.type(searchbox, featuredLink!.textContent);
+    expect(screen.getByRole("status")).toHaveTextContent("1 post");
+    const featuredLinks = view.container.querySelectorAll(`a[href="${featuredHref}"]`);
+    expect(featuredLinks).toHaveLength(2);
+    expect(featuredLinks[0]!.closest(".post-card")).toBe(featuredCard);
+    expect(featuredLinks[1]!.closest(".post-card")).not.toHaveClass("post-card-featured");
   });
 
   it("keeps category filters across languages and groups localized tag aliases", async () => {
@@ -286,22 +442,78 @@ describe("routing and UX", () => {
     renderApp("/en?q=zzzz-no-match&category=ai&sort=oldest");
 
     expect(await screen.findByRole("status")).toHaveTextContent("0 posts");
-    expect(screen.getByText("No post matches your current filters.")).toBeInTheDocument();
+    const emptyText = screen.getByText("No post matches your current filters.");
     // An applied sort opens the mobile filter panel so it is never hidden.
     expect(screen.getByRole("button", { name: /Filters/ })).toHaveAttribute("aria-expanded", "true");
 
     const user = userEvent.setup();
-    // One in the results header, one next to the empty-state message.
+    // One reset, next to the empty-state message: the results header offers
+    // none while nothing matches.
     const resetButtons = screen.getAllByRole("button", { name: "Reset filters" });
-    expect(resetButtons).toHaveLength(2);
-    await user.click(resetButtons[0]!);
+    expect(resetButtons).toHaveLength(1);
+    expect(resetButtons[0]!.parentElement).toBe(emptyText.parentElement);
+    // Used from the keyboard, the button goes with the filters it clears and
+    // the focus moves to the search field, ready for a new search.
+    resetButtons[0]!.focus();
+    await user.keyboard("{Enter}");
 
     expect(screen.getByRole("button", { name: "All posts", pressed: true })).toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(screen.getByRole("searchbox")).toHaveFocus();
     expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
     expect(screen.getByRole("status")).not.toHaveTextContent("0 posts");
     // Reset clears what narrows the list; the chosen order is kept.
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
+    expect(currentAddress.search).toBe("?sort=oldest");
+  });
+
+  it("offers the reset beside the count while posts match, and keeps the focus on the controls", async () => {
+    renderApp("/en?q=redis&category=engineering");
+
+    const status = await screen.findByRole("status");
+    expect(status).not.toHaveTextContent("0 posts");
+    expect(screen.queryByText("No post matches your current filters.")).not.toBeInTheDocument();
+    const reset = screen.getByRole("button", { name: "Reset filters" });
+    expect(reset.parentElement).toBe(status.parentElement);
+
+    // Used with a pointer, the focus moves to "All posts", which the reset
+    // has just selected: a field would bring up a phone's keyboard.
+    const user = userEvent.setup();
+    await user.click(reset);
+
+    const allPosts = screen.getByRole("button", { name: "All posts", pressed: true });
+    expect(allPosts).toHaveFocus();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+    expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
+    const everyPost = allPosts.querySelector(".post-category-count")?.textContent;
+    expect(everyPost).toMatch(/^\d+$/);
+    expect(status).toHaveTextContent(`${everyPost} posts`);
+    expect(currentAddress.search).toBe("");
+  });
+
+  it("keeps both of two changes made before the page has shown the first", async () => {
+    renderApp("/en?tag=postgresql");
+
+    const status = await screen.findByRole("status");
+    const tagSelect = screen.getByRole("combobox", { name: "Filter by tag" });
+    const sortSelect = screen.getByRole("combobox", { name: "Sort by" });
+    expect(tagSelect).toHaveValue("postgresql");
+    const everyPost = screen
+      .getByRole("button", { name: "All posts" })
+      .querySelector(".post-category-count")?.textContent;
+    expect(everyPost).toMatch(/^\d+$/);
+
+    // Both changes reach the page before it renders again, as they do from a
+    // quick keyboard or while a busy page holds the first one back.
+    act(() => {
+      fireEvent.change(tagSelect, { target: { value: "all" } });
+      fireEvent.change(sortSelect, { target: { value: "oldest" } });
+    });
+
+    await waitFor(() => expect(currentAddress.search).toBe("?sort=oldest"));
+    expect(tagSelect).toHaveValue("all");
+    expect(sortSelect).toHaveValue("oldest");
+    expect(status).toHaveTextContent(`${everyPost} posts`);
   });
 
   it("renders durable topic and about pages", async () => {
@@ -640,7 +852,39 @@ describe("routing and UX", () => {
     await selectTheme(user, "Space");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
-    expect(document.querySelector(".rocket-camera-shell")).toBeTruthy();
+    // The home page is a lazy route: the theme can change before it mounts.
+    await waitFor(
+      () => {
+        expect(document.querySelector(".rocket-camera-shell")).toBeTruthy();
+      },
+      { timeout: lazyContentTimeout },
+    );
+    const stage = document.querySelector<HTMLElement>(".rocket-camera-stage");
+    expect(stage).not.toBeNull();
+    // The copy is the page's title (its nameplate, set with the typographic
+    // apostrophe); the drawing arrives as one described image, its planes,
+    // ship and velocity strip hidden from assistive technology.
+    expect(
+      within(stage!).getByRole("heading", { level: 1, name: "Morgan’s Blog" }),
+    ).toBeInTheDocument();
+    const plate = await within(stage!).findByRole("img", { name: /Saturn flyby/ });
+    expect(plate).toHaveAccessibleName(
+      /bends 72\.1° .* passing 2\.60 Saturn radii .* at 25\.57 km\/s/,
+    );
+    plate.querySelectorAll(".space-layer, .space-ship, .space-strip").forEach((part) => {
+      expect(part).toHaveAttribute("aria-hidden", "true");
+    });
+    // The link to the Logbook is the hero's only control.
+    expect(
+      Array.from(stage!.querySelectorAll("a, button, input, select, textarea, [tabindex]")),
+    ).toEqual([
+      screen.getByRole("link", { name: "Signal detected // 3 personal transmissions" }),
+    ]);
+
+    // Leaving Space takes the scene away.
+    await selectTheme(user, "Light");
+    expect(document.querySelector(".rocket-camera-shell")).toBeNull();
+    expect(screen.queryByRole("img", { name: /Saturn flyby/ })).not.toBeInTheDocument();
   });
 
   it("reveals the personal logbook only inside the Rocket theme", async () => {
@@ -663,6 +907,16 @@ describe("routing and UX", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Logbook" }),
     ).toBeInTheDocument();
+    // The link leads to the Logbook on this page, and its slot announces it
+    // when it appears.
+    expect(document.getElementById("rocket-logbook")).toContainElement(
+      screen.getByRole("heading", { level: 2, name: "Logbook" }),
+    );
+    expect(
+      screen
+        .getByRole("link", { name: "Signal detected // 3 personal transmissions" })
+        .closest("[aria-live='polite']"),
+    ).not.toBeNull();
     // The entry's link is named by the title alone; its transmission line is
     // read once, as text of the entry, not repeated inside the link's name.
     const transmissionLink = screen.getByRole("link", {
@@ -672,7 +926,12 @@ describe("routing and UX", () => {
     expect(transmissionLink).not.toHaveAccessibleName(/Transmission 001/);
     const transmission = transmissionLink.closest<HTMLElement>(".post-card");
     expect(within(transmission!).getByText("Transmission 001")).toBeInTheDocument();
-    expect(within(transmission!).getByText(/visible only here/i)).toBeInTheDocument();
+    // "Visible only here" is said once, for the whole Logbook, in its head
+    // rather than on each of its entries.
+    const logbook = transmission!.closest<HTMLElement>("#rocket-logbook");
+    expect(logbook).not.toBeNull();
+    expect(within(logbook!).getAllByText(/visible only here/i)).toHaveLength(1);
+    expect(within(transmission!).queryByText(/visible only here/i)).not.toBeInTheDocument();
   });
 
   it("treats a Rocket transmission as absent outside Rocket", async () => {
@@ -825,10 +1084,11 @@ describe("routing and UX", () => {
     renderApp("/fr/posts/heavencraft-first-systems");
     const user = userEvent.setup();
 
+    // The French title binds the colon to its word with a no-break space.
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: /HeavenCraft : quand mon code/i,
+        name: /HeavenCraft\u00a0: quand mon code/i,
       }),
     ).toBeInTheDocument();
 
@@ -1071,6 +1331,12 @@ describe("routing and UX", () => {
 
       const user = userEvent.setup();
       await user.click(screen.getByRole("button", { name: "Français" }));
+      // The English body stays on screen while the French one loads: wait
+      // for the French text with a cheap query before the role queries,
+      // which walk the whole page on every attempt.
+      expect(
+        await waitForPostHeading("Ce que la couche Jobify apporte"),
+      ).toBeInTheDocument();
       const french = await screen.findAllByRole("group", {
         name: "Code, défile horizontalement",
       });
@@ -1102,5 +1368,29 @@ describe("routing and UX", () => {
     expect(
       screen.queryByRole("region", { name: "Table, scrolls sideways" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("answers a language switch at once while the article holds its text", async () => {
+    renderApp("/en/posts/jobify-workers-queues-nestjs");
+    await waitForPostHeading("What the jobify layer adds");
+    const article = document.querySelector("article.post-article");
+    expect(article).not.toHaveAttribute("aria-busy");
+
+    // Between the tap and the French text: the article says it is busy and
+    // the control shows the reader's choice.
+    act(() => setPendingLocale("fr"));
+    try {
+      expect(article).toHaveAttribute("aria-busy", "true");
+      expect(screen.getByRole("button", { name: "Français" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      expect(
+        screen.getByText("What the jobify layer adds", { selector: "h2" }),
+      ).toBeInTheDocument();
+    } finally {
+      act(() => setPendingLocale(null));
+    }
+    expect(article).not.toHaveAttribute("aria-busy");
   });
 });

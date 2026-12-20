@@ -81,7 +81,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const stopAt = route.at.slice(1);
   const cards = compact
     ? [0, 1, 2].map((i) => ({ x: 70, y: 58 + i * 54, w: 450, h: 46 }))
-    : [0, 1, 2].map((i) => ({ x: 40 + i * 184, y: control[i + 1]![1] - 136, w: 164, h: 96 }));
+    // Centred on their stops, wide enough for the longest line in either language.
+    : [0, 1, 2].map((i) => ({ x: control[i + 1]![0] - 86, y: control[i + 1]![1] - 136, w: 172, h: 96 }));
   const panel = compact ? { x: 20, y: 266, w: 500, h: 240 } : { x: 604, y: 60, w: 316, h: 330 };
 
   // Traveller: walks between stops, pausing briefly at each.
@@ -127,10 +128,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
                   <Text x={card.x + 16} y={card.y + 35} size={13} font="main" weight={500} tone="muted">{chapter.short}</Text>
                 </>
                 : <>
-                  <Text x={card.x + 16} y={card.y + 20} size={10.5} font="mono" weight={600} tone="muted" caps>{chapter.eyebrow}</Text>
-                  <Text x={card.x + 16} y={card.y + 42} size={17} weight={600}>{chapter.name}</Text>
-                  <Text x={card.x + 16} y={card.y + 64} size={13} font="main" weight={500} tone="muted">{chapter.lines[0]}</Text>
-                  <Text x={card.x + 16} y={card.y + 81} size={13} font="main" weight={500} tone="muted">{chapter.lines[1]}</Text>
+                  <Text x={card.x + 14} y={card.y + 20} size={10.5} font="mono" weight={600} tone="muted" caps>{chapter.eyebrow}</Text>
+                  <Text x={card.x + 14} y={card.y + 42} size={17} weight={600}>{chapter.name}</Text>
+                  <Text x={card.x + 14} y={card.y + 64} size={12.5} font="main" weight={500} tone="muted">{chapter.lines[0]}</Text>
+                  <Text x={card.x + 14} y={card.y + 81} size={12.5} font="main" weight={500} tone="muted">{chapter.lines[1]}</Text>
                 </>}
             </Box>
           </g>
@@ -235,8 +236,8 @@ function Mission({ frame, compact, c, panel }: {
         <Text x={view.x + 14} y={view.y + 20} size={15} weight={600}>{c.view}</Text>
         <Tag x={view.x + view.w - 12} y={view.y + 20} anchor="end" text={c.realtime} tone="ok" size={11} />
         <path d={area} style={{ fill: tint("ok", 12) }} />
-        <path d={line} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
-        {drawn > 0 ? <circle className="scene-glow" cx={tip[0]} cy={tip[1]} r={3.5} fill={TONE.ok} style={{ color: TONE.ok }} /> : null}
+        <path d={line} fill="none" stroke={TONE.line} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
+        {drawn > 0 ? <circle cx={tip[0]} cy={tip[1]} r={3.5} fill={TONE.line} style={{ color: TONE.line }} /> : null}
         {!compact ? <Text x={view.x + 14} y={view.y + view.h - 16} size={10.5} font="mono" weight={600} tone="ok" caps>{c.central}</Text> : null}
       </Box>
       {compact ? <Text x={view.x + 14} y={view.y + view.h - 14} size={10.5} font="mono" weight={600} tone="ok" caps>{c.central}</Text> : null}

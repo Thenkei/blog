@@ -91,7 +91,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       const props = enter(frame, inAt, isCopy ? { from: "right", distance: 60, dur: 24 } : { distance: 22 });
       return <g key={i} {...props}>
         <Box x={x} y={y} w={W} h={h} tone={merge > .5 ? "ok" : isCopy ? "danger" : "line"} variant={isCopy && merge < .5 ? "ghost" : "card"} radius={14} focus={isCopy ? drift * body * .6 : 0}>
-          {isCopy && merge < .5 ? <rect x={x + .5} y={y + .5} width={W - 1} height={h - 1} rx={13.5} fill="none" stroke="var(--visual-danger)" strokeOpacity={.7} strokeWidth={1.25} strokeDasharray="6 5" /> : null}
+          {isCopy && merge < .5 ? <rect x={x + .5} y={y + .5} width={W - 1} height={h - 1} rx={13.5} fill="none" stroke="var(--scene-ink)" strokeOpacity={.55} strokeWidth={1.25} strokeDasharray="6 5" /> : null}
           <Text x={x + 14} y={y + lerp(rowAt.title, compact ? 15 : 20, merge)} size={compact ? 13.5 : 14} weight={600} tone={isCopy && merge < .5 ? "danger" : "ink"}>{title(i)}</Text>
           {body > 0 ? <g opacity={body}>
             <line x1={x + 12} x2={x + W - 12} y1={y + rowAt.title + 16} y2={y + rowAt.title + 16} stroke="var(--scene-hairline)" strokeWidth={1} />

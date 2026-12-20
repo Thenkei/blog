@@ -272,9 +272,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           const labelX = L.stats.x + BRANCHES.slice(0, i).reduce((sum, b) => sum + `${b.count} ${b.label[locale]}`.length * 7.2 + 34, 0);
           return <g key={i}>
             <rect x={x} y={L.stats.y + 16} width={segW} height={10} rx={5} style={{ fill: tint("ink", 8) }} />
-            <rect x={x} y={L.stats.y + 16} width={Math.max(10, segW * fill)} height={10} rx={5} fill={TONE.ok} opacity={(.35 + .5 * fill) * (1 - i * .22)} />
+            <rect x={x} y={L.stats.y + 16} width={Math.max(10, segW * fill)} height={10} rx={5} fill={TONE.line} opacity={(.35 + .5 * fill) * (1 - i * .22)} />
             <g opacity={fill}>
-              <circle cx={labelX + 4} cy={L.stats.y + 42} r={4} fill={TONE.ok} opacity={1 - i * .22} />
+              <circle cx={labelX + 4} cy={L.stats.y + 42} r={4} fill={TONE.line} opacity={1 - i * .22} />
               <Text x={labelX + 14} y={L.stats.y + 42} size={12} weight={600} font="mono" tone="ink">{`${branch.count} ${branch.label[locale]}`}</Text>
             </g>
           </g>;

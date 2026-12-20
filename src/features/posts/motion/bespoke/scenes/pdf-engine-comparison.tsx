@@ -166,7 +166,7 @@ function Page({ rect, words, shown, counted, countedTone, mark, edge, foot, flas
   return <g transform={`translate(${rect.x} ${rect.y}) scale(${rect.w / w})`}>
     <rect className="scene-card" width={w} height={h} rx={7} style={{ fill: "var(--scene-card)" }} />
     {flash > 0 ? <rect width={w} height={h} rx={7} style={{ fill: tint("line", 18 * flash) }} /> : null}
-    {edge > 0 ? <rect className="scene-glow" x={.75} y={.75} width={w - 1.5} height={h - 1.5} rx={6.25} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeOpacity={edge} style={{ color: TONE.ok }} /> : null}
+    {edge > 0 ? <rect x={.75} y={.75} width={w - 1.5} height={h - 1.5} rx={6.25} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeOpacity={edge} style={{ color: TONE.ok }} /> : null}
     <rect x={inset} y={13} width={38} height={6} rx={3} style={{ fill: tint("ink", 42) }} />
     <rect x={inset} y={24} width={22} height={3} rx={1.5} style={{ fill: tint("ink", 20) }} />
     {words.map((word, index) => {
@@ -178,7 +178,7 @@ function Page({ rect, words, shown, counted, countedTone, mark, edge, foot, flas
       return <g key={index} opacity={on}>
         <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} style={{ fill: tint("ink", 26) }} />
         {ok > 0 ? <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.ok} opacity={ok} /> : null}
-        {hot > 0 ? <rect className="scene-glow" x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.hot} opacity={hot} style={{ color: TONE.hot }} /> : null}
+        {hot > 0 ? <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.hot} opacity={hot} style={{ color: TONE.hot }} /> : null}
       </g>;
     })}
     <line x1={inset} x2={w - inset} y1={h - 23} y2={h - 23} stroke="var(--scene-hairline)" strokeWidth={1} />
@@ -449,8 +449,8 @@ export default defineScene({
     { at: 0, text: { fr: `La même entrée part vers les deux moteurs${NBSP}: LaTeX et WeasyPrint.`, en: "The same input goes to both engines: LaTeX and WeasyPrint." } },
     { at: T.wraps, text: { fr: "Deux PDF sortent. Les retours à la ligne diffèrent, donc les mêmes pixels ne sont pas exigés.", en: "Two PDFs come out. Line wrapping differs, so identical pixels are not required." } },
     { at: T.checks, text: { fr: `Les contrôles portent sur ce qui est visible${NBSP}: nombre de pages, mots et nombres comptés, pied de page.`, en: "The checks cover what is visible: page count, words and numbers counted, footer and page numbering." } },
-    { at: T.swap, text: { fr: `Mesure à chaud${NBSP}: un rendu de préchauffage non compté, puis l'ordre des moteurs s'inverse à chaque tour.`, en: "Warm measurement: one warmup render that does not count, then the engine order reverses on each round." } },
-    { at: T.median, text: { fr: `Bulletin d'une page, médiane sur 12 rendus à chaud${NBSP}: 1${NBSP}127${NBSP}ms avec LaTeX, 141${NBSP}ms avec WeasyPrint.`, en: "One-page bulletin, median over 12 warm renders: 1,127 ms with LaTeX, 141 ms with WeasyPrint." } },
+    { at: T.swap, text: { fr: `Mesure à chaud${NBSP}: un rendu de préchauffage non compté, puis l’ordre des moteurs s’inverse à chaque tour.`, en: "Warm measurement: one warmup render that does not count, then the engine order reverses on each round." } },
+    { at: T.median, text: { fr: `Bulletin d’une page, médiane sur 12 rendus à chaud${NBSP}: 1${NBSP}127${NBSP}ms avec LaTeX, 141${NBSP}ms avec WeasyPrint.`, en: "One-page bulletin, median over 12 warm renders: 1,127 ms with LaTeX, 141 ms with WeasyPrint." } },
     { at: T.loop, text: { fr: "Une variante est mesurée contre le rendu existant. Je lis le résultat et je décide du tour suivant.", en: "A variant is measured against the existing render. I read the result and decide the next round." } },
   ],
   Stage,

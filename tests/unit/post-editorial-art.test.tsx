@@ -116,7 +116,8 @@ describe("PostEditorialArt", () => {
     ]);
     for (const source of sources) {
       expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
-      expect(source.getAttribute("sizes")).toContain("352px");
+      // An index row's thumbnail: 168px wide on the full grid.
+      expect(source.getAttribute("sizes")).toMatch(/, 168px$/);
       expect(source).not.toHaveAttribute("media");
     }
     expect(screen.getByRole("img", { name: /trail runner/i })).toHaveAttribute(
@@ -129,6 +130,56 @@ describe("PostEditorialArt", () => {
       "loading",
       "eager",
     );
+  });
+
+  it("states the width of a Logbook cover, a third of the page, and loads it lazily", () => {
+    const { container } = render(
+      <PostEditorialArt
+        locale="en"
+        slug="heavencraft-first-systems"
+        variant="logbook"
+        decorative
+      />,
+    );
+
+    expect(container.querySelector(".post-editorial-art-logbook")).toBeTruthy();
+    const sources = Array.from(container.querySelectorAll("source"));
+    expect(sources).toHaveLength(2);
+    for (const source of sources) {
+      // Measured in the browser: 358px at 390, 216px at 768, 303px at 1101,
+      // 416px from 1440 up.
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) calc(33.33vw - 40px), (max-width: 1440px) calc(33.33vw - 64px), 416px",
+      );
+    }
+    const image = container.querySelector("img");
+    expect(image).toHaveAttribute("loading", "lazy");
+    expect(image).toHaveAttribute("fetchpriority", "auto");
+    expect(image).toHaveAttribute("alt", "");
+  });
+
+  it("states the width of the lead story's cover, full width up to 1100px, and loads it lazily", () => {
+    const { container } = render(
+      <PostEditorialArt
+        locale="en"
+        slug="accepting-being-a-nerd-2026"
+        variant="card"
+        featured
+        decorative
+      />,
+    );
+
+    const sources = Array.from(container.querySelectorAll("source"));
+    expect(sources).toHaveLength(2);
+    for (const source of sources) {
+      // Measured in the browser: 358px at 390, 688px at 768, 944px at 1024,
+      // 1020px at 1100 (the cover stacks above the text), then 548px at 1101
+      // and 746px from 1440 up (7 of 12 columns beside the text).
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 760px) calc(100vw - 32px), (max-width: 1100px) calc(100vw - 80px), (max-width: 1440px) calc(58.33vw - 94px), 746px",
+      );
+    }
+    expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
   });
 
   it("renders nothing for posts without editorial artwork", () => {

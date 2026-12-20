@@ -62,7 +62,7 @@ function Firehose({ c, lt, wide, fr }: RiskProps) {
   const buffered = Math.max(0, Math.min(capacity, inCount - outCount));
   const memory = .1 + .86 * (buffered / capacity);
   const over = memory > .72;
-  const pillTone: Tone = over ? "danger" : "line";
+  const pillTone: Tone = over ? "ink" : "line";
   const gridX = grid.x + (grid.w - (cols * (pill.w + pill.gap) - pill.gap)) / 2;
   const floor = grid.y + grid.h - 14;
   const rate = easeOut(lt, 0, 24);
@@ -125,7 +125,7 @@ function NPlusOne({ c, lt, wide, fr }: RiskProps) {
       {Array.from({ length: POOL }, (_, k) => {
         const s = slot(k);
         const on = pop(lt, eventAt(k) + TRAVEL + HOP, 200);
-        const tone: Tone = full ? "danger" : "hot";
+        const tone: Tone = "ink";
         return <g key={k}>
           <rect x={s.x} y={s.y} width={slotW} height={slotH} rx={8} fill="none" stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray="3 4" />
           {on > .01 ? <g opacity={Math.min(1, on)} transform={`translate(${s.x + slotW / 2} ${s.y + slotH / 2}) scale(${.85 + .15 * on}) translate(${-s.x - slotW / 2} ${-s.y - slotH / 2})`}>
@@ -218,7 +218,7 @@ function Retry({ c, lt, wide, fr }: RiskProps) {
   const failIndex = Math.floor(.99 * parts);
   const failX = c.x + failIndex * (segW + gap);
   const pct = Math.round(progress * 100);
-  const segmentTone: Tone = failed ? "danger" : lt >= RESTART ? "line" : "line";
+  const segmentTone: Tone = failed ? "ink" : "line";
   return <g>
     <Eyebrow x={c.x} y={c.y + 14}>{fr ? "upload multipart S3 · 3GB" : "S3 multipart upload · 3GB"}</Eyebrow>
     <Text x={c.x + c.w} y={c.y + 14} size={wide ? 22 : 20} font="mono" weight={600} tone={failed ? "danger" : "ink"} anchor="end">{`${pct}%`}</Text>
@@ -230,7 +230,7 @@ function Retry({ c, lt, wide, fr }: RiskProps) {
         <rect x={x} y={barY} width={segW} height={barH} rx={4} style={{ fill: tint("ink", 7) }} />
         {share > 0 ? <rect x={x} y={barY} width={segW * share} height={barH} rx={4} fill={TONE[segmentTone]} opacity={failed ? .4 : .5} /> : null}
         {failing ? <g>
-          <rect className="scene-glow" x={x} y={barY} width={segW} height={barH} rx={4} fill={TONE.danger} style={{ color: TONE.danger }} opacity={pop(lt, FAIL)} />
+          <rect x={x} y={barY} width={segW} height={barH} rx={4} fill={TONE.danger} style={{ color: TONE.danger }} opacity={pop(lt, FAIL)} />
           <Text x={x + segW / 2} y={barY + barH / 2 + 1} size={13} font="mono" weight={700} anchor="middle" tone="ink" opacity={pop(lt, FAIL)}>✗</Text>
         </g> : null}
       </g>;
@@ -341,7 +341,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           </Text>
         </g>;
       })}
-      {active >= 0 ? <rect x={underlineX + (wide ? 22 : 18)} y={panel.y + 33} width={tabW - (wide ? 44 : 36)} height={2} rx={1} fill={TONE.danger} opacity={easeOut(frame, riskStart(0) - 6, riskStart(0) + 8)} /> : null}
+      {active >= 0 ? <rect x={underlineX + (wide ? 22 : 18)} y={panel.y + 33} width={tabW - (wide ? 44 : 36)} height={2} rx={1} fill={TONE.line} opacity={easeOut(frame, riskStart(0) - 6, riskStart(0) + 8)} /> : null}
       {!wide ? RISKS.map((risk, i) => {
         const fade = Math.min(easeOut(frame, riskStart(i) - 2, riskStart(i) + 12), i < RISKS.length - 1 ? 1 - ease(frame, riskStart(i + 1) - 10, riskStart(i + 1)) : 1);
         return fade > 0 ? <g key={risk.key} opacity={fade}>

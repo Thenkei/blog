@@ -93,7 +93,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   // ── Geometry ──────────────────────────────────────────────────────────────
   // Wide: horizontal chain, the card rides above it. Compact: vertical chain on
   // the left, the card rides beside it.
-  const card = compact ? { w: 208, h: 138, header: 24, row0: 50, rowStep: 23 } : { w: 200, h: 160, header: 26, row0: 60, rowStep: 26 };
+  const card = compact ? { w: 208, h: 138, header: 24, row0: 50, rowStep: 23 } : { w: 216, h: 160, header: 26, row0: 60, rowStep: 26 };
   const node = (i: number): Pt => compact ? [150, 92 + i * 62] : [140 + i * (680 / 6), 280];
   const nodeAt = (p: number): Pt => {
     const a = node(Math.floor(p));
@@ -105,7 +105,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const [nx, ny] = nodeAt(p);
     return compact
       ? [196, Math.max(62, Math.min(height - 20 - card.h, ny - card.h / 2))]
-      : [nx - card.w / 2, 248 - card.h];
+      // Centred on its step, but never past the side margins (40px).
+      : [Math.max(40, Math.min(width - 40 - card.w, nx - card.w / 2)), 248 - card.h];
   };
   const labelAt = (i: number): Pt => compact ? [132, node(i)[1]] : [node(i)[0], 306];
   const rowY = (cardY: number, i: number) => cardY + card.row0 + i * card.rowStep;
@@ -249,7 +250,16 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const control: Pt = compact ? [lerp(from[0], target[0], .5), Math.min(from[1], target[1]) - 26] : [lerp(from[0], target[0], .5), target[1] + 20];
     const [x, y] = quad(from, control, target, t);
     const tone: Tone = state === "doubt" ? "hot" : "ok";
-    return <Tag key={index} x={x} y={y} text={state === "doubt" ? "?" : text} tone={tone} size={size} appear={Math.min(1, t * 2)} />;
+    const label = state === "doubt" ? "?" : text;
+    // Once pinned, the chip's box fades and its name stays as a right-aligned
+    // source column (the box's text edge, so nothing jumps).
+    const landed = ease(frame, at + 14, at + 24);
+    const column = <Text x={pinX(cardX) - .75 * size} y={rowY(cardY, index)} size={size} font="mono" weight={500} tone={tone} anchor="end" opacity={landed}>{label}</Text>;
+    if (landed >= 1) return <g key={index}>{column}</g>;
+    return <g key={index}>
+      <Tag x={x} y={y} text={label} tone={tone} size={size} appear={Math.min(1, t * 2) * (1 - landed)} />
+      {landed > 0 ? column : null}
+    </g>;
   });
 
   const rows = items.map((item, index) => {
@@ -354,15 +364,15 @@ export default defineScene({
   title: { en: "A loop led by a human", fr: "Une boucle menée par un humain" },
   caption: {
     en: "Speeding up implementation alone moves the bottleneck to review. The Product OS pins the problem, decisions, boundaries and definition of done in artefacts, and keeps human gates on product, architecture, sensitive changes and merge.",
-    fr: "Accélérer uniquement l'implémentation déplace le goulot vers la review. Le Product OS fixe le problème, les décisions, les limites et la définition de « terminé » dans des artefacts, et garde des gates humaines sur le produit, l'architecture, les changements sensibles et le merge.",
+    fr: "Accélérer uniquement l’implémentation déplace le goulot vers la review. Le Product OS fixe le problème, les décisions, les limites et la définition de « terminé » dans des artefacts, et garde des gates humaines sur le produit, l’architecture, les changements sensibles et le merge.",
   },
   beats: [
     { at: 0, text: { en: "Between product discovery and a PR, context crosses several handoffs.", fr: "Entre une découverte produit et une PR, le contexte traverse plusieurs handoffs." } },
     { at: 54, text: { en: "Each handoff can drop something: the problem, a decision, a boundary, the definition of done.", fr: "Chaque handoff peut perdre le problème, une décision, une limite ou la définition de « terminé »." } },
-    { at: T.review1, text: { en: "Speed up only implementation: PRs pile up at review, with no intent left to check.", fr: "Accélérer seulement l'implémentation : les PR s'empilent en review, sans intention à vérifier." } },
+    { at: T.review1, text: { en: "Speed up only implementation: PRs pile up at review, with no intent left to check.", fr: "Accélérer seulement l’implémentation : les PR s’empilent en review, sans intention à vérifier." } },
     { at: T.reset + 38, text: { en: "Product OS: each step leaves an artefact the next can use; human gates hold the decisions.", fr: "Product OS : chaque étape laisse un artefact à la suivante ; des gates humaines gardent les décisions." } },
-    { at: T.wrong, text: { en: "A false assumption found during implementation reopens the DiveIn instead of being accelerated.", fr: "Une hypothèse fausse découverte en implémentation rouvre le DiveIn au lieu d'être accélérée." } },
-    { at: T.review2, text: { en: "Tests pass, yet merge stays a human gate. AI carries the context; people own the outcome.", fr: "Les tests passent, le merge reste une gate humaine. L'IA transporte le contexte ; l'humain porte le résultat." } },
+    { at: T.wrong, text: { en: "A false assumption found during implementation reopens the DiveIn instead of being accelerated.", fr: "Une hypothèse fausse découverte en implémentation rouvre le DiveIn au lieu d’être accélérée." } },
+    { at: T.review2, text: { en: "Tests pass, yet merge stays a human gate. AI carries the context; people own the outcome.", fr: "Les tests passent, le merge reste une gate humaine. L’IA transporte le contexte ; l’humain porte le résultat." } },
   ],
   Stage,
 });

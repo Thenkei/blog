@@ -1,5 +1,5 @@
 import type { PostLocale } from "../../content/types";
-import { along, Box, Checkpoint, ease, lerp, pop, Pulse, Text, TONE, tint, type Tone } from "./primitives";
+import { along, Box, Checkpoint, ease, lerp, pop, Pulse, structure, Text, TONE, tint, type Tone } from "./primitives";
 
 // Shared sequence-diagram language for the identity-federation series
 // (security-authentication-idp-openid-connect and its four asset figures).
@@ -107,7 +107,7 @@ export function Lifeline({ x, top, bottom, grow = 1, gaps = [], opacity = 1, ton
   const segments = cuts.reduce<Gap[]>((list, value, index) => (index % 2 === 1 && value > cuts[index - 1]! ? [...list, [cuts[index - 1]!, value]] : list), []);
   return <g opacity={opacity}>
     {segments.map(([a, b]) => <line key={a} x1={x} x2={x} y1={a} y2={b}
-      stroke={tone ? TONE[tone] : "var(--scene-hairline)"} strokeOpacity={tone ? .45 : 1} strokeWidth={1} strokeDasharray="2 5" strokeLinecap="round" />)}
+      stroke={tone ? TONE[structure(tone)] : "var(--scene-hairline)"} strokeOpacity={tone ? .45 : 1} strokeWidth={1} strokeDasharray="2 5" strokeLinecap="round" />)}
   </g>;
 }
 
@@ -117,7 +117,7 @@ export function Activation({ x, y0, y1, t = 1, tone = "hot" }: { x: number; y0: 
   const h = (y1 - y0) * t;
   return <g>
     <rect x={x - 4.5} y={y0} width={9} height={h} rx={4.5} style={{ fill: "var(--scene-card)" }} />
-    <rect x={x - 4.5} y={y0} width={9} height={h} rx={4.5} style={{ fill: tint(tone, 26) }} stroke={TONE[tone]} strokeOpacity={.55} strokeWidth={1} />
+    <rect x={x - 4.5} y={y0} width={9} height={h} rx={4.5} style={{ fill: tint(tone, 26) }} stroke={TONE[structure(tone)]} strokeOpacity={.55} strokeWidth={1} />
   </g>;
 }
 
@@ -126,7 +126,9 @@ export function Activation({ x, y0, y1, t = 1, tone = "hot" }: { x: number; y0: 
 /**
  * One message between two lifelines. The track is drawn by `progress` (usually
  * the token's own travel), so the line is the trace the artifact leaves. `live`
- * brings tone and a 1.5 px stroke; a settled message is a hairline.
+ * brings tone and a 1.5 px stroke; a settled message is a hairline. The track
+ * is structure: a status tone draws it in the signal or ink (see `structure`);
+ * the token riding it and the gate it reaches carry the state.
  * Dashed = front-channel redirect carried by the browser.
  */
 export function Message({ points, progress, live = 0, tone = "line", dashed = false, head = true, opacity = 1 }: {
@@ -146,12 +148,13 @@ export function Message({ points, progress, live = 0, tone = "line", dashed = fa
   const size = 6.5;
   const chevron = `M${tip[0] - size * Math.cos(angle - .55)} ${tip[1] - size * Math.sin(angle - .55)}L${tip[0]} ${tip[1]}L${tip[0] - size * Math.cos(angle + .55)} ${tip[1] - size * Math.sin(angle + .55)}`;
   const dash = dashed ? "5 5" : undefined;
+  const track = structure(tone);
   return <g opacity={opacity}>
     <path d={pathOf(drawn)} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.1} strokeDasharray={dash} strokeLinecap="round" strokeLinejoin="round" opacity={1 - live * .7} />
     {head ? <path d={chevron} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" opacity={1 - live * .7} /> : null}
     {live > 0 ? <g opacity={live}>
-      <path d={pathOf(drawn)} fill="none" stroke={TONE[tone]} strokeWidth={1.6} strokeDasharray={dash} strokeLinecap="round" strokeLinejoin="round" />
-      {head ? <path d={chevron} fill="none" stroke={TONE[tone]} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
+      <path d={pathOf(drawn)} fill="none" stroke={TONE[track]} strokeWidth={1.6} strokeDasharray={dash} strokeLinecap="round" strokeLinejoin="round" />
+      {head ? <path d={chevron} fill="none" stroke={TONE[track]} strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" /> : null}
     </g> : null}
   </g>;
 }
@@ -195,9 +198,9 @@ export function Ping({ x, y, frame, at: start, r = 11, tone = "ok", dur = 40 }: 
 export const tokenWidth = (kind: string, text: string | undefined, size = 12.5) => kind.length * 6.7 + 16 + (text ? text.length * size * .6 + 16 : 0);
 
 /**
- * The artifact in transit (JWT, SAML assertion, code, secret): a small raised
- * card with a toned kind segment. `lift` (0→1) is the in-flight state: a halo
- * and a slight scale-up, so the token visibly leaves the lane and docks again.
+ * The artifact in transit (JWT, SAML assertion, code, secret): a small square
+ * card with a toned kind segment. `lift` (0→1) is the in-flight state: a full
+ * edge and a slight scale-up, so the token visibly leaves the lane and docks again.
  */
 export function TokenCard({ x, y, kind, text, tone = "hot", appear = 1, lift = 0, size = 12.5, strike = 0 }: {
   x: number;
@@ -219,12 +222,10 @@ export function TokenCard({ x, y, kind, text, tone = "hot", appear = 1, lift = 0
   const s = (.86 + .14 * Math.min(1, appear)) * (1 + .05 * lift);
   const colour = TONE[tone];
   return <g opacity={Math.min(1, appear)} transform={`translate(${x} ${y}) scale(${s})`}>
-    {lift > 0 ? <rect x={left - 5} y={-h / 2 - 5} width={w + 10} height={h + 10} rx={h / 2 + 5} style={{ fill: tint(tone, 14 * lift) }} /> : null}
-    <rect className="scene-card" x={left} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
-    <path d={`M${left + kindW} ${-h / 2}H${left + h / 2}A${h / 2} ${h / 2} 0 0 0 ${left + h / 2} ${h / 2}H${left + kindW}Z`} style={{ fill: tint(tone, text ? 18 : 22) }} />
-    {text ? <line x1={left + kindW} x2={left + kindW} y1={-h / 2 + 5} y2={h / 2 - 5} stroke={colour} strokeOpacity={.3} strokeWidth={1} /> : null}
-    <rect className={lift > .05 ? "scene-glow" : undefined} x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} rx={h / 2 - .5} fill="none"
-      stroke={colour} strokeOpacity={.45 + .45 * lift} strokeWidth={1} style={{ color: colour }} />
+    <rect x={left} y={-h / 2} width={w} height={h} style={{ fill: "var(--scene-card)" }} />
+    <rect x={left} y={-h / 2} width={kindW} height={h} style={{ fill: tint(tone, text ? 18 : 22) }} />
+    {text ? <line x1={left + kindW + .5} x2={left + kindW + .5} y1={-h / 2} y2={h / 2} stroke={colour} strokeOpacity={.45} strokeWidth={1} /> : null}
+    <rect x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} fill="none" stroke={colour} strokeOpacity={.55 + .45 * lift} strokeWidth={1} />
     <Text x={left + kindW / 2 + 2} y={.5} size={10} weight={700} font="mono" tone={tone} anchor="middle" spacing={.8}>{kind}</Text>
     {text ? <Text x={left + kindW + (w - kindW) / 2} y={.5} size={size} weight={600} font="mono" tone="ink" anchor="middle">{text}</Text> : null}
     {strike > 0 ? <line x1={left + 8} x2={left + 8 + (w - 16) * strike} y1={0} y2={0} stroke={TONE.danger} strokeWidth={1.75} strokeLinecap="round" /> : null}

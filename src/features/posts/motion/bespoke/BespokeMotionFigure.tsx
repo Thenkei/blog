@@ -1,11 +1,14 @@
-import { isValidElement, lazy, Suspense, use, useEffect, useState, type ReactNode } from "react";
+import { isValidElement, lazy, Suspense, use, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeLocale } from "../../../../shared/routing";
 import type { PostLocale } from "../../content/types";
+import { bindFrenchPunctuation } from "../../postIndex";
 import { FigureErrorBoundary } from "../InlineMotionFigure";
 import { useMotionGate } from "../useMotionGate";
 import { loadBespokeScene } from "./registry";
+import { SceneLayoutContext, sceneTopInset, useCompactSceneWidth, useSceneLayout } from "./sceneLayout";
 import { SceneShell } from "./SceneShell";
+import { SceneViewport } from "./SceneViewport";
 import type { BespokeScene } from "./types";
 
 const BespokePlayer = lazy(() => import("./BespokePlayer"));
@@ -18,23 +21,16 @@ type Props = {
 
 /** Static drawing plus the narration as an ordered text alternative. */
 function PosterMedia({ scene, locale }: { scene: BespokeScene; locale: PostLocale }) {
-  const [compact, setCompact] = useState(false);
+  const { compact, top } = useSceneLayout();
 
-  useEffect(() => {
-    const query = window.matchMedia?.("(max-width: 650px)");
-    if (!query) return;
-    const update = () => setCompact(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return <div className="bespoke-scene-poster">
-    <SceneShell scene={scene} frame={scene.posterFrame} compact={compact} locale={locale} showNarration={false} />
+  return <div className={`bespoke-scene-poster${compact ? " is-compact" : ""}`}>
+    <SceneViewport compact={compact} top={top}>
+      <SceneShell scene={scene} frame={scene.posterFrame} compact={compact} locale={locale} showNarration={false} still />
+    </SceneViewport>
     <ol className="bespoke-scene-beats">
       {scene.beats.map((beat, index) => <li key={beat.at}>
         <span>{String(index + 1).padStart(2, "0")}</span>
-        <p>{beat.text[locale]}</p>
+        <p>{bindFrenchPunctuation(beat.text[locale], locale)}</p>
       </li>)}
     </ol>
   </div>;
@@ -49,7 +45,7 @@ export function BespokePoster({ scene, locale, caption }: { scene: BespokeScene;
 
 function Caption({ scene, locale, caption }: { scene: BespokeScene; locale: PostLocale; caption?: ReactNode }) {
   if (isValidElement(caption) && caption.type === "figcaption") return caption;
-  return <figcaption>{caption ?? scene.caption[locale]}</figcaption>;
+  return <figcaption>{caption ?? bindFrenchPunctuation(scene.caption[locale], locale)}</figcaption>;
 }
 
 // One <figure> for the whole life of the scene: only its media swaps (poster →
@@ -79,13 +75,27 @@ export function BespokeMotionFigure({ id, caption, fallback }: Props & { fallbac
   const { i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
   const { ref, animate } = useMotionGate(id);
+  // The figure's width, not the window's, chooses the composition.
+  const compact = useCompactSceneWidth(ref);
+  const layout = useMemo(() => ({ compact, inset: sceneTopInset(id) }), [compact, id]);
+  // The loading block reserves the height the cropped stage will take.
+  const top = layout.inset[compact ? "compact" : "wide"];
 
-  return <div ref={ref} className="inline-motion-root" data-inline-motion={id} data-motion-scene="bespoke">
-    {/* The generic storyboard doubles as loading state and chunk-failure fallback. */}
-    <FigureErrorBoundary key={id} fallback={fallback} id={`${id}:load`}>
-      <Suspense fallback={fallback}>
-        <LoadedFigure id={id} caption={caption} locale={locale} animate={animate} />
-      </Suspense>
-    </FigureErrorBoundary>
+  return <div
+    ref={ref}
+    className="inline-motion-root"
+    data-inline-motion={id}
+    data-motion-scene="bespoke"
+    {...(compact === null ? {} : { "data-scene-layout": compact ? "compact" : "wide" })}
+    style={top > 0 ? { "--scene-top": top } as CSSProperties : undefined}
+  >
+    <SceneLayoutContext value={layout}>
+      {/* The generic storyboard doubles as loading state and chunk-failure fallback. */}
+      <FigureErrorBoundary key={id} fallback={fallback} id={`${id}:load`}>
+        <Suspense fallback={fallback}>
+          <LoadedFigure id={id} caption={caption} locale={locale} animate={animate} />
+        </Suspense>
+      </FigureErrorBoundary>
+    </SceneLayoutContext>
   </div>;
 }

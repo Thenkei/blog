@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { interpolate } from "remotion";
-import { Boundary, Box, Checkpoint, dim, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Boundary, Box, Checkpoint, dim, ease, easeOut, enter, lerp, pop, Pulse, stagger, structure, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The same 100 km race clock replayed twice under a changed tool. A playhead
@@ -85,7 +85,7 @@ function Battery({ x, y, level, tone }: { x: number; y: number; level: number; t
   return <g>
     <rect x={x} y={y - h / 2} width={w} height={h} rx={3.5} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.25} />
     <rect x={x + w + 1.5} y={y - 3} width={2.5} height={6} rx={1} style={{ fill: "var(--scene-hairline)" }} />
-    {level > 0 ? <rect className={tone === "danger" ? "scene-glow" : undefined} x={x + 2.5} y={y - h / 2 + 2.5} width={Math.max(1.5, (w - 5) * level)} height={h - 5} rx={1.75} fill={TONE[tone]} style={{ color: TONE[tone] }} /> : null}
+    {level > 0 ? <rect x={x + 2.5} y={y - h / 2 + 2.5} width={Math.max(1.5, (w - 5) * level)} height={h - 5} rx={1.75} fill={TONE[tone]} style={{ color: TONE[tone] }} /> : null}
   </g>;
 }
 
@@ -154,14 +154,6 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
   return <g>
     <defs>
-      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .13 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-rec`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE[actB ? "ok" : "line"], stopOpacity: .3 }} />
-        <stop offset="1" style={{ stopColor: TONE[actB ? "ok" : "line"], stopOpacity: .02 }} />
-      </linearGradient>
       <clipPath id={`${uid}-clip`}>
         <rect x={x(0)} y={0} width={Math.max(0, x(actB ? hB : Math.min(hA, SMART_LIMIT)) - x(0))} height={L.axis} />
       </clipPath>
@@ -179,14 +171,15 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     <g className="scene-only-mountain" opacity={drawn}>
       {[14, 28].map((offset, index) => <path key={offset} d={full} transform={`translate(0 ${-offset})`} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.45 - index * .15} strokeWidth={1} />)}
     </g>
-    <path d={area} fill={`url(#${uid}-fill)`} opacity={easeOut(frame, 8, 36)} />
-    <path d={area} fill={`url(#${uid}-rec)`} clipPath={`url(#${uid}-clip)`} opacity={actB ? 1 : actAFade} />
+    {/* Flat washes, like the plates' tone zones: the relief, then its recorded share. */}
+    <path d={area} style={{ fill: tint("line", 6) }} opacity={easeOut(frame, 8, 36)} />
+    <path d={area} style={{ fill: tint(actB ? "ok" : "line", 16) }} clipPath={`url(#${uid}-clip)`} opacity={actB ? 1 : actAFade} />
     <path d={full} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - drawn} />
     <g opacity={actAFade}>
       <path d={path(0, Math.min(hA, SMART_LIMIT))} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" />
-      {failed ? <path d={path(SMART_LIMIT, hA)} fill="none" stroke={TONE.danger} strokeOpacity={.75} strokeWidth={1.5} strokeDasharray="3 5" strokeLinecap="round" /> : null}
+      {failed ? <path d={path(SMART_LIMIT, hA)} fill="none" stroke={TONE.muted} strokeOpacity={.75} strokeWidth={1.5} strokeDasharray="3 5" strokeLinecap="round" /> : null}
     </g>
-    {actB ? <path d={path(0, hB)} fill="none" stroke={TONE.ok} strokeWidth={2.25} strokeLinecap="round" /> : null}
+    {actB ? <path d={path(0, hB)} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" /> : null}
 
     {/* Race clock axis. */}
     <line x1={x(0)} x2={x(AXIS_HOURS)} y1={L.axis} y2={L.axis} stroke="var(--scene-hairline)" strokeWidth={1} opacity={drawn} />
@@ -221,7 +214,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       <Tag x={x(SMART_LIMIT) + (compact ? 0 : 0)} y={trackA - (compact ? 26 : 22)} text={c.lowBattery} tone="danger" appear={fail} size={12} />
     </g>
     <g>
-      {actB ? <rect x={x(0)} y={trackB - barH / 2} width={Math.max(0, x(hB) - x(0))} height={barH} rx={barH / 2} fill={TONE.ok} /> : null}
+      {actB ? <rect x={x(0)} y={trackB - barH / 2} width={Math.max(0, x(hB) - x(0))} height={barH} rx={barH / 2} fill={TONE.line} /> : null}
       {WINDOW.map((hours) => {
         const hit = pop(frame, frameB(hours), 200);
         const passed = actB && hB >= hours;
@@ -237,14 +230,14 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* Playhead: one cursor reading the same instant on terrain and both lanes. */}
     {frame >= T.clockA - 8 ? <g opacity={easeOut(frame, T.clockA - 8, T.clockA + 4) * (frame > T.clockBEnd + 12 ? 1 - .5 * ease(frame, T.clockBEnd + 12, T.clockBEnd + 36) : 1)}>
-      <line x1={playX} x2={playX} y1={y(playHours) + 10} y2={trackB + 18} stroke={TONE[playTone]} strokeOpacity={.45} strokeWidth={1} />
+      <line x1={playX} x2={playX} y1={y(playHours) + 10} y2={trackB + 18} stroke={TONE[structure(playTone)]} strokeOpacity={.45} strokeWidth={1} />
       <circle cx={playX} cy={y(playHours)} r={compact ? 12 : 14} style={{ fill: tint(playTone, 16) }} />
-      <circle className="scene-glow" cx={playX} cy={y(playHours)} r={compact ? 5.5 : 6.5} style={{ fill: "var(--scene-card)", color: TONE[playTone] }} stroke={TONE[playTone]} strokeWidth={2.25} />
+      <circle cx={playX} cy={y(playHours)} r={compact ? 5.5 : 6.5} style={{ fill: "var(--scene-card)", color: TONE[structure(playTone)] }} stroke={TONE[structure(playTone)]} strokeWidth={2.25} />
       {/* Recording lamps where the playhead crosses each lane. */}
       {!actB ? <circle cx={playX} cy={trackA} r={4.5} style={{ fill: failed ? "var(--scene-card)" : TONE.line }} stroke={failed ? TONE.danger : TONE.line} strokeWidth={1.5} /> : null}
       {actB && frame >= T.clockB ? <>
-        <circle className="scene-glow" cx={playX} cy={trackB} r={4.5} fill={TONE.ok} style={{ color: TONE.ok }} />
-        {frame < T.clockBEnd ? <Pulse x={playX} y={trackB} frame={frame} at={T.clockB} period={22} r={6} tone="ok" /> : null}
+        <circle cx={playX} cy={trackB} r={4.5} fill={TONE.line} style={{ color: TONE.line }} />
+        {frame < T.clockBEnd ? <Pulse x={playX} y={trackB} frame={frame} at={T.clockB} period={22} r={6} tone="line" /> : null}
       </> : null}
       {!actB && !failed ? <Pulse x={playX} y={trackA} frame={frame} at={T.clockA} period={22} r={6} tone="line" /> : null}
     </g> : null}

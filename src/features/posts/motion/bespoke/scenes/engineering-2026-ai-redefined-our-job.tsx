@@ -214,13 +214,13 @@ export default defineScene({
   title: { en: "Implementation and review", fr: "Implémentation et review" },
   caption: {
     en: "Claude Code works in the terminal and repository. It can prepare part of the implementation; the team still needs to check the behaviour, contracts, and database access.",
-    fr: "Claude Code travaille dans le terminal et le repo. Il peut préparer une partie de l'implémentation ; l'équipe doit toujours vérifier le comportement, les contrats et les accès à la base.",
+    fr: "Claude Code travaille dans le terminal et le repo. Il peut préparer une partie de l’implémentation ; l’équipe doit toujours vérifier le comportement, les contrats et les accès à la base.",
   },
   beats: [
     { at: 0, text: { en: "A request needs to become an implementation consistent with the repository.", fr: "La demande doit devenir une implémentation cohérente avec le repo." } },
     { at: 80, text: { en: "Writing that implementation includes syntax and boilerplate.", fr: "Écrire cette implémentation comprend de la syntaxe et du boilerplate." } },
     { at: T.act2, text: { en: "Claude Code can work with files and conventions in the repository.", fr: "Claude Code peut travailler avec les fichiers et les conventions du repo." } },
-    { at: T.absorb[0], text: { en: "Delegating implementation leaves decisions and review to the engineer.", fr: "Déléguer l'implémentation laisse les décisions et la review à l'ingénieur." } },
+    { at: T.absorb[0], text: { en: "Delegating implementation leaves decisions and review to the engineer.", fr: "Déléguer l’implémentation laisse les décisions et la review à l’ingénieur." } },
     { at: T.ship, text: { en: "Less code written by hand still needs checking before it ships.", fr: "Le code généré reste à vérifier avant livraison." } },
   ],
   Stage,

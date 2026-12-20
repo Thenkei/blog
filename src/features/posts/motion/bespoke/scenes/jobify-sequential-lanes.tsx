@@ -132,7 +132,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         const tone: Tone = failed ? "danger" : isHead ? (done ? "ok" : "hot") : "line";
         return <g key={order} opacity={Math.min(1, fly * 3) * (1 - leaving)} transform={`translate(0 ${-leaving * 16})`}>
           <Box x={x} y={G.listY - 16} w={G.cellW} h={32} tone={tone} focus={isHead ? 1 : 0} radius={9}>
-            <Text x={x + G.cellW / 2} y={G.listY + .5} size={13} font="mono" weight={600} tone={isHead ? tone : "ink"} anchor="middle">{`${id} ${item.label}`}</Text>
+            <Text x={x + G.cellW / 2} y={G.listY + .5} size={13} font="mono" weight={600} tone="ink" anchor="middle">{`${id} ${item.label}`}</Text>
           </Box>
         </g>;
       })}
@@ -198,16 +198,16 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         </g>)}
       </Box>
       {/* the two ids overlap in time: concurrency across entities */}
-      <rect x={gx(overlap.from)} y={rowY[0]! - 16} width={(gx(overlap.to) - gx(overlap.from)) * band} height={rowY[1]! - rowY[0]! + 32} rx={8} style={{ fill: tint("ok", 9) }} stroke={TONE.ok} strokeOpacity={.35 * band} strokeDasharray="3 4" />
+      <rect x={gx(overlap.from)} y={rowY[0]! - 16} width={(gx(overlap.to) - gx(overlap.from)) * band} height={rowY[1]! - rowY[0]! + 32} rx={8} style={{ fill: tint("ink", 9) }} stroke={TONE.ink} strokeOpacity={.35 * band} strokeDasharray="3 4" />
       {ITEMS.map((item) => {
         if (frame < item.runAt) return null;
         const end = Math.min(frame, item.endAt);
         const finished = frame >= item.endAt;
-        const tone: Tone = finished ? (item.ok ? "ok" : "danger") : "hot";
+        const tone: Tone = finished ? "ink" : "line";
         const y = rowY[item.lane]!;
         const w = Math.max(3, gx(end) - gx(item.runAt));
         return <g key={`${item.lane}${item.label}`}>
-          <rect className={finished ? undefined : "scene-glow"} x={gx(item.runAt)} y={y - 8} width={w} height={16} rx={8} fill={TONE[tone]} opacity={finished ? .9 : 1} style={{ color: TONE[tone] }} />
+          <rect x={gx(item.runAt)} y={y - 8} width={w} height={16} rx={8} fill={TONE[tone]} opacity={finished ? .9 : 1} style={{ color: TONE[tone] }} />
           {w > 40 ? <Text x={gx(item.runAt) + 12} y={y + .5} size={11} font="mono" weight={700} tone="ink" opacity={.9}>
             <tspan style={{ fill: "var(--scene-card)" }}>{`${item.label}${finished ? (item.ok ? " ✓" : " ✗") : ""}`}</tspan>
           </Text> : null}

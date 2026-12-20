@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PostLocale } from "../../features/posts/content";
+import { bindFrenchPunctuation } from "../../features/posts/postIndex";
 import { normalizeLocale } from "../routing";
 
 // Rendered films embedded in an article: `<ArticleVideo id="…">caption</ArticleVideo>`.
@@ -202,7 +203,9 @@ export function ArticleVideo({ id, children }: { id: ArticleVideoId; children?: 
       </video>
       <figcaption>
         {children ? <>{children} </> : null}
-        <span className="article-video-description">{video.description}</span>
+        <span className="article-video-description">
+          {bindFrenchPunctuation(video.description, locale)}
+        </span>
       </figcaption>
     </figure>
   );

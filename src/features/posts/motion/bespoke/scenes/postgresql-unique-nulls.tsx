@@ -27,7 +27,9 @@ const bezier = (p0: Pt, p1: Pt, p2: Pt, t: number): [number, number] => [
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const L = compact
-    ? { code: [20, 50, 500], upsert: [20, 176, 500, 52], compare: [20, 238, 500, 136], table: [20, 386, 500, 128] }
+    // Phones: 8px between the panels, and the table ends at 508, inside the
+    // camera's safe area, with the duplicate row clear of its bottom edge.
+    ? { code: [20, 50, 500], upsert: [20, 174, 500, 52], compare: [20, 234, 500, 136], table: [20, 378, 500, 130] }
     : { code: [40, 64, 420], upsert: [510, 64, 410, 70], compare: [510, 162, 410, 112], table: [40, 208, 420, 172] };
   const [codeX, codeY, codeW] = L.code as [number, number, number];
   const [upX, upY, upW, upH] = L.upsert as [number, number, number, number];
@@ -46,8 +48,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const cmpVisible = actB ? easeOut(frame, T.compareB - 18, T.compareB) : easeOut(frame, T.compareA - 20, T.compareA) * (1 - ease(frame, T.fix, T.fix + 14));
   const operator = pop(frame, nullAt, 180);
 
-  const rowH = compact ? 32 : 36;
-  const headerY = tabY + (compact ? 42 : 48);
+  const rowH = compact ? 30 : 36;
+  const headerY = tabY + (compact ? 40 : 48);
   const row1Y = headerY + rowH + 2;
   const row2Y = row1Y + rowH + 4;
   const duplicate = pop(frame, T.landA) * (1 - ease(frame, T.fix, T.fix + 18));
@@ -154,7 +156,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {flying ? <g transform={`translate(${ghostX} ${ghostY})`} opacity={.3 + .7 * Math.min(1, flight * 3)}>
       <rect className="scene-card" x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: tint(verdictTone, 20), color: `var(--visual-${actB ? "ok" : "danger"})` }} stroke={`var(--visual-${actB ? "ok" : "danger"})`} strokeOpacity={.6} />
+      <rect x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: tint(verdictTone, 20), color: `var(--visual-${actB ? "ok" : "danger"})` }} stroke={`var(--visual-${actB ? "ok" : "danger"})`} strokeOpacity={.6} />
       <Text x={0} y={.5} size={14} font="mono" weight={600} tone={verdictTone} anchor="middle">{actB ? "DO UPDATE → FR0011" : "INSERT ('FR0011', NULL)"}</Text>
     </g> : null}
   </Camera>;

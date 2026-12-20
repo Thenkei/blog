@@ -1,4 +1,4 @@
-import { Boundary, Checkpoint, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Boundary, Checkpoint, Dot, ease, easeOut, enter, lerp, pop, Pulse, stagger, structure, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The same four next actions, on the same clock, under the article's three
@@ -54,7 +54,7 @@ function focusLane(frame: number) {
 function HumanGate({ x, y, passed }: { x: number; y: number; passed: boolean }) {
   if (!passed) return <Checkpoint x={x} y={y} r={9} state="pending" />;
   return <g>
-    <circle className="scene-glow" cx={x} cy={y} r={8} fill={TONE.hot} style={{ color: TONE.hot }} />
+    <circle cx={x} cy={y} r={8} fill={TONE.hot} style={{ color: TONE.hot }} />
     <path d={`M${x - 3.4} ${y + .2}L${x - .9} ${y + 2.8}L${x + 3.6} ${y - 2.6}`} fill="none" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </g>;
 }
@@ -69,6 +69,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     : { station: [300, 430, 560, 720], track: [226, 792] as const, lane: [188, 268, 348], zone: { x: 640, y: 56, w: 160, h: 338 }, r: 12 };
   const stationX = (j: number) => G.station[j]!;
   const gateX = (j: number) => HIGH_COST[j] ? G.zone.x + 14 : stationX(j) - (compact ? 36 : 42);
+  // On phones the counts share the titles' line: one column after the longest
+  // title (Inter 600 16px runs up to .54em a letter), so a short title such as
+  // "Bounded" never runs into its count.
+  const countX = 20 + Math.max(...LANES.map((lane) => lane.label[locale].length)) * 16 * .54 + 12;
 
   const laneViews = LANES.map((lane, i) => {
     const plan = PLANS[i]!;
@@ -96,13 +100,13 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     return <g key={lane.key} opacity={laneOpacity}>
       {/* Lane title and its approval count. */}
       <Text x={compact ? 20 : 40} y={compact ? y - 36 : y - 9} size={compact ? 16 : 17} weight={650}>{lane.label[locale]}</Text>
-      <Text x={compact ? 20 + lane.label[locale].length * 8.4 + 12 : 40} y={compact ? y - 36 : y + 14} size={12.5} font="mono" weight={600} tone={approvals > 0 && lane.key === "all" ? "hot" : "muted"}>
+      <Text x={compact ? countX : 40} y={compact ? y - 36 : y + 14} size={12.5} font="mono" weight={600} tone={approvals > 0 && lane.key === "all" ? "hot" : "muted"}>
         {`${approvals} ${fr ? (approvals > 1 ? "validations" : "validation") : approvals === 1 ? "approval" : "approvals"}`}
       </Text>
 
       {/* Track: hairline, toned up to the token. */}
       <line x1={G.track[0]} x2={G.track[1]} y1={y} y2={y} style={{ stroke: "var(--scene-hairline)" }} strokeWidth={1.25} />
-      {progress > G.track[0] ? <line x1={G.track[0]} x2={progress} y1={y} y2={y} stroke={TONE[laneTone]} strokeWidth={2} strokeLinecap="round" opacity={.85} /> : null}
+      {progress > G.track[0] ? <line x1={G.track[0]} x2={progress} y1={y} y2={y} stroke={TONE[structure(laneTone)]} strokeWidth={2} strokeLinecap="round" opacity={.85} /> : null}
 
       {plan.map((step, j) => {
         const ran = frame >= step.runEnd;
@@ -167,18 +171,18 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: END,
   posterFrame: 400,
-  title: { en: "Where the chain should pause", fr: "Où la chaîne doit s'arrêter" },
+  title: { en: "Where the chain should pause", fr: "Où la chaîne doit s’arrêter" },
   caption: {
     en: "Approving every tiny step recreates the bottleneck; running without checkpoints lets a costly change through. The cost of being wrong, not confidence alone, decides where a person must decide.",
-    fr: "Approuver chaque petite étape recrée le goulot ; avancer sans contrôle laisse passer une modification coûteuse. C'est le coût d'une erreur, pas la seule confiance, qui décide où une personne doit trancher.",
+    fr: "Approuver chaque petite étape recrée le goulot ; avancer sans contrôle laisse passer une modification coûteuse. C’est le coût d’une erreur, pas la seule confiance, qui décide où une personne doit trancher.",
   },
   beats: [
     { at: 0, text: { en: "The same four next actions, three ways to run them. Only the production change is costly if wrong.", fr: "Quatre actions, trois façons de les enchaîner. Seule la modification de production coûte cher." } },
     { at: B.all, text: { en: "Approve every step: each diagnostic waits for the person on duty before it runs.", fr: "Tout approuver : chaque diagnostic attend la personne on-duty avant de partir." } },
     { at: B.none, text: { en: "No checkpoints: the chain is fast, and the production change runs unreviewed.", fr: "Aucun contrôle : la chaîne va vite, et la modification de production part sans review." } },
-    { at: B.bounded, text: { en: "Bounded: diagnostics run on their own, then one pause before the high-impact action.", fr: "Borné : les diagnostics avancent seuls, puis une seule pause avant l'action à fort impact." } },
-    { at: B.bottleneck, text: { en: "Approving every tiny step keeps the person on duty as the queue: it finishes last.", fr: "Tout approuver fait de la personne on-duty la file d'attente : la chaîne finit en dernier." } },
-    { at: B.close, text: { en: "Confidence alone is not enough: the cost of being wrong decides where a person must decide.", fr: "La confiance ne suffit pas : le coût d'une erreur détermine où une personne doit trancher." } },
+    { at: B.bounded, text: { en: "Bounded: diagnostics run on their own, then one pause before the high-impact action.", fr: "Borné : les diagnostics avancent seuls, puis une seule pause avant l’action à fort impact." } },
+    { at: B.bottleneck, text: { en: "Approving every tiny step keeps the person on duty as the queue: it finishes last.", fr: "Tout approuver fait de la personne on-duty la file d’attente : la chaîne finit en dernier." } },
+    { at: B.close, text: { en: "Confidence alone is not enough: the cost of being wrong decides where a person must decide.", fr: "La confiance ne suffit pas : le coût d’une erreur détermine où une personne doit trancher." } },
   ],
   Stage,
 });

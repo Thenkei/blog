@@ -1,4 +1,5 @@
-import { Axis, Box, Camera, Comet, ease, easeOut, enter, lerp, Meter, pop, Pulse, stagger, Tag, Text, TONE, type Tone } from "../primitives";
+import { use } from "react";
+import { Axis, Box, Camera, Comet, ease, easeOut, enter, lerp, Meter, pop, stagger, StillFrame, Tag, Text, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Two replays of the same idle connection, on a simulated clock (2 frames per second).
@@ -31,6 +32,8 @@ type Pt = readonly [number, number];
 type Layout = {
   agent: Rect;
   proxy: Rect;
+  /** How far the drop's ring steps out above and below the proxy, in stage units. */
+  ripple: number;
   server: Rect;
   labelSize: number;
   statusY: number;
@@ -46,14 +49,15 @@ type Layout = {
 };
 
 const WIDE_LAYOUT: Layout = {
-  agent: { x: 40, y: 72, w: 200, h: 72 },
-  proxy: { x: 380, y: 72, w: 200, h: 72 },
-  server: { x: 720, y: 72, w: 200, h: 72 },
+  agent: { x: 40, y: 68, w: 200, h: 72 },
+  proxy: { x: 380, y: 68, w: 200, h: 72 },
+  ripple: 4,
+  server: { x: 720, y: 68, w: 200, h: 72 },
   labelSize: 19,
-  statusY: 162,
-  meterY: 210,
+  statusY: 158,
+  meterY: 206,
   meterInset: 14,
-  silentY: 208,
+  silentY: 204,
   monitor: { x: 40, y: 250, w: 880, h: 142 },
   baseline: 330,
   axisY: 364,
@@ -64,6 +68,7 @@ const WIDE_LAYOUT: Layout = {
 const COMPACT_LAYOUT: Layout = {
   agent: { x: 20, y: 60, w: 152, h: 64 },
   proxy: { x: 194, y: 60, w: 152, h: 64 },
+  ripple: 4,
   server: { x: 368, y: 60, w: 152, h: 64 },
   labelSize: 16,
   statusY: 146,
@@ -84,6 +89,24 @@ function blip(s: number, p: number) {
   if (d < .35) return d / .35;
   if (d < .7) return 1 - 1.45 * (d - .35) / .35;
   return -.45 * (1 - (d - .7) / .9);
+}
+
+/**
+ * One ring for the drop: the proxy's outline steps out and fades. It keeps the
+ * box's proportions and stays within a few units of it, so the row stays the
+ * top of the drawing and the article's crop sits just above it
+ * (sceneTopInsets.ts). Left out of a still, like `Pulse`.
+ */
+function DropRing({ box, frame, at, period, reach }: { box: Rect; frame: number; at: number; period: number; reach: number }) {
+  const still = use(StillFrame);
+  if (still || frame < at || frame >= at + period) return null;
+  const t = (frame - at) / period;
+  const dy = reach * t;
+  const dx = dy * box.w / box.h;
+  return <rect
+    x={box.x - dx} y={box.y - dy} width={box.w + 2 * dx} height={box.h + 2 * dy}
+    fill="none" stroke={TONE.danger} strokeWidth={1} opacity={(1 - t) * .8}
+  />;
 }
 
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
@@ -113,7 +136,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     open: fr ? "ouverte ✓" : "open ✓",
     thinks: fr ? "croit\u00a0: ouverte" : "thinks: open",
     idle: fr ? "inactivité" : "idle",
-    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le dernier ping" : "since last ping"),
+    // Wide: the label and its value share a 172px meter ("sans ping depuis · 36 s").
+    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "sans ping depuis" : "since last ping"),
     silent: fr ? "coupée en silence · ni FIN ni RST" : "dropped silently · no FIN, no RST",
     vanished: fr ? "disparu" : "vanished",
     dead: fr ? "morte → reconnexion" : "dead → reconnect",
@@ -131,7 +155,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const seg2Broken = dropped || vanished;
   const segment = ([from, to]: [Pt, Pt], broken: boolean, key: string) => <line
     key={key} x1={from[0] + 4} y1={from[1]} x2={to[0] - 4} y2={to[1]}
-    stroke={TONE[broken ? "danger" : "ok"]} strokeWidth={broken ? 1.5 : 1.75} strokeLinecap="round"
+    stroke={TONE[broken ? "danger" : "line"]} strokeWidth={broken ? 1.5 : 1.75} strokeLinecap="round"
     strokeDasharray={broken ? "2 6" : undefined} strokeOpacity={broken ? .8 : .7}
   />;
 
@@ -139,7 +163,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const pingPath: Pt[] = [seg2[1], seg2[0], seg1[1], seg1[0]];
   const pings = act2 ? PINGS.map((p) => {
     const at = T.sim2 + p * RATE;
-    return <Comet key={p} points={pingPath} t={ease(frame, at, at + PING_TRAVEL, (v) => v)} tone="ok" r={5.5} tail={.18} />;
+    return <Comet key={p} points={pingPath} t={ease(frame, at, at + PING_TRAVEL, (v) => v)} tone="line" r={5.5} tail={.18} />;
   }) : null;
 
   // Monitor: a heartbeat trace of what actually crosses the wire.
@@ -156,7 +180,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     }).join("");
   };
   const liveEnd = Math.min(sim, cut);
-  const headTone: Tone = sim > cut ? "danger" : "ok";
+  const headTone: Tone = sim > cut ? "danger" : "line";
 
   const statusFor = (side: "agent" | "server") => {
     const lost = side === "server" ? vanished : declaredDead;
@@ -199,7 +223,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g {...enter(frame, stagger(2, 2, 6), { from: "right" })} opacity={enter(frame, stagger(2, 2, 6)).opacity * (vanished ? lerp(1, .45, ease(frame, vanish, vanish + 16)) : 1)}>
       <Box {...S} label={t.server} labelSize={L.labelSize} tone={vanished ? "danger" : "line"} />
     </g>
-    {dropped ? <Pulse x={P.x + P.w / 2} y={P.y + P.h / 2} frame={frame} at={drop1} period={40} r={30} tone="danger" /> : null}
+    {dropped ? <DropRing box={P} frame={frame} at={drop1} period={40} reach={L.ripple} /> : null}
 
     <Tag key={agentStatus.key} x={A.x + A.w / 2} y={L.statusY} text={agentStatus.text} tone={agentStatus.tone} size={12} appear={agentStatus.appear} />
     <Tag key={serverStatus.key} x={S.x + S.w / 2} y={L.statusY} text={serverStatus.text} tone={serverStatus.tone} size={12} appear={serverStatus.appear} />
@@ -208,13 +232,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g opacity={easeOut(frame, 24, 40) * clear * (dropped ? 1 - ease(frame, drop1 + 4, drop1 + 14) : 1)}>
       <Meter
         x={proxyMeterX} y={L.meterY} w={meterW} h={10} value={idle / 70} limit={IDLE_LIMIT / 70}
-        tone={act2 ? "ok" : idle > 45 ? "hot" : "line"} label={t.idle} valueLabel={`${Math.floor(idle)} s`} limitLabel="60 s"
+        tone={idle > 45 && !act2 ? "hot" : "line"} label={t.idle} valueLabel={`${Math.floor(idle)} s`} limitLabel="60 s"
       />
     </g>
     {act2 ? <g opacity={easeOut(frame, T.reset + 12, T.reset + 30)}>
       <Meter
         x={agentMeterX} y={L.meterY} w={A.w - 2 * L.meterInset} h={10} value={Math.min(35, sincePing) / 35} limit={PING_EVERY / 35}
-        tone={sincePing > 22 ? "hot" : "ok"} label={t.watchdog} valueLabel={`${Math.floor(sincePing)} s`} limitLabel="30 s"
+        tone={sincePing > 22 ? "hot" : "line"} label={t.watchdog} valueLabel={`${Math.floor(sincePing)} s`} limitLabel="30 s"
       />
     </g> : null}
     <Tag x={P.x + P.w / 2} y={L.silentY} text={t.silent} tone="danger" size={compact ? 12 : 12.5} appear={dropped ? pop(frame, drop1 + 14) * clear : 0} />
@@ -233,14 +257,14 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     />
     {/* Limits on the clock: the proxy's 60 s idle cut, and the ping period. */}
     <g opacity={easeOut(frame, 24, 40)}>
-      <line x1={mx(IDLE_LIMIT)} x2={mx(IDLE_LIMIT)} y1={L.baseline - amp - 10} y2={L.axisY} stroke={TONE.hot} strokeOpacity={.55} strokeWidth={1} strokeDasharray="3 4" />
+      <line x1={mx(IDLE_LIMIT)} x2={mx(IDLE_LIMIT)} y1={L.baseline - amp - 10} y2={L.axisY} stroke={TONE.muted} strokeOpacity={.55} strokeWidth={1} strokeDasharray="3 4" />
     </g>
     <g opacity={clear}>
-      <path d={trace(0, liveEnd)} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
+      <path d={trace(0, liveEnd)} fill="none" stroke={TONE.line} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
       {sim > cut ? <path d={trace(cut, sim)} fill="none" stroke={TONE.danger} strokeWidth={1.5} strokeDasharray="2 5" strokeLinecap="round" /> : null}
-      {frame >= simStart ? <circle className="scene-glow" cx={mx(sim)} cy={traceY(sim)} r={4} fill={TONE[headTone]} style={{ color: TONE[headTone] }} /> : null}
+      {frame >= simStart ? <circle cx={mx(sim)} cy={traceY(sim)} r={4} fill={TONE[headTone]} style={{ color: TONE[headTone] }} /> : null}
 
-      {act2 ? PINGS.map((p) => <Tag key={p} x={mx(p + .35)} y={L.baseline - amp - 16} text="ping" tone="ok" size={11} appear={pop(frame, T.sim2 + p * RATE + 2)} />) : null}
+      {act2 ? PINGS.map((p) => <Tag key={p} x={mx(p + .35)} y={L.baseline - amp - 16} text="ping" tone="line" size={11} appear={pop(frame, T.sim2 + p * RATE + 2)} />) : null}
       {!act2 ? <Tag x={mx(IDLE_LIMIT) + 10} y={L.baseline - 22} anchor="start" text={t.drop} tone="danger" size={11} appear={pop(frame, drop1 + 4)} /> : null}
       {act2 ? <>
         <Tag x={mx(VANISH_AT) + 4} y={L.baseline + (compact ? -24 : 18)} anchor="start" text={t.vanished} tone="danger" size={11} appear={pop(frame, vanish + 2)} />

@@ -1,460 +1,783 @@
-/* Home hero of the mountain theme: the trail scene and its scroll-driven camera. */
+/* ==========================================================================
+   Trail: the home hero of the Mountain theme
+
+   A plotted plate of the climb (MountainScene.tsx): contours and ridges in
+   three planes, the route from the valley to Col de l'Aube, and under it the
+   elevation profile. The stage pins under the header while the runner climbs;
+   it lets go the moment the runner reaches the pass.
+
+   Inks are the theme's tokens, so the plate dissolves into the page colour:
+   ground and halos in --bg-color, lines in --plot-1/2/3, the route and the
+   runner in --signal. Every stroke keeps 1px on screen whatever the framing
+   (non-scaling-stroke). Label type: names in --type-label, values in
+   --type-data-small, scale and ticks in --type-data-micro; MountainScene.tsx
+   places labels with the same sizes (11, 12 and 11px; 13, 14 and 14px on
+   phones).
+   ========================================================================== */
+
+/* ---------- Shell and stage ---------- */
+
+/* The shell is the stage plus the scroll the climb takes. The stage starts
+   under the opaque header (variant decision 10). */
 
 .mountain-camera-shell {
+  --trail-stage-h: calc(100svh - var(--global-header-height));
+  --trail-journey: clamp(560px, 110svh, 1100px);
+
   position: relative;
-  height: calc(100svh + clamp(760px, 120svh, 1400px));
-  border-bottom: 1px solid var(--card-border);
+  z-index: 1;
+  height: calc(var(--trail-stage-h) + var(--trail-journey));
+  background: var(--bg-color);
 }
 
 .mountain-camera-sticky {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
+  top: var(--global-header-height);
+  height: var(--trail-stage-h);
 }
 
-.mountain-camera-stage {
-  --camera-progress: 0;
-  --sky-shift: 0;
-  --far-shift: 0;
-  --far-scale: 1;
-  --near-shift: 0;
-  --near-scale: 1;
-  --near-drift: 0;
-  --route-fraction: 0;
-  --runner-opacity: 1;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --mountain-dawn: 0;
-  --pass-glow: 0;
-  --hero-hint-opacity: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
-  isolation: isolate;
-  align-items: flex-start;
-  justify-content: flex-start;
-  /* Shown until the scene chunk has loaded: night sky over dark ground, so
-     the planes fade in over a picture that already looks like them. */
-  background: linear-gradient(
-    180deg,
-    #051521 0%,
-    #071d2a 34%,
-    #0e3746 56%,
-    #1a443d 78%,
-    #0c2724 100%
-  );
-}
-
-.mountain-camera-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: var(--cinematic-handoff);
-  background: linear-gradient(180deg, transparent 55%, var(--bg-color) 100%);
-}
-
-/*
- * Mountain scene. Each plane is an inline SVG fitted to the stage height and
- * anchored bottom-right; artwork continues past the left and bottom edges of
- * its viewBox, so no aspect ratio or camera move can uncover an edge.
- */
-
-.mountain-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  will-change: transform;
-  animation: fadeIn var(--motion-slow) var(--motion-ease-standard);
-}
-
-.mountain-layer > svg {
-  position: absolute;
-  right: 0;
-  bottom: 0;
+.parallax-container.mountain-camera-stage {
   display: block;
-  width: auto;
   height: 100%;
-  overflow: visible;
-  /* The artwork runs 1500 units past the left of its viewBox for wide
-     screens. On a phone that is several screens of drawing nobody sees, and
-     it is repainted on every scroll frame. Paint only the stage plus the
-     margin the camera can travel: the left edge follows the viewport, the
-     bottom leaves room for the planes sliding up. */
-  clip-path: inset(
-    -10% -10% calc(-1 * max(14%, 120px)) calc(100% - 110vw)
-  );
+  background: var(--bg-color);
 }
 
-.mountain-layer-sky {
-  z-index: 1;
-  transform: translate3d(0, calc(var(--sky-shift) * 1px), 0);
-}
-
-.mountain-layer-far {
-  z-index: 2;
-  transform: translate3d(
-      calc(var(--near-drift) * -0.22px),
-      calc(var(--far-shift) * 1px),
-      0
-    )
-    scale(var(--far-scale));
-  transform-origin: 78% 62%;
-}
-
-.mountain-layer-near {
-  z-index: 4;
-  transform: translate3d(
-      calc(var(--near-drift) * 1px),
-      calc(var(--near-shift) * 1px),
-      0
-    )
-    scale(var(--near-scale));
-  transform-origin: 82% 78%;
-}
-
-/* First light to sunrise: every warm element follows --mountain-dawn. */
-
-.mountain-stars {
-  opacity: calc(1 - var(--mountain-dawn) * 0.94);
-}
-
-.mountain-dawn-glow {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-clouds {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-sun {
-  transform: translateY(calc(var(--mountain-dawn) * -168px));
-}
-
-.mountain-alpenglow {
-  opacity: calc(0.26 + var(--mountain-dawn) * 0.74);
-}
-
-.mountain-snow-light {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-mist {
-  animation: mountainMistDrift 52s ease-in-out infinite alternate;
-}
-
-.mountain-slope-light {
-  opacity: var(--mountain-dawn);
-}
-
-.mountain-slope-rim {
-  opacity: calc(0.1 + var(--mountain-dawn) * 0.9);
-}
-
-.mountain-rock-light {
-  opacity: calc(0.18 + var(--mountain-dawn) * 0.62);
-}
-
-.mountain-contours path {
-  stroke: rgb(125 224 191 / 0.07);
-  stroke-width: 1.6;
-}
-
-.mountain-route-bed,
-.mountain-route-dirt,
-.mountain-route-glow,
-.mountain-route-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mountain-route-bed {
-  stroke: #071a18;
-  stroke-opacity: 0.42;
-  stroke-width: 12;
-}
-
-.mountain-route-dirt {
-  stroke: #857c5c;
-  stroke-width: 6;
-}
-
-/* pathLength is 1, so the dash offset is the share of trail still to run. */
-
-.mountain-route-glow,
-.mountain-route-line {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--route-fraction));
-}
-
-.mountain-route-glow {
-  stroke: rgb(255 221 150 / 0.22);
-  stroke-width: 15;
-}
-
-.mountain-route-line {
-  stroke-width: 4.2;
-}
-
-.mountain-checkpoint-ring {
-  fill: #0b2623;
-  stroke: #f6d48f;
-  stroke-opacity: 0.8;
-  stroke-width: 2.4;
-}
-
-.mountain-checkpoint-core {
-  fill: #fff0c2;
-  opacity: clamp(
-    0,
-    calc((var(--route-fraction) - var(--checkpoint-at)) * 60),
-    1
-  );
-}
-
-.mountain-pass-ring {
-  fill: none;
-  stroke: #fff0c2;
-  stroke-width: 2.5;
-  opacity: calc(var(--pass-glow) * 0.85);
-  transform: scale(calc(0.55 + var(--pass-glow) * 0.45));
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.mountain-pass-pole {
-  fill: none;
-  stroke: #e9dcc0;
-  stroke-linecap: round;
-  stroke-width: 3.5;
-}
-
-.mountain-pass-flag {
-  fill: #ef8658;
-}
-
-.mountain-cinematic-runner {
-  opacity: var(--runner-opacity);
-}
-
-.mountain-runner-pose {
-  display: none;
-}
-
-[data-stride="a"] > .mountain-runner-pose-a,
-[data-stride="b"] > .mountain-runner-pose-b {
-  display: inline;
-}
-
-.mountain-runner-outline,
-.mountain-runner-limbs,
-.mountain-runner-torso {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mountain-runner-outline {
-  stroke: #061513;
-  stroke-opacity: 0.72;
-  stroke-width: 10.5;
-}
-
-.mountain-runner-limbs {
-  stroke: #fff3d6;
-  stroke-width: 5.6;
-}
-
-.mountain-runner-torso {
-  stroke: #fff3d6;
-  stroke-width: 10;
-}
-
-.mountain-runner-pack {
-  fill: #ef8658;
-  stroke: rgb(6 21 19 / 0.5);
-  stroke-width: 1.5;
-}
-
-.mountain-runner-head {
-  fill: #ffe6ad;
-  stroke: rgb(6 21 19 / 0.6);
-  stroke-width: 1.5;
-}
-
-/* The headlamp goes out as the sun comes up. */
-
-.mountain-runner-headlamp {
-  opacity: calc(1 - var(--mountain-dawn) * 1.6);
-}
-
-.mountain-camera-stage .hero-content {
-  z-index: 9;
-  opacity: var(--cinematic-title-opacity);
-  transform: translate3d(0, calc(var(--cinematic-title-shift) * 1px), 0)
-    scale(var(--cinematic-title-scale));
-  transform-origin: center;
-  will-change: transform, opacity;
-  isolation: isolate;
-}
-
-.mountain-camera-stage .hero-content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -54% -14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--gradient-end) 62%, transparent),
-    transparent 70%
-  );
-}
-
-/* The title sits in open sky, aligned with the page column. */
-
-.mountain-camera-stage .hero-content {
-  width: min(680px, calc(100% - 40px));
-  margin: clamp(92px, 17svh, 200px) 0 0
-    max(20px, calc((100vw - var(--content-width)) / 2 + 20px));
-  padding: 0;
-  place-items: start;
-  text-align: left;
-  transform-origin: left top;
-}
-
-.mountain-camera-stage .hero-content::before {
-  content: none;
-}
-
-.hero-scroll-cue {
-  position: relative;
-  width: 22px;
-  height: 36px;
-  margin-top: 0.9rem;
-  border: 1.5px solid rgb(236 243 238 / 0.55);
-  border-radius: 12px;
-  opacity: var(--hero-hint-opacity, 0);
-}
-
-.hero-scroll-cue span {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 3px;
-  height: 7px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: #f6d48f;
-  animation: heroScrollCue 1.7s var(--motion-ease-standard) infinite;
-}
-
-.mountain-camera-stage .topographic-field {
-  z-index: 3;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.42) 48%, transparent 82%);
-}
-
-@keyframes mountainMistDrift {
-  from {
-    transform: translateX(-36px);
-  }
-  to {
-    transform: translateX(36px);
-  }
-}
-
-@keyframes heroScrollCue {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  25% {
-    opacity: 1;
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
+/* No pinned scroll when motion is reduced, nor on windows too short to hold
+   the plate: the stage then shows the still (useMultiplaneCamera.ts). */
 
 @media (prefers-reduced-motion: reduce) {
-
   .mountain-camera-shell {
-    height: 100svh !important;
+    --trail-journey: 0px;
+  }
+}
+
+@media (max-height: 520px) {
+  .mountain-camera-shell {
+    --trail-stage-h: 560px;
+    --trail-journey: 0px;
   }
 
   .mountain-camera-sticky {
     position: relative;
-    height: 100svh;
-  }
-
-  .mountain-camera-stage {
-    height: 100svh;
-  }
-
-  .mountain-camera-stage::after {
-    opacity: 0 !important;
+    top: auto;
   }
 }
 
-/* Same query as the compact scene framing in ParallaxHero. */
+/* ---------- Hero copy over the plate ---------- */
 
-@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
-  .mountain-camera-stage {
-    justify-content: center;
-  }
+/* On the page's 12 columns, over the sky of the plate: the nameplate on
+   columns 1 to 9, then the tagline (columns 1 to 3, more if it needs them)
+   and the sentence about the author from column 4. The framing keeps every
+   line of the drawing off this text (trailPlate.ts). */
 
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-    margin: clamp(148px, 21svh, 210px) 0 0;
-    place-items: center;
-    text-align: center;
-    transform-origin: center top;
-  }
+.parallax-container.mountain-camera-stage .hero-content {
+  container-type: inline-size;
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: block;
+  /* home.css centres the scenes' copy; justify-items also aligns blocks. */
+  place-items: normal;
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 44px var(--margin) 0;
+  text-align: start;
+}
 
-  .mountain-route-dirt {
-    stroke-width: 8;
-  }
+/* The type scale's nameplate, capped by the width of nine columns and by the
+   height of the plate, so a short window keeps room for the drawing. */
 
-  .mountain-route-line {
-    stroke-width: 5.5;
+.mountain-camera-stage .hero-title {
+  font-size: min(
+    clamp(56px, 10.6vw, 176px),
+    calc((var(--trail-stage-h) - var(--strip-h)) * 0.21),
+    calc((75cqi - 0.25 * var(--gutter)) / var(--hero-title-ems, 6))
+  );
+  /* The M's side bearing: the stem sits on the margin. */
+  margin-left: -0.055em;
+}
+
+/* As on the masthead: the tagline on three columns, breaking before its last
+   slash where they cannot hold it, and the sentence on column 4. */
+
+.mountain-camera-stage .hero-meta {
+  display: grid;
+  grid-template-columns: calc(25% - 0.75 * var(--gutter)) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: start;
+  margin-top: 20px;
+  padding-top: 14px;
+}
+
+.mountain-camera-stage .hero-subtitle {
+  grid-column: 1;
+  text-wrap: wrap;
+}
+
+.mountain-camera-stage .hero-about {
+  grid-column: 2;
+  max-width: 46ch;
+  text-wrap: pretty;
+}
+
+/* ---------- The scene ---------- */
+
+.mountain-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  animation: trail-scene-in var(--motion-slow) var(--motion-ease-standard) both;
+}
+
+@keyframes trail-scene-in {
+  from {
+    opacity: 0;
   }
 }
 
-@media (max-width: 900px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(620px, 92svh, 900px));
+/* The plate: everything above the strip. Its planes move inside it. */
+
+.mountain-plate {
+  position: absolute;
+  inset: 0 0 var(--strip-h) 0;
+  overflow: hidden;
+}
+
+.mountain-layer,
+.mountain-route-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mountain-layer-art,
+.mountain-route,
+.mountain-annotations,
+.mountain-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mountain-scene path,
+.mountain-scene circle,
+.mountain-scene rect,
+.mountain-scene line {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Plate inks ---------- */
+
+.mountain-ground {
+  fill: var(--bg-color);
+}
+
+.mountain-contours {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+}
+
+.mountain-contours-index {
+  stroke: var(--plot-2);
+}
+
+.mountain-skyline {
+  fill: none;
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+.mountain-far-ridge {
+  fill: none;
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+.mountain-far-ridge-back {
+  stroke: var(--plot-1);
+}
+
+.mountain-dawn-disc {
+  fill: var(--plate-tone);
+}
+
+.mountain-dawn-outer {
+  opacity: 0.5;
+}
+
+.mountain-dawn-arc {
+  fill: none;
+  stroke: var(--plot-1);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+}
+
+.mountain-sun circle {
+  fill: none;
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+.mountain-leader,
+.mountain-frame-ticks {
+  fill: none;
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+.mountain-spot-summit {
+  fill: var(--bg-color);
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+.mountain-spot-dot {
+  fill: var(--plot-3);
+}
+
+/* The route: dotted ahead of the runner, a line behind. */
+
+.mountain-route-line {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.8;
+  stroke-dasharray: 0 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mountain-lit-segment {
+  stroke: var(--signal);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.mountain-start-mark {
+  fill: var(--bg-color);
+  stroke: var(--signal);
+  stroke-width: 1.25;
+}
+
+.mountain-checkpoint-mark {
+  fill: var(--bg-color);
+  stroke: var(--signal);
+  stroke-width: 1.5;
+}
+
+.mountain-pass-pole {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.mountain-pass-flag,
+.mountain-pass-mark {
+  fill: var(--signal);
+}
+
+/* ---------- Plate labels ---------- */
+
+/* A halo in the page colour knocks the contours out behind each label: as
+   wide as the comp's (12px around 12px values, 16px around the phones'
+   14px), so it closes the gaps between words and around the separator dot
+   as well. */
+
+.mountain-annotations text,
+.mountain-frame text {
+  fill: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.mountain-halo {
+  paint-order: stroke fill;
+  stroke: var(--bg-color);
+  stroke-width: 12px;
+  stroke-linejoin: round;
+}
+
+.mountain-annotations .mountain-label-name {
+  fill: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.mountain-annotations .mountain-label-strong .mountain-label-name {
+  fill: var(--ink);
+}
+
+.mountain-frame .mountain-frame-label {
+  font: var(--type-data-micro);
+}
+
+/* ---------- The runner ---------- */
+
+.mountain-cinematic-runner,
+.mountain-strip-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mountain-cinematic-runner {
+  width: 0;
+}
+
+.mountain-marker {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.mountain-marker svg {
+  display: block;
+  overflow: visible;
+}
+
+.mountain-marker-ring {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+.mountain-marker-dot {
+  fill: var(--signal);
+}
+
+/* ---------- The profile strip ---------- */
+
+.mountain-strip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: var(--strip-h);
+  border-top: var(--line);
+  background: var(--bg-color);
+}
+
+.mountain-strip-grid {
+  height: 100%;
+  align-items: stretch;
+}
+
+.mountain-strip-id {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / span 3;
+  gap: 2px;
+  min-width: 0;
+  padding-top: 16px;
+}
+
+.mountain-strip-title {
+  color: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mountain-strip-data {
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mountain-strip-data b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.mountain-strip-chart {
+  position: relative;
+  grid-column: 4 / span 9;
+  height: 110px;
+}
+
+/* The plot: x along the route (the SVG stretches, labels use percentages),
+   y in px. 16px on the right hold the flag. */
+
+.mountain-strip-plot {
+  position: absolute;
+  top: 0;
+  right: 16px;
+  bottom: 0;
+  left: 2px;
+}
+
+.mountain-strip-plot-compact {
+  display: none;
+}
+
+.mountain-strip-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mountain-strip-area {
+  fill: var(--tone);
+}
+
+.mountain-strip-axis,
+.mountain-strip-ticks,
+.mountain-strip-leader {
+  fill: none;
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+.mountain-strip-trace {
+  fill: none;
+  stroke: var(--plot-3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.mountain-strip-pole {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.mountain-strip-tick,
+.mountain-strip-start,
+.mountain-strip-value {
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mountain-strip-tick {
+  position: absolute;
+  top: 88px;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+}
+
+.mountain-strip-tick-origin {
+  transform: none;
+}
+
+.mountain-strip-checkpoint {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * 100%);
+}
+
+.mountain-strip-mark {
+  position: absolute;
+  top: calc(var(--y) - 3.5px);
+  left: -3.5px;
+  box-sizing: border-box;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--signal);
+  border-radius: var(--radius-round);
+  background: var(--bg-color);
+}
+
+.mountain-strip-label {
+  position: absolute;
+  top: 12px;
+  right: 7px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.mountain-strip-name {
+  color: var(--body);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* The wide strip sets a label's two lines as the comp does: 14px apart,
+   baseline to baseline (the name's at 23px, the value's at 37px under a
+   checkpoint), clear above the profile.
+   Type over line work, as on the plate: the labels paint over the marker,
+   knocked out of it by a halo in the page colour, so that the ring never
+   runs through a figure when it passes under one (the last stretch to the
+   pass, and the still of a portrait plate, which stops the run there on a
+   narrow chart). The halo is drawn with shadows, which every engine paints
+   under HTML text. */
+.mountain-strip-plot-wide .mountain-strip-label {
+  z-index: 1;
+}
+
+.mountain-strip-plot-wide .mountain-strip-name,
+.mountain-strip-plot-wide .mountain-strip-value {
+  line-height: 14px;
+  text-shadow:
+    -1.5px 0 var(--bg-color),
+    1.5px 0 var(--bg-color),
+    0 -1.5px var(--bg-color),
+    0 1.5px var(--bg-color),
+    -1px -1px var(--bg-color),
+    1px -1px var(--bg-color),
+    -1px 1px var(--bg-color),
+    1px 1px var(--bg-color);
+}
+
+.mountain-strip-pass {
+  position: absolute;
+  top: var(--y);
+  left: 100%;
+  width: 0;
+}
+
+.mountain-strip-pass svg {
+  display: block;
+}
+
+.mountain-strip-flag {
+  fill: var(--signal);
+}
+
+/* The pass's name and value end at the flag, as in the comp: their
+   baselines 9px and 23px down the chart, 3px above the end of the profile
+   (26px), and 15px left of the pole, so that the marker's ring (10.5px)
+   keeps 4px off the figures when the run ends there. */
+.mountain-strip-pass .mountain-strip-label {
+  top: -14px;
+  right: 15px;
+}
+
+.mountain-strip-start {
+  position: absolute;
+  top: calc(var(--y) - 34px);
+  left: 2px;
+}
+
+.mountain-strip-marker {
+  width: 100%;
+}
+
+/* ---------- Between the phone and the full grid ---------- */
+
+@media (max-width: 1100px) {
+  .mountain-strip-id {
+    grid-column: 1 / span 4;
+  }
+
+  .mountain-strip-chart {
+    grid-column: 5 / span 8;
   }
 }
 
-@media (max-width: 720px) {
+/* ---------- Phones ---------- */
 
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(560px, 85svh, 780px));
+@media (max-width: 760px) {
+  .parallax-container.mountain-camera-stage .hero-content {
+    padding-top: 28px;
   }
 
-  .mountain-camera-sticky,
-  .mountain-camera-stage.parallax-container {
-    height: 100svh;
-  }
-
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-  }
+  /* --type-nameplate's phone size, capped by the width. */
 
   .mountain-camera-stage .hero-title {
-    font-size: clamp(2.3rem, 10vw, 3.8rem);
+    font-size: min(
+      15.6vw,
+      calc(100cqi / var(--hero-title-ems, 6)),
+      calc((var(--trail-stage-h) - var(--strip-h)) * 0.21)
+    );
+  }
+
+  .mountain-camera-stage .hero-meta {
+    display: block;
+    margin-top: 10px;
+  }
+
+  .mountain-camera-stage .hero-about {
+    max-width: 30ch;
+    margin-top: var(--sp-2);
+    text-wrap: balance;
+  }
+
+  .mountain-halo {
+    stroke-width: 16px;
+  }
+
+  /* One row: the strip's name and the runner's position; the chart under
+     it, full width. */
+
+  .mountain-strip-grid {
+    display: block;
+  }
+
+  .mountain-strip-id {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-top: 8px;
+  }
+
+  .mountain-strip-plate,
+  .mountain-strip-totals,
+  .mountain-strip-contours,
+  .mountain-strip-position-name {
+    display: none;
+  }
+
+  /* A fixed-width field ("12.4 km" is the longest): the right-aligned
+     readout keeps its width while the figures change during the scroll. */
+  .mountain-readout-km {
+    display: inline-block;
+    width: 7.2ch;
+    text-align: end;
+  }
+
+  .mountain-strip-chart {
+    height: 66px;
+    margin-top: -2px;
+  }
+
+  .mountain-strip-plot-wide {
+    display: none;
+  }
+
+  .mountain-strip-plot-compact {
+    display: block;
+    right: 10px;
+  }
+
+  .mountain-strip-plot-compact .mountain-strip-tick {
+    top: 50px;
+  }
+
+  .mountain-strip-plot-compact .mountain-strip-label {
+    top: -2px;
+  }
+
+  .mountain-strip-plot-compact .mountain-strip-pass {
+    top: 0;
   }
 }
 
-@media (max-width: 600px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(520px, 75svh, 680px));
+/* ---------- Reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-scene {
+    animation: none;
+  }
+}
+
+/* ---------- Forced colours ---------- */
+
+/* The system palette replaces the page colour under the plate and the colour
+   of the HTML text, but not the drawing's inks: draw the plate in system
+   colours too, so it stays one drawing on the reader's Canvas. Lines in
+   CanvasText, the minor ones at half strength as in the normal palette (a
+   static opacity: GrayText is a text colour and can be a loud hue), the
+   route and the runner in Highlight, the labels in CanvasText on a Canvas
+   halo, no tone fills. The index contours carry both contour classes, so
+   their rule comes after the minor ones. */
+
+@media (forced-colors: active) {
+  .mountain-ground,
+  .mountain-spot-summit,
+  .mountain-start-mark,
+  .mountain-checkpoint-mark {
+    fill: Canvas;
+  }
+
+  .mountain-dawn-disc,
+  .mountain-strip-area {
+    fill: none;
+  }
+
+  .mountain-contours,
+  .mountain-skyline,
+  .mountain-far-ridge,
+  .mountain-dawn-arc,
+  .mountain-sun circle,
+  .mountain-leader,
+  .mountain-frame-ticks,
+  .mountain-spot-summit,
+  .mountain-pass-pole,
+  .mountain-strip-axis,
+  .mountain-strip-ticks,
+  .mountain-strip-leader,
+  .mountain-strip-trace,
+  .mountain-strip-pole {
+    stroke: CanvasText;
+  }
+
+  .mountain-contours,
+  .mountain-far-ridge-back,
+  .mountain-dawn-arc {
+    opacity: 0.5;
+  }
+
+  .mountain-contours-index {
+    opacity: 1;
+  }
+
+  .mountain-spot-dot {
+    fill: CanvasText;
+  }
+
+  .mountain-route-line,
+  .mountain-lit-segment,
+  .mountain-start-mark,
+  .mountain-checkpoint-mark,
+  .mountain-marker-ring {
+    stroke: Highlight;
+  }
+
+  .mountain-pass-flag,
+  .mountain-pass-mark,
+  .mountain-marker-dot,
+  .mountain-strip-flag {
+    fill: Highlight;
+  }
+
+  .mountain-annotations text,
+  .mountain-frame text,
+  .mountain-annotations .mountain-label-name,
+  .mountain-annotations .mountain-label-strong .mountain-label-name {
+    fill: CanvasText;
+  }
+
+  .mountain-halo {
+    stroke: Canvas;
+  }
+
+  .mountain-strip-mark {
+    border-color: Highlight;
+  }
+
+  /* The backplate the system draws behind the nameplate's line reaches up
+     into the bearing scale and cuts its numbers; the plate keeps the title
+     clear, so it needs none (as on Space). */
+
+  .mountain-camera-stage .hero-title {
+    forced-color-adjust: none;
+    color: CanvasText;
   }
 }

@@ -38,4 +38,17 @@ describe("ArticleGame", () => {
     expect(frame).toHaveAttribute("sandbox", "allow-scripts");
     expect(screen.queryByRole("button", { name: /play here/i })).toBeNull();
   });
+
+  it("takes the reader into the game they asked for", () => {
+    render(<ArticleGame id="jokarikara" />);
+    const play = screen.getByRole("button", { name: /play here/i });
+    play.focus();
+
+    fireEvent.click(play);
+
+    // The button is gone: focus follows it into the frame, not back to the page.
+    expect(document.activeElement).toBe(
+      document.querySelector('iframe[title="Jokarikara, playable in the article"]'),
+    );
+  });
 });

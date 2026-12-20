@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { PostDiagramVisualId } from "../content/types";
 import type { ArticleMediaId } from "../../../shared/components/ArticleMedia";
 import { normalizeLocale } from "../../../shared/routing";
+import { bindFrenchPunctuation } from "../postIndex";
 import { BespokeMotionFigure } from "./bespoke/BespokeMotionFigure";
 import { hasBespokeScene } from "./bespoke/registry";
 import { getDiagramScene, getMediaScene, type FigureScene } from "./figureScenes";
@@ -36,14 +37,15 @@ export function InlineMotionFigure(props: Props) {
   const scene: FigureScene = props.visualId
     ? getDiagramScene(props.visualId, locale)
     : getMediaScene(props.mediaId, locale);
-  const fallback = <NativeScenePoster scene={scene} caption={scene.caption} />;
+  const caption = bindFrenchPunctuation(scene.caption, locale);
+  const fallback = <NativeScenePoster scene={scene} caption={caption} />;
 
   // Bespoke scenes carry their own caption, written for the mechanism they show.
   if (hasBespokeScene(id)) return <BespokeMotionFigure id={id} fallback={fallback} />;
-  return <GenericMotionFigure id={id} scene={scene} fallback={fallback} />;
+  return <GenericMotionFigure id={id} scene={scene} caption={caption} fallback={fallback} />;
 }
 
-function GenericMotionFigure({ id, scene, fallback }: { id: string; scene: FigureScene; fallback: ReactNode }) {
+function GenericMotionFigure({ id, scene, caption, fallback }: { id: string; scene: FigureScene; caption: string; fallback: ReactNode }) {
   const { ref, animate } = useMotionGate(id);
 
   return (
@@ -54,7 +56,7 @@ function GenericMotionFigure({ id, scene, fallback }: { id: string; scene: Figur
             <>
               <figure className="post-visual inline-motion-figure" aria-label={scene.title}>
                 <FigureMotionPlayer scene={scene} />
-                <figcaption>{scene.caption}</figcaption>
+                <figcaption>{caption}</figcaption>
               </figure>
               <div className="inline-motion-print" aria-hidden="true">{fallback}</div>
             </>

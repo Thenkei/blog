@@ -139,12 +139,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const tone: Tone = isCold ? "hot" : rejected ? "danger" : "line";
     const filled = on || isCold;
     const sz = s * (filled ? .55 + .45 * Math.min(1, grow) : 1);
+    // A running instance is a plain ink cell; only the cold start and the
+    // instances past the limit take a tone and an edge.
     return <rect
       key={i}
-      className={rejected || isCold ? "scene-glow" : undefined}
-      x={cx - sz / 2} y={cy - sz / 2} width={sz} height={sz} rx={4}
-      style={{ fill: filled ? tint(tone, rejected || isCold ? 70 : 55) : tint("ink", 5), color: TONE[tone] }}
-      stroke={filled ? TONE[tone] : "none"} strokeOpacity={.7} strokeWidth={1}
+      x={cx - sz / 2} y={cy - sz / 2} width={sz} height={sz}
+      style={{ fill: filled ? tint(tone, rejected || isCold ? 70 : 38) : tint("ink", 5) }}
+      stroke={filled && tone !== "line" ? TONE[tone] : "none"} strokeOpacity={.7} strokeWidth={1}
       opacity={clear}
     />;
   });

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Boundary, Box, Camera, Comet, Counter, dim, ease, easeOut, enter, hash, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Boundary, Box, Camera, Comet, Counter, dim, ease, easeOut, enter, hash, lerp, pop, Pulse, stagger, Tag, tagWidth, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // The audience of the code widens like orbits: my computer (Dofus bots, one
@@ -43,8 +43,10 @@ const WIDE_L: Layout = {
   reactionAngles: [-40, 34, 146, -146], note: [920, 40], subLines: true,
 };
 
+// The compact card stays 6px inside the friends' orbit at its corners (the
+// orbit is 76px from the centre at the card's top and bottom edges).
 const COMPACT_L: Layout = {
-  centre: [270, 166], r2: 80, r3: 118, card: { w: 156, h: 48 },
+  centre: [270, 166], r2: 80, r3: 118, card: { w: 140, h: 48 },
   statBig: (index) => [30 + index * 166, 316], statSmall: (index) => [30 + index * 166, 316], bigSize: 20, smallSize: 20,
   panel: { x: 16, y: 358, w: 508, h: 156 },
   minigames: { x: 30, y: 380, w: 252, h: 76 },
@@ -74,7 +76,8 @@ function copy(fr: boolean) {
     plotsSub: fr ? "via l’économie" : "via the economy",
     feature: fr ? "+ Nouvelle fonctionnalité" : "+ New feature",
     reactions: fr ? ["utilisée", "contournée", "comprise de travers", "adoptée"] : ["used", "worked around", "misunderstood", "adopted"],
-    statLabels: fr ? ["en même temps", "actifs, certaines sem.", "accueillis au total"] : ["online at once", "active, some weeks", "welcomed in total"],
+    // Wide figures sit 140px apart: each label stays under 125px (the narration's "certaines semaines").
+    statLabels: fr ? ["en même temps", "certaines semaines", "accueillis au total"] : ["online at once", "active, some weeks", "welcomed in total"],
     thousands: (value: number) => fr ? value.toLocaleString("fr-FR").replace(/\s/g, " ") : value.toLocaleString("en-US"),
   };
 }
@@ -141,17 +144,12 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
     <defs>
-      <radialGradient id={`${uid}-core`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .22 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-panel`}><rect x={L.panel.x} y={L.panel.y} width={L.panel.w} height={L.panel.h} rx={22} /></clipPath>
     </defs>
 
     {/* ── Orbits of audience ─────────────────────────────────────────────── */}
     <g opacity={orbitRecede}>
       <g className="scene-only-rocket">
-        <circle cx={cx} cy={cy} r={L.r2 * .9} fill={`url(#${uid}-core)`} />
         {ring3 > 0 ? (() => {
           const [sx, sy] = polar(L.r3 + 12, frame * .5 - 90);
           return <circle cx={sx} cy={sy} r={2} style={{ fill: "var(--scene-ink)" }} opacity={.6 * ring3} />;
@@ -178,7 +176,15 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         return <circle key={index} cx={x} cy={y} r={1.8 + hash(index + 77) * 1.6} fill={TONE.line} opacity={born * (.4 + .45 * hash(index + 31))} />;
       })}
 
-      {/* Circle labels ride on their orbits. */}
+      {/* Circle labels ride on their orbits. The friends' label dims once
+          HeavenCraft takes over: an opaque backing keeps its orbit and the
+          players from showing through the dimmed label. */}
+      {ring2 > 0 ? (() => {
+        const size = compact ? 11 : 12;
+        const width = tagWidth(c.friends, size);
+        const height = size * 2 + 2;
+        return <rect x={cx - width / 2} y={cy - L.r2 - height / 2} width={width} height={height} style={{ fill: "var(--scene-card)" }} opacity={ring2} />;
+      })() : null}
       <g opacity={ring2 * friendsRecede}>
         <Tag x={cx} y={cy - L.r2} text={c.friends} tone="line" size={compact ? 11 : 12} />
         <g opacity={1 - ease(frame, T.heaven + 20, T.heaven + 50)}>
@@ -192,6 +198,15 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <g opacity={localRecede}><g {...enter(frame, 0, { distance: 10 })}>
         <Box x={cx - L.card.w / 2} y={cy - L.card.h / 2} w={L.card.w} h={L.card.h} tone="line" label={c.local} sub={compact ? c.botsShort : c.bots} labelSize={compact ? 15 : 16} focus={1 - ease(frame, T.friends - 10, T.friends + 10)} radius={14} />
       </g></g>
+      {/* The same backing under "1 user: me": in French on a phone the label
+          is wider than the friends' orbit at its bottom corners. The orbit
+          arrives long after the label's entrance. */}
+      {ring2 > 0 ? (() => {
+        const size = compact ? 11 : 12;
+        const width = tagWidth(c.me, size);
+        const height = size * 2 + 2;
+        return <rect x={cx - width / 2} y={cy + L.card.h / 2 + (compact ? 14 : 18) - height / 2} width={width} height={height} style={{ fill: "var(--scene-card)" }} opacity={ring2} />;
+      })() : null}
       <g opacity={localRecede}>
         <Tag x={cx} y={cy + L.card.h / 2 + (compact ? 14 : 18)} text={c.me} tone="line" size={compact ? 11 : 12} appear={pop(frame, 20)} />
       </g>

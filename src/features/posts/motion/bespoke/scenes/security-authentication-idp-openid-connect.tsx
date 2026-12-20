@@ -125,7 +125,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   return <Camera frame={frame} keys={camera} width={width} height={height}>
     <Boundary x={zone.x} y={zone.y} w={zone.w} h={zone.h} tone="hot" labelAt={compact ? "top-end" : "top-start"}
       label={tr(locale, compact ? "customer" : "customer network", compact ? "client" : "réseau client")}
-      appear={easeOut(frame, 14, 34)} />
+      appear={easeOut(frame, 14, 34)} cuts={spans} />
 
     {(["user", "forest", "agent"] as const).map((col, index) => <Lifeline key={col} x={X[col]} top={lifeTop} bottom={lifeBottom}
       grow={ease(frame, 16 + index * 5, 48 + index * 5)} gaps={gapsAt(X[col], spans)} />)}

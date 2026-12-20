@@ -1,7 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { normalizeLocale } from "../shared/routing";
+import { ArrowIcon } from "../shared/components/ArrowIcon";
+import { StatusPage, toAddress } from "../features/not-found/StatusPage";
 
 type LoadErrorBoundaryProps = {
   children: ReactNode;
@@ -55,27 +57,36 @@ function reloadPage() {
   window.location.reload();
 }
 
-/** Stands in for a whole page that could not be loaded. */
+/** Stands in for a whole page that could not be loaded, in the 404's layout. */
 export function PageLoadError() {
   const { t } = useTranslation();
   const params = useParams();
+  const { pathname } = useLocation();
   const locale = normalizeLocale(params.locale);
 
   return (
-    <main className="blog-content" id="main-content" tabIndex={-1}>
-      <div className="container not-found-page" role="alert">
-        <h1>{t("ui.loadErrorTitle")}</h1>
-        <p className="topic-index-intro">{t("ui.loadErrorText")}</p>
-        <div className="not-found-actions">
-          <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
-            {t("ui.loadErrorRetry")}
-          </button>
-          <Link className="not-found-link" to={`/${locale}`}>
-            {t("ui.notFoundHome")} →
-          </Link>
-        </div>
-      </div>
-    </main>
+    <StatusPage
+      alert
+      kicker={t("ui.loadErrorKicker")}
+      title={t("ui.loadErrorTitle")}
+      text={t("ui.loadErrorText")}
+      address={toAddress(pathname)}
+      actions={
+        <>
+          <li>
+            <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
+              {t("ui.loadErrorRetry")}
+            </button>
+          </li>
+          <li>
+            <Link className="not-found-link" to={`/${locale}`}>
+              {t("ui.notFoundHome")}
+              <ArrowIcon direction="right" />
+            </Link>
+          </li>
+        </>
+      }
+    />
   );
 }
 

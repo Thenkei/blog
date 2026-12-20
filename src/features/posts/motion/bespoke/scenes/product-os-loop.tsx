@@ -1,5 +1,5 @@
 import type { PostLocale } from "../../../content/types";
-import { Box, Camera, Checkpoint, Comet, dim, during, ease, easeOut, enter, hash, lerp, pop, Pulse, stagger, Tag, Text, TONE, type Tone } from "../primitives";
+import { Box, Camera, Checkpoint, Comet, dim, during, ease, easeOut, enter, hash, lerp, pop, Pulse, stagger, structure, Tag, Text, TONE, type Tone } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 
 // What the text diagram cannot show: the context bundle itself travelling the loop.
@@ -35,7 +35,8 @@ const GATES: Partial<Record<number, Localized>> = {
 const gateAt = (station: number) => arrival(P2, station) + 22;
 
 const STATIONS: readonly { title: Localized; owner: Localized }[] = [
-  { title: { en: "Problem & discovery", fr: "Problème & discovery" }, owner: { en: "product", fr: "produit" } },
+  // The article's "Problem discovery"; the wide track leaves about 150px per title, so the French keeps the team's one word.
+  { title: { en: "Problem discovery", fr: "Discovery" }, owner: { en: "product", fr: "produit" } },
   { title: { en: "VE workshop", fr: "Workshop VE" }, owner: { en: "product", fr: "produit" } },
   { title: { en: "DiveIn · DoD", fr: "DiveIn · DoD" }, owner: { en: "product ↔ tech", fr: "produit ↔ tech" } },
   { title: { en: "Slices", fr: "Slices" }, owner: { en: "engineering", fr: "engineering" } },
@@ -178,7 +179,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {/* Return path: dashed until release actually feeds the next decision. */}
     <g {...enter(frame, 16, { from: "none" })}>
       <path d={loopD} fill="none" stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray="3 6" />
-      {closed > 0 ? <path d={loopD} fill="none" stroke={TONE.ok} strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - closed} opacity={.8} /> : null}
+      {closed > 0 ? <path d={loopD} fill="none" stroke={TONE.line} strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - closed} opacity={.8} /> : null}
       {!L.vertical
         ? <Text x={480} y={386} size={11} weight={600} font="mono" tone={closed >= 1 ? "ok" : "muted"} anchor="middle" caps>
           {fr ? "↺ décision suivante" : "↺ next decision"}
@@ -189,10 +190,10 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {/* The forward track and its stations. */}
     <g {...enter(frame, 0, { from: "none" })}>
       <line x1={first[0]} x2={last[0]} y1={first[1]} y2={last[1]} stroke="var(--scene-hairline)" strokeWidth={1.25} />
-      {/* Travelled part of the track, in the pass's tone. */}
+      {/* Travelled part of the track: the signal when context carries, ink when it drifts. */}
       {bundleIn > 0 ? (() => {
         const start = L.node(pass2 ? 0 : 1);
-        return <line x1={start[0]} y1={start[1]} x2={nx} y2={ny} stroke={TONE[pass2 ? "ok" : "danger"]} strokeWidth={2} strokeOpacity={.55 * bundleIn} strokeLinecap="round" />;
+        return <line x1={start[0]} y1={start[1]} x2={nx} y2={ny} stroke={TONE[pass2 ? "line" : "ink"]} strokeWidth={2} strokeOpacity={.55 * bundleIn} strokeLinecap="round" />;
       })() : null}
     </g>
 
@@ -211,7 +212,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const gate = GATES[i];
       const passed = pass2 && gate !== undefined && frame >= gateAt(i);
       const reviewFail = !pass2 && i === 5 && lost;
-      const nodeTone: Tone = reviewFail ? "danger" : pass2 && frame >= arrival(P2, i) ? "ok" : active > .5 ? "line" : "muted";
+      const nodeTone: Tone = reviewFail ? "danger" : pass2 && frame >= arrival(P2, i) ? "line" : active > .5 ? "line" : "muted";
       return <g key={i} {...enter(frame, stagger(i, 4, 4))}>
         <StationLabel i={i} L={L} locale={locale} active={active} gate={gate} frame={frame} />
         {passed
@@ -219,7 +220,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           : gatePending(i)
             ? <Checkpoint x={x} y={y} r={10} state="pending" />
             : <>
-              <circle cx={x} cy={y} r={active > .5 ? 7.5 : 6} style={{ fill: nodeTone === "muted" ? "var(--scene-card)" : TONE[nodeTone] }} stroke={nodeTone === "muted" ? "var(--scene-hairline)" : TONE[nodeTone]} strokeWidth={1.25} className={active > .5 ? "scene-glow" : undefined} />
+              <circle cx={x} cy={y} r={active > .5 ? 7.5 : 6} style={{ fill: nodeTone === "muted" ? "var(--scene-card)" : TONE[nodeTone] }} stroke={nodeTone === "muted" ? "var(--scene-hairline)" : TONE[nodeTone]} strokeWidth={1.25} />
               {reviewFail ? <Text x={x} y={y + 1} size={10} weight={700} font="mono" tone="ink" anchor="middle">✗</Text> : null}
             </>}
         {reviewFail && frame < T.lost + 90 ? <Pulse x={x} y={y} frame={frame} at={T.lost} period={45} r={9} tone="danger" /> : null}
@@ -245,7 +246,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     }) : null}
 
     {/* The tether: the bundle is at that station. */}
-    {bundleIn > 0 ? <path d={tetherD} fill="none" stroke={TONE[tone]} strokeOpacity={.5 * bundleIn} strokeWidth={1.25} /> : null}
+    {bundleIn > 0 ? <path d={tetherD} fill="none" stroke={TONE[structure(tone)]} strokeOpacity={.5 * bundleIn} strokeWidth={1.25} /> : null}
 
     {/* The context bundle. */}
     {bundleIn > 0 ? <g opacity={bundleIn} transform={`translate(0 ${8 * (1 - bundleIn)})`}>
@@ -307,13 +308,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [sx, sy] = L.node(k);
       const target: Pt = [bx + 40, by + B.header + k * B.rowH + B.rowH / 2];
       const [x, y] = quad([sx, sy], [L.vertical ? target[0] - 40 : sx, L.vertical ? sy : target[1] - 20], target, t);
-      return <circle key={k} cx={x} cy={y} r={5} fill={TONE.ok} className="scene-glow" style={{ color: TONE.ok }} opacity={1 - t * .3} />;
+      return <circle key={k} cx={x} cy={y} r={5} fill={TONE.line} style={{ color: TONE.line }} opacity={1 - t * .3} />;
     }) : null}
 
     {/* Release feeds the next decision: a packet runs the return path. */}
-    <Comet points={L.loop} t={closed} tone="ok" r={6} tail={.14} />
-    {frame >= T.closed && frame < T.closed + 50 ? <Pulse x={first[0]} y={first[1]} frame={frame} at={T.closed} period={50} r={10} tone="ok" /> : null}
-    {L.vertical ? <Tag x={first[0] + (fr ? 196 : 184)} y={first[1] - 8} anchor="start" text={fr ? "↺ décision suivante" : "↺ next decision"} tone="ok" size={10.5} appear={pop(frame, T.closed, 170)} /> : null}
+    <Comet points={L.loop} t={closed} tone="line" r={6} tail={.14} />
+    {frame >= T.closed && frame < T.closed + 50 ? <Pulse x={first[0]} y={first[1]} frame={frame} at={T.closed} period={50} r={10} tone="line" /> : null}
+    {L.vertical ? <Tag x={first[0] + (fr ? 196 : 184)} y={first[1] - 8} anchor="start" text={fr ? "↺ décision suivante" : "↺ next decision"} tone="line" size={10.5} appear={pop(frame, T.closed, 170)} /> : null}
   </Camera>;
 }
 

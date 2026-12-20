@@ -118,7 +118,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [x, y] = at(points, d);
       const governed = d >= silverD;
       const trusted = governed && d >= goldD && frame >= T.semantic;
-      const tone: Tone = trusted ? "ok" : governed ? "line" : source.internal ? "line" : "hot";
+      const tone: Tone = trusted || governed || source.internal ? "line" : "ink";
       const fade = Math.min(1, t * 8, (1 - t) * 8) * easeOut(frame, T.partners + 20 + i * 6, T.partners + 40 + i * 6);
       return { key: `${source.key}${k}`, x, y, kind: governed ? "diamond" as const : source.shape, tone, opacity: fade };
     });
@@ -147,7 +147,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       {frame > 40 ? [0, 1, 2].map((k) => {
         const t = ((frame - 40) / 42 + k / 3) % 1;
         const [x, y] = [lerp(flowA[0]![0], flowA[1]![0], t), lerp(flowA[0]![1], flowA[1]![1], t)];
-        return <Shape key={k} kind="diamond" x={x} y={y} r={5.5} tone="ok" opacity={Math.min(1, t * 8, (1 - t) * 8)} />;
+        return <Shape key={k} kind="diamond" x={x} y={y} r={5.5} tone="line" opacity={Math.min(1, t * 8, (1 - t) * 8)} />;
       }) : null}
       <g {...enter(frame, 12, { from: "right" })}>
         <Box {...G.dbA} tone="ok" label={fr ? "Notre base" : "Our database"} sub={fr ? "notre schéma" : "our schema"} />
@@ -166,7 +166,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {SOURCES.slice(0, 3).map((source, i) => {
       const s = G.source(i);
       return <g key={source.key} {...enter(frame, stagger(i, T.partners, 6), { from: compact ? "up" : "left", distance: 16 })}>
-        <SourceCard rect={s} source={source} locale={locale} compact={compact} tone="hot" />
+        <SourceCard rect={s} source={source} locale={locale} compact={compact} tone="ink" />
       </g>;
     })}
 
@@ -213,9 +213,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <Boundary {...G.next} label={fr ? "étape suivante" : "next step"} tone="hot" appear={ease(frame, T.next, T.next + 16)} />
     <g {...enter(frame, T.next + 8)}>
       <Text x={G.next.x + 18} y={G.next.y + 32} size={15} weight={600}>{fr ? "Entrepôt de données" : "Data warehouse"}</Text>
-      <Tag x={G.next.x + 18} y={G.next.y + 62} anchor="start" size={12} tone="hot" text="Snowflake" appear={pop(frame, T.next + 14)} />
+      <Tag x={G.next.x + 18} y={G.next.y + 62} anchor="start" size={12} text="Snowflake" appear={pop(frame, T.next + 14)} />
       <Text x={G.next.x + 18 + 9 * 7.2 + 18 + 10} y={G.next.y + 62} size={12.5} font="mono" weight={500} tone="muted">{fr ? "ou" : "or"}</Text>
-      <Tag x={G.next.x + 18} y={G.next.y + 90} anchor="start" size={12} tone="hot" text="ClickHouse" appear={pop(frame, T.next + 20)} />
+      <Tag x={G.next.x + 18} y={G.next.y + 90} anchor="start" size={12} text="ClickHouse" appear={pop(frame, T.next + 20)} />
     </g>
     <NextLink frame={frame} compact={compact} from={compact ? [G.semantic.x + 200, G.semantic.y + G.semantic.h] : [G.semantic.x + G.semantic.w, G.semantic.y + G.semantic.h / 2]} to={compact ? [G.semantic.x + 200, G.next.y] : [G.next.x, G.semantic.y + G.semantic.h / 2]} />
   </Camera>;
@@ -225,7 +225,7 @@ function NextLink({ frame, from, to }: { frame: number; compact: boolean; from: 
   const d = `M${from[0]} ${from[1]}L${to[0]} ${to[1]}`;
   return <g>
     <Wire d={d} draw={ease(frame, T.next + 4, T.next + 20)} tone="hot" width={1.5} dashed />
-    <Comet points={[from, to]} t={ease(frame, T.next + 16, T.next + 40)} tone="hot" r={4.5} tail={.5} />
+    <Comet points={[from, to]} t={ease(frame, T.next + 16, T.next + 40)} tone="line" r={4.5} tail={.5} />
   </g>;
 }
 

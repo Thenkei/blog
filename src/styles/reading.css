@@ -1,88 +1,360 @@
-/* Reading progress shared by every theme, and the thin line of the light and dark themes. */
+/* The reading instrument (devices step): one progress value and the sections
+   of the article (useReadingEngine.ts), three renderers.
 
-.clean-progress {
-  position: fixed;
+   - The ruler, in Light and Dark, and in every theme under
+     COMPACT_READING_QUERY, (max-width: 900px), (max-height: 520px): the
+     header's bottom rule, with a tick and a number per section and a 2px
+     signal line growing along it.
+   - The band of Trail and Space: 64px pinned under the header, its profile
+     above the text columns (inks of each theme in reading-trail.css and
+     reading-space.css).
+
+   What moves is written by the engine on each frame as a transform (scaleX,
+   translate3d) or as the text of the readout. Nothing here animates. */
+
+/* ---------- The ruler ---------- */
+
+/* Drawn inside the header (a portal into .global-header, sticky and so
+   positioned), on its last pixel row: the hairline. */
+
+.reading-ruler-host {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
   pointer-events: none;
 }
 
-.reading-progress-label {
-  position: fixed;
-  z-index: 121;
+.reading-ruler {
+  position: relative;
+  height: 2px;
+}
+
+.reading-ruler-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--signal);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.reading-ruler-marks {
+  position: absolute;
+  inset: 0;
+}
+
+/* A tick per section, hanging from the rule; a taller one in ink for the
+   section being read. */
+
+.reading-ruler-mark {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 8px;
+  background: var(--plot-3);
+}
+
+.reading-ruler-mark[data-current="true"] {
+  height: 12px;
+  background: var(--ink);
+}
+
+.reading-ruler-end {
+  margin-left: -1px;
+}
+
+.reading-ruler-number {
+  position: absolute;
+  bottom: 2px;
+  left: 0;
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.reading-ruler-number[data-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reading-ruler-number[data-hidden="true"],
+.reading-band-number[data-hidden="true"] {
+  visibility: hidden;
+}
+
+/* ---------- The band (Trail, Space) ---------- */
+
+/* Its height is read by everything pinned under it: the contents list's
+   sticky top, --anchor-offset (scroll-padding-top) and the line where a
+   section opens (useReadingEngine.ts). */
+
+html:has(.reading-band) {
+  --band-h: 64px;
+}
+
+/* Before the page's container, the width of the window; flush under the
+   header, the page keeps its top space under the band. */
+
+.reading-band {
+  position: sticky;
+  top: var(--global-header-height);
+  z-index: 30;
+  height: var(--band-h);
+  margin-top: calc(-1 * var(--page-top));
+  margin-bottom: var(--page-top);
+  overflow-x: clip;
+  border-bottom: var(--line);
+  background: var(--bg-color);
+}
+
+.reading-band-grid {
+  height: 100%;
+  align-items: start;
+}
+
+.reading-band-read {
+  grid-column: 1 / span 3;
+  min-width: 0;
   margin: 0;
-  padding: 0.24rem 0.5rem;
-  color: var(--text-secondary);
-  font: 0.68rem var(--font-mono);
-  background: color-mix(in srgb, var(--surface-raised) 88%, transparent);
-  border: 1px solid var(--divider);
-  border-radius: 999px;
+  padding-top: var(--sp-3);
+}
+
+.reading-band-read .reading-progress-label {
+  display: block;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.reading-band-readout {
+  display: block;
+  color: var(--ink);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reading-band-separator {
+  color: var(--muted);
+}
+
+/* Columns 4 to 12, over the text. The marker's ring may stand 12px out of
+   either end (it is centred on the progress); past that, the Space ship's
+   heading tick would run into the margin at the end of the ascent, so it is
+   cut there. The liftoff rings get 28px on the left. */
+
+.reading-band-track {
+  position: relative;
+  grid-column: 4 / span 9;
+  height: 100%;
+  clip-path: inset(0 -12px 0 -28px);
+}
+
+.reading-band-plot {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  width: 100%;
+  height: 46px;
+  overflow: visible;
+}
+
+.reading-band-plot path {
+  vector-effect: non-scaling-stroke;
+}
+
+.reading-band-area {
+  fill: var(--tone);
+}
+
+.reading-band-axis,
+.reading-band-trace,
+.reading-band-trace-lit {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.reading-band-axis {
+  stroke: var(--plot-2);
+  stroke-width: 1;
+}
+
+.reading-band-trace {
+  stroke: var(--plot-3);
+  stroke-width: 1;
+}
+
+.reading-band-trace-lit {
+  stroke: var(--signal);
+  stroke-width: 1.75;
+}
+
+/* The lit trace is the same path seen through a window that opens with the
+   reader: the window slides right by the progress, the path inside slides
+   back by as much, so it stays in place and only its read part shows. */
+
+.reading-band-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translate3d(-100%, 0, 0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.reading-band-plot-lit {
+  transform: translate3d(100%, 0, 0);
+  will-change: transform;
+}
+
+.reading-band-marks {
+  position: absolute;
+  inset: 0;
   pointer-events: none;
 }
 
-/*
- * The header is sticky, so everything here hangs from its bottom edge: pinned
- * to the top of the viewport it would sit behind the header and be invisible.
- */
+/* A tick per section across the axis, a taller one in ink for the section
+   being read, and its number under it. */
 
-.clean-progress-label {
-  top: calc(env(safe-area-inset-top) + var(--global-header-height) + 12px);
-  right: clamp(10px, 2vw, 24px);
+.reading-band-mark {
+  position: absolute;
+  top: 28px;
+  width: 1px;
+  height: 12px;
+  background: var(--plot-3);
 }
 
-/*
- * The percentage pill needs a free margin beside the article. Below this width
- * it sat on the text, so the line alone carries the progress. On phones the
- * Mountain and Rocket variants are not rendered at all: see
- * COMPACT_READING_QUERY in ReadingProgressBar.tsx.
- */
+.reading-band-mark[data-current="true"] {
+  top: 22px;
+  height: 18px;
+  background: var(--ink);
+}
 
-@media (max-width: 1024px), (max-height: 520px) {
-  .clean-progress-label {
-    display: none;
+.reading-band-end {
+  margin-left: -1px;
+}
+
+.reading-band-number {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reading-band-number[data-current="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.reading-band-end-label {
+  color: var(--ink);
+}
+
+/* The marker rides a carriage as wide as the track, moved by the progress
+   times its own width (linear with reading), and is lifted to the profile. */
+
+.reading-band-carriage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.reading-band-lift {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+/* ---------- Forced colours ---------- */
+
+@media (forced-colors: active) {
+  .reading-ruler,
+  .reading-band {
+    forced-color-adjust: none;
+  }
+
+  .reading-ruler-fill {
+    background: Highlight;
+  }
+
+  .reading-ruler-mark,
+  .reading-band-mark {
+    background: CanvasText;
+  }
+
+  .reading-ruler-mark[data-current="true"],
+  .reading-band-mark[data-current="true"] {
+    background: Highlight;
+  }
+
+  .reading-ruler-number,
+  .reading-ruler-number[data-current="true"],
+  .reading-band-read,
+  .reading-band-readout,
+  .reading-band-separator,
+  .reading-band-number,
+  .reading-band-number[data-current="true"],
+  .reading-band-end-label,
+  .reading-band-read .reading-progress-label {
+    color: CanvasText;
+  }
+
+  .reading-band {
+    border-bottom-color: CanvasText;
+    background: Canvas;
+  }
+
+  .reading-band-area {
+    fill: Canvas;
+  }
+
+  .reading-band-axis,
+  .reading-band-trace {
+    stroke: CanvasText;
+  }
+
+  .reading-band-trace-lit,
+  .reading-band .mountain-marker-ring,
+  .reading-band .space-ship-ring,
+  .reading-band .space-ship-heading {
+    stroke: Highlight;
+  }
+
+  .reading-band .mountain-marker-dot,
+  .reading-band .space-ship-dot {
+    fill: Highlight;
   }
 }
 
-.clean-progress[data-progress-placement="top"] {
-  top: calc(env(safe-area-inset-top) + var(--global-header-height) - 1px);
-  left: 0;
-  right: 0;
-}
+/* ---------- Phones ---------- */
 
-.clean-progress {
-  z-index: 92;
-  height: 3px;
-}
+/* The line box of the header's second row (the theme positions) ends 7px
+   above the rule: short ticks (the current one's top is 1px under that
+   line box), and no numbers, which would run into the labels. */
 
-.clean-progress-track,
-.clean-progress-fill {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-}
+@media (max-width: 760px) {
+  .reading-ruler-mark {
+    height: 5px;
+  }
 
-.clean-progress-track {
-  background: color-mix(in srgb, var(--progress-rail-bg) 70%, transparent);
-}
+  .reading-ruler-mark[data-current="true"] {
+    height: 8px;
+  }
 
-.clean-progress-fill {
-  right: auto;
-  width: calc(var(--reading-progress, 0) * 1%);
-  border-radius: 0 999px 999px 0;
-  background: var(--progress-fill);
-  box-shadow: var(--progress-glow);
-}
-
-.clean-progress-marker {
-  position: absolute;
-  left: clamp(0%, calc(var(--reading-progress, 0) * 1%), 100%);
-  top: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-  background: var(--progress-marker-bg);
-  box-shadow:
-    inset 0 0 0 2px color-mix(in srgb, var(--accent-primary) 46%, transparent),
-    var(--progress-marker-shadow);
+  .reading-ruler-number {
+    display: none;
+  }
 }
