@@ -9,6 +9,7 @@ import {
   canonicalPostTag,
   isPostDiagramVisualId,
 } from "../../features/posts/content";
+import { POST_LIST_ANCHOR } from "../routing";
 import { LazyPostVisual as PostVisual } from "./LazyPostVisual";
 import { PostEditorialArt, hasPostEditorialArt } from "./PostEditorialArt";
 
@@ -61,8 +62,10 @@ export function PostHeader({
             <div className="post-hero-meta">{metaInfo}</div>
             {tags.length > 0 ? (
               // Each tag opens the post list filtered on it. The filter works
-              // on canonical tags, so the link carries that form. A tag the
-              // list does not know would open an empty page: it stays text.
+              // on canonical tags, so the link carries that form, and the
+              // list's anchor, so the reader lands on the results and not on
+              // the hero above them. A tag the list does not know would open
+              // an empty page: it stays text.
               <ul className="post-hero-tags" aria-label={t("ui.tags")}>
                 {tags.map((tag) => {
                   const canonical = canonicalPostTag(tag);
@@ -74,6 +77,7 @@ export function PostHeader({
                           to={{
                             pathname: homeHref,
                             search: `?tag=${encodeURIComponent(canonical)}`,
+                            hash: `#${POST_LIST_ANCHOR}`,
                           }}
                         >
                           {tag}
