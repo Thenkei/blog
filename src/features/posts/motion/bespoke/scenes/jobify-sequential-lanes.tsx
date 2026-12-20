@@ -207,7 +207,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         const y = rowY[item.lane]!;
         const w = Math.max(3, gx(end) - gx(item.runAt));
         return <g key={`${item.lane}${item.label}`}>
-          <rect className={finished ? undefined : "scene-glow"} x={gx(item.runAt)} y={y - 8} width={w} height={16} rx={8} fill={TONE[tone]} opacity={finished ? .9 : 1} style={{ color: TONE[tone] }} />
+          <rect x={gx(item.runAt)} y={y - 8} width={w} height={16} rx={8} fill={TONE[tone]} opacity={finished ? .9 : 1} style={{ color: TONE[tone] }} />
           {w > 40 ? <Text x={gx(item.runAt) + 12} y={y + .5} size={11} font="mono" weight={700} tone="ink" opacity={.9}>
             <tspan style={{ fill: "var(--scene-card)" }}>{`${item.label}${finished ? (item.ok ? " ✓" : " ✗") : ""}`}</tspan>
           </Text> : null}

@@ -7,12 +7,38 @@ export type CinematicProgressRenderer = (
 ) => void;
 
 type UseCinematicScrollOptions = {
-  shellRef: RefObject<HTMLElement | null>;
-  stageRef: RefObject<HTMLElement | null>;
+  /** The scene's own element, standing in the stage (see findSceneHost). */
+  sceneRef: RefObject<Element | null>;
   enabled: boolean;
   isReducedMotion: boolean;
   renderProgress: CinematicProgressRenderer;
+  /**
+   * Called when the shell, the stage or one of `observe`'s elements changes
+   * size, before the frame it asks for: the camera frames the scene again.
+   * One observer serves the scroll and the camera.
+   */
+  onResize?: (() => void) | undefined;
+  /** More elements the camera frames the scene by (the copy, the caption). */
+  observe?: ((stage: HTMLElement) => readonly Element[]) | undefined;
 };
+
+/** Where a scene stands: the stage it is drawn in, and the shell the reader
+ * scrolls through (the shell holds the sticky box, which holds the stage). */
+export type SceneHost = {
+  shell: HTMLElement;
+  stage: HTMLElement;
+};
+
+/**
+ * The stage and the shell of a scene, found from the scene's own element. A
+ * scene's chunk owns its camera, and its layout effects run before the hero
+ * around it has attached refs of its own: the scene finds its frame itself.
+ */
+export function findSceneHost(scene: Element | null): SceneHost | null {
+  const stage = scene?.closest<HTMLElement>(".parallax-container");
+  const shell = stage?.parentElement?.parentElement;
+  return stage && shell ? { shell, stage } : null;
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
@@ -35,23 +61,39 @@ export function computeCinematicProgress(
   return clamp((scrollY - startY) / range, 0, 1);
 }
 
+/** Where the scroll through the shell starts and how long it runs. */
+export function measureCinematicScroll({ shell, stage }: SceneHost) {
+  // The stage sticks under the header, not at the top of the window: the
+  // scroll through the scene starts and ends where it sticks and lets go.
+  const sticky = stage.parentElement;
+  const stickyTop = sticky
+    ? Number.parseFloat(getComputedStyle(sticky).top) || 0
+    : 0;
+
+  return {
+    startY: window.scrollY + shell.getBoundingClientRect().top - stickyTop,
+    range: Math.max(0, shell.offsetHeight - stage.offsetHeight),
+  };
+}
+
 export function useCinematicScroll({
-  shellRef,
-  stageRef,
+  sceneRef,
   enabled,
   isReducedMotion,
   renderProgress,
+  onResize,
+  observe,
 }: UseCinematicScrollOptions): void {
   useEffect(() => {
     if (!enabled) {
       return;
     }
 
-    const shell = shellRef.current;
-    const stage = stageRef.current;
-    if (!shell || !stage) {
+    const host = findSceneHost(sceneRef.current);
+    if (!host) {
       return;
     }
+    const { shell, stage } = host;
 
     let startY = 0;
     let range = 0;
@@ -73,15 +115,8 @@ export function useCinematicScroll({
       renderProgress(stage, normalizedProgress, reducedMotion);
     };
 
-    if (isReducedMotion) {
-      renderIfChanged(0, true);
-      return;
-    }
-
     const measure = () => {
-      const shellRect = shell.getBoundingClientRect();
-      startY = window.scrollY + shellRect.top;
-      range = Math.max(0, shell.offsetHeight - stage.offsetHeight);
+      ({ startY, range } = measureCinematicScroll(host));
     };
 
     const renderFromScroll = () => {
@@ -100,23 +135,34 @@ export function useCinematicScroll({
       rafId = window.requestAnimationFrame(renderFromScroll);
     };
 
-    const handleResize = () => {
+    // The poster is one still: no scroll moves it, but a new size frames
+    // it again.
+    const handleResize = isReducedMotion
+      ? () => {
+          onResize?.();
+        }
+      : () => {
+          measure();
+          onResize?.();
+          requestRender();
+        };
+
+    if (isReducedMotion) {
+      renderIfChanged(0, true);
+    } else {
       measure();
-      requestRender();
-    };
-
-    measure();
-    renderFromScroll();
-
-    window.addEventListener("scroll", requestRender, { passive: true });
+      renderFromScroll();
+      window.addEventListener("scroll", requestRender, { passive: true });
+    }
     window.addEventListener("resize", handleResize);
 
     const resizeObserver =
       typeof ResizeObserver === "undefined"
         ? null
         : new ResizeObserver(handleResize);
-    resizeObserver?.observe(shell);
-    resizeObserver?.observe(stage);
+    for (const element of [shell, stage, ...(observe?.(stage) ?? [])]) {
+      resizeObserver?.observe(element);
+    }
 
     return () => {
       if (rafId !== null) {
@@ -127,5 +173,5 @@ export function useCinematicScroll({
       window.removeEventListener("resize", handleResize);
       resizeObserver?.disconnect();
     };
-  }, [enabled, isReducedMotion, renderProgress, shellRef, stageRef]);
+  }, [enabled, isReducedMotion, observe, onResize, renderProgress, sceneRef]);
 }

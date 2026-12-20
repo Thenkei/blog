@@ -90,7 +90,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     capacity: fr ? "capacité serveur" : "server capacity",
     melt: fr ? "même milliseconde" : "same millisecond",
     window: fr ? "jitter · 1 à 10 s" : "jitter · 1 to 10 s",
-    cpu: fr ? "CPU du plan de contrôle · pic" : "control plane CPU · peak",
+    // Shares its line with the verdict tag: the French name is the short one
+    // the chart already uses ("capacité serveur").
+    cpu: fr ? "CPU serveur · pic" : "control plane CPU · peak",
     overload: fr ? "le CPU fond ✗" : "CPU melts ✗",
     ok: fr ? "sous la capacité ✓" : "under capacity ✓",
     comment: fr ? "// serveur saturé → on recule plus" : "// server at capacity → back off more",
@@ -207,7 +209,6 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           ? <circle cx={tx} cy={ty} r={L.r} fill="none" stroke={TONE.muted} strokeOpacity={.45} strokeWidth={1} />
           : <circle cx={tx} cy={ty} r={L.r} fill={TONE.ok} opacity={appear * (act2 ? (landed ? easeOut(frame, land, land + 8) : easeOut(frame, T.reset, T.reset + 20)) : 1)} />}
         {falling ? <circle
-          className={landed && landTone !== "line" ? "scene-glow" : undefined}
           cx={px} cy={py} r={L.r}
           fill={TONE[landed ? landTone : "muted"]}
           style={{ color: TONE[landTone] }}

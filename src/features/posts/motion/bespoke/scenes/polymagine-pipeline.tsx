@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Box, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -70,18 +69,11 @@ function Head({ cx, cy, s, sx = 1, sy = 1, scan, mesh, detail = 1 }: {
   /** Opacity of landmarks and mesh (the head outline stays). */
   detail?: number;
 }) {
-  const id = useId().replaceAll(":", "");
   const p = ([x, y]: P2): [number, number] => [cx + x * s * sx, cy + y * s * sy];
   const scanY = lerp(-104, 104, scan);
   const scanning = scan > 0 && scan < 1;
   const halfW = 90 * s * sx;
   return <g>
-    <defs>
-      <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: .22 }} />
-      </linearGradient>
-    </defs>
     <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s * sx} ${s * sy})`} style={{ fill: tint("line", 6) }} stroke={TONE.line} strokeOpacity={.4} strokeWidth={1} vectorEffect="non-scaling-stroke" />
     <g opacity={detail}>
       {TRIANGLES.map(([a, b, c], index) => {
@@ -113,8 +105,8 @@ function Head({ cx, cy, s, sx = 1, sy = 1, scan, mesh, detail = 1 }: {
       })}
     </g>
     {scanning ? <g>
-      <rect x={cx - halfW} y={cy + scanY * s * sy - 26} width={halfW * 2} height={26} fill={`url(#${id}-beam)`} />
-      <line className="scene-glow" x1={cx - halfW} x2={cx + halfW} y1={cy + scanY * s * sy} y2={cy + scanY * s * sy} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
+      <rect x={cx - halfW} y={cy + scanY * s * sy - 26} width={halfW * 2} height={26} style={{ fill: tint("hot", 12) }} />
+      <line x1={cx - halfW} x2={cx + halfW} y1={cy + scanY * s * sy} y2={cy + scanY * s * sy} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
     </g> : null}
   </g>;
 }
@@ -223,7 +215,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
             if (width <= 0) return null;
             return <rect key={i} x={tx(start) + (i === 0 ? 0 : 1)} y={track.y} width={Math.max(track.h, width - (i === 0 ? 0 : 1))} height={track.h} rx={track.h / 2} fill={done ? TONE.ok : TONE.line} opacity={.55 + .15 * i} />;
           })}
-          {fill > 0 && !done ? <circle className="scene-glow" cx={tx(fill)} cy={track.y + track.h / 2} r={6} fill={TONE.line} style={{ color: TONE.line }} /> : null}
+          {fill > 0 && !done ? <circle cx={tx(fill)} cy={track.y + track.h / 2} r={6} fill={TONE.line} style={{ color: TONE.line }} /> : null}
           {c.stages.map((stage, i) => {
             const reached = stageIndex >= i && fill > 0;
             const centre = tx(((i === 0 ? 0 : SPLIT[i - 1]!) + SPLIT[i]!) / 2);

@@ -309,7 +309,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {/* The workflow chip in flight. */}
     {liftT > 0 && liftT < 1 ? <g transform={`translate(${chipX} ${chipY}) scale(${1 + .12 * Math.sin(Math.PI * liftT)})`}>
-      <g className="scene-glow" style={{ color: TONE.hot }}>
+      <g style={{ color: TONE.hot }}>
         <Tag x={0} y={0} text="workflow" tone="hot" size={12} />
       </g>
     </g> : null}

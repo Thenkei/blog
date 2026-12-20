@@ -172,13 +172,28 @@ hr {
 /* ------------------------------------------------------------------- Focus */
 
 /* One visible keyboard focus style everywhere: the accent, two pixels, three
-   pixels away. Zero specificity, so a component that shows focus another way
-   (a field that thickens its underline) still wins. */
+   pixels away, a square frame like every other line of the atlas (no
+   radius: the outline would round its corners by the offset). Zero
+   specificity, so a component that shows focus another way (a field that
+   thickens its underline) still wins. */
 
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
   outline: var(--focus-outline);
   outline-offset: var(--focus-offset);
-  border-radius: 1px;
+}
+
+/* A control reached with the keyboard stops clear of the sticky header and
+   of the reading line under it, never behind them: going back up with
+   Shift+Tab, the browser would otherwise stop as soon as the control enters
+   the window, under the header. A margin and not the document's
+   scroll-padding, which would add up with the margins the surfaces already
+   give their anchors and blocks; zero specificity, so those margins (the
+   list anchor flush under the header, an entry, a heading, a listing) keep
+   their own measure. */
+
+:where(main, .site-footer)
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--global-header-height) + var(--s4));
 }
 
 /* Focus moved here by the skip link or a route change, not by the reader. */
@@ -250,24 +265,11 @@ main:focus {
   left: 0;
   width: var(--meta-separator);
   color: var(--ink-3);
+  /* Decoration: drawn, not read ("dot" between every value). A browser
+     without alternative text for generated content keeps the first. */
   content: "·";
+  content: "·" / "";
   text-align: center;
-}
-
-/* The rule. On its own it is the strong rule that opens or closes a block,
-   across the width of its container; the small one is the short accent tick
-   set above a caption or under a heading. */
-
-.trail-line {
-  height: var(--rule-w);
-  margin-block: var(--s5);
-  background: var(--rule-strong);
-}
-
-.trail-line-small {
-  width: var(--s4);
-  margin-block: var(--s3) 0;
-  background: var(--accent);
 }
 
 /* -------------------------------------------------------------------- Page */
@@ -287,8 +289,11 @@ main:focus {
   min-width: 0;
 }
 
-/* A page fades in when the route changes. Opacity only: a transform here
-   would re-anchor every fixed element of the page while it runs. */
+/* The page fades in once, when the application mounts. A route change swaps
+   the page at once: the router keeps the old page on screen until the next one
+   is ready, and a fade there would first show an empty page. Opacity only: a
+   transform here would re-anchor every fixed element of the page while it
+   runs. */
 
 .view-transition {
   position: relative;
@@ -323,34 +328,15 @@ main:focus {
 
 /* ------------------------------------------------------------------ Motion */
 
+/* The one entrance of the site: the page fade above, and a scene drawing
+   that lands after its stage is on screen (scene-trail.css). */
+
 @keyframes viewSwap {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
-  }
-}
-
-/* Entrances still named by the stylesheets of the previous design. */
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

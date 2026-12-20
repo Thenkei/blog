@@ -54,7 +54,7 @@ function focusLane(frame: number) {
 function HumanGate({ x, y, passed }: { x: number; y: number; passed: boolean }) {
   if (!passed) return <Checkpoint x={x} y={y} r={9} state="pending" />;
   return <g>
-    <circle className="scene-glow" cx={x} cy={y} r={8} fill={TONE.hot} style={{ color: TONE.hot }} />
+    <circle cx={x} cy={y} r={8} fill={TONE.hot} style={{ color: TONE.hot }} />
     <path d={`M${x - 3.4} ${y + .2}L${x - .9} ${y + 2.8}L${x + 3.6} ${y - 2.6}`} fill="none" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
   </g>;
 }

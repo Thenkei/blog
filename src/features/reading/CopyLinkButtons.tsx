@@ -47,7 +47,7 @@ function createIcon(kind: CopyIcon): SVGSVGElement {
     element.setAttribute("d", pathData);
     element.setAttribute("fill", "none");
     element.setAttribute("stroke", "currentColor");
-    element.setAttribute("stroke-width", "1.8");
+    element.setAttribute("stroke-width", "1.5");
     element.setAttribute("stroke-linecap", "round");
     element.setAttribute("stroke-linejoin", "round");
     svg.append(element);
@@ -117,23 +117,27 @@ function createCopyButton(
 
   setState("idle");
 
+  // A second click while the first is shown does nothing. The button is not
+  // disabled for that: a disabled button drops the keyboard focus, and the
+  // reader who pressed Enter on it would lose their place.
+  let busy = false;
   button.addEventListener("click", () => {
-    if (button.disabled) return;
+    if (busy) return;
 
-    button.disabled = true;
+    busy = true;
     void copyText(options.getValue())
       .then(() => {
         setState("copied");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          busy = false;
         });
       })
       .catch(() => {
         setState("failed");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          busy = false;
         });
       });
   });
@@ -163,6 +167,45 @@ function ensureUniqueId(
   return id;
 }
 
+// The name a listing shows above its code. The same in both languages; a
+// block of plain text, or one with no language, shows none.
+const CODE_LANGUAGE_NAMES: Record<string, string> = {
+  bash: "Shell",
+  sh: "Shell",
+  shell: "Shell",
+  css: "CSS",
+  handlebars: "Handlebars",
+  hbs: "Handlebars",
+  hcl: "HCL",
+  terraform: "Terraform",
+  tf: "Terraform",
+  html: "HTML",
+  xml: "XML",
+  svg: "SVG",
+  http: "HTTP",
+  javascript: "JavaScript",
+  js: "JavaScript",
+  jsx: "JSX",
+  json: "JSON",
+  python: "Python",
+  py: "Python",
+  sql: "SQL",
+  typescript: "TypeScript",
+  ts: "TypeScript",
+  tsx: "TSX",
+  yaml: "YAML",
+  yml: "YAML",
+};
+
+function codeLanguageName(block: HTMLElement): string | null {
+  const code = block.querySelector("code");
+  const languageClass = code
+    ? Array.from(code.classList).find((name) => name.startsWith("language-"))
+    : undefined;
+  const language = languageClass?.slice("language-".length).toLowerCase();
+  return language ? (CODE_LANGUAGE_NAMES[language] ?? null) : null;
+}
+
 function buildSectionUrl(id: string): string {
   const url = new URL(window.location.href);
   url.hash = id;
@@ -183,9 +226,10 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
   const { t } = useTranslation();
 
   useEffect(() => {
-    const article = articleRef.current;
-    if (!article) return;
-    const contentRoot = article.querySelector<HTMLElement>(".post-document") ?? article;
+    // Only the text of the post: while it downloads, or when it could not be,
+    // the headings of the end of the article get no button.
+    const contentRoot = articleRef.current?.querySelector<HTMLElement>(".post-document");
+    if (!contentRoot) return;
 
     const timers = new Set<number>();
     const scheduleReset = (callback: () => void) => {
@@ -199,6 +243,7 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
     const usedIds = new Set<string>();
     const originalHeadingAriaLabels = new Map<HTMLElement, string | null>();
     const addedCodeBlockClass = new Set<HTMLElement>();
+    const namedCodeBlocks = new Set<HTMLElement>();
     const headings = Array.from(contentRoot.querySelectorAll<HTMLElement>("h2"));
     headings.forEach((heading, index) => {
       const id = ensureUniqueId(heading, `section-${index + 1}`, usedIds);
@@ -234,6 +279,13 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
         addedCodeBlockClass.add(block);
       }
 
+      // The head of the listing names its language (article.css draws it).
+      const languageName = codeLanguageName(block);
+      if (languageName && !block.dataset.codeLanguage) {
+        block.dataset.codeLanguage = languageName;
+        namedCodeBlocks.add(block);
+      }
+
       const button = createCopyButton(
         {
           className: "copy-code-button",
@@ -260,6 +312,9 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
       });
       addedCodeBlockClass.forEach((block) => {
         block.classList.remove("copy-code-block");
+      });
+      namedCodeBlocks.forEach((block) => {
+        delete block.dataset.codeLanguage;
       });
     };
   }, [articleRef, contentKey, t]);

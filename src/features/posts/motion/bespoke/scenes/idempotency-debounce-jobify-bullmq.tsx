@@ -329,7 +329,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const cw = lerp(compact ? 280 : 340, Q.w - 20, t);
       return <g transform={`translate(${x} ${y})`} opacity={Math.min(1, t * 4)}>
         <rect className="scene-card" x={-cw / 2} y={-L.rows.h / 2} width={cw} height={L.rows.h} rx={8} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={-cw / 2} y={-L.rows.h / 2} width={cw} height={L.rows.h} rx={8} style={{ fill: tint("ok", 18), color: "var(--visual-ok)" }} stroke="var(--visual-ok)" strokeOpacity={.6} />
+        <rect x={-cw / 2} y={-L.rows.h / 2} width={cw} height={L.rows.h} rx={8} style={{ fill: tint("ok", 18), color: "var(--visual-ok)" }} stroke="var(--visual-ok)" strokeOpacity={.6} />
         <Text x={0} y={.5} size={13} font="mono" weight={600} tone="ok" anchor="middle">{compact ? "delayed · env-42" : "add → delayed job · env-42"}</Text>
       </g>;
     })()}

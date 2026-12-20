@@ -194,7 +194,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <line x1={L.shaftX} x2={L.shaftX} y1={depths[0]} y2={shaftEnd} stroke={TONE.hot} strokeOpacity={.6 * (1 - building * .5)} strokeWidth={1.5} strokeDasharray="3 4" />
       {drilling >= 0
         ? <Comet points={[[L.shaftX, depths[drilling]!], [L.shaftX, depths[drilling + 1]!]]} t={ease(frame, STRATA[drilling]!.at - DRILL, STRATA[drilling]!.at)} tone="hot" r={6} tail={.4} />
-        : <circle cx={L.shaftX} cy={shaftEnd} r={5} fill={TONE.hot} className="scene-glow" style={{ color: TONE.hot }} opacity={1 - building * .5} />}
+        : <circle cx={L.shaftX} cy={shaftEnd} r={5} fill={TONE.hot} style={{ color: TONE.hot }} opacity={1 - building * .5} />}
       {STRATA.map((stratum, i) => frame >= stratum.at && frame < stratum.at + 44
         ? <Pulse key={i} x={L.shaftX} y={depths[i + 1]!} frame={frame} at={stratum.at} period={44} r={7} tone="hot" />
         : null)}

@@ -236,7 +236,7 @@ function Mission({ frame, compact, c, panel }: {
         <Tag x={view.x + view.w - 12} y={view.y + 20} anchor="end" text={c.realtime} tone="ok" size={11} />
         <path d={area} style={{ fill: tint("ok", 12) }} />
         <path d={line} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
-        {drawn > 0 ? <circle className="scene-glow" cx={tip[0]} cy={tip[1]} r={3.5} fill={TONE.ok} style={{ color: TONE.ok }} /> : null}
+        {drawn > 0 ? <circle cx={tip[0]} cy={tip[1]} r={3.5} fill={TONE.ok} style={{ color: TONE.ok }} /> : null}
         {!compact ? <Text x={view.x + 14} y={view.y + view.h - 16} size={10.5} font="mono" weight={600} tone="ok" caps>{c.central}</Text> : null}
       </Box>
       {compact ? <Text x={view.x + 14} y={view.y + view.h - 14} size={10.5} font="mono" weight={600} tone="ok" caps>{c.central}</Text> : null}

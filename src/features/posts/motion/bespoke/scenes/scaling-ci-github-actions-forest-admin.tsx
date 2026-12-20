@@ -169,7 +169,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         <Text x={L.labelX} y={y} size={13} font="mono" weight={heavy && heavyLate ? 600 : 500} tone={heavy && heavyLate ? "danger" : "muted"}>{compact ? `chunk_${index + 1}` : `test_chunk_${index + 1}`}</Text>
         {landed(index) ? <>
           <rect x={L.x0} y={y - L.bar / 2} width={x(planned) - L.x0} height={L.bar} rx={L.bar / 2} style={{ fill: tint(heavy ? "danger" : "line", heavy ? 20 : 24) }} />
-          {fill > 0 ? <rect className={heavy && heavyLate && running ? "scene-glow" : undefined} x={L.x0} y={y - L.bar / 2} width={Math.max(L.bar, x(fill) - L.x0)} height={L.bar} rx={L.bar / 2} fill={TONE[barTone]} style={{ color: TONE[barTone] }} /> : null}
+          {fill > 0 ? <rect x={L.x0} y={y - L.bar / 2} width={Math.max(L.bar, x(fill) - L.x0)} height={L.bar} rx={L.bar / 2} fill={TONE[barTone]} style={{ color: TONE[barTone] }} /> : null}
           {done && fillsOn > .5 && !heavy ? <Text x={x(planned) + 10} y={y + .5} size={13} font="mono" weight={700} tone="ok" opacity={pop(frame, (balanced ? T.clockB : T.clockA) + planned / RATE)}>✓</Text> : null}
           {/* idle time: a finished job waiting for the slowest one */}
           {done && !balanced && idleTo > idleFrom ? <line x1={idleFrom} x2={idleTo} y1={y} y2={y} stroke="var(--scene-hairline)" strokeWidth={1.25} strokeDasharray="2 4" opacity={1 - ease(frame, T.balance, T.balance + 10)} /> : null}
@@ -187,7 +187,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [px, py] = bezier(from, [from[0], to[1]], to, t);
       const w = x(minutes) - L.x0;
       const h = lerp(12, L.bar, t);
-      return <rect key={index} className="scene-glow" x={px} y={py - h / 2} width={w} height={h} rx={h / 2} fill={TONE[index === HEAVY ? "danger" : "line"]} style={{ color: TONE.line }} opacity={.55 + .45 * t} />;
+      return <rect key={index} x={px} y={py - h / 2} width={w} height={h} rx={h / 2} fill={TONE[index === HEAVY ? "danger" : "line"]} style={{ color: TONE.line }} opacity={.55 + .45 * t} />;
     })}
 
     {/* Playhead: one clock for all jobs */}

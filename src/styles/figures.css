@@ -1,90 +1,333 @@
-/* Figures inside posts and cards: system diagrams, editorial artwork, media, video, games, inline motion figures. */
+/*
+ * Figures in an article, and the artwork of covers and cards.
+ *
+ * One language for every kind of figure, after the comp: a plate opened by
+ * the strong rule and closed by a hairline, the drawing, the film or the
+ * frame on the paper, square corners, nothing that glows, floats or casts a
+ * shadow. Under the plate, the caption: "Fig. N" as a label (a CSS counter,
+ * nothing is numbered in the markup), the title in italics as a run-in head,
+ * then the sentence, in the note size and the second ink, on the measure.
+ *
+ * Widths follow the article grid (NOTES.md, "article"): a figure is a direct
+ * child of .post-document. Scenes, films and the game ask for .article-wide
+ * (the text and the margin column, 920px at 1440px): a scene is drawn at 960
+ * units, and on the measure its words would fall under 9px. Its caption
+ * keeps the measure. Spacing between blocks is article.css's (40px above and
+ * below, 32px at 900px and below).
+ *
+ *   1. The figure: number and caption
+ *   2. Scenes: plate, transport, steps
+ *   3. The storyboard: a scene without a drawing of its own, and the place
+ *      of a scene while its drawing loads
+ *   4. Films
+ *   5. The game
+ *   6. Pictures shown with a scene
+ *   7. Artwork of covers and cards; system diagrams (inks below)
+ *   8. Print
+ */
+
+/* ------------------------------------------------------------ 1. The figure */
+
+.post-document {
+  counter-reset: post-figure;
+}
 
 .post-visual {
-  margin: 2rem 0;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 28%, var(--divider));
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--surface-raised);
-  box-shadow: var(--shadow-md);
+  position: relative;
+  min-width: 0;
+  margin: 0;
 }
 
-.post-visual img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.article-video video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  background: var(--visual-surface);
-}
-
-.article-game-stage {
-  display: grid;
-  place-items: center;
-  height: min(78vh, 680px);
-  background: #0c0c0e;
-}
-
-.article-game-stage iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-.article-game-play {
-  padding: 0.8rem 1.6rem;
-  border: 1px solid color-mix(in srgb, #ffffff 40%, transparent);
-  border-radius: 999px;
-  background: transparent;
-  color: #ffffff;
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  cursor: pointer;
-}
-
-.article-game-play:hover,
-.article-game-play:focus-visible {
-  background: color-mix(in srgb, #ffffff 12%, transparent);
+/* Every figure of the text counts, the copies kept for print included: they
+   are not displayed on screen, so they do not count there, and in print they
+   stand in for the figure they copy. */
+.post-document figure.post-visual {
+  counter-increment: post-figure;
 }
 
 .post-visual figcaption {
+  max-width: var(--measure);
+  margin: 14px 0 0;
+  color: var(--ink-2);
+  font-family: var(--font-main);
+  font-size: var(--fs-note);
+  font-weight: var(--fw-note);
+  line-height: var(--lh-note);
+  letter-spacing: var(--ls-note);
+  text-wrap: pretty;
+}
+
+.post-document .post-visual figcaption::before {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  content: "Fig. " counter(post-figure);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+/* MDX sets a caption's words in a paragraph: it runs on with the head. */
+.post-visual figcaption p {
+  display: inline;
   margin: 0;
-  padding: 0.92rem 1rem;
-  font-size: 0.88rem;
+}
+
+.post-visual-title {
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------------ 2. Scenes */
+
+/*
+ * figure.bespoke-scene-figure
+ *   div.bespoke-scene-plate        the drawing (poster, or the player)
+ *   div.bespoke-scene-transport    a line: the control as a ring on it, the
+ *                                  time running along it, a tick per step
+ *   ol.bespoke-scene-beats         the steps; the current one in ink
+ *   figcaption
+ *
+ * Without a transport (reduced motion, print, a player that failed) the
+ * plate closes on its own hairline. The drawing's inks are article-scenes.css.
+ */
+
+.bespoke-scene-plate {
+  padding-block: 8px 4px;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+}
+
+.bespoke-scene-plate:has(+ .bespoke-scene-transport) {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.bespoke-scene-plate > * {
+  display: block;
+}
+
+.bespoke-scene-transport {
+  position: relative;
+  height: 44px;
+}
+
+/* The closing rule of the plate: the ring sits on it as on the brand mark. */
+.bespoke-scene-transport::before {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  border-top: var(--hairline);
+  content: "";
+}
+
+.bespoke-scene-toggle {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+/* The ring: 32px, the line passes under it. */
+.bespoke-scene-toggle::before {
+  position: absolute;
+  inset: 6px;
+  border: var(--ring-w) solid var(--ink-2);
+  border-radius: var(--radius-round);
+  background: var(--bg-color);
+  content: "";
+}
+
+.bespoke-scene-toggle:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+}
+
+.bespoke-scene-glyph {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.bespoke-scene-glyph-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* While the player loads, the place of the control: an empty ring. */
+.bespoke-scene-transport.is-waiting .bespoke-scene-toggle {
+  cursor: default;
+}
+
+.bespoke-scene-transport.is-waiting .bespoke-scene-toggle::before {
+  border-color: var(--rule-2);
+}
+
+@media (hover: hover) {
+  .bespoke-scene-toggle:hover {
+    color: var(--accent);
+  }
+
+  .bespoke-scene-toggle:hover::before {
+    border-color: var(--accent);
+  }
+}
+
+/* The time: from the ring to the end of the line. Only the fill moves (a
+   transform written by the player on each frame). */
+.bespoke-scene-timeline {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 26px;
+}
+
+.bespoke-scene-timeline-fill {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.bespoke-scene-tick {
+  position: absolute;
+  top: -4px;
+  width: var(--rule-w);
+  height: 9px;
+  background: var(--rule-2);
+}
+
+/* The steps: the narration of the scene, on the measure. */
+.bespoke-scene-beats {
+  display: grid;
+  gap: 5px;
+  max-width: var(--measure);
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bespoke-scene-plate + .bespoke-scene-beats {
+  margin-top: 16px;
+}
+
+.bespoke-scene-transport + .bespoke-scene-beats {
+  margin-top: 4px;
+}
+
+.bespoke-scene-beats > li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  line-height: var(--lh-note);
+}
+
+.bespoke-scene-beats p {
+  margin: 0;
+}
+
+.bespoke-scene-beat-index {
+  color: var(--accent);
   font-family: var(--font-mono);
-  color: var(--text-secondary);
-  border-top: 1px solid color-mix(in srgb, var(--visual-line) 18%, var(--divider));
-  background: color-mix(in srgb, var(--surface-raised) 92%, var(--visual-surface));
+  font-size: 12.5px;
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-.inline-motion-root > .post-visual {
-  margin-block: 2rem;
+/* While the scene plays: the steps told are in the second ink, the step
+   being told in ink, those to come in the third. */
+.bespoke-scene-beats > li[data-state="current"] {
+  color: var(--ink);
 }
 
-.inline-motion-figure [data-testid="player"] {
-  background: var(--visual-surface);
+.bespoke-scene-beats > li[data-state="ahead"] {
+  color: var(--ink-3);
 }
+
+.bespoke-scene-beats > li:is([data-state="passed"], [data-state="ahead"]) .bespoke-scene-beat-index {
+  color: var(--ink-3);
+}
+
+/* The place of a scene whose drawing has not arrived (MotionScene). */
+.bespoke-scene-loading {
+  aspect-ratio: 960 / 420;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+}
+
+@media (max-width: 650px) {
+  .bespoke-scene-loading {
+    aspect-ratio: 540 / 520;
+  }
+
+  /* Phones draw the compact stage (540 units). On the column (325px at 390)
+     its 11 to 13 unit labels came out at 6.6 to 7.8px; the plate bleeds to
+     the window's edges instead (390px: 7.9 to 9.4px), and the transport, the
+     steps and the caption stay on the column. --pad is the gap between the
+     column block and the window, so nothing overflows. */
+  .post-document :is(.bespoke-scene-plate, .bespoke-scene-loading) {
+    margin-inline: calc(-1 * var(--pad));
+  }
+}
+
+/* -------------------------------------------------------------- 3. Storyboard */
+
+/*
+ * figure.native-scene-poster (still, or waiting) / figure.native-scene-figure
+ *   div.bespoke-scene-plate.native-scene-plate
+ *     div.native-scene-art         the drawing: an SVG, the three stations as
+ *                                  boxes over it (sized in container units,
+ *                                  so the poster and the player agree)
+ *   div.bespoke-scene-transport    while it waits or plays
+ *   ol.native-scene-poster-steps   the three steps
+ *   figcaption
+ */
 
 .native-scene-composition {
-  background: var(--visual-surface);
-  color: var(--text-primary);
-  font-family: var(--font-display);
-  overflow: hidden;
+  background: var(--bg-color);
+  color: var(--ink);
+  font-family: var(--font-main);
 }
 
 .native-scene-art {
   position: relative;
-  height: 430px;
+  height: 100%;
   overflow: hidden;
-  isolation: isolate;
-  background: radial-gradient(circle at 50% 46%, var(--accent-soft), transparent 58%), var(--visual-surface);
+  container-type: inline-size;
+  background: var(--bg-color);
+  color: var(--ink);
+}
+
+.native-scene-plate > .native-scene-art {
+  height: auto;
+  aspect-ratio: 900 / 430;
+}
+
+.native-scene-plate > .native-scene-art.native-scene-compact {
+  aspect-ratio: 540 / 520;
 }
 
 .native-scene-background {
@@ -100,117 +343,382 @@
   width: 100%;
   height: 100% !important;
   object-fit: cover;
-  opacity: .16;
-  filter: saturate(.65);
+  opacity: 0.12;
+  filter: grayscale(1);
 }
-
-.native-scene-kicker {
-  position: absolute;
-  top: 22px;
-  left: 24px;
-  max-width: calc(100% - 48px);
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--visual-line);
-  border-radius: 8px;
-  background: var(--surface-raised);
-  color: var(--accent-text);
-  font: 700 12px var(--font-mono);
-  letter-spacing: .12em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.native-scene-kicker span { opacity: .55; }
 
 .native-scene-node {
   position: absolute;
   display: grid;
   align-content: center;
-  gap: 12px;
-  width: 190px;
-  min-height: 96px;
+  gap: 0.5cqi;
+  width: 22cqi;
   box-sizing: border-box;
-  padding: 18px 20px;
-  border: 2px solid var(--visual-line);
-  border-radius: 20px;
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  box-shadow: 0 18px 36px color-mix(in srgb, var(--visual-line) 22%, transparent);
+  padding: 1.3cqi 1.5cqi;
+  border: var(--rule-w) solid var(--ink-2);
+  background: var(--bg-color);
+  color: var(--ink);
   text-align: left;
-  font: 700 20px/1.12 var(--font-display);
-  transition: border-color .15s ease;
+  font-family: var(--font-main);
+  font-size: max(12px, 1.9cqi);
+  font-weight: var(--fw-medium);
+  line-height: 1.2;
+  transform: translate(-50%, -50%);
 }
 
 .native-scene-node.is-active {
-  border-color: var(--accent-secondary);
-  box-shadow: 0 0 0 7px var(--accent-soft), 0 18px 38px color-mix(in srgb, var(--visual-line) 24%, transparent);
+  border-color: var(--accent);
 }
 
-.native-scene-node.is-complete { border-color: var(--accent-primary); }
+.native-scene-node.is-complete {
+  border-color: var(--ink);
+}
 
-.native-scene-node-index { color: var(--accent-primary); font: 800 13px var(--font-mono); letter-spacing: .13em; }
+.native-scene-node-index {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: max(10px, 1.35cqi);
+  font-weight: var(--fw-regular);
+}
 
-.native-scene-narrative {
-  position: absolute;
-  inset: 430px 0 0;
-  display: flex;
-  gap: 26px;
-  align-items: flex-start;
-  padding: 18px 34px 66px;
+/* On a phone, one station at a time, in the middle. */
+.native-scene-compact .native-scene-node {
+  width: 46cqi;
+  gap: 1cqi;
+  padding: 3cqi 3.4cqi;
+  font-size: 4.2cqi;
+}
+
+.native-scene-compact .native-scene-node-index {
+  font-size: 2.6cqi;
+}
+
+/* The stack's three stations at once on a narrow plate (the still, under
+   reduced motion or in print, up to a 600px plate): at 22% of the width the
+   French labels broke onto two lines, the boxes came out of unequal height,
+   crowded one another and overran the slabs drawn for the wide plate. Here the
+   slabs are left out; each station is one line (number, then name) and the
+   three share one width, on the dashed line that joins them. */
+@container (max-width: 600px) {
+  .native-scene-stack:not(.native-scene-compact) .native-scene-background rect {
+    display: none;
+  }
+
+  .native-scene-stack:not(.native-scene-compact) .native-scene-node {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: auto;
+    min-width: min(44cqi, 180px);
+    white-space: nowrap;
+  }
+}
+
+.native-scene-poster-steps {
+  display: grid;
+  gap: 8px;
+  max-width: var(--measure);
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bespoke-scene-transport + .native-scene-poster-steps {
+  margin-top: 4px;
+}
+
+.native-scene-poster-steps > li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  line-height: var(--lh-note);
+}
+
+.native-scene-poster-steps > li > span {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.native-scene-poster-steps strong {
+  grid-column: 2;
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+}
+
+.native-scene-poster-steps small {
+  grid-column: 2;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.native-scene-poster-steps > li[data-state="ahead"] {
+  color: var(--ink-3);
+}
+
+.native-scene-poster-steps > li[data-state="ahead"] strong {
+  color: var(--ink-2);
+}
+
+.native-scene-poster-steps > li:is([data-state="passed"], [data-state="ahead"]) > span {
+  color: var(--ink-3);
+}
+
+/* Forced colours drop the backgrounds and flatten the inks. The time played
+   and the ticks keep their place in the system's colours (what is run in
+   the highlight, as on the reading line); the step being told keeps a mark
+   that is not a colour: its index is underlined. */
+@media (forced-colors: active) {
+  .bespoke-scene-timeline-fill,
+  .bespoke-scene-tick {
+    forced-color-adjust: none;
+  }
+
+  .bespoke-scene-timeline-fill {
+    background: Highlight;
+  }
+
+  .bespoke-scene-tick {
+    background: CanvasText;
+  }
+
+  .bespoke-scene-beats > li[data-state="current"] .bespoke-scene-beat-index,
+  .native-scene-poster-steps > li[data-state="current"] > span {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ------------------------------------------------------------------ 4. Films */
+
+/* The film on a mat of paper between the rules: its frames are its own (a
+   rendered film keeps the fonts and colours it was made with). */
+.article-video-plate {
+  padding-block: 8px;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+}
+
+.article-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--paper-2);
+}
+
+.article-video video:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+.article-video-description {
+  display: block;
+  margin-top: 6px;
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------- 5. Game */
+
+/* The frame waits for the reader: nothing loads before the control is
+   pressed. Same height before and after, so the page does not move. */
+.article-game-stage {
+  position: relative;
+  display: grid;
+  height: min(72vh, 640px);
+  min-height: 420px;
+  place-items: center;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+  background: var(--paper-2);
+}
+
+.article-game-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The control is the drawing and its label: the whole plate starts the game. */
+.article-game-play {
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: var(--fs-ui);
+  font-weight: var(--fw-ui);
+  line-height: var(--lh-ui);
+}
+
+.article-game-play-label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px 0 6px;
+}
+
+/* The game's rule in hairlines: each shape inside the previous one, the one
+   growing now in the accent. */
+.article-game-emblem {
+  display: block;
+  width: 200px;
+  height: 200px;
+  overflow: visible;
+}
+
+.article-game-emblem :is(circle, rect) {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.article-game-emblem .article-game-emblem-growing {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+/* The ring of the scenes' control, with the play glyph in it. */
+.article-game-ring {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
   box-sizing: border-box;
-  border-top: 3px solid var(--accent-primary);
-  background: var(--surface-raised);
+  place-items: center;
+  border: var(--ring-w) solid var(--ink-2);
+  border-radius: var(--radius-round);
+  background: var(--bg-color);
 }
 
-.native-scene-step { flex: none; color: var(--accent-primary); font: 800 26px var(--font-mono); }
-
-.native-scene-step span { color: var(--text-secondary); font-size: 14px; }
-
-.native-scene-stage-copy { display: grid; gap: 8px; min-width: 0; }
-
-.native-scene-stage-copy strong { font: 700 28px/1.1 var(--font-display); }
-
-.native-scene-stage-copy > span { color: var(--text-secondary); font: 600 18px/1.3 var(--font-mono); }
-
-.native-scene-progress { position: absolute; inset: auto 0 0; height: 5px; background: var(--divider); }
-
-.native-scene-progress > span { display: block; height: 100%; background: var(--accent-secondary); }
-
-.native-scene-compact { height: 340px; }
-
-.native-scene-compact .native-scene-node { width: 240px; min-height: 118px; font-size: 23px; }
-
-.native-scene-narrative-compact { inset-block-start: 340px; display: grid; align-content: start; gap: 12px; padding: 20px 25px 78px; }
-
-.native-scene-narrative-compact .native-scene-stage-copy strong { font-size: 27px; }
-
-.native-scene-narrative-compact .native-scene-stage-copy > span { font-size: 17px; }
-
-.native-scene-poster .native-scene-art { width: 100%; height: auto; aspect-ratio: 900 / 430; }
-
-.native-scene-poster .native-scene-node { width: min(22%, 190px); min-height: 82px; font-size: clamp(12px, 2vw, 20px); }
-
-.native-scene-poster-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 0; padding: 0; list-style: none; }
-
-.native-scene-poster-steps li { display: grid; align-content: start; gap: 7px; padding: 18px 20px; border-top: 3px solid var(--accent-primary); border-right: 1px solid var(--divider); }
-
-.native-scene-poster-steps li:last-child { border-right: 0; }
-
-.native-scene-poster-steps li > span { color: var(--accent-primary); font: 800 12px var(--font-mono); }
-
-.native-scene-poster-steps strong { color: var(--text-primary); font: 700 18px/1.2 var(--font-display); }
-
-.native-scene-poster-steps small { color: var(--text-secondary); font: 500 13px/1.4 var(--font-mono); }
-
-@media (max-width: 640px) {
-  .native-scene-poster .native-scene-art { aspect-ratio: 1.45; }
-  .native-scene-poster .native-scene-node { padding: 7px; min-height: 54px; border-radius: 10px; font-size: 10px; }
-  .native-scene-poster .native-scene-node-index { font-size: 8px; }
-  .native-scene-poster-steps { grid-template-columns: 1fr; }
-  .native-scene-poster-steps li { padding: 13px 16px; border-right: 0; border-top-width: 1px; }
+.article-game-ring svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
+
+.article-game-play:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+@media (hover: hover) {
+  .article-game-play:hover {
+    color: var(--accent);
+  }
+
+  .article-game-play:hover .article-game-ring {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 900px) {
+  .article-game-stage {
+    height: min(70svh, 560px);
+    min-height: 360px;
+  }
+
+  .article-game-emblem {
+    width: 160px;
+    height: 160px;
+  }
+}
+
+/* --------------------------------------------------- 6. Pictures with a scene */
+
+/* The article's own picture, shown above the scene that explains it. */
+.bespoke-scene-media {
+  padding-block: 8px;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+}
+
+.bespoke-scene-media :is(picture, img) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bespoke-scene-media + .inline-motion-root {
+  margin-top: var(--s4);
+}
+
+/* ---------------------------------------------- 7. Artwork and system diagrams */
+
+/* The frame of a cover (title page) and of a card's picture is set where it
+   stands (article.css, home.css): ratio, edge, paper behind. Here, only what
+   every artwork shares. */
+.post-editorial-art,
+.post-system-visual {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.post-editorial-art picture,
+.post-editorial-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.post-editorial-art img {
+  object-fit: cover;
+  object-position: var(--editorial-art-position, center);
+}
+
+.post-system-visual {
+  color: var(--visual-ink);
+  background: var(--visual-surface);
+}
+
+.post-system-visual-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* A diagram in the text (PostVisual, variant inline): a plate like the
+   others. */
+.post-system-visual-inline {
+  overflow: visible;
+  background: transparent;
+}
+
+.post-system-visual-inline .post-system-visual-svg {
+  height: auto;
+  aspect-ratio: 15 / 8;
+  padding-block: 8px 4px;
+  border-top: var(--hairline-strong);
+  border-bottom: var(--hairline);
+}
+
+/* Square corners in every drawing, whatever the markup says. */
+.post-system-visual-svg rect {
+  rx: 0;
+  ry: 0;
+}
+
+.visual-ground {
+  fill: var(--visual-surface);
+}
+
+/* -------------------------------------------------------------------- 8. Print */
 
 .inline-motion-print {
   display: none;
@@ -224,84 +732,14 @@
   .inline-motion-print {
     display: block;
   }
-}
 
-.post-system-visual {
-  position: relative;
-  color: var(--visual-ink);
-  overflow: hidden;
-}
-
-.post-system-visual-card {
-  height: 176px;
-  border-bottom: 1px solid var(--divider);
-  background: var(--visual-surface);
-}
-
-.post-system-visual-header {
-  min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 32%, var(--divider));
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--visual-surface) 82%, transparent);
-  box-shadow: var(--shadow-sm);
-}
-
-.post-editorial-art {
-  position: relative;
-  overflow: hidden;
-  background: var(--visual-surface);
-}
-
-.post-editorial-art picture,
-.post-editorial-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.post-editorial-art img {
-  object-fit: cover;
-  object-position: var(--editorial-art-position, center);
-  transition: transform var(--motion-base) var(--motion-ease-emphasis);
-}
-
-.post-editorial-art-card {
-  height: 176px;
-  border-bottom: 1px solid var(--divider);
-}
-
-.post-editorial-art-header {
-  min-width: 0;
-  aspect-ratio: 15 / 8;
-  border: 1px solid color-mix(in srgb, var(--visual-line) 32%, var(--divider));
-  border-radius: 22px;
-  box-shadow: var(--shadow-sm);
-}
-
-.post-system-visual-inline {
-  background: var(--visual-surface);
-}
-
-.post-system-visual-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.post-system-visual-inline .post-system-visual-svg {
-  aspect-ratio: 15 / 8;
-}
-
-@media (max-width: 640px) {
-  .post-system-visual-inline[data-visual-id="sse-outbound-channel"] {
-    overflow-x: auto;
-  }
-
-  .post-system-visual-inline[data-visual-id="sse-outbound-channel"] .post-system-visual-svg {
-    width: 640px;
-    min-width: 640px;
+  .bespoke-scene-transport,
+  .article-game-stage {
+    display: none;
   }
 }
+
+/* ------------------------------------------------- System diagrams: the inks */
 
 .visual-grid-line {
   fill: none;
@@ -318,14 +756,14 @@
 
 .visual-node rect {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--visual-grid));
   stroke-width: 2;
 }
 
 .visual-node text,
 .visual-stop-node text {
   fill: var(--visual-ink);
-  font: 700 17px var(--font-display);
+  font: 500 17px var(--font-display);
   letter-spacing: -0.015em;
 }
 
@@ -341,7 +779,7 @@
 
 .visual-symbol {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--visual-grid));
   stroke-width: 2;
 }
 
@@ -389,14 +827,14 @@
 .visual-kicker {
   fill: var(--visual-line);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .visual-note {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 500;
 }
 
 .visual-note-hot,
@@ -411,7 +849,7 @@
 .visual-fallback-title {
   fill: var(--visual-ink);
   font-size: 19px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.02em;
 }
 
@@ -430,7 +868,7 @@
 .visual-firewall-label {
   fill: var(--visual-hot);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.12em;
 }
 
@@ -504,7 +942,7 @@
 
 .visual-editorial-panel {
   fill: color-mix(in srgb, var(--visual-surface-strong) 94%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
 }
@@ -572,13 +1010,13 @@
 
 .visual-editorial-layer-outer {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 38%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 38%, var(--visual-grid));
   stroke-width: 3;
 }
 
 .visual-editorial-layer-middle {
   fill: color-mix(in srgb, var(--visual-line-secondary) 7%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 52%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 52%, var(--visual-grid));
   stroke-width: 3;
 }
 
@@ -608,7 +1046,7 @@
 
 .visual-editorial-label {
   fill: var(--visual-ink);
-  font: 700 30px var(--font-display);
+  font: 500 30px var(--font-display);
   letter-spacing: -0.012em;
 }
 
@@ -619,19 +1057,19 @@
 
 .visual-editorial-architecture-label {
   fill: var(--visual-ink);
-  font: 600 20px var(--font-display);
+  font: 500 20px var(--font-display);
   letter-spacing: -0.012em;
 }
 
 .visual-editorial-architecture-label-muted {
   fill: var(--visual-muted);
-  font: 600 16px var(--font-mono);
+  font: 500 16px var(--font-mono);
   letter-spacing: 0.02em;
 }
 
 .visual-editorial-architecture-label-technical {
   fill: var(--visual-ink);
-  font: 600 16px var(--font-mono);
+  font: 500 16px var(--font-mono);
   letter-spacing: 0.04em;
 }
 
@@ -648,7 +1086,7 @@
 
 .visual-editorial-radar {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 54%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 54%, var(--visual-grid));
   stroke-width: 3;
 }
 
@@ -729,7 +1167,7 @@
 
 .visual-editorial-matrix-cell {
   fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--visual-grid));
   stroke-width: 2;
 }
 
@@ -740,7 +1178,7 @@
 
 .visual-editorial-cloud-boundary {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--visual-grid));
   stroke-width: 3;
   stroke-dasharray: 12 10;
 }
@@ -770,7 +1208,7 @@
 
 .visual-editorial-client-boundary {
   fill: color-mix(in srgb, var(--visual-line-secondary) 5%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 48%, var(--visual-grid));
   stroke-width: 3;
   stroke-dasharray: 5 11;
 }
@@ -821,7 +1259,7 @@
 
 .visual-editorial-pool {
   fill: color-mix(in srgb, var(--visual-danger) 7%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-danger) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 72%, var(--visual-grid));
   stroke-width: 3;
 }
 
@@ -838,7 +1276,7 @@
 
 .visual-editorial-pool-slot {
   fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
-  stroke: color-mix(in srgb, var(--visual-danger) 58%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 58%, var(--visual-grid));
 }
 
 .visual-editorial-pool-slot-active {
@@ -859,20 +1297,20 @@
 
 .visual-editorial-ci-shard {
   fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--visual-grid));
   stroke-width: 3;
 }
 
 .visual-editorial-book-page {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-book-page-current {
   fill: color-mix(in srgb, var(--visual-hot) 9%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-hot) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-hot) 72%, var(--visual-grid));
 }
 
 .visual-editorial-book-spine {
@@ -897,7 +1335,7 @@
 
 .visual-editorial-buffer-slot {
   fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--visual-grid));
 }
 
 .visual-editorial-buffer-slot-full {
@@ -974,7 +1412,7 @@
 
 .visual-editorial-loop {
   fill: none;
-  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--visual-grid));
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -993,7 +1431,7 @@
 
 .visual-editorial-foundation {
   fill: none;
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 68%, var(--visual-grid));
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -1012,21 +1450,21 @@
 
 .visual-editorial-ai-substrate {
   fill: color-mix(in srgb, var(--visual-line) 11%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-ai-substrate-edge {
   fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
 }
 
 .visual-editorial-ai-substrate-edge-side {
   fill: color-mix(in srgb, var(--visual-hot) 8%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-hot) 42%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-hot) 42%, var(--visual-grid));
 }
 
 .visual-editorial-ai-circuit,
@@ -1046,12 +1484,6 @@
   fill: var(--visual-line);
   stroke: color-mix(in srgb, var(--visual-surface-strong) 78%, var(--visual-ink));
   stroke-width: 2;
-}
-
-.visual-editorial-ai-substrate-core-glow {
-  fill: color-mix(in srgb, var(--visual-hot) 20%, transparent);
-  animation: visual-node-breathe 4.8s ease-in-out infinite;
-  filter: drop-shadow(0 0 10px var(--visual-hot));
 }
 
 .visual-editorial-ai-substrate-core {
@@ -1075,7 +1507,7 @@
 
 .visual-editorial-ai-platform {
   fill: color-mix(in srgb, var(--visual-line-secondary) 6%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 64%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 64%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
 }
@@ -1089,7 +1521,7 @@
 .visual-editorial-ai-module-front,
 .visual-editorial-ai-module-top,
 .visual-editorial-ai-module-side {
-  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--visual-grid));
   stroke-width: 2;
   stroke-linejoin: round;
 }
@@ -1120,7 +1552,7 @@
 
 .visual-editorial-ai-hologram rect {
   fill: color-mix(in srgb, var(--visual-line) 5%, transparent);
-  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--visual-grid));
   stroke-width: 2;
 }
 
@@ -1160,7 +1592,7 @@
 
 .visual-editorial-face {
   fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 66%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 66%, var(--visual-grid));
   stroke-width: 4;
 }
 
@@ -1169,13 +1601,12 @@
   stroke: var(--visual-hot);
   stroke-width: 4;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--visual-hot) 52%, transparent));
   animation: visual-scan-line 3.6s ease-in-out infinite;
 }
 
 .visual-editorial-mesh {
   fill: color-mix(in srgb, var(--visual-line) 7%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 74%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 74%, var(--visual-grid));
   stroke-width: 3;
   stroke-linejoin: round;
   stroke-dasharray: 10 7;
@@ -1183,7 +1614,7 @@
 
 .visual-editorial-null {
   fill: var(--visual-surface-strong);
-  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--visual-grid));
   stroke-width: 4;
   stroke-dasharray: 5 5;
 }
@@ -1199,13 +1630,13 @@
 
 .visual-editorial-memory-tank {
   fill: color-mix(in srgb, var(--visual-danger) 4%, var(--visual-surface-strong));
-  stroke: color-mix(in srgb, var(--visual-line) 52%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 52%, var(--visual-grid));
   stroke-width: 4;
 }
 
 .visual-editorial-memory-fill {
   fill: color-mix(in srgb, var(--visual-danger) 64%, transparent);
-  stroke: color-mix(in srgb, var(--visual-danger) 84%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-danger) 84%, var(--visual-grid));
   stroke-width: 3;
   transform-box: fill-box;
   transform-origin: center bottom;
@@ -1222,14 +1653,14 @@
 
 .visual-editorial-audit-line {
   fill: none;
-  stroke: color-mix(in srgb, var(--visual-line-secondary) 72%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line-secondary) 72%, var(--visual-grid));
   stroke-width: 3;
   stroke-dasharray: 5 8;
 }
 
 .visual-editorial-watch-ring {
   fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
-  stroke: color-mix(in srgb, var(--visual-line) 70%, var(--divider));
+  stroke: color-mix(in srgb, var(--visual-line) 70%, var(--visual-grid));
   stroke-width: 12;
   stroke-dasharray: 620 180;
   stroke-linecap: round;
@@ -1405,31 +1836,3 @@
   }
 }
 
-@media (max-width: 900px) {
-
-  .post-system-visual-header {
-    max-width: 680px;
-  }
-
-  .post-editorial-art-header {
-    max-width: 680px;
-  }
-}
-
-@media (max-width: 720px) {
-
-  .post-system-visual-header {
-    border-radius: 16px;
-  }
-}
-
-@media (max-width: 600px) {
-
-  .post-system-visual-card {
-    height: 154px;
-  }
-
-  .post-editorial-art-card {
-    height: 154px;
-  }
-}

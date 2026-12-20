@@ -223,7 +223,7 @@ export function TokenCard({ x, y, kind, text, tone = "hot", appear = 1, lift = 0
     <rect className="scene-card" x={left} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
     <path d={`M${left + kindW} ${-h / 2}H${left + h / 2}A${h / 2} ${h / 2} 0 0 0 ${left + h / 2} ${h / 2}H${left + kindW}Z`} style={{ fill: tint(tone, text ? 18 : 22) }} />
     {text ? <line x1={left + kindW} x2={left + kindW} y1={-h / 2 + 5} y2={h / 2 - 5} stroke={colour} strokeOpacity={.3} strokeWidth={1} /> : null}
-    <rect className={lift > .05 ? "scene-glow" : undefined} x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} rx={h / 2 - .5} fill="none"
+    <rect x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} rx={h / 2 - .5} fill="none"
       stroke={colour} strokeOpacity={.45 + .45 * lift} strokeWidth={1} style={{ color: colour }} />
     <Text x={left + kindW / 2 + 2} y={.5} size={10} weight={700} font="mono" tone={tone} anchor="middle" spacing={.8}>{kind}</Text>
     {text ? <Text x={left + kindW + (w - kindW) / 2} y={.5} size={size} weight={600} font="mono" tone="ink" anchor="middle">{text}</Text> : null}

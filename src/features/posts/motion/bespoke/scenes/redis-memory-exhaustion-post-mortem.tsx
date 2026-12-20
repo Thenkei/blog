@@ -209,7 +209,7 @@ function Pool({ frame, compact, fr, bar, shares, offsets, used, pressure }: {
         if (segW <= .5) return null;
         const isCache = index === 0;
         const fill = isCache ? (pressure > .5 ? TONE.danger : TONE.line) : tint("line", WORKLOADS[index]!.shade + 14);
-        return <rect key={index} className={isCache && pressure > .5 ? "scene-glow" : undefined} x={bar.x + offsets[index]! * bar.w} y={bar.y} width={segW} height={bar.h}
+        return <rect key={index} x={bar.x + offsets[index]! * bar.w} y={bar.y} width={segW} height={bar.h}
           style={{ fill, color: fill }} stroke="var(--scene-card)" strokeWidth={index > 0 ? 1.5 : 0} />;
       })}
     </g>

@@ -46,6 +46,40 @@ export function getArticleGame(id: ArticleGameId, locale: PostLocale) {
   };
 }
 
+// While the game waits, its rule drawn in hairlines: each shape set inside the
+// previous one, corners on the boundary, the last (the shape growing now) in
+// the accent. Two turns of circle and square, on a 200-unit square.
+const EMBLEM_SHAPES = (() => {
+  const shapes: { circle: number; square: number; angle: number }[] = [];
+  let radius = 96;
+  for (let turn = 1; turn <= 2; turn += 1) {
+    const side = radius * Math.SQRT2;
+    shapes.push({ circle: radius, square: side, angle: 15 * turn });
+    radius = side / 2;
+  }
+  return shapes;
+})();
+
+function GameEmblem() {
+  return (
+    <svg className="article-game-emblem" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+      {EMBLEM_SHAPES.map(({ circle, square, angle }, index) => (
+        <g key={angle}>
+          <circle cx="100" cy="100" r={circle} />
+          <rect
+            className={index === EMBLEM_SHAPES.length - 1 ? "article-game-emblem-growing" : undefined}
+            x={100 - square / 2}
+            y={100 - square / 2}
+            width={square}
+            height={square}
+            transform={`rotate(${angle} 100 100)`}
+          />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function ArticleGame({ id }: { id: ArticleGameId }) {
   const { t, i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
@@ -53,7 +87,7 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
   const [playing, setPlaying] = useState(false);
 
   return (
-    <figure className="post-visual article-game" aria-label={game.title} data-article-game={id}>
+    <figure className="post-visual article-game article-wide" aria-label={game.title} data-article-game={id}>
       <div className="article-game-stage">
         {playing ? (
           <iframe
@@ -70,12 +104,25 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
             referrerPolicy="no-referrer"
           />
         ) : (
+          // The drawing is part of the control: a tap on it starts the game too.
           <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
-            {t("ui.playGame")}
+            <GameEmblem />
+            <span className="article-game-play-label">
+              {/* The ring of the scenes' control, with the play glyph in it. */}
+              <span className="article-game-ring" aria-hidden="true">
+                <svg viewBox="0 0 20 20" focusable="false">
+                  <path d="M7.4 5.3v9.4l7.3-4.7z" />
+                </svg>
+              </span>
+              {t("ui.playGame")}
+            </span>
           </button>
         )}
       </div>
+      {/* The title runs in at the head of the caption, as in every figure; it is
+          already the figure's name, so assistive technology does not hear it twice. */}
       <figcaption>
+        <i className="post-visual-title" aria-hidden="true">{/[.!?…]$/.test(game.title) ? game.title : `${game.title}.`}</i>{" "}
         <span className="article-game-description">{game.description}</span>{" "}
         <a href={game.src} target="_blank" rel="noopener noreferrer">
           {t("ui.openGameInNewTab")}

@@ -1,43 +1,50 @@
-import { useEffect, useState } from "react";
 import { Player } from "@remotion/player";
+import { SceneTransport } from "./bespoke/SceneRoute";
+import { useCompactStage } from "./bespoke/useCompactStage";
+import { useSceneTransport } from "./bespoke/useSceneTransport";
 import { FigureMotionComposition, FIGURE_DURATION, FIGURE_FPS } from "./FigureMotionComposition";
 import type { FigureScene } from "./figureScenes";
+import { StoryboardSteps } from "./NativeScenePoster";
+import { STORYBOARD_COMPACT, STORYBOARD_MARKS, STORYBOARD_WIDE, stationAt } from "./SceneArtwork";
 
+/** The storyboard playing: the drawing, the transport, the three steps. */
 export default function FigureMotionPlayer({ imageSrc, scene }: {
   imageSrc?: string | undefined;
   scene: FigureScene;
 }) {
-  const [compact, setCompact] = useState(false);
+  const compact = useCompactStage();
+  const { playerRef, fillRef, step, status, toggle } = useSceneTransport({
+    last: FIGURE_DURATION - 1,
+    stepAt: stationAt,
+    remount: compact,
+  });
+  const size = compact ? STORYBOARD_COMPACT : STORYBOARD_WIDE;
 
-  useEffect(() => {
-    const query = window.matchMedia?.("(max-width: 650px)");
-    if (!query) return;
-    const update = () => setCompact(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return (
-    <Player
-      key={compact ? "compact" : "wide"}
-      component={FigureMotionComposition}
-      inputProps={{ imageSrc, scene, compact }}
-      durationInFrames={FIGURE_DURATION}
-      fps={FIGURE_FPS}
-      compositionWidth={compact ? 390 : 900}
-      compositionHeight={compact ? 590 : 600}
-      autoPlay
-      controls
-      loop={false}
-      moveToBeginningWhenEnded={false}
-      showVolumeControls={false}
-      // With the shortcut on, the player focuses its play button each time
-      // playback starts or stops, which pulls the reader's focus out of the
-      // page when a scene scrolls into view. The button still answers Space.
-      spaceKeyToPlayOrPause={false}
-      allowFullscreen
-      style={{ width: "100%", aspectRatio: compact ? "39 / 59" : "3 / 2" }}
-    />
-  );
+  return <>
+    <div className="bespoke-scene-plate native-scene-plate">
+      <Player
+        key={compact ? "compact" : "wide"}
+        ref={playerRef}
+        component={FigureMotionComposition}
+        inputProps={{ imageSrc, scene, compact }}
+        durationInFrames={FIGURE_DURATION}
+        fps={FIGURE_FPS}
+        compositionWidth={size.width}
+        compositionHeight={size.height}
+        autoPlay
+        controls={false}
+        clickToPlay={false}
+        loop={false}
+        moveToBeginningWhenEnded={false}
+        // With the shortcut on, the player focuses itself each time playback
+        // starts or stops, which pulls the reader's focus out of the page when
+        // a scene scrolls into view. The control under the drawing plays and
+        // pauses.
+        spaceKeyToPlayOrPause={false}
+        style={{ width: "100%", aspectRatio: `${size.width} / ${size.height}` }}
+      />
+    </div>
+    <SceneTransport title={scene.title} status={status} onToggle={toggle} marks={STORYBOARD_MARKS} fillRef={fillRef} />
+    <StoryboardSteps scene={scene} current={step} />
+  </>;
 }

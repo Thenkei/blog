@@ -173,34 +173,45 @@ export function getArticleVideo(id: ArticleVideoId, locale: PostLocale) {
   };
 }
 
+/** A title used as the run-in head of a caption ends on a full stop. */
+function withStop(title: string) {
+  return /[.!?…]$/.test(title) ? title : `${title}.`;
+}
+
 export function ArticleVideo({ id, children }: { id: ArticleVideoId; children?: ReactNode }) {
   const { i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
   const video = getArticleVideo(id, locale);
 
   return (
-    <figure className="post-visual article-video" aria-label={video.title} data-article-video={id}>
+    // Wide, as the scenes: the films carry their own small on-screen text.
+    <figure className="post-visual article-video article-wide" aria-label={video.title} data-article-video={id}>
       {/* `preload="none"`: the poster is enough until the reader presses play. The key
           remounts the element on a language switch, so the other export is loaded.
           Silent films are marked muted; one with music or a voice keeps its sound. */}
-      <video
-        key={video.src}
-        controls
-        muted={video.muted}
-        playsInline
-        preload="none"
-        poster={video.poster}
-        width={1280}
-        height={720}
-        aria-label={video.title}
-      >
-        <source src={video.src} type="video/mp4" />
-        {/* Not `default`: the films already carry text, so the reader turns captions on. */}
-        {video.captions ? (
-          <track kind="captions" src={video.captions} srcLang={locale} label={CAPTIONS_LABEL[locale]} />
-        ) : null}
-      </video>
+      <div className="article-video-plate">
+        <video
+          key={video.src}
+          controls
+          muted={video.muted}
+          playsInline
+          preload="none"
+          poster={video.poster}
+          width={1280}
+          height={720}
+          aria-label={video.title}
+        >
+          <source src={video.src} type="video/mp4" />
+          {/* Not `default`: the films already carry text, so the reader turns captions on. */}
+          {video.captions ? (
+            <track kind="captions" src={video.captions} srcLang={locale} label={CAPTIONS_LABEL[locale]} />
+          ) : null}
+        </video>
+      </div>
+      {/* The title runs in at the head of the caption, as in every figure; it is
+          already the figure's name, so assistive technology does not hear it twice. */}
       <figcaption>
+        <i className="post-visual-title" aria-hidden="true">{withStop(video.title)}</i>{" "}
         {children ? <>{children} </> : null}
         <span className="article-video-description">{video.description}</span>
       </figcaption>

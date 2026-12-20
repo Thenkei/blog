@@ -5,8 +5,9 @@ import type { ArticleMediaId } from "../../../shared/components/ArticleMedia";
 import { normalizeLocale } from "../../../shared/routing";
 import { BespokeMotionFigure } from "./bespoke/BespokeMotionFigure";
 import { hasBespokeScene } from "./bespoke/registry";
+import { FigureCaption } from "./FigureCaption";
 import { getDiagramScene, getMediaScene, type FigureScene } from "./figureScenes";
-import { NativeScenePoster } from "./NativeScenePoster";
+import { NativeSceneMedia, NativeScenePoster } from "./NativeScenePoster";
 import { useMotionGate } from "./useMotionGate";
 
 const FigureMotionPlayer = lazy(() => import("./FigureMotionPlayer"));
@@ -36,31 +37,51 @@ export function InlineMotionFigure(props: Props) {
   const scene: FigureScene = props.visualId
     ? getDiagramScene(props.visualId, locale)
     : getMediaScene(props.mediaId, locale);
-  const fallback = <NativeScenePoster scene={scene} caption={scene.caption} />;
 
-  // Bespoke scenes carry their own caption, written for the mechanism they show.
-  if (hasBespokeScene(id)) return <BespokeMotionFigure id={id} fallback={fallback} />;
-  return <GenericMotionFigure id={id} scene={scene} fallback={fallback} />;
+  // Bespoke scenes carry their own caption, written for the mechanism they
+  // show; the storyboard stands in while one loads, or if it fails to.
+  if (hasBespokeScene(id)) {
+    return <BespokeMotionFigure
+      id={id}
+      renderFallback={(mode) => <NativeScenePoster scene={scene} caption={scene.caption} mode={mode} />}
+    />;
+  }
+  return <GenericMotionFigure id={id} scene={scene} caption={scene.caption} />;
 }
 
-function GenericMotionFigure({ id, scene, fallback }: { id: string; scene: FigureScene; fallback: ReactNode }) {
-  const { ref, animate } = useMotionGate(id);
+/**
+ * A storyboard figure. One <figure> for its whole life, as for a scene: only
+ * its media swaps (the waiting first frame, then the player; the still poster
+ * under reduced motion or if the player fails).
+ */
+export function GenericMotionFigure({ id, scene, caption, imageSrc }: {
+  id: string;
+  scene: FigureScene;
+  caption: ReactNode;
+  imageSrc?: string | undefined;
+}) {
+  const { ref, animate, reduceMotion } = useMotionGate(id);
+  const still = <NativeSceneMedia scene={scene} imageSrc={imageSrc} mode="still" />;
 
+  // Wide, as a scene: the stations carry words.
   return (
-    <div ref={ref} className="inline-motion-root" data-inline-motion={id}>
+    <div ref={ref} className="inline-motion-root article-wide" data-inline-motion={id}>
+      <figure className={`post-visual native-scene-figure${animate ? " inline-motion-figure" : ""}`} aria-label={scene.title}>
+        {animate ? (
+          <FigureErrorBoundary key={id} fallback={still} id={id}>
+            <Suspense fallback={<NativeSceneMedia scene={scene} imageSrc={imageSrc} mode="waiting" />}>
+              <FigureMotionPlayer imageSrc={imageSrc} scene={scene} />
+            </Suspense>
+          </FigureErrorBoundary>
+        ) : reduceMotion ? still : <NativeSceneMedia scene={scene} imageSrc={imageSrc} mode="waiting" />}
+        <FigureCaption title={scene.title} caption={caption} />
+      </figure>
+      {/* Print hides the player figure and shows this static copy instead. */}
       {animate ? (
-        <FigureErrorBoundary key={id} fallback={fallback} id={id}>
-          <Suspense fallback={fallback}>
-            <>
-              <figure className="post-visual inline-motion-figure" aria-label={scene.title}>
-                <FigureMotionPlayer scene={scene} />
-                <figcaption>{scene.caption}</figcaption>
-              </figure>
-              <div className="inline-motion-print" aria-hidden="true">{fallback}</div>
-            </>
-          </Suspense>
-        </FigureErrorBoundary>
-      ) : fallback}
+        <div className="inline-motion-print" aria-hidden="true">
+          <NativeScenePoster scene={scene} caption={caption} imageSrc={imageSrc} />
+        </div>
+      ) : null}
     </div>
   );
 }

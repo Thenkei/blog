@@ -72,7 +72,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const dayX = (d: number) => lerp(axis.x0, axis.x1, d / SPAN);
   const chip = wide ? { w: 38, h: 22 } : { w: 34, h: 20 };
   const card = (i: number) => wide ? { x: 676, y: 64 + i * 110, w: 244, h: 96 } : { x: 20 + i * 172, y: 288, w: 156, h: 102 };
-  const numberAt = (i: number) => wide ? [card(i).x + card(i).w - 44, card(i).y + 50] as const : [card(i).x + card(i).w / 2, card(i).y + 46] as const;
+  const numberAt = (i: number) => wide ? [card(i).x + card(i).w - 44, card(i).y + 50] as const : [card(i).x + card(i).w / 2, card(i).y + 53] as const;
 
   const runIndex = T.runs.reduce((found, start, i) => frame >= start ? i : found, -1);
   const current = runIndex >= 0 ? DASHBOARDS[runIndex]! : DASHBOARDS[0]!;

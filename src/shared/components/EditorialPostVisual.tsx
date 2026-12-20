@@ -53,18 +53,10 @@ function EditorialFrame({
   variant: PostVisualVariant;
   children: ReactNode;
 }) {
+  // Flat paper: no wash, no glow behind the composition.
   return (
     <>
       <defs>
-        <linearGradient id={`${markerId}-story-wash`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--visual-surface-strong)" />
-          <stop offset="0.62" stopColor="var(--visual-surface)" />
-          <stop offset="1" stopColor="var(--visual-surface-strong)" />
-        </linearGradient>
-        <radialGradient id={`${markerId}-story-glow`} cx="50%" cy="46%" r="58%">
-          <stop offset="0" stopColor="var(--visual-line)" stopOpacity="0.16" />
-          <stop offset="1" stopColor="var(--visual-line)" stopOpacity="0" />
-        </radialGradient>
         <marker
           id={`${markerId}-arrow`}
           markerWidth="12"
@@ -76,8 +68,7 @@ function EditorialFrame({
           <path d="M0 0L12 5L0 10Z" className="visual-arrow-head" />
         </marker>
       </defs>
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-story-wash)`} />
-      <ellipse cx="450" cy="224" rx="430" ry="264" fill={`url(#${markerId}-story-glow)`} />
+      <rect width="900" height="480" className="visual-ground" />
       <g
         className={`visual-editorial-composition visual-editorial-composition-${variant}`}
         data-composition={variant}
@@ -323,7 +314,6 @@ function AiSubstrate({ variant }: { variant: PostVisualVariant }) {
           className="visual-editorial-ai-junction"
         />
       ))}
-      <ellipse cx={geometry.core.x} cy={geometry.core.y} rx="82" ry="25" className="visual-editorial-ai-substrate-core-glow" />
       <ellipse cx={geometry.core.x} cy={geometry.core.y} rx="58" ry="18" className="visual-editorial-ai-substrate-core" />
       <ellipse cx={geometry.core.x} cy={geometry.core.y} rx="31" ry="10" className="visual-editorial-ai-substrate-core-ring" />
     </g>

@@ -1,460 +1,629 @@
-/* Home hero of the mountain theme: the trail scene and its scroll-driven camera. */
+/* Home plate of the Trail theme: the stage under the header, the three planes
+   of the drawing and their inks, what the reader's scroll moves, and the copy
+   of the page over the drawing.
+
+   The drawing's inks are literal values: they belong to the plate, not to the
+   page (the variant's rule for scene inks). Where the plate uses a colour of
+   the page (its paper, its ink, the alpenglow signal), it reads the token.
+
+   The camera (useMultiplaneCamera) publishes:
+   - at layout, on the stage: --mtn-plane-h (height of the planes' box),
+     --mtn-lift (how far the scene stands above the stage's foot), --mtn-unit
+     (scene units per pixel) and --mtn-mark (how much the marks of the
+     course are enlarged in small framings);
+   - on scroll, inline, each value on the element it moves and as the
+     property it changes, never on the stage or the journey's plane (a value
+     set there, or a custom property, would restyle and repaint all that is
+     drawn under it at every frame): the opacity of the stars and of the
+     dawn and the transform of the sun; the opacity of the legs of the run
+     the runner covers and of a mark's lit core as he reaches it; the
+     transform of the runner's own layer and the opacity of his headlamp; and
+     --hero-hint-opacity on the caption. Scroll changes only opacity and
+     transform. Where the browser has scroll timelines, the same values run
+     as animations of those properties on the page's scroll, set up at
+     layout (the cue's as its own opacity), and a frame of scroll runs no
+     script and paints nothing. */
+
+/* ------------------------------------------------------- 1. Shell and stage */
+
+/* The stage fills the window under the opaque header and sticks there while
+   the reader scrolls through the shell: about one window of scroll runs the
+   course, then the plate leaves with the page. */
 
 .mountain-camera-shell {
+  --mtn-stage-h: calc(100svh - var(--global-header-height));
+  --mtn-run: clamp(560px, 100svh, 1080px);
+
   position: relative;
-  height: calc(100svh + clamp(760px, 120svh, 1400px));
-  border-bottom: 1px solid var(--card-border);
+  height: calc(var(--mtn-stage-h) + var(--mtn-run));
 }
 
 .mountain-camera-sticky {
   position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
+  top: var(--global-header-height);
+  height: var(--mtn-stage-h);
 }
 
-.mountain-camera-stage {
-  --camera-progress: 0;
-  --sky-shift: 0;
-  --far-shift: 0;
-  --far-scale: 1;
-  --near-shift: 0;
-  --near-scale: 1;
-  --near-drift: 0;
-  --route-fraction: 0;
-  --runner-opacity: 1;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --mountain-dawn: 0;
-  --pass-glow: 0;
-  --hero-hint-opacity: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
+.mountain-camera-stage.parallax-container {
+  display: block;
+  height: 100%;
+  /* The foot of the plate, as on the masthead: a hairline, then the page. */
+  border-bottom: var(--rule-w) solid var(--rule);
   isolation: isolate;
-  align-items: flex-start;
-  justify-content: flex-start;
-  /* Shown until the scene chunk has loaded: night sky over dark ground, so
-     the planes fade in over a picture that already looks like them. */
-  background: linear-gradient(
-    180deg,
-    #051521 0%,
-    #071d2a 34%,
-    #0e3746 56%,
-    #1a443d 78%,
-    #0c2724 100%
-  );
+  /* Until the drawing's chunk is in: its sky over its ground, so the planes
+     land on a picture that already looks like them. The night sky darkens
+     upwards to the skyline at about 60%, the dawn glows low on the right
+     behind the pass, and the slope's green holds the lower 38%. No band of
+     light crosses the middle: the drawing has none. */
+  background:
+    radial-gradient(
+      ellipse 58% 34% at 86% 62%,
+      rgb(233 199 154 / 0.2),
+      rgb(233 199 154 / 0) 72%
+    ),
+    linear-gradient(
+      180deg,
+      #040b0a 0%,
+      #081514 30%,
+      #0d2322 50%,
+      #173534 60%,
+      #17332f 62%,
+      #122b28 80%,
+      #0d211e 100%
+    );
 }
 
-.mountain-camera-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: var(--cinematic-handoff);
-  background: linear-gradient(180deg, transparent 55%, var(--bg-color) 100%);
-}
+/* ------------------------------------------------------------- 2. Planes */
 
-/*
- * Mountain scene. Each plane is an inline SVG fitted to the stage height and
- * anchored bottom-right; artwork continues past the left and bottom edges of
- * its viewBox, so no aspect ratio or camera move can uncover an edge.
- */
+/* Each plane's view box covers the stage, anchored at its bottom right; the
+   drawing goes on past the left of its view box and below its foot, so a
+   wide or short window shows more land, never an edge. The camera draws
+   the scene smaller when the copy needs more sky, and lifts it when the
+   runner would start behind the caption (see computeSceneFraming). Nothing
+   in a plane is clipped or masked. The three planes stand in one element
+   (.mountain-scene). */
 
+.mountain-scene,
 .mountain-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  will-change: transform;
-  animation: fadeIn var(--motion-slow) var(--motion-ease-standard);
 }
 
-.mountain-layer > svg {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: block;
-  width: auto;
-  height: 100%;
-  overflow: visible;
-  /* The artwork runs 1500 units past the left of its viewBox for wide
-     screens. On a phone that is several screens of drawing nobody sees, and
-     it is repainted on every scroll frame. Paint only the stage plus the
-     margin the camera can travel: the left edge follows the viewport, the
-     bottom leaves room for the planes sliding up. */
-  clip-path: inset(
-    -10% -10% calc(-1 * max(14%, 120px)) calc(100% - 110vw)
-  );
+/* A drawing that lands after the stage is on screen (its chunk was still on
+   the way) settles on the placeholder instead of appearing at once, as one
+   picture: the planes fading each on its own would show the far ridges
+   through the near slope. With the page, it comes in with the page's own
+   fade. No fill mode: an animation that holds its last value keeps the
+   planes on a costlier path (measured: scrolling at 1920 fell to 30 frames
+   a second). */
+
+.mountain-scene[data-arrival="late"] {
+  animation: viewSwap var(--motion-base) var(--motion-ease-enter);
+}
+
+/* Nothing in the drawing eases: the camera sets each frame. Under reduced
+   motion, base.css gives every change a transition of a hundredth of a
+   millisecond, and the camera, which measures the legend right after it
+   sets the framing, would read the old sizes. */
+
+.mountain-layer,
+.mountain-layer * {
+  transition-property: none;
 }
 
 .mountain-layer-sky {
   z-index: 1;
-  transform: translate3d(0, calc(var(--sky-shift) * 1px), 0);
 }
 
 .mountain-layer-far {
   z-index: 2;
-  transform: translate3d(
-      calc(var(--near-drift) * -0.22px),
-      calc(var(--far-shift) * 1px),
-      0
-    )
-    scale(var(--far-scale));
-  transform-origin: 78% 62%;
 }
 
 .mountain-layer-near {
-  z-index: 4;
-  transform: translate3d(
-      calc(var(--near-drift) * 1px),
-      calc(var(--near-shift) * 1px),
-      0
-    )
-    scale(var(--near-scale));
-  transform-origin: 82% 78%;
+  z-index: 3;
 }
 
-/* First light to sunrise: every warm element follows --mountain-dawn. */
+.mountain-plane {
+  position: absolute;
+  right: 0;
+  bottom: var(--mtn-lift, 0px);
+  display: block;
+  width: auto;
+  height: var(--mtn-plane-h, 100%);
+  overflow: visible;
+}
+
+/* What the scroll moves is drawn on layers of its own, so a frame repaints
+   only the journey and composites the rest. */
+
+/* Before the camera's first frame: the night of the trailhead. */
 
 .mountain-stars {
-  opacity: calc(1 - var(--mountain-dawn) * 0.94);
+  opacity: 1;
+  will-change: opacity;
 }
 
-.mountain-dawn-glow {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-clouds {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
+.mountain-dawn {
+  opacity: 0.58;
+  will-change: opacity;
 }
 
 .mountain-sun {
-  transform: translateY(calc(var(--mountain-dawn) * -168px));
+  will-change: transform;
+}
+
+.mountain-journey {
+  will-change: transform;
+}
+
+/* --------------------------------------------------------------- 3. Sky */
+
+.mountain-star,
+.mountain-cross-star,
+.mountain-cross-star-dot {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+
+.mountain-star-0 {
+  opacity: 0.92;
+}
+
+.mountain-star-1 {
+  opacity: 0.62;
+}
+
+.mountain-star-2 {
+  opacity: 0.36;
+}
+
+.mountain-cross-star {
+  stroke-width: 0.8;
+  stroke-linecap: butt;
+  opacity: 0.78;
+}
+
+.mountain-cross-star-dot {
+  stroke-width: 3.4;
+  opacity: 0.78;
+}
+
+/* First light: flat bands, their edges drawn as faint isolines. */
+
+.mountain-dawn ellipse {
+  stroke: #f3dfae;
+  stroke-width: 0.8;
+}
+
+.mountain-sun circle {
+  fill: #fbefcf;
+}
+
+/* ---------------------------------------------------------- 4. Far plane */
+
+.mountain-hung {
+  fill: none;
+  stroke-width: 0.7;
+}
+
+.mountain-hung-a {
+  stroke: #86a39b;
+}
+
+.mountain-hung-a > :nth-child(1) {
+  opacity: 0.32;
+}
+
+.mountain-hung-a > :nth-child(2) {
+  opacity: 0.25;
+}
+
+.mountain-hung-a > :nth-child(3) {
+  opacity: 0.165;
+}
+
+.mountain-hung-b {
+  stroke: #6f918b;
+}
+
+.mountain-hung-b > :nth-child(1) {
+  opacity: 0.34;
+}
+
+.mountain-hung-b > :nth-child(2) {
+  opacity: 0.255;
+}
+
+.mountain-hung-b > :nth-child(3) {
+  opacity: 0.15;
+}
+
+.mountain-hatch,
+.mountain-hatch-lit,
+.mountain-arete {
+  fill: none;
+  stroke-width: 0.7;
+}
+
+.mountain-hatch {
+  stroke: #86a8a0;
+  opacity: 0.32;
+}
+
+.mountain-hatch-lit {
+  stroke: #b9d0c6;
+  opacity: 0.22;
+}
+
+.mountain-arete {
+  stroke: #a9c4ba;
+  stroke-width: 0.8;
+  opacity: 0.5;
 }
 
 .mountain-alpenglow {
-  opacity: calc(0.26 + var(--mountain-dawn) * 0.74);
+  fill: var(--signal);
 }
 
-.mountain-snow-light {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
+/* --------------------------------------------------------- 5. Near plane */
+
+.mountain-hill {
+  fill: #173632;
 }
 
-.mountain-mist {
-  animation: mountainMistDrift 52s ease-in-out infinite alternate;
+.mountain-hung-hill {
+  stroke: #3a6058;
 }
 
-.mountain-slope-light {
-  opacity: var(--mountain-dawn);
+.mountain-hung-hill > :nth-child(1) {
+  opacity: 0.375;
 }
 
-.mountain-slope-rim {
-  opacity: calc(0.1 + var(--mountain-dawn) * 0.9);
+.mountain-hung-hill > :nth-child(2) {
+  opacity: 0.275;
 }
 
-.mountain-rock-light {
-  opacity: calc(0.18 + var(--mountain-dawn) * 0.62);
+.mountain-hung-hill > :nth-child(3) {
+  opacity: 0.175;
 }
 
-.mountain-contours path {
-  stroke: rgb(125 224 191 / 0.07);
-  stroke-width: 1.6;
-}
-
-.mountain-route-bed,
-.mountain-route-dirt,
-.mountain-route-glow,
-.mountain-route-line {
+.mountain-contour,
+.mountain-contour-index {
   fill: none;
-  stroke-linecap: round;
+  stroke: #31554d;
+}
+
+.mountain-contour {
+  stroke-width: 0.75;
+  opacity: 0.6;
+}
+
+.mountain-contour-index {
+  stroke-width: 1.1;
+  opacity: 0.85;
+}
+
+/* First light catches the rim of the slope and the edge of the firs. */
+
+.mountain-rim,
+.mountain-fore-rim {
+  fill: none;
+  stroke: url("#mtn-rim");
   stroke-linejoin: round;
 }
 
-.mountain-route-bed {
-  stroke: #071a18;
-  stroke-opacity: 0.42;
-  stroke-width: 12;
+.mountain-rim {
+  stroke-width: 1.5;
 }
 
-.mountain-route-dirt {
-  stroke: #857c5c;
-  stroke-width: 6;
+.mountain-fore-rim {
+  stroke-width: 1;
+  opacity: 0.45;
 }
 
-/* pathLength is 1, so the dash offset is the share of trail still to run. */
-
-.mountain-route-glow,
-.mountain-route-line {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--route-fraction));
+.mountain-firs-back {
+  fill: #0c221f;
 }
 
-.mountain-route-glow {
-  stroke: rgb(255 221 150 / 0.22);
-  stroke-width: 15;
+.mountain-firs-mid {
+  fill: #0a1e1b;
 }
 
-.mountain-route-line {
-  stroke-width: 4.2;
-}
-
-.mountain-checkpoint-ring {
-  fill: #0b2623;
-  stroke: #f6d48f;
-  stroke-opacity: 0.8;
-  stroke-width: 2.4;
-}
-
-.mountain-checkpoint-core {
-  fill: #fff0c2;
-  opacity: clamp(
-    0,
-    calc((var(--route-fraction) - var(--checkpoint-at)) * 60),
-    1
-  );
-}
-
-.mountain-pass-ring {
+.mountain-firs-edge {
   fill: none;
-  stroke: #fff0c2;
-  stroke-width: 2.5;
-  opacity: calc(var(--pass-glow) * 0.85);
-  transform: scale(calc(0.55 + var(--pass-glow) * 0.45));
-  transform-box: fill-box;
-  transform-origin: center;
+  stroke: #f3dfae;
+  stroke-width: 0.8;
+  opacity: 0.26;
+}
+
+.mountain-firs-edge-fore {
+  opacity: 0.2;
+}
+
+.mountain-fore {
+  fill: #081412;
+}
+
+/* --------------------------------------------------------- 6. The course */
+
+/* The course as planned: a dashed pale-gold hairline cased in dark, with a
+   tick every 10 km. Its lines keep their weight in small framings
+   (--mtn-mark), and never fall under a pixel or so on the screen
+   (--mtn-unit is one pixel in scene units). */
+
+.mountain-trail-case,
+.mountain-trail-plan,
+.mountain-trail-ticks,
+.mountain-route-leg {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.mountain-trail-case {
+  stroke: #0a1a18;
+  stroke-width: max(
+    calc(6px * var(--mtn-mark, 1)),
+    calc(3.5px * var(--mtn-unit, 1))
+  );
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.mountain-trail-plan {
+  stroke: #d8c79c;
+  stroke-width: max(
+    calc(1.5px * var(--mtn-mark, 1)),
+    calc(1px * var(--mtn-unit, 1))
+  );
+  stroke-dasharray:
+    max(calc(9px * var(--mtn-mark, 1)), calc(5px * var(--mtn-unit, 1)))
+    max(calc(7px * var(--mtn-mark, 1)), calc(4px * var(--mtn-unit, 1)));
+  opacity: 0.62;
+}
+
+.mountain-trail-ticks {
+  stroke: #d8c79c;
+  stroke-width: max(
+    calc(1px * var(--mtn-mark, 1)),
+    calc(0.8px * var(--mtn-unit, 1))
+  );
+  opacity: 0.55;
+}
+
+/* The course as run: solid gold behind the runner, in legs of a kilometre
+   (100, see scripts/generate-mountain-scene.mjs) that the camera lights by
+   their opacity as he covers them (on scroll timelines each leg has its own
+   opacity animation over its stretch of the scroll; elsewhere the camera
+   writes the opacity of the leg he is on, and of no other). */
+
+.mountain-route-leg {
+  stroke: #f0d79d;
+  stroke-width: max(
+    calc(2.4px * var(--mtn-mark, 1)),
+    calc(1.6px * var(--mtn-unit, 1))
+  );
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+/* The marks: a ring and a dot for each checkpoint, and at the pass a ring,
+   a pole and a small alpenglow flag. A dot lights up as the runner reaches
+   its mark (the camera writes its opacity). */
+
+.mountain-mark {
+  transform: scale(var(--mtn-mark, 1));
+}
+
+.mountain-checkpoint[data-fit="out"] {
+  visibility: hidden;
+}
+
+.mountain-mark-ring {
+  fill: #122b28;
+  stroke: #e6d7ae;
+  stroke-width: 1.4;
+}
+
+.mountain-mark-core {
+  fill: #e6d7ae;
+  opacity: 0.45;
+}
+
+.mountain-mark-core-lit {
+  fill: #f0d79d;
+  opacity: 0;
 }
 
 .mountain-pass-pole {
   fill: none;
-  stroke: #e9dcc0;
-  stroke-linecap: round;
-  stroke-width: 3.5;
+  stroke: #e6d7ae;
+  stroke-width: 1.3;
 }
 
 .mountain-pass-flag {
-  fill: #ef8658;
+  fill: var(--signal);
 }
 
-.mountain-cinematic-runner {
-  opacity: var(--runner-opacity);
+/* The legend, in the page's type at a constant size whatever the framing:
+   spaced capitals for the marks, monospace for the distances, italic for
+   the name of the pass. Each stands on the dark slope; a thin keyline of
+   the slope's own green parts the contour lines behind the letters. A
+   label the stage would cut, or that would meet the copy, the caption or
+   the runner at his start, is left out (data-fit, set by the camera). */
+
+.mountain-label {
+  font-family: var(--font-main);
+  font-size: calc(var(--mtn-unit, 1.3) * var(--fs-scene-label));
+  font-weight: var(--fw-regular);
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: #132e2a;
+  stroke-width: calc(var(--mtn-unit, 1.3) * 3px);
+  stroke-linejoin: round;
+  text-anchor: middle;
 }
 
-.mountain-runner-pose {
-  display: none;
+.mountain-label[data-fit="out"] {
+  visibility: hidden;
 }
 
-[data-stride="a"] > .mountain-runner-pose-a,
-[data-stride="b"] > .mountain-runner-pose-b {
-  display: inline;
+.mountain-label-cap {
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
 }
 
-.mountain-runner-outline,
-.mountain-runner-limbs,
-.mountain-runner-torso {
+.mountain-label-num {
+  font-family: var(--font-mono);
+  fill: #d8c79c;
+}
+
+.mountain-label-name {
+  font-size: calc(var(--mtn-unit, 1.3) * var(--fs-note));
+  font-style: italic;
+}
+
+/* Above the first ring, below the second. The camera sets the pass's name
+   under its ring, below the last climb of the trail, so that the runner,
+   who runs above the trail, never crosses it (the comp set it in the wedge
+   above the climb, which is never as tall as the name and the runner). */
+
+.mountain-label-above {
+  transform: translateY(
+    calc(-8.5px * var(--mtn-mark, 1) - var(--mtn-unit, 1.3) * 12px)
+  );
+}
+
+.mountain-label-below {
+  transform: translateY(
+    calc(8.5px * var(--mtn-mark, 1) + var(--mtn-unit, 1.3) * 18px)
+  );
+}
+
+.mountain-label-pass {
+  text-anchor: end;
+}
+
+/* --------------------------------------------------------- 7. The runner */
+
+/* On the home plate he runs on a layer the size of his figure, over the
+   journey: the camera sizes it with the framing, and moves it by its
+   transform (and pales his headlamp by its opacity), which the compositor
+   applies without painting the journey. Off the stage until the camera has
+   placed him. */
+
+.mountain-runner-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  transform: translate3d(-9999px, 0, 0);
+  will-change: transform;
+}
+
+/* The figure is shared with the reading device of the Trail articles. The
+   headlamp's cone pales as the day comes. */
+
+.mountain-runner-limbs {
   fill: none;
+  stroke: #f4ecd8;
+  stroke-width: 2.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.mountain-runner-outline {
-  stroke: #061513;
-  stroke-opacity: 0.72;
-  stroke-width: 10.5;
-}
-
-.mountain-runner-limbs {
-  stroke: #fff3d6;
-  stroke-width: 5.6;
-}
-
-.mountain-runner-torso {
-  stroke: #fff3d6;
-  stroke-width: 10;
-}
-
 .mountain-runner-pack {
-  fill: #ef8658;
-  stroke: rgb(6 21 19 / 0.5);
-  stroke-width: 1.5;
+  fill: none;
+  stroke: #cdbf9a;
+  stroke-width: 4.4;
+  stroke-linecap: round;
 }
 
 .mountain-runner-head {
-  fill: #ffe6ad;
-  stroke: rgb(6 21 19 / 0.6);
-  stroke-width: 1.5;
+  fill: #f4ecd8;
 }
 
-/* The headlamp goes out as the sun comes up. */
-
-.mountain-runner-headlamp {
-  opacity: calc(1 - var(--mountain-dawn) * 1.6);
+.mountain-runner-beam {
+  fill: #f6e6b9;
+  opacity: 0.13;
 }
+
+.mountain-runner-pose-b,
+[data-stride="b"] .mountain-runner-pose-a {
+  opacity: 0;
+}
+
+[data-stride="b"] .mountain-runner-pose-b {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------ 8. Copy and caption */
+
+/* The copy stands in the sky, from the page's column line, in the column the
+   drawing leaves free: the drawing keeps the right-hand 600 scene units, and
+   a short window gives the name less room so the block stays above the land
+   (the camera draws the scene smaller if it still would not). The name and
+   the introduction size themselves on this width (home.css). */
 
 .mountain-camera-stage .hero-content {
-  z-index: 9;
-  opacity: var(--cinematic-title-opacity);
-  transform: translate3d(0, calc(var(--cinematic-title-shift) * 1px), 0)
-    scale(var(--cinematic-title-scale));
-  transform-origin: center;
-  will-change: transform, opacity;
-  isolation: isolate;
-}
+  --mtn-scale: calc(var(--mtn-stage-h) / 1080);
 
-.mountain-camera-stage .hero-content::before {
-  content: "";
   position: absolute;
-  z-index: -1;
-  inset: -54% -14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--gradient-end) 62%, transparent),
-    transparent 70%
+  z-index: 8;
+  top: clamp(20px, calc(var(--mtn-stage-h) * 0.062), 52px);
+  left: var(--inset);
+  width: min(
+    var(--container),
+    100% - var(--inset) - 600 * var(--mtn-scale) - 28px,
+    var(--mtn-stage-h) * 0.68 - 10px
   );
 }
 
-/* The title sits in open sky, aligned with the page column. */
+/* The invitation to scroll goes once the run has started. */
 
-.mountain-camera-stage .hero-content {
-  width: min(680px, calc(100% - 40px));
-  margin: clamp(92px, 17svh, 200px) 0 0
-    max(20px, calc((100vw - var(--content-width)) / 2 + 20px));
-  padding: 0;
-  place-items: start;
-  text-align: left;
-  transform-origin: left top;
+.mountain-camera-stage .hero-plate-cue {
+  opacity: var(--hero-hint-opacity, 1);
 }
 
-.mountain-camera-stage .hero-content::before {
-  content: none;
-}
+/* ------------------------------------------------------------ 9. Compact */
 
-.hero-scroll-cue {
-  position: relative;
-  width: 22px;
-  height: 36px;
-  margin-top: 0.9rem;
-  border: 1.5px solid rgb(236 243 238 / 0.55);
-  border-radius: 12px;
-  opacity: var(--hero-hint-opacity, 0);
-}
+/* Same query as the compact framing in ParallaxHero: the copy runs the width
+   of the column, over a taller sky. */
 
-.hero-scroll-cue span {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 3px;
-  height: 7px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: #f6d48f;
-  animation: heroScrollCue 1.7s var(--motion-ease-standard) infinite;
-}
-
-.mountain-camera-stage .topographic-field {
-  z-index: 3;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.42) 48%, transparent 82%);
-}
-
-@keyframes mountainMistDrift {
-  from {
-    transform: translateX(-36px);
+@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
+  .mountain-camera-shell {
+    --mtn-run: clamp(520px, 90svh, 900px);
   }
-  to {
-    transform: translateX(36px);
+
+  .mountain-camera-stage .hero-content {
+    top: clamp(16px, calc(var(--mtn-stage-h) * 0.04), 32px);
+    width: calc(100% - 2 * var(--inset));
+  }
+
+  .mountain-label {
+    font-size: calc(var(--mtn-unit, 2) * var(--fs-scene-label));
+  }
+
+  .mountain-label-name {
+    font-size: calc(var(--mtn-unit, 2) * var(--fs-note));
   }
 }
 
-@keyframes heroScrollCue {
-  0% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  25% {
-    opacity: 1;
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
+/* ------------------------------------------------------ 10. Reduced motion */
+
+/* One composed frame: no scroll runs it, so the shell is only the stage. */
 
 @media (prefers-reduced-motion: reduce) {
-
   .mountain-camera-shell {
-    height: 100svh !important;
+    height: auto;
   }
 
   .mountain-camera-sticky {
     position: relative;
-    height: 100svh;
-  }
-
-  .mountain-camera-stage {
-    height: 100svh;
-  }
-
-  .mountain-camera-stage::after {
-    opacity: 0 !important;
-  }
-}
-
-/* Same query as the compact scene framing in ParallaxHero. */
-
-@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
-  .mountain-camera-stage {
-    justify-content: center;
-  }
-
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-    margin: clamp(148px, 21svh, 210px) 0 0;
-    place-items: center;
-    text-align: center;
-    transform-origin: center top;
-  }
-
-  .mountain-route-dirt {
-    stroke-width: 8;
-  }
-
-  .mountain-route-line {
-    stroke-width: 5.5;
-  }
-}
-
-@media (max-width: 900px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(620px, 92svh, 900px));
-  }
-}
-
-@media (max-width: 720px) {
-
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(560px, 85svh, 780px));
-  }
-
-  .mountain-camera-sticky,
-  .mountain-camera-stage.parallax-container {
-    height: 100svh;
-  }
-
-  .mountain-camera-stage .hero-content {
-    width: min(94%, 720px);
-  }
-
-  .mountain-camera-stage .hero-title {
-    font-size: clamp(2.3rem, 10vw, 3.8rem);
-  }
-}
-
-@media (max-width: 600px) {
-  .mountain-camera-shell {
-    height: calc(100svh + clamp(520px, 75svh, 680px));
+    top: 0;
   }
 }

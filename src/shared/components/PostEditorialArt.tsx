@@ -442,12 +442,18 @@ export function hasPostEditorialArt(slug: string): boolean {
  * page downloaded the 1600px file.
  */
 const ARTWORK_SIZES = {
-  // Three columns, two below 900px, one below 720px.
-  card: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 32px), 352px",
-  // The featured card gives the picture a little over half of its width.
-  featured: "(max-width: 720px) calc(100vw - 40px), (max-width: 1160px) 52vw, 580px",
-  // Beside the title on wide screens, full width (capped) under it otherwise.
-  header: "(max-width: 900px) min(calc(100vw - 40px), 680px), 420px",
+  // The widest cover that is not the featured one: a card under the featured
+  // story, a third of the column block (379px at most); 112px beside the title
+  // on a phone. Ledger rows (168px) and the Logbook (276px) are narrower.
+  card: "(max-width: 900px) 112px, min(calc(27.78vw - 21px), 379px)",
+  // The featured story: seven columns of twelve (687px at most) above 1040px,
+  // the whole column block, five sixths of the window, below.
+  featured: "(max-width: 1040px) 83.34vw, min(calc(48.61vw - 13px), 687px)",
+  // The article's cover: columns 8 to 12 beside the title (481px at most)
+  // above 1040px; under the title below, the column block up to the measure
+  // (640px, 580px from 900px down).
+  header:
+    "(max-width: 900px) min(83.34vw, 580px), (max-width: 1040px) min(83.34vw, 640px), min(calc(34.73vw - 18px), 482px)",
 } as const;
 
 export function PostEditorialArt({

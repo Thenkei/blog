@@ -19,6 +19,13 @@ function isKeyConsumer(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(KEY_CONSUMER_SELECTOR) !== null;
 }
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+/** The page glides to the entry, or jumps to it for a reader who asked for no motion. */
+function getScrollBehavior(): ScrollBehavior {
+  return window.matchMedia?.(REDUCED_MOTION_QUERY).matches ? "auto" : "smooth";
+}
+
 /**
  * `j` / `k` move through the post cards, vim-style.
  *
@@ -68,7 +75,7 @@ export function usePostKeyboardNavigation({
 
       event.preventDefault();
       card.focus({ preventScroll: true });
-      card.scrollIntoView({ behavior: "smooth", block: "center" });
+      card.scrollIntoView({ behavior: getScrollBehavior(), block: "center" });
     };
 
     window.addEventListener("keydown", handleKeyDown);

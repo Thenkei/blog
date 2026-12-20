@@ -73,7 +73,7 @@ function RootRedirect() {
 }
 
 function LocaleLayout() {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const { appliedTheme } = useTheme();
   const params = useParams();
   const location = useLocation();
@@ -101,19 +101,7 @@ function LocaleLayout() {
 
   return (
     <div className="app">
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(event) => {
-          // Move focus without leaving "#main-content" in the address bar.
-          event.preventDefault();
-          const main = document.getElementById("main-content");
-          main?.focus({ preventScroll: true });
-          main?.scrollIntoView({ block: "start" });
-        }}
-      >
-        {t("ui.skipToContent")}
-      </a>
+      {/* The header opens with the skip link: the first stop of the keyboard. */}
       <GlobalHeader />
       <div className="view-transition">
         {/* Holds the page height while a route chunk loads, so the footer

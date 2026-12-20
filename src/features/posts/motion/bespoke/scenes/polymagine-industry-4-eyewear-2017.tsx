@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Box, Checkpoint, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -86,17 +85,10 @@ const TRIANGLES: readonly (readonly [number, number, number])[] = EDGES.flatMap(
 const HEAD = "M0 -92C50 -92 71 -54 70 -10C69 36 44 84 0 94C-44 84 -69 36 -70 -10C-71 -54 -50 -92 0 -92Z";
 
 function Head({ cx, cy, s, scan, mesh }: { cx: number; cy: number; s: number; scan: number; mesh: number }) {
-  const id = useId().replaceAll(":", "");
   const p = ([x, y]: P2): [number, number] => [cx + x * s, cy + y * s];
   const scanY = lerp(-104, 104, scan);
   const scanning = scan > 0 && scan < 1;
   return <g>
-    <defs>
-      <linearGradient id={`${id}-beam`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: .22 }} />
-      </linearGradient>
-    </defs>
     <path d={HEAD} transform={`translate(${cx} ${cy}) scale(${s})`} style={{ fill: tint("line", 6) }} stroke={TONE.line} strokeOpacity={.4} strokeWidth={1 / s} />
     {TRIANGLES.map(([a, b, c], index) => {
       const on = Math.max(0, Math.min(1, mesh * (TRIANGLES.length + 6) - index));
@@ -126,8 +118,8 @@ function Head({ cx, cy, s, scan, mesh }: { cx: number; cy: number; s: number; sc
       </g>;
     })}
     {scanning ? <g>
-      <rect x={cx - 90 * s} y={cy + scanY * s - 26} width={180 * s} height={26} fill={`url(#${id}-beam)`} />
-      <line className="scene-glow" x1={cx - 90 * s} x2={cx + 90 * s} y1={cy + scanY * s} y2={cy + scanY * s} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
+      <rect x={cx - 90 * s} y={cy + scanY * s - 26} width={180 * s} height={26} style={{ fill: tint("hot", 12) }} />
+      <line x1={cx - 90 * s} x2={cx + 90 * s} y1={cy + scanY * s} y2={cy + scanY * s} stroke={TONE.hot} strokeWidth={1.5} style={{ color: TONE.hot }} />
     </g> : null}
   </g>;
 }

@@ -1,63 +1,101 @@
-import { useLayoutEffect, type CSSProperties } from "react";
+import { useRef, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { MOUNTAIN_COURSE } from "./mountainCourse";
 import { MOUNTAIN_SCENE_GEOMETRY as SCENE } from "./mountainSceneGeometry";
 import { TrailRunnerFigure } from "./TrailRunnerFigure";
+import { RUNNER_VIEW_BOX, useMultiplaneCamera } from "./useMultiplaneCamera";
 
 /**
- * Mountain home hero artwork: an alpine valley at first light, with one trail
- * climbing from the foreground to a pass.
+ * The Trail theme's home plate: a lithograph of one 100 km course climbing
+ * to a pass at first light, in three planes (sky, far, near).
  *
- * The three depth planes share a single coordinate system (a 1920 × 1080
- * scene anchored bottom-right, see `scripts/generate-mountain-scene.mjs`), so
- * the route, the runner and the terrain can never drift apart: the trail and
- * the runner live inside the same plane as the slope they sit on.
+ * The planes share one coordinate system (a 1920 x 1080 scene anchored
+ * bottom-right, see `scripts/generate-mountain-scene.mjs`), so the course,
+ * the runner and the land can never drift apart. The planes hold still, as a
+ * print does; what the reader's scroll moves is kept in separate drawings
+ * laid over them (the stars, first light, the sun, the journey, and the
+ * runner on a layer the size of his figure), so a frame repaints only the
+ * leg of the run he is on and composites the rest. The camera
+ * (useMultiplaneCamera) is part of this chunk.
  *
- * `compact` only changes the framing. Portrait screens look at the right-hand
- * part of the same scene under a much taller sky, which leaves room for the
- * title above the summits.
+ * The planes stand in one element, which a drawing that lands late fades in
+ * as one picture: three planes fading on their own would show the far
+ * ridges through the near slope.
+ *
+ * `compact` changes the framing only: phones look at the right-hand part of
+ * the same scene under a taller sky, which leaves room for the name.
  */
 
-const WIDE_VIEW_BOX = "0 0 1920 1080";
-const COMPACT_VIEW_BOX = "1040 -440 880 1520";
-
-/** Everything left of this and above the frame is still painted (overflow). */
-const SKY = { x: -1500, y: -800, width: 3420, height: 1900 };
-const SUN = { x: 1800, y: 462 };
-
-type MountainLayerProps = {
+type MountainSceneProps = {
   compact: boolean;
+  /** The drawing landed after the stage was on screen: it settles in. */
+  late?: boolean | undefined;
+  isReducedMotion: boolean;
 };
 
-function viewBoxFor(compact: boolean): string {
-  return compact ? COMPACT_VIEW_BOX : WIDE_VIEW_BOX;
-}
-
-type MountainSceneProps = MountainLayerProps & {
-  /** Called once the planes are in the DOM, and again when the framing changes. */
-  onReady?: (() => void) | undefined;
+type LayerProps = {
+  viewBox: string;
 };
 
-/**
- * The three planes, back to front. Loaded on demand: only visitors using the
- * Mountain theme download the scene geometry.
- */
-export function MountainScene({ compact, onReady }: MountainSceneProps) {
-  useLayoutEffect(() => {
-    onReady?.();
-  }, [compact, onReady]);
+const { sky: SKY, far: FAR, near: NEAR } = SCENE;
+const { course: COURSE, extent: EXTENT } = MOUNTAIN_COURSE;
 
+/** The sky's ground, wider and taller than any framing shows. */
+const SKY_RECT = {
+  x: EXTENT.left - 40,
+  y: EXTENT.top - 100,
+  width: EXTENT.right - EXTENT.left + 80,
+  height: EXTENT.floor - EXTENT.top + 200,
+};
+
+function Plane({
+  viewBox,
+  className,
+  children,
+}: {
+  viewBox: string;
+  className: string;
+  children: ReactNode;
+}) {
   return (
-    <>
-      <MountainSkyLayer compact={compact} />
-      <MountainFarLayer compact={compact} />
-      <MountainNearLayer compact={compact} />
-    </>
+    <svg
+      className={`mountain-plane ${className}`}
+      viewBox={viewBox}
+      preserveAspectRatio="xMaxYMax meet"
+      focusable="false"
+    >
+      {children}
+    </svg>
   );
 }
 
-function MountainSkyLayer({ compact }: MountainLayerProps) {
+export function MountainScene({
+  compact,
+  late = false,
+  isReducedMotion,
+}: MountainSceneProps) {
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  useMultiplaneCamera({ sceneRef, isReducedMotion, compactLayout: compact });
+
+  const viewBox = compact ? SCENE.viewBox.compact : SCENE.viewBox.wide;
+
+  return (
+    <div
+      ref={sceneRef}
+      className="mountain-scene"
+      data-arrival={late ? "late" : undefined}
+    >
+      <MountainSky viewBox={viewBox} />
+      <MountainFar viewBox={viewBox} />
+      <MountainNear viewBox={viewBox} />
+    </div>
+  );
+}
+
+function MountainSky({ viewBox }: LayerProps) {
   return (
     <div className="mountain-layer mountain-layer-sky" aria-hidden="true">
-      <svg viewBox={viewBoxFor(compact)} focusable="false">
+      <Plane viewBox={viewBox} className="mountain-sky-ground">
         <defs>
           <linearGradient
             id="mtn-sky"
@@ -65,308 +103,282 @@ function MountainSkyLayer({ compact }: MountainLayerProps) {
             x1="0"
             y1="-800"
             x2="0"
-            y2="720"
+            y2="760"
           >
-            <stop offset="0" stopColor="#030b12" />
-            <stop offset="0.5" stopColor="#071d2a" />
-            <stop offset="0.7" stopColor="#0e3746" />
-            <stop offset="0.84" stopColor="#245a61" />
-            <stop offset="0.93" stopColor="#4f8279" />
-            <stop offset="1" stopColor="#8b9d83" />
-          </linearGradient>
-          <radialGradient
-            id="mtn-dawn-glow"
-            gradientUnits="userSpaceOnUse"
-            cx={SUN.x}
-            cy={SUN.y}
-            r="980"
-          >
-            <stop offset="0" stopColor="#ffdda0" stopOpacity="0.95" />
-            <stop offset="0.16" stopColor="#f6bd7e" stopOpacity="0.62" />
-            <stop offset="0.42" stopColor="#dc9470" stopOpacity="0.24" />
-            <stop offset="0.72" stopColor="#b9786a" stopOpacity="0.07" />
-            <stop offset="1" stopColor="#b9786a" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="mtn-sun-halo">
-            <stop offset="0" stopColor="#fff1c9" stopOpacity="0.85" />
-            <stop offset="0.4" stopColor="#ffd995" stopOpacity="0.3" />
-            <stop offset="1" stopColor="#ffd995" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="mtn-sun-disc" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fffbe8" />
-            <stop offset="1" stopColor="#ffd78c" />
-          </linearGradient>
-          <linearGradient id="mtn-cloud" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#9db5b0" stopOpacity="0.08" />
-            <stop offset="1" stopColor="#ffc995" stopOpacity="0.42" />
+            <stop offset="0" stopColor="#040b0a" />
+            <stop offset=".46" stopColor="#081514" />
+            <stop offset=".68" stopColor="#0d2322" />
+            <stop offset=".82" stopColor="#173534" />
+            <stop offset=".92" stopColor="#234847" />
+            <stop offset="1" stopColor="#2f5756" />
           </linearGradient>
         </defs>
-
-        <rect {...SKY} fill="url(#mtn-sky)" />
-
-        <g className="mountain-stars" fill="#eaf6f2">
-          <path d={SCENE.starTiers[0]} opacity="0.92" />
-          <path d={SCENE.starTiers[1]} opacity="0.58" />
-          <path d={SCENE.starTiers[2]} opacity="0.32" />
-        </g>
-
-        <rect {...SKY} className="mountain-dawn-glow" fill="url(#mtn-dawn-glow)" />
-
-        <g className="mountain-clouds" fill="url(#mtn-cloud)">
-          <path d="M1290 318 q190 -34 420 -8 q-150 26 -420 8 Z" />
-          <path d="M1150 168 q150 -22 330 -4 q-130 20 -330 4 Z" opacity="0.7" />
-          <path d="M300 452 q230 -34 500 -8 q-200 26 -500 8 Z" opacity="0.62" />
-          <path d="M-640 372 q260 -34 560 -6 q-240 28 -560 6 Z" opacity="0.5" />
-          <path d="M1480 96 q120 -18 280 -2 q-110 18 -280 2 Z" opacity="0.5" />
-        </g>
-
-        <g className="mountain-sun">
-          <circle cx={SUN.x} cy={SUN.y} r="210" fill="url(#mtn-sun-halo)" />
-          <circle cx={SUN.x} cy={SUN.y} r="54" fill="url(#mtn-sun-disc)" />
-        </g>
-      </svg>
+        <rect {...SKY_RECT} fill="url(#mtn-sky)" />
+      </Plane>
+      <Plane viewBox={viewBox} className="mountain-stars">
+        {SKY.stars.map((stars) => (
+          <path
+            key={`${stars.tier}-${stars.r}`}
+            className={`mountain-star mountain-star-${stars.tier}`}
+            d={stars.d}
+            strokeWidth={stars.r * 2}
+          />
+        ))}
+        <path className="mountain-cross-star" d={SKY.crosses} />
+        <path className="mountain-cross-star-dot" d={SKY.crossDots} />
+        {/* The sky itself, laid over the stars behind the copy of the page,
+            so that none reads as a full stop beside a word. The camera sets
+            its place for each framing. */}
+        <rect
+          className="mountain-star-veil"
+          fill="url(#mtn-sky)"
+          x="0"
+          y="0"
+          width="0"
+          height="0"
+        />
+      </Plane>
+      <Plane viewBox={viewBox} className="mountain-dawn">
+        {SKY.dawn.map((band) => (
+          <ellipse
+            key={band.rx}
+            cx={SKY.dawnCenter.x}
+            cy={SKY.dawnCenter.y}
+            rx={band.rx}
+            ry={band.ry}
+            fill={band.fill}
+            fillOpacity={band.opacity}
+            strokeOpacity={band.edge}
+          />
+        ))}
+      </Plane>
+      <Plane viewBox={viewBox} className="mountain-sun">
+        <circle cx={SKY.sun.x} cy={SKY.sun.y + 26} r="30" />
+      </Plane>
     </div>
   );
 }
 
-function MountainFarLayer({ compact }: MountainLayerProps) {
+function MountainFar({ viewBox }: LayerProps) {
   return (
     <div className="mountain-layer mountain-layer-far" aria-hidden="true">
-      <svg viewBox={viewBoxFor(compact)} focusable="false">
+      <Plane viewBox={viewBox} className="mountain-far">
         <defs>
-          <linearGradient
-            id="mtn-range-a"
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="460"
-            x2="0"
-            y2="720"
-          >
-            <stop offset="0" stopColor="#4d7f84" />
-            <stop offset="1" stopColor="#76a097" />
+          <linearGradient id="mtn-far-a" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="700">
+            <stop offset="0" stopColor="#47696a" />
+            <stop offset="1" stopColor="#5c7f78" />
           </linearGradient>
-          <linearGradient
-            id="mtn-range-b"
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="530"
-            x2="0"
-            y2="780"
-          >
-            <stop offset="0" stopColor="#356469" />
-            <stop offset="1" stopColor="#5a8a84" />
+          <linearGradient id="mtn-far-b" gradientUnits="userSpaceOnUse" x1="0" y1="580" x2="0" y2="790">
+            <stop offset="0" stopColor="#335658" />
+            <stop offset="1" stopColor="#466b66" />
           </linearGradient>
-          <linearGradient
-            id="mtn-massif"
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="240"
-            x2="0"
-            y2="790"
-          >
-            <stop offset="0" stopColor="#2f5966" />
-            <stop offset="0.55" stopColor="#214a56" />
-            <stop offset="1" stopColor="#3b6a6b" />
+          <linearGradient id="mtn-massif" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="800">
+            <stop offset="0" stopColor="#203e43" />
+            <stop offset=".6" stopColor="#25474b" />
+            <stop offset="1" stopColor="#2d5454" />
           </linearGradient>
-          <linearGradient id="mtn-alpenglow" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffcf9e" stopOpacity="0.96" />
-            <stop offset="0.32" stopColor="#eda67d" stopOpacity="0.62" />
-            <stop offset="0.72" stopColor="#c48f79" stopOpacity="0.16" />
-            <stop offset="1" stopColor="#c48f79" stopOpacity="0" />
+          <linearGradient id="mtn-tint" gradientUnits="userSpaceOnUse" x1="760" y1="0" x2="1920" y2="0">
+            <stop offset="0" stopColor="#e9c79a" stopOpacity="0" />
+            <stop offset=".55" stopColor="#e9c79a" stopOpacity=".1" />
+            <stop offset="1" stopColor="#f1d2a2" stopOpacity=".34" />
           </linearGradient>
-          <radialGradient id="mtn-mist">
-            <stop offset="0" stopColor="#d6e6d8" stopOpacity="0.42" />
-            <stop offset="0.6" stopColor="#d6e6d8" stopOpacity="0.14" />
-            <stop offset="1" stopColor="#d6e6d8" stopOpacity="0" />
-          </radialGradient>
-          <clipPath id="mtn-lit-faces">
-            {SCENE.massifLit.map((face) => (
-              <path key={face.d} d={face.d} />
-            ))}
-          </clipPath>
+          <linearGradient id="mtn-face" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#3a5f5f" />
+            <stop offset=".5" stopColor="#3a5f5f" stopOpacity=".62" />
+            <stop offset="1" stopColor="#3a5f5f" stopOpacity="0" />
+          </linearGradient>
         </defs>
-
-        <path d={SCENE.farRangeA} fill="url(#mtn-range-a)" />
-        <path d={SCENE.farRangeB} fill="url(#mtn-range-b)" />
-
-        <path d={SCENE.massif} fill="url(#mtn-massif)" />
-        <g className="mountain-alpenglow" fill="url(#mtn-alpenglow)">
-          {SCENE.massifLit.map((face) => (
-            <path key={face.d} d={face.d} opacity={face.strength} />
+        <path d={FAR.rangeA} fill="url(#mtn-far-a)" />
+        <path d={FAR.rangeA} fill="url(#mtn-tint)" />
+        <g className="mountain-hung mountain-hung-a">
+          {FAR.hungA.map((d, index) => (
+            <path key={index} d={d} />
           ))}
         </g>
-        <g fill="#9dbcc6" fillOpacity="0.86">
-          {SCENE.massifSnow.map((snow) => (
-            <path key={snow} d={snow} />
+        <path d={FAR.rangeB} fill="url(#mtn-far-b)" />
+        <path d={FAR.rangeB} fill="url(#mtn-tint)" opacity=".7" />
+        <g className="mountain-hung mountain-hung-b">
+          {FAR.hungB.map((d, index) => (
+            <path key={index} d={d} />
           ))}
         </g>
-        <g
-          className="mountain-snow-light"
-          clipPath="url(#mtn-lit-faces)"
-          fill="#ffe9c9"
-        >
-          {SCENE.massifSnow.map((snow) => (
-            <path key={snow} d={snow} />
-          ))}
-        </g>
-
-        <g className="mountain-mist" fill="url(#mtn-mist)">
-          <ellipse cx="-980" cy="716" rx="620" ry="74" />
-          <ellipse cx="-180" cy="700" rx="560" ry="62" />
-          <ellipse cx="520" cy="724" rx="640" ry="80" />
-          <ellipse cx="1180" cy="700" rx="520" ry="66" />
-          <ellipse cx="1760" cy="676" rx="420" ry="58" />
-        </g>
-      </svg>
+        <path d={FAR.massif} fill="url(#mtn-massif)" />
+        {FAR.lit.map((face) => (
+          <path
+            key={`face-${face.strength}`}
+            d={face.d}
+            fill="url(#mtn-face)"
+            opacity={(0.45 + face.strength * 0.5).toFixed(2)}
+          />
+        ))}
+        {FAR.lit.map((face) => (
+          <path
+            key={`tint-${face.strength}`}
+            d={face.d}
+            fill="url(#mtn-tint)"
+            opacity={(face.strength * 0.8).toFixed(2)}
+          />
+        ))}
+        <path className="mountain-hatch" d={FAR.shade} />
+        <path className="mountain-hatch-lit" d={FAR.shadeLit} />
+        <path className="mountain-arete" d={FAR.aretes} />
+        {FAR.alpenglow.map((cap) => (
+          <path
+            key={cap.opacity}
+            className="mountain-alpenglow"
+            d={cap.d}
+            opacity={cap.opacity}
+          />
+        ))}
+      </Plane>
     </div>
   );
 }
 
-function MountainNearLayer({ compact }: MountainLayerProps) {
-  const { pass } = SCENE;
+function MountainNear({ viewBox }: LayerProps) {
+  const { t } = useTranslation();
+  const [first, second] = COURSE.checkpoints;
 
   return (
     <div className="mountain-layer mountain-layer-near" aria-hidden="true">
-      <svg viewBox={viewBoxFor(compact)} focusable="false">
+      <Plane viewBox={viewBox} className="mountain-near">
         <defs>
-          <linearGradient
-            id="mtn-hill"
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="620"
-            x2="0"
-            y2="900"
-          >
-            <stop offset="0" stopColor="#1f4d47" />
-            <stop offset="1" stopColor="#123531" />
+          <linearGradient id="mtn-rim" gradientUnits="userSpaceOnUse" x1="980" y1="0" x2="1840" y2="0">
+            <stop offset="0" stopColor="#f3dfae" stopOpacity="0" />
+            <stop offset=".6" stopColor="#f3dfae" stopOpacity=".55" />
+            <stop offset="1" stopColor="#fff3d2" />
           </linearGradient>
-          <linearGradient
-            id="mtn-slope"
-            gradientUnits="userSpaceOnUse"
-            x1="0"
-            y1="440"
-            x2="0"
-            y2="1090"
-          >
-            <stop offset="0" stopColor="#2a5d50" />
-            <stop offset="0.4" stopColor="#1a443d" />
-            <stop offset="1" stopColor="#0c2724" />
+          <linearGradient id="mtn-slope" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="1080">
+            <stop offset="0" stopColor="#17332f" />
+            <stop offset=".5" stopColor="#122b28" />
+            <stop offset="1" stopColor="#0d211e" />
           </linearGradient>
-          <linearGradient
-            id="mtn-slope-light"
-            gradientUnits="userSpaceOnUse"
-            x1="860"
-            y1="900"
-            x2="1880"
-            y2="430"
-          >
-            <stop offset="0" stopColor="#f0c277" stopOpacity="0" />
-            <stop offset="0.6" stopColor="#f0c277" stopOpacity="0.1" />
-            <stop offset="1" stopColor="#ffd9a0" stopOpacity="0.34" />
+          {/* Where a short window sets the caption over the first part of
+              the course, the camera cuts that part out (the course is
+              still; nothing that moves is clipped). */}
+          <clipPath id="mtn-course-clip" clipPathUnits="userSpaceOnUse">
+            <path className="mountain-course-clip" d="" clipRule="evenodd" />
+          </clipPath>
+          {/* The valley floor in shadow, from just above the caption down:
+              the camera sets where it starts. */}
+          <linearGradient id="mtn-foot" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#0d211e" stopOpacity="0" />
+            <stop offset="1" stopColor="#0d211e" stopOpacity=".86" />
           </linearGradient>
-          <linearGradient
-            id="mtn-rim"
-            gradientUnits="userSpaceOnUse"
-            x1="760"
-            y1="0"
-            x2="1920"
-            y2="0"
-          >
-            <stop offset="0" stopColor="#ffe0a8" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#ffe0a8" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#fff0cf" />
-          </linearGradient>
-          <linearGradient
-            id="mtn-route"
-            gradientUnits="userSpaceOnUse"
-            x1="60"
-            y1="1014"
-            x2={pass.x}
-            y2={pass.y}
-          >
-            <stop offset="0" stopColor="#e7b062" />
-            <stop offset="0.6" stopColor="#f6d48f" />
-            <stop offset="1" stopColor="#fff2c6" />
-          </linearGradient>
-          <radialGradient id="mtn-headlamp" cx="0.1" cy="0.5" r="0.9">
-            <stop offset="0" stopColor="#fff3c4" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
-          </radialGradient>
         </defs>
-
-        <path d={SCENE.forestHill} fill="url(#mtn-hill)" />
-        <path d={SCENE.hillTrees} fill="#163d38" />
-
-        <path d={SCENE.slope} fill="url(#mtn-slope)" />
-        <path className="mountain-slope-light" d={SCENE.slope} fill="url(#mtn-slope-light)" />
-        <path
-          className="mountain-slope-rim"
-          d={SCENE.slopeRim}
-          fill="none"
-          stroke="url(#mtn-rim)"
-          strokeWidth="3"
-          strokeLinejoin="round"
-        />
-        <g className="mountain-contours" fill="none">
-          {SCENE.slopeContours.map((contour) => (
-            <path key={contour} d={contour} />
+        {/* Under the near land, so it only darkens the far ridges where a
+            short window shows them behind the caption. */}
+        <rect className="mountain-foot-shade" fill="url(#mtn-foot)" x="0" y="0" width="0" height="0" />
+        <path className="mountain-hill" d={NEAR.hill} />
+        <path className="mountain-hill" d={NEAR.fringe} />
+        <g className="mountain-hung mountain-hung-hill">
+          {NEAR.hillHung.map((d, index) => (
+            <path key={index} d={d} />
           ))}
         </g>
-
-        <path d={SCENE.slopeTreesBack} fill="#10332e" />
-        <path d={SCENE.slopeTreesRight} fill="#0d2a26" />
-
-        {SCENE.rocks.map((rock) => (
-          <g key={rock.body}>
-            <path d={rock.body} fill="#27443f" />
-            <path className="mountain-rock-light" d={rock.lit} fill="#b9ab8c" />
-          </g>
-        ))}
-
+        <path d={NEAR.slope} fill="url(#mtn-slope)" />
+        <path className="mountain-contour" d={NEAR.contours} />
+        <path className="mountain-contour-index" d={NEAR.indexContours} />
+        <path className="mountain-rim" d={NEAR.rim} />
+        <path className="mountain-firs-back" d={NEAR.firsBack} />
+        <path className="mountain-firs-mid" d={NEAR.firsRight.body} />
+        <path className="mountain-firs-edge" d={NEAR.firsRight.edge} />
+        <g className="mountain-course">
+          <path className="mountain-trail-case" d={COURSE.d} />
+          <path className="mountain-trail-plan" d={COURSE.d} />
+          <path className="mountain-trail-ticks" d={COURSE.ticks} />
+        </g>
+        <path className="mountain-fore" d={NEAR.fore} />
+        <path className="mountain-fore-rim" d={NEAR.foreRim} />
+        <path className="mountain-fore" d={NEAR.firsFore.body} />
+        <path className="mountain-firs-edge mountain-firs-edge-fore" d={NEAR.firsFore.edge} />
+        {/* The legend of the plate, set in page type at a constant size. */}
+        <g className="mountain-labels">
+          {first ? (
+            <text
+              className="mountain-label mountain-label-above"
+              data-label="checkpoint-1"
+              x={first.x}
+              y={first.y}
+            >
+              <tspan className="mountain-label-cap">CP 1</tspan>
+              <tspan className="mountain-label-num">{`\u2002${first.km} km`}</tspan>
+            </text>
+          ) : null}
+          {second ? (
+            <text
+              className="mountain-label mountain-label-below"
+              data-label="checkpoint-2"
+              x={second.x}
+              y={second.y}
+            >
+              <tspan className="mountain-label-cap">CP 2</tspan>
+              <tspan className="mountain-label-num">{`\u2002${second.km} km`}</tspan>
+            </text>
+          ) : null}
+          <text
+            className="mountain-label mountain-label-pass"
+            data-label="pass"
+            x={COURSE.pass.x}
+            y={COURSE.pass.y}
+          >
+            <tspan className="mountain-label-name">{t("hero.pass")}</tspan>
+            <tspan className="mountain-label-num">{`\u2002${COURSE.pass.km} km`}</tspan>
+          </text>
+        </g>
+      </Plane>
+      <Plane viewBox={viewBox} className="mountain-journey">
         <g className="mountain-trail-journey">
-          <path className="mountain-route-bed" d={SCENE.trail} />
-          <path className="mountain-route-dirt" d={SCENE.trail} />
-          <path
-            className="mountain-route-glow"
-            d={SCENE.trail}
-            pathLength={1}
-          />
-          <path
-            className="mountain-route-line"
-            d={SCENE.trail}
-            pathLength={1}
-            stroke="url(#mtn-route)"
-          />
-
-          {SCENE.checkpoints.map((checkpoint) => (
+          {/* The course as run, in legs of a kilometre (100, see
+              scripts/generate-mountain-scene.mjs): the camera lights each
+              by its opacity as the runner covers it. */}
+          <g className="mountain-route-line">
+            {SCENE.run.legs.map((d, index) => (
+              <path key={index} className="mountain-route-leg" d={d} />
+            ))}
+          </g>
+          {COURSE.checkpoints.map((checkpoint, index) => (
             <g
               key={checkpoint.at}
               className="mountain-checkpoint"
-              style={{ "--checkpoint-at": checkpoint.at } as CSSProperties}
+              data-at={checkpoint.at}
               transform={`translate(${checkpoint.x} ${checkpoint.y})`}
             >
-              <circle className="mountain-checkpoint-ring" r="8.5" />
-              <circle className="mountain-checkpoint-core" r="3.8" />
+              <g className="mountain-mark">
+                <circle className="mountain-mark-ring" r="8.5" />
+                <circle className="mountain-mark-core" r="3" />
+                <circle
+                  className={`mountain-mark-core-lit mountain-checkpoint-${index + 1}-lit`}
+                  r="3"
+                />
+              </g>
             </g>
           ))}
-
-          <g className="mountain-pass" transform={`translate(${pass.x} ${pass.y})`}>
-            <circle className="mountain-pass-ring" r="24" />
-            <path className="mountain-pass-pole" d="M0 2 V-52" />
-            <path className="mountain-pass-flag" d="M0 -52 L30 -43 L0 -33 Z" />
-          </g>
-
           <g
-            className="mountain-cinematic-runner"
-            data-stride="a"
-            transform="translate(60 1014)"
+            className="mountain-pass"
+            data-at={COURSE.pass.at}
+            transform={`translate(${COURSE.pass.x} ${COURSE.pass.y})`}
           >
-            <TrailRunnerFigure headlampFill="url(#mtn-headlamp)" />
+            <g className="mountain-mark">
+              <path className="mountain-pass-pole" d="M0 -3V-52" />
+              <path className="mountain-pass-flag" d="M0 -52L24 -45L0 -38Z" />
+              <circle className="mountain-mark-ring" r="10.5" />
+              <circle className="mountain-mark-core" r="3" />
+              <circle className="mountain-mark-core-lit mountain-pass-lit" r="3" />
+            </g>
           </g>
         </g>
-
-        <path d={SCENE.foreground} fill="#071917" />
-        <path d={SCENE.foregroundTrees} fill="#061412" />
+      </Plane>
+      {/* The runner, on a layer the size of his figure: the camera moves it
+          by a transform, which the compositor applies without painting. */}
+      <svg
+        className="mountain-runner-layer"
+        viewBox={RUNNER_VIEW_BOX}
+        focusable="false"
+      >
+        <g className="mountain-cinematic-runner" data-stride="a">
+          <TrailRunnerFigure headlamp />
+        </g>
       </svg>
     </div>
   );

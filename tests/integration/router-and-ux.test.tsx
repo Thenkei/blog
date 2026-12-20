@@ -265,7 +265,9 @@ describe("routing and UX", () => {
     // One entry per subject, labelled in the reader's language.
     expect(screen.getByDisplayValue("course")).toBeInTheDocument();
     expect(screen.queryByRole("option", { name: "running" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Pourquoi j'ai remplacé mon Apple Watch/i)).toBeInTheDocument();
+    // The list sets the title with a typographic apostrophe.
+    expect(screen.getByText(/Pourquoi j’ai remplacé mon Apple Watch/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Pourquoi j'ai remplacé/i)).not.toBeInTheDocument();
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "English" }));
@@ -641,6 +643,72 @@ describe("routing and UX", () => {
 
     expect(document.documentElement).toHaveAttribute("data-theme", "rocket");
     expect(document.querySelector(".rocket-camera-shell")).toBeTruthy();
+
+    // The stage sticks under the header with the page's copy and the
+    // plate's caption in it; the caption is decoration.
+    const stage = document.querySelector<HTMLElement>(
+      ".rocket-camera-shell > .rocket-camera-sticky > .rocket-camera-stage",
+    );
+    expect(stage).toBeTruthy();
+    expect(
+      within(stage!).getByRole("heading", { level: 1, name: "Morgan’s Blog" }),
+    ).toBeInTheDocument();
+    expect(stage!.querySelector(":scope > .hero-plate")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+
+    // The drawing arrives in its own chunk: three planes (chart, planet,
+    // course), no asteroid plane, all hidden from assistive technology.
+    await waitFor(
+      () => expect(stage!.querySelectorAll(".rocket-layer")).toHaveLength(3),
+      { timeout: lazyContentTimeout },
+    );
+    const planes = [...stage!.querySelectorAll<SVGSVGElement>(".rocket-layer")];
+    expect(planes.map((plane) => plane.classList.item(1))).toEqual([
+      "rocket-layer-space",
+      "rocket-layer-planet",
+      "rocket-layer-course",
+    ]);
+    for (const plane of planes) {
+      expect(plane).toHaveAttribute("aria-hidden", "true");
+      expect(plane).toHaveAttribute("focusable", "false");
+    }
+    expect(stage!.querySelector(".rocket-layer-asteroids")).toBeNull();
+
+    // The course plane carries the flown leg and the three transmissions;
+    // the flown leg is lit by opacity, segment by segment. The ship flies
+    // over it on a small layer of its own (moved by a transform, so the
+    // plane is not repainted), hidden from assistive technology too.
+    const course = planes[2]!;
+    const line = course.querySelector(".rocket-flight-journey > .rocket-flight-line");
+    expect(line).toBeTruthy();
+    expect(line!.querySelectorAll(".space-course-flown").length).toBeGreaterThan(40);
+    expect(
+      [...course.querySelectorAll(".space-waypoint")].map((waypoint) =>
+        waypoint.getAttribute("data-waypoint"),
+      ),
+    ).toEqual(["1", "2", "3"]);
+    expect(course.querySelector(".rocket-ship")).toBeNull();
+    const shipLayer = stage!.querySelector(".space-scene > svg.rocket-ship-layer");
+    expect(shipLayer).toHaveAttribute("aria-hidden", "true");
+    expect(shipLayer).toHaveAttribute("focusable", "false");
+    expect(shipLayer!.querySelectorAll(".rocket-ship")).toHaveLength(1);
+
+    // The signal is the stage's one control: it leads to the Logbook, from
+    // its live slot.
+    const controls = stage!.querySelectorAll(
+      "a[href], button, input, select, textarea, [tabindex]",
+    );
+    expect(controls).toHaveLength(1);
+    expect(controls[0]).toHaveAccessibleName(
+      "Signal detected // 3 personal transmissions",
+    );
+    expect(controls[0]).toHaveAttribute("href", "#rocket-logbook");
+    expect(controls[0]!.closest(".hero-signal-slot")).toHaveAttribute(
+      "aria-live",
+      "polite",
+    );
   });
 
   it("reveals the personal logbook only inside the Rocket theme", async () => {
@@ -672,7 +740,22 @@ describe("routing and UX", () => {
     expect(transmissionLink).not.toHaveAccessibleName(/Transmission 001/);
     const transmission = transmissionLink.closest<HTMLElement>(".post-card");
     expect(within(transmission!).getByText("Transmission 001")).toBeInTheDocument();
-    expect(within(transmission!).getByText(/visible only here/i)).toBeInTheDocument();
+    expect(within(transmission!).getByText(/^\d+ min read$/)).toBeInTheDocument();
+    // The Logbook says once, above its three entries, that they are visible
+    // in this theme alone.
+    const logbook = screen.getByRole("region", { name: "Logbook" });
+    expect(logbook).toContainElement(transmission);
+    expect(
+      within(logbook).getByText("Visible only in the Space theme."),
+    ).toBeInTheDocument();
+    expect(within(logbook).getAllByRole("link")).toHaveLength(3);
+    // The label above the title is set in parts, which the stylesheet
+    // separates: a narrow column never leaves the dot at the end of a line.
+    expect(
+      [...logbook.querySelectorAll(".section-eyebrow > span")].map(
+        (part) => part.textContent,
+      ),
+    ).toEqual(["Personal channel", "Space"]);
   });
 
   it("treats a Rocket transmission as absent outside Rocket", async () => {
@@ -828,7 +911,8 @@ describe("routing and UX", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: /HeavenCraft : quand mon code/i,
+        // The French title is typeset: a no-break space before the colon.
+        name: /HeavenCraft\u00a0: quand mon code/i,
       }),
     ).toBeInTheDocument();
 
@@ -996,6 +1080,15 @@ describe("routing and UX", () => {
     toggle.focus();
     await user.keyboard("{Enter}");
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    // No heading reached yet: the first section is the current one.
+    expect(screen.getByRole("link", { name: "The Plot Twist" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
+    expect(screen.getByRole("link", { name: "The Magic Spell" })).not.toHaveAttribute(
+      "aria-current",
+    );
 
     await user.keyboard("{Escape}");
     expect(toggle).toHaveAttribute("aria-expanded", "false");

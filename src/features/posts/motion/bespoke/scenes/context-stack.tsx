@@ -246,14 +246,14 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
             })}
           </g>
           <g opacity={surfaced} transform={`translate(0 ${6 * (1 - surfaced)})`}>
-            <Text x={side.x + 16} y={side.y + 22} size={11} weight={600} font="mono" tone="hot" caps>{fr ? "⚠ conflit signalé" : "⚠ conflict surfaced"}</Text>
+            <Text x={side.x + 16} y={side.y + 22} size={11} weight={600} font="mono" tone="hot" caps>{fr ? "⚠\uFE0E conflit signalé" : "⚠\uFE0E conflict surfaced"}</Text>
             <Text x={side.x + 16} y={side.y + 47} size={15.5} weight={650}>{fr ? "Deux sources d’autorité" : "Two authoritative"}</Text>
             <Text x={side.x + 16} y={side.y + 67} size={15.5} weight={650}>{fr ? "se contredisent" : "sources disagree"}</Text>
             <Text x={side.x + 16} y={side.y + 90} size={12.5} weight={600} font="mono" tone="hot">{fr ? "→ signaler, pas trancher" : "→ surface it, don’t pick"}</Text>
           </g>
         </Box>
       </g>;
-    })() : <Tag x={L.conflictTag.x} y={L.conflictTag.y} anchor="end" text={fr ? "⚠ conflit → signalé" : "⚠ conflict → surfaced"} tone="hot" size={12} appear={pop(frame, T.surfaced, 170)} />}
+    })() : <Tag x={L.conflictTag.x} y={L.conflictTag.y} anchor="end" text={fr ? "⚠\uFE0E conflit → signalé" : "⚠\uFE0E conflict → surfaced"} tone="hot" size={12} appear={pop(frame, T.surfaced, 170)} />}
 
     {/* Authority stays for both tasks. */}
     {fly(AUTHORITY, { x: task.x + 16, y: task.y + (compact ? 30 : 38), w: 120, h: 30 }, slot(0))}
@@ -281,7 +281,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           <ItemCard rect={{ ...bTarget, x: lerp(width + 20, bTarget.x, rivalIn) }} item={SOURCE_B} locale={locale} tone={hot ? "hot" : "line"} focus={hot ? .6 : .3} compact={compact} />
         </g> : null}
         {hot ? <g transform={`translate(${clashX} ${contractsY}) scale(${.5 + .5 * clash})`}>
-          <circle r={12} style={{ fill: "var(--scene-card)" }} stroke={TONE.hot} strokeWidth={1.5} className="scene-glow" />
+          <circle r={12} style={{ fill: "var(--scene-card)" }} stroke={TONE.hot} strokeWidth={1.5} />
           <Text x={0} y={1} size={15} weight={700} font="mono" tone="hot" anchor="middle">≠</Text>
         </g> : null}
         {hot && frame < T.clash + 90 ? <Pulse x={clashX} y={contractsY} frame={frame} at={T.clash} period={45} r={12} tone="hot" /> : null}

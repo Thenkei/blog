@@ -13,7 +13,6 @@
  *   5. Colours         light (also the default), dark, mountain (Trail), rocket (Space)
  *   6. Derived         page colour, rule styles, focus ring, diagram tokens
  *   7. Surface tokens  added by the surface steps, each under its own comment
- *   8. Legacy aliases  names of the previous design, until nothing reads them
  *
  * Usage notes, tables and recipes: NOTES.md of this variant.
  */
@@ -120,6 +119,10 @@
   --lh-label: 1.4;
   --fw-label: var(--fw-strong);
   --ls-label: 0.15em;
+  /* A label set over a scene (the marks of a course, a chart's figures):
+     never under the phone floor of labels, on any window, as it stands on
+     a drawing and not on paper. */
+  --fs-scene-label: 12.5px;
 
   /* Code: blocks of code, in --font-mono. */
   --fs-code: 15px;
@@ -257,6 +260,10 @@
     --fs-code: 14.5px;
     --lh-code: 23px;
     --fs-mono-inline: 0.89em;
+
+    /* With 18px text, 580px keeps the line at about 66 characters, as 640px
+       does with 20px (article and About alike). */
+    --measure: 580px;
   }
 }
 
@@ -406,74 +413,28 @@
 /* ----------------------------------------------------------- 7. Surface tokens */
 
 /* A step that needs a token of its own adds it here, under a comment naming
-   its surface, above the legacy block. */
+   its surface. (The legacy aliases of the previous design that used to close
+   this file were removed by the integration step: nothing read them.) */
 
-/* ---------------------------------------------------------- 8. Legacy aliases */
+/* Shell: the header and the footer (shell.css). */
 
-/*
- * LEGACY ALIASES: START
- *
- * Token names of the previous design, mapped onto the tokens above so the
- * stylesheets and components that still read them stay legible until their
- * step rewrites them. Gradients, glows, shadows and glass are flattened.
- *
- * Do not use these names in new code. A step that stops reading a name in its
- * own files lists it in NOTES.md; the name is deleted from this block once
- * nothing under src/ reads it (see "Legacy aliases" in NOTES.md).
- */
-:root,
-[data-theme] {
-  /* Text */
-  --text-primary: var(--ink);
-  --text-secondary: var(--ink-2);
-  --text-muted: var(--ink-3);
-
-  /* Accents: the three accents and the "accent as text" are one colour now. */
-  --accent-primary: var(--accent);
-  --accent-secondary: var(--accent);
-  --accent-tertiary: var(--accent);
-  --accent-text: var(--accent);
-  --accent-soft: var(--paper-2);
-
-  /* Surfaces: panels, cards and glass are the page or the second surface. */
-  --surface-1: var(--bg-color);
-  --surface-2: var(--paper-2);
-  --surface-3: var(--rule);
-  --surface-raised: var(--bg-color);
-  --card-bg: var(--bg-color);
-  --card-elevated-bg: var(--bg-color);
-  --card-border: var(--rule-2);
-  --code-bg: var(--paper-2);
-  --divider: var(--rule);
-  --switcher-bg: var(--bg-color);
-  --switcher-indicator: var(--mark);
-
-  /* Gradients and atmospheres: flat, or nothing. */
-  --gradient-start: var(--bg-color);
-  --gradient-end: var(--bg-color);
-  --hero-atmosphere: transparent;
-  --hero-grid-color: transparent;
-
-  /* Shadows and glows: a shadow that draws nothing (`none` is not valid
-     inside a list of shadows, and several rules use these in a list). */
-  --shadow-sm: 0 0 0 0 transparent;
-  --shadow-md: 0 0 0 0 transparent;
-  --shadow-lg: 0 0 0 0 transparent;
-  --progress-glow: 0 0 0 0 transparent;
-  --progress-marker-shadow: 0 0 0 0 transparent;
-
-  /* Reading progress */
-  --progress-rail-bg: var(--rule);
-  --progress-fill: var(--accent);
-  --progress-marker-bg: var(--bg-color);
-
-  /* Widths. The old layouts centre a block of --content-width and pad it by
-     20px: with this value their content box is the column block
-     (`.container`) at every window width, to within half a scrollbar where
-     the scrollbar takes room (the alias is built on 100vw: it is also read
-     inside `left` and `padding` maths). */
-  --content-width: calc(min(100vw - 2 * var(--pad), var(--container)) + 40px);
-  --reading-width: var(--measure);
+:root {
+  /* The brand: the site name next to its mark, in the header and the footer. */
+  --fs-brand: 19px;
+  --ls-brand: -0.005em;
 }
 
-/* LEGACY ALIASES: END */
+@media (max-width: 900px) {
+  :root {
+    --fs-brand: 18px;
+  }
+}
+
+/* Below 820px the header is two rows (brand and languages, then navigation
+   and themes): 48 + 44px and two hairlines. From 820px it is the bar of
+   section 2: 64px, 56px at 900px and below. */
+@media (max-width: 819px) {
+  :root {
+    --header-h: 94px;
+  }
+}

@@ -53,7 +53,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const slots = compact ? 4 : 5;
   const L = compact
     ? { labelX: 20, colX: (i: number) => 128 + i * 98, colW: 80, rowY: (i: number) => 110 + i * 50, rowH: 34, axisY: 72, ttlFrom: 528, ttlTo: 316, ram: { x: 128, y: 302, w: 392 }, fixes: { x: 20, y: 328, w: 500, h: 90 }, lane: { x: 20, y: 430, w: 500, h: 74 } }
-    : { labelX: 40, colX: (i: number) => 176 + i * 92, colW: 80, rowY: (i: number) => 124 + i * 58, rowH: 38, axisY: 78, ttlFrom: 650, ttlTo: 350, ram: { x: 176, y: 332, w: 444 }, fixes: { x: 672, y: 72, w: 248, h: 184 }, lane: { x: 672, y: 272, w: 248, h: 108 } };
+    : { labelX: 40, colX: (i: number) => 176 + i * 92, colW: 80, rowY: (i: number) => 124 + i * 58, rowH: 38, axisY: 78, ttlFrom: 634, ttlTo: 350, ram: { x: 176, y: 332, w: 444 }, fixes: { x: 644, y: 72, w: 276, h: 184 }, lane: { x: 644, y: 272, w: 276, h: 108 } };
   const top = L.rowY(0) - L.rowH / 2;
   const bottom = L.rowY(PROJECTS.length - 1) + L.rowH / 2;
 
@@ -115,7 +115,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {/* The purge: a sweep through the deleted project only. */}
     {purgeT > 0 && purgeT < 1 ? <g>
-      <line x1={purgeX} x2={purgeX} y1={L.rowY(deletedRow) - L.rowH / 2 - 8} y2={L.rowY(deletedRow) + L.rowH / 2 + 8} stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" className="scene-glow" style={{ color: TONE.danger }} />
+      <line x1={purgeX} x2={purgeX} y1={L.rowY(deletedRow) - L.rowH / 2 - 8} y2={L.rowY(deletedRow) + L.rowH / 2 + 8} stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" style={{ color: TONE.danger }} />
       <rect x={L.colX(0) - 20} y={L.rowY(deletedRow) - 1} width={purgeX - L.colX(0) + 20} height={2} rx={1} style={{ fill: tint("danger", 40) }} />
     </g> : null}
 
@@ -183,7 +183,7 @@ function Lane({ frame, compact, fr, rect }: { frame: number; compact: boolean; f
       <circle cx={x1} cy={laneY} r={3} style={{ fill: "var(--scene-hairline)" }} />
       <g opacity={fade}>
         <rect x={px - 26} y={laneY - 1} width={26} height={2} rx={1} style={{ fill: tint(c > .5 ? "ok" : "line", 45) }} />
-        <rect className="scene-glow" x={px} y={laneY - 8} width={size} height={16} rx={8} fill={TONE[c > .5 ? "ok" : "line"]} style={{ color: TONE[c > .5 ? "ok" : "line"] }} />
+        <rect x={px} y={laneY - 8} width={size} height={16} rx={8} fill={TONE[c > .5 ? "ok" : "line"]} style={{ color: TONE[c > .5 ? "ok" : "line"] }} />
       </g>
     </Box>
   </g>;

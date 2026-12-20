@@ -154,7 +154,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         {month === 11 && frame >= T.saturated && frame < T.multi + 20 ? <Pulse x={x + w / 2} y={bandY + 10} frame={frame} at={T.saturated} period={46} r={9} tone="hot" /> : null}
       </g>;
     }) : null}
-    {frame >= T.saturated && frame < T.multi + 40 ? <Tag x={colX(11) + colW / 2} y={bandY - 16} size={11} tone="hot" appear={pop(frame, T.saturated) * (1 - ease(frame, T.multi + 20, T.multi + 34))} text={fr ? "shard plein" : "shard full"} /> : null}
+    {/* Compact: on the full shard itself, clear of the ingest tag above it. */}
+    {frame >= T.saturated && frame < T.multi + 40 ? <Tag x={colX(11) + colW / 2} y={compact ? bandY + 20 : bandY - 16} size={11} tone="hot" appear={pop(frame, T.saturated) * (1 - ease(frame, T.multi + 20, T.multi + 34))} text={fr ? "shard plein" : "shard full"} /> : null}
     <g opacity={compact ? 0 : ease(frame, T.split + 30, T.split + 50)}>
       <Text x={left} y={L.axis} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "← historique" : "← history"}</Text>
       <line x1={left + (compact ? 104 : 96)} x2={right - colW - 8} y1={L.axis} y2={L.axis} stroke="var(--scene-hairline)" strokeWidth={1} />
