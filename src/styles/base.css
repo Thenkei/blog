@@ -1,7 +1,16 @@
+/* Page foundations: reset, document, focus, shared primitives used by every surface. */
+
+/* ------------------------------------------------------------------- Reset */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 * {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
 html,
@@ -10,65 +19,260 @@ body,
   min-height: 100%;
 }
 
-body {
-  background:
-    radial-gradient(
-      circle at 15% -10%,
-      var(--hero-atmosphere),
-      transparent 38%
-    ),
-    var(--bg-color);
-  color: var(--text-primary);
-  font-family: var(--font-main);
-  line-height: 1.65;
-  overflow-x: hidden;
-  transition:
-    background-color var(--motion-base) var(--motion-ease-standard),
-    color var(--motion-base) var(--motion-ease-standard);
+/* ---------------------------------------------------------------- Document */
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Native checkboxes, radios and range inputs take the accent. */
+  accent-color: var(--accent);
+  /* Nothing is faked: the serif has every weight and a true italic, and the
+     family has no small capitals (labels are spaced capitals). Monospace
+     heavier than 500 is not loaded, so it renders at 500 instead of smeared. */
+  font-synthesis: none;
 }
 
-/* One visible keyboard focus style everywhere. Zero specificity, so a
-   component that draws its own ring (cards, fields, pills) still wins. */
+/* Interface text is the default; long-form reading sets --fs-body itself. */
+
+body {
+  background: var(--bg-color);
+  color: var(--ink);
+  font-family: var(--font-main);
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  font-weight: var(--fw-ui);
+  font-variant-numeric: lining-nums;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Headings: the display cut, light and large, then regular. Each surface
+   picks the role it needs from the scale; these are the defaults. */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-regular);
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-h1);
+  font-weight: var(--fw-h1);
+  letter-spacing: var(--ls-h1);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-h2);
+  font-weight: var(--fw-h2);
+  letter-spacing: var(--ls-h2);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: var(--ls-h3);
+}
+
+h4,
+h5,
+h6 {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+  font-weight: var(--fw-strong);
+}
+
+b,
+strong {
+  font-weight: var(--fw-strong);
+}
+
+/* Monospace is for code and true measurements. Set inside serif text it is
+   scaled down so its wide glyphs do not look larger than their neighbours. */
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-inline);
+}
+
+/* A block of code: the family and the tab width only. Its size and leading
+   (--fs-code, --lh-code) are set where the block is styled: a size here would
+   be scaled a second time by a surface that sizes the code inside in em. */
+
+pre {
+  font-family: var(--font-mono);
+  tab-size: 2;
+}
+
+pre :where(code, kbd, samp) {
+  font-size: inherit;
+}
+
+/* Form controls speak the page's language instead of the system's. */
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+::placeholder {
+  color: var(--ink-3);
+  font-style: italic;
+  opacity: 1;
+}
+
+/* A text link: ink, with the accent as a hairline underline that thickens on
+   hover. A navigational link (brand, menu, entry title) turns the line off
+   with `text-decoration-line: none` and back on for hover or the current
+   item; colour, thickness and offset then come from here. */
+
+a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: var(--underline-offset);
+}
+
+a:hover {
+  text-decoration-thickness: var(--mark-w);
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+mark {
+  background: var(--mark);
+  color: var(--ink);
+}
+
+/* A hairline. */
+
+hr {
+  border: 0;
+  border-top: var(--hairline);
+}
+
+/* ------------------------------------------------------------------- Focus */
+
+/* One visible keyboard focus style everywhere: the accent, two pixels, three
+   pixels away, a square frame like every other line of the atlas (no
+   radius: the outline would round its corners by the offset). Zero
+   specificity, so a component that shows focus another way (a field that
+   thickens its underline) still wins. */
+
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-text);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* A control reached with the keyboard stops clear of the sticky header and
+   of the reading line under it, never behind them: going back up with
+   Shift+Tab, the browser would otherwise stop as soon as the control enters
+   the window, under the header. A margin and not the document's
+   scroll-padding, which would add up with the margins the surfaces already
+   give their anchors and blocks; zero specificity, so those margins (the
+   list anchor flush under the header, an entry, a heading, a listing) keep
+   their own measure. */
+
+:where(main, .site-footer)
+  :where(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-top: calc(var(--global-header-height) + var(--s4));
 }
 
 /* Focus moved here by the skip link or a route change, not by the reader. */
+
 main:focus {
   outline: none;
 }
 
-.skip-link {
-  position: fixed;
-  top: 0.6rem;
-  left: 0.6rem;
-  z-index: 200;
-  padding: 0.6rem 0.95rem;
-  border: 1px solid var(--accent-text);
-  border-radius: 10px;
-  background: var(--bg-color);
-  color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 0.82rem;
-  text-decoration: none;
-  transform: translateY(-250%);
+/* -------------------------------------------------------------- Primitives */
+
+/* Text for assistive technology only: out of sight, still in the
+   accessibility tree, still part of its parent's accessible name. */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.skip-link:focus-visible {
-  transform: none;
+/* The label: spaced capitals in the serif. Every kicker, eyebrow and column
+   head is set this way; never in monospace, never as faked small capitals. */
+
+.section-eyebrow {
+  margin-bottom: var(--s3);
+  color: var(--ink-2);
+  font-family: var(--font-main);
+  font-size: var(--fs-label);
+  font-style: normal;
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
 }
 
-/* Placeholders for lazy chunks: they keep the footer below the fold while a
-   route or an article body loads. */
-.route-fallback {
-  min-height: 100vh;
+/* Metadata: date, reading time, counts. Tabular figures so columns of dates
+   align from one entry to the next. */
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  line-height: var(--lh-note);
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.post-document-fallback {
-  min-height: 60vh;
+/* Items of a line of metadata, separated by a centred dot. The dot is drawn
+   before each item and the left edge is clipped, so a wrapped line never
+   starts or ends with a stray separator. */
+
+.meta-inline {
+  --meta-separator: 1.35em;
+
+  margin-left: calc(-1 * var(--meta-separator));
+  clip-path: inset(0 0 0 var(--meta-separator));
 }
+
+.meta-inline > span {
+  position: relative;
+  padding-left: var(--meta-separator);
+  white-space: nowrap;
+}
+
+.meta-inline > span::before {
+  position: absolute;
+  left: 0;
+  width: var(--meta-separator);
+  color: var(--ink-3);
+  /* Decoration: drawn, not read ("dot" between every value). A browser
+     without alternative text for generated content keeps the first. */
+  content: "·";
+  content: "·" / "";
+  text-align: center;
+}
+
+/* -------------------------------------------------------------------- Page */
 
 .app {
   min-height: 100vh;
@@ -85,756 +289,64 @@ main:focus {
   min-width: 0;
 }
 
-.parallax-container {
-  position: relative;
-  height: clamp(420px, 68vh, 680px);
-  width: 100%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(
-    to bottom,
-    var(--gradient-start),
-    var(--gradient-end)
-  );
-  border-bottom: 1px solid var(--card-border);
-}
-
-.mountain-camera-shell,
-.rocket-camera-shell {
-  position: relative;
-  height: calc(100svh + clamp(760px, 120svh, 1400px));
-  border-bottom: 1px solid var(--card-border);
-}
-
-.mountain-camera-sticky,
-.rocket-camera-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.mountain-camera-stage {
-  --camera-progress: 0;
-  --sky-shift: 0;
-  --far-shift: 0;
-  --far-scale: 1;
-  --near-shift: 0;
-  --near-scale: 1;
-  --near-drift: 0;
-  --route-fraction: 0;
-  --runner-opacity: 1;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --mountain-dawn: 0;
-  --pass-glow: 0;
-  --hero-hint-opacity: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
-  isolation: isolate;
-  align-items: flex-start;
-  justify-content: flex-start;
-  /* Shown until the scene chunk has loaded: night sky over dark ground, so
-     the planes fade in over a picture that already looks like them. */
-  background: linear-gradient(
-    180deg,
-    #051521 0%,
-    #071d2a 34%,
-    #0e3746 56%,
-    #1a443d 78%,
-    #0c2724 100%
-  );
-}
-
-.mountain-camera-stage::after,
-.rocket-camera-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 6;
-  opacity: var(--cinematic-handoff);
-  background: linear-gradient(180deg, transparent 55%, var(--bg-color) 100%);
-}
-
-.rocket-layer {
-  position: absolute;
-  inset: -6% -5% -10%;
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  will-change: transform, opacity;
-}
-
-/*
- * Mountain scene. Each plane is an inline SVG fitted to the stage height and
- * anchored bottom-right; artwork continues past the left and bottom edges of
- * its viewBox, so no aspect ratio or camera move can uncover an edge.
- */
-.mountain-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  will-change: transform;
-  animation: fadeIn var(--motion-slow) var(--motion-ease-standard);
-}
-
-.mountain-layer > svg {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: block;
-  width: auto;
-  height: 100%;
-  overflow: visible;
-  /* The artwork runs 1500 units past the left of its viewBox for wide
-     screens. On a phone that is several screens of drawing nobody sees, and
-     it is repainted on every scroll frame. Paint only the stage plus the
-     margin the camera can travel: the left edge follows the viewport, the
-     bottom leaves room for the planes sliding up. */
-  clip-path: inset(
-    -10% -10% calc(-1 * max(14%, 120px)) calc(100% - 110vw)
-  );
-}
-
-.mountain-layer-sky {
-  z-index: 1;
-  transform: translate3d(0, calc(var(--sky-shift) * 1px), 0);
-}
-
-.mountain-layer-far {
-  z-index: 2;
-  transform: translate3d(
-      calc(var(--near-drift) * -0.22px),
-      calc(var(--far-shift) * 1px),
-      0
-    )
-    scale(var(--far-scale));
-  transform-origin: 78% 62%;
-}
-
-.mountain-layer-near {
-  z-index: 4;
-  transform: translate3d(
-      calc(var(--near-drift) * 1px),
-      calc(var(--near-shift) * 1px),
-      0
-    )
-    scale(var(--near-scale));
-  transform-origin: 82% 78%;
-}
-
-/* First light to sunrise: every warm element follows --mountain-dawn. */
-.mountain-stars {
-  opacity: calc(1 - var(--mountain-dawn) * 0.94);
-}
-
-.mountain-dawn-glow {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-clouds {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-sun {
-  transform: translateY(calc(var(--mountain-dawn) * -168px));
-}
-
-.mountain-alpenglow {
-  opacity: calc(0.26 + var(--mountain-dawn) * 0.74);
-}
-
-.mountain-snow-light {
-  opacity: calc(0.3 + var(--mountain-dawn) * 0.7);
-}
-
-.mountain-mist {
-  animation: mountainMistDrift 52s ease-in-out infinite alternate;
-}
-
-.mountain-slope-light {
-  opacity: var(--mountain-dawn);
-}
-
-.mountain-slope-rim {
-  opacity: calc(0.1 + var(--mountain-dawn) * 0.9);
-}
-
-.mountain-rock-light {
-  opacity: calc(0.18 + var(--mountain-dawn) * 0.62);
-}
-
-.mountain-contours path {
-  stroke: rgb(125 224 191 / 0.07);
-  stroke-width: 1.6;
-}
-
-.mountain-route-bed,
-.mountain-route-dirt,
-.mountain-route-glow,
-.mountain-route-line {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mountain-route-bed {
-  stroke: #071a18;
-  stroke-opacity: 0.42;
-  stroke-width: 12;
-}
-
-.mountain-route-dirt {
-  stroke: #857c5c;
-  stroke-width: 6;
-}
-
-/* pathLength is 1, so the dash offset is the share of trail still to run. */
-.mountain-route-glow,
-.mountain-route-line {
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: calc(1 - var(--route-fraction));
-}
-
-.mountain-route-glow {
-  stroke: rgb(255 221 150 / 0.22);
-  stroke-width: 15;
-}
-
-.mountain-route-line {
-  stroke-width: 4.2;
-}
-
-.mountain-checkpoint-ring {
-  fill: #0b2623;
-  stroke: #f6d48f;
-  stroke-opacity: 0.8;
-  stroke-width: 2.4;
-}
-
-.mountain-checkpoint-core {
-  fill: #fff0c2;
-  opacity: clamp(
-    0,
-    calc((var(--route-fraction) - var(--checkpoint-at)) * 60),
-    1
-  );
-}
-
-.mountain-pass-ring {
-  fill: none;
-  stroke: #fff0c2;
-  stroke-width: 2.5;
-  opacity: calc(var(--pass-glow) * 0.85);
-  transform: scale(calc(0.55 + var(--pass-glow) * 0.45));
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.mountain-pass-pole {
-  fill: none;
-  stroke: #e9dcc0;
-  stroke-linecap: round;
-  stroke-width: 3.5;
-}
-
-.mountain-pass-flag {
-  fill: #ef8658;
-}
-
-.mountain-cinematic-runner {
-  opacity: var(--runner-opacity);
-}
-
-.mountain-runner-pose {
-  display: none;
-}
-
-[data-stride="a"] > .mountain-runner-pose-a,
-[data-stride="b"] > .mountain-runner-pose-b {
-  display: inline;
-}
-
-.mountain-runner-outline,
-.mountain-runner-limbs,
-.mountain-runner-torso {
-  fill: none;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.mountain-runner-outline {
-  stroke: #061513;
-  stroke-opacity: 0.72;
-  stroke-width: 10.5;
-}
-
-.mountain-runner-limbs {
-  stroke: #fff3d6;
-  stroke-width: 5.6;
-}
-
-.mountain-runner-torso {
-  stroke: #fff3d6;
-  stroke-width: 10;
-}
-
-.mountain-runner-pack {
-  fill: #ef8658;
-  stroke: rgb(6 21 19 / 0.5);
-  stroke-width: 1.5;
-}
-
-.mountain-runner-head {
-  fill: #ffe6ad;
-  stroke: rgb(6 21 19 / 0.6);
-  stroke-width: 1.5;
-}
-
-/* The headlamp goes out as the sun comes up. */
-.mountain-runner-headlamp {
-  opacity: calc(1 - var(--mountain-dawn) * 1.6);
-}
-
-.rocket-flight-journey {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.rocket-flight-map {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.rocket-flight-ghost,
-.rocket-flight-glow,
-.rocket-flight-line {
-  fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.rocket-flight-reveal-clip {
-  transform-box: fill-box;
-  transform-origin: left center;
-}
-
-.mountain-camera-stage .hero-content,
-.rocket-camera-stage .hero-content {
-  z-index: 9;
-  opacity: var(--cinematic-title-opacity);
-  transform: translate3d(0, calc(var(--cinematic-title-shift) * 1px), 0)
-    scale(var(--cinematic-title-scale));
-  transform-origin: center;
-  will-change: transform, opacity;
-  isolation: isolate;
-}
-
-.mountain-camera-stage .hero-content::before,
-.rocket-camera-stage .hero-content::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -54% -14%;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse,
-    color-mix(in srgb, var(--gradient-end) 62%, transparent),
-    transparent 70%
-  );
-}
-
-/* The title sits in open sky, aligned with the page column. */
-.mountain-camera-stage .hero-content {
-  width: min(680px, calc(100% - 40px));
-  margin: clamp(92px, 17svh, 200px) 0 0
-    max(20px, calc((100vw - var(--content-width)) / 2 + 20px));
-  padding: 0;
-  place-items: start;
-  text-align: left;
-  transform-origin: left top;
-}
-
-.mountain-camera-stage .hero-content::before {
-  content: none;
-}
-
-.hero-scroll-cue {
-  position: relative;
-  width: 22px;
-  height: 36px;
-  margin-top: 0.9rem;
-  border: 1.5px solid rgb(236 243 238 / 0.55);
-  border-radius: 12px;
-  opacity: var(--hero-hint-opacity, 0);
-}
-
-.hero-scroll-cue span {
-  position: absolute;
-  top: 7px;
-  left: 50%;
-  width: 3px;
-  height: 7px;
-  margin-left: -1.5px;
-  border-radius: 2px;
-  background: #f6d48f;
-  animation: heroScrollCue 1.7s var(--motion-ease-standard) infinite;
-}
-
-.rocket-camera-stage {
-  --rocket-camera-progress: 0;
-  --space-shift: 0;
-  --planet-shift: 0;
-  --asteroid-shift: 0;
-  --asteroid-drift: 0;
-  --planet-scale: 1;
-  --planet-opacity: 1;
-  --asteroid-opacity: 1;
-  --flight-progress: 0;
-  --flight-reveal: 0.0625;
-  --rocket-x: 3;
-  --rocket-y: 79;
-  --rocket-rotate: 38;
-  --rocket-scale: 0.72;
-  --rocket-opacity: 0.76;
-  --rocket-boost: 0.18;
-  --cinematic-title-opacity: 1;
-  --cinematic-title-shift: 0;
-  --cinematic-title-scale: 1;
-  --rocket-arrival: 0;
-  --cinematic-handoff: 0;
-  height: 100svh;
-  border-bottom: none;
-  isolation: isolate;
-  /* Lets the ship place itself in stage units (cqw / cqh). */
-  container-type: size;
-  background: #050817;
-}
-
-.rocket-camera-stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 5;
-  background:
-    radial-gradient(circle at 88% 10%, rgba(255, 170, 116, 0.2), transparent 27%),
-    radial-gradient(circle at 20% 76%, rgba(107, 192, 255, 0.16), transparent 40%);
-}
-
-.rocket-layer-space {
-  z-index: 1;
-  background-image: url("../assets/images/rocket_camera_space.svg");
-  transform: translate3d(0, calc(var(--space-shift) * 1px), 0) scale(1.035);
-}
-
-.rocket-layer-planet {
-  z-index: 2;
-  opacity: var(--planet-opacity);
-  background-image: url("../assets/images/rocket_camera_planet.svg");
-  transform: translate3d(0, calc(var(--planet-shift) * 1px), 0)
-    scale(var(--planet-scale));
-  transform-origin: 72% 38%;
-}
-
-.rocket-layer-asteroids {
-  z-index: 4;
-  opacity: var(--asteroid-opacity);
-  background-image: url("../assets/images/rocket_camera_asteroids.svg");
-  transform: translate3d(
-    calc(var(--asteroid-drift) * 1px),
-    calc(var(--asteroid-shift) * 1px),
-    0
-  );
-}
-
-.rocket-flight-journey {
-  z-index: 7;
-}
-
-.rocket-flight-map {
-  opacity: calc(1 - (var(--cinematic-handoff) * 0.7));
-}
-
-.rocket-flight-ghost {
-  stroke: rgba(138, 214, 255, 0.15);
-  stroke-width: 2;
-  stroke-dasharray: 4 12;
-}
-
-.rocket-flight-glow,
-.rocket-flight-line {
-  --flight-line-width: clamp(2px, 0.28vw, 4.5px);
-  stroke: url("#rocket-flight-gradient");
-}
-
-.rocket-flight-line {
-  stroke-width: var(--flight-line-width);
-  opacity: calc(0.28 + (var(--rocket-boost) * 0.72));
-}
-
-/* Halo of the line: each stroke is wider and fainter than the one inside it. */
-.rocket-flight-glow {
-  stroke-width: calc(var(--flight-line-width) * var(--flight-glow-spread));
-  opacity: calc(
-    (0.28 + (var(--rocket-boost) * 0.72)) * var(--flight-glow-strength)
-  );
-}
-
-.rocket-flight-glow-inner {
-  --flight-glow-spread: 2.4;
-  --flight-glow-strength: 0.2;
-}
-
-.rocket-flight-glow-mid {
-  --flight-glow-spread: 4.2;
-  --flight-glow-strength: 0.1;
-}
-
-.rocket-flight-glow-outer {
-  --flight-glow-spread: 6.5;
-  --flight-glow-strength: 0.06;
-}
-
-.rocket-flight-reveal-clip {
-  transform: scaleX(var(--flight-reveal));
-}
-
-.rocket-layer-ship {
-  z-index: 8;
-  inset: 0 auto auto 0;
-  width: clamp(112px, 12vw, 178px);
-  aspect-ratio: 420 / 520;
-  opacity: var(--rocket-opacity);
-  background-image: url("../assets/images/rocket_camera_ship.svg");
-  background-size: contain;
-  background-position: center;
-  /* The flight is a transform, measured against the stage (cqw / cqh), so
-     moving the ship never asks for a layout. */
-  transform: translate3d(
-      calc(var(--rocket-x) * 1cqw - 50%),
-      calc(var(--rocket-y) * 1cqh - 50%),
-      0
-    )
-    rotate(calc(var(--rocket-rotate) * 1deg)) scale(var(--rocket-scale));
-  transform-origin: center;
-  filter: drop-shadow(0 14px 24px rgba(202, 120, 255, 0.28));
-  will-change: transform, opacity;
-}
-
-.rocket-layer-ship::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 42%;
-  top: 79%;
-  width: 16%;
-  height: 55%;
-  border-radius: 50%;
-  opacity: calc(var(--rocket-boost) * 0.72);
-  transform: scaleY(calc(0.52 + (var(--rocket-boost) * 0.72)));
-  transform-origin: center top;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 244, 190, 0.92),
-    rgba(255, 129, 87, 0.42) 42%,
-    transparent 100%
-  );
-  filter: blur(5px);
-}
-
-.rocket-arrival {
-  position: absolute;
-  left: 91%;
-  top: 15%;
-  width: clamp(80px, 10vw, 150px);
-  aspect-ratio: 1;
-  opacity: var(--rocket-arrival);
-  transform: translate(-50%, -50%)
-    scale(calc(0.62 + (var(--rocket-arrival) * 0.38)));
-}
-
-.rocket-arrival-orbit,
-.rocket-arrival-core {
-  position: absolute;
-  border-radius: 50%;
-}
-
-.rocket-arrival-orbit {
-  inset: 0;
-  border: 1px solid rgba(154, 224, 255, 0.54);
-  box-shadow: 0 0 28px rgba(202, 120, 255, 0.26);
-}
-
-.rocket-arrival-orbit-inner {
-  inset: 23%;
-  border-color: rgba(255, 155, 112, 0.7);
-  transform: rotate(54deg) scaleY(0.56);
-}
-
-.rocket-arrival-orbit-outer {
-  transform: rotate(-18deg) scaleY(0.42);
-}
-
-.rocket-arrival-core {
-  inset: 42%;
-  background: #fff4ce;
-  box-shadow:
-    0 0 16px rgba(255, 244, 206, 0.95),
-    0 0 42px rgba(202, 120, 255, 0.72);
-}
-
-.simple-theme-hero {
-  min-height: min(88vh, 820px);
-  border-bottom: 1px solid var(--card-border);
-  background:
-    radial-gradient(
-      circle at 16% 18%,
-      color-mix(in srgb, var(--accent-primary) 22%, transparent),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 84% 30%,
-      color-mix(in srgb, var(--accent-secondary) 18%, transparent),
-      transparent 46%
-    ),
-    linear-gradient(170deg, var(--gradient-start), var(--gradient-end));
-}
-
-.simple-theme-hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(var(--hero-grid-color) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-grid-color) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.65), transparent 82%);
-}
-
-.simple-theme-hero .hero-content {
-  z-index: 8;
-}
-
-.topographic-field {
-  position: absolute;
-  inset: -18%;
-  z-index: 7;
-  pointer-events: none;
-  opacity: 0.34;
-  background-image:
-    repeating-radial-gradient(
-      ellipse at 18% 76%,
-      transparent 0 24px,
-      var(--visual-grid) 25px 26px,
-      transparent 27px 44px
-    ),
-    repeating-radial-gradient(
-      ellipse at 84% 18%,
-      transparent 0 34px,
-      var(--visual-grid) 35px 36px,
-      transparent 37px 58px
-    );
-  mask-image: linear-gradient(115deg, transparent 4%, #000 28%, #000 72%, transparent 96%);
-  transform: rotate(-4deg) scale(1.08);
-}
-
-.mountain-camera-stage .topographic-field,
-.rocket-camera-stage .topographic-field {
-  z-index: 3;
-  opacity: 0.1;
-  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.42) 48%, transparent 82%);
-}
-
-.hero-content {
-  position: relative;
-  z-index: 8;
-  text-align: center;
-  width: min(980px, 100%);
-  padding: 1.5rem 1.25rem;
-  display: grid;
-  place-items: center;
-  gap: 0.8rem;
-}
-
-.hero-title {
-  font-size: clamp(2.6rem, 6vw, 4.8rem);
-  font-family: var(--font-display);
-  font-weight: 750;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  color: var(--accent-primary);
-  background: linear-gradient(
-    115deg,
-    var(--accent-primary),
-    var(--accent-secondary),
-    var(--accent-tertiary)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding-bottom: 0.15em;
-  margin-bottom: -0.15em;
-  text-wrap: balance;
-  text-shadow: 0 8px 32px color-mix(in srgb, var(--gradient-end) 35%, transparent);
-}
-
-.hero-subtitle {
-  max-width: 40ch;
-  font-size: clamp(1rem, 2.2vw, 1.35rem);
-  color: var(--text-secondary);
-  font-family: var(--font-mono);
-  text-wrap: balance;
-  text-shadow: 0 2px 18px color-mix(in srgb, var(--gradient-end) 82%, transparent);
-}
-
-.hero-signal-slot {
-  min-height: 2.8rem;
-}
-
-.hero-signal {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--accent-primary) 55%, var(--divider));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
-  color: var(--accent-text);
-  font-family: var(--font-mono);
-  font-size: clamp(0.68rem, 1.5vw, 0.78rem);
-  letter-spacing: 0.045em;
-  text-decoration: none;
-  text-transform: uppercase;
-  box-shadow: var(--shadow-sm);
-  transition:
-    border-color var(--motion-fast) var(--motion-ease-standard),
-    background var(--motion-fast) var(--motion-ease-standard),
-    transform var(--motion-fast) var(--motion-ease-standard);
-}
-
-.hero-signal:hover,
-.hero-signal:focus-visible {
-  border-color: var(--accent-primary);
-  background: var(--surface-raised);
-  outline: none;
-  transform: translateY(-1px);
-  box-shadow: var(--focus-ring), var(--shadow-sm);
-}
+/* The page fades in once, when the application mounts. A route change swaps
+   the page at once: the router keeps the old page on screen until the next one
+   is ready, and a fade there would first show an empty page. Opacity only: a
+   transform here would re-anchor every fixed element of the page while it
+   runs. */
 
 .view-transition {
   position: relative;
   z-index: 1;
+  animation: viewSwap var(--motion-base) var(--motion-ease-standard);
+}
+
+/* Placeholders for lazy chunks: they keep the footer below the fold while a
+   route or an article body loads. */
+
+.route-fallback {
+  min-height: 100vh;
+}
+
+/* The main content of every page, on the page colour. The space above its
+   first block and below its last one is set by --page-top and --page-bottom. */
+
+.blog-content {
+  position: relative;
+  z-index: 4;
+  background: var(--bg-color);
+  padding-block: var(--page-top) var(--page-bottom);
+}
+
+/* The column block: 1200px, or the window less the page gutters. The twelve
+   columns of a surface are laid inside it. */
+
+.container {
+  width: min(100% - 2 * var(--pad), var(--container));
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------------------------ Motion */
+
+/* The one entrance of the site: the page fade above, and a scene drawing
+   that lands after its stage is on screen (scene-trail.css). */
+
+@keyframes viewSwap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
 }

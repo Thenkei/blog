@@ -26,19 +26,22 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
   `posterFrame` (reduced motion, print, before the player loads).
 - Two canvases, both must be designed: wide `960×420` and compact `540×520` (phones).
   Compact is usually a vertical re-flow, not a scaled-down wide layout. Keep the
-  top-left ~48 px free for the kicker (the scene title).
+  top ~48 px of the stage quiet: the plate's strong rule sits right above it, and
+  `Camera` keeps content inside a 40 px side margin (20 compact), below that 48 px
+  band and above a 12 px bottom band (its zoom is capped near 1.03).
 - Minimum text size: 13 px in stage units for labels, 15–16 px for anything the reader
   must read. Mono for measurements, code, verdicts; display font for actors.
-- Colours only through `TONE` / `tint()` / `--scene-*` tokens; never `var(--accent-secondary)`
-  for success (it equals `hot` in mountain and rocket), use `TONE.ok`. Semantics from
+- Colours only through `TONE` / `tint()` / `--scene-*` tokens; success is `TONE.ok`,
+  never an accent (in mountain and rocket an accent reads as `hot`). Semantics from
   `ART_DIRECTION.md`: `line` normal step, `ok` correct outcome, `hot` checkpoint /
   boundary / human decision, `danger` failure or escalation. Never convey meaning by
   colour alone: pair it with a word, glyph (✓ ✗ ≠ ≡) or shape.
 - `beats` are the narration strip, 3–6 lines, each `{ at, text: { en, fr } }`. Each beat
   says what the reader is seeing *now*, in the article's own vocabulary and facts. The
   beat list is also the accessible text alternative, so together they must tell the
-  whole story without the picture. Budget: ≤ 110 characters per beat (French
-  included), otherwise the compact narration strip overflows. Use a no-break space
+  whole story without the picture. They render under the drawing as numbered steps
+  (`ol.bespoke-scene-beats`), the current one in ink, the next ones in `--ink-3`.
+  Budget: ≤ 110 characters per beat (French included). Use a no-break space
   before French `: ; ? !` (escape it as `\u00a0` inside template literals: ESLint
   rejects a literal one there).
 - `title` (short, kicker) and `caption` (one or two sentences, the takeaway) in both
@@ -52,26 +55,34 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
 
 ## Design language
 
-The bar is an editorial explainer (think Stripe, Linear, Vercel launch videos), not
-a whiteboard wireframe. Reference: `scenes/postgresql-unique-nulls.tsx`.
+The bar is a figure in a well-set book: drawn in ink on the page, hairlines,
+square corners, one accent. Reference: `scenes/postgresql-unique-nulls.tsx`.
 
-- **Surfaces, not outlines.** Actors are `Box` cards (raised, soft shadow, tone carried
-  by a hairline edge and a top wash). Regions are `Boundary` or `Box variant="ghost"`.
+- **Plates, not cards.** Actors are `Box`es: an opaque paper face with a hairline
+  edge, no shadow, no wash; the tone is carried by the edge and the type. Regions are
+  `Boundary` (a dashed rule with a knocked-out label) or `Box variant="ghost"`.
   Never draw your own `<rect stroke=… strokeWidth={2}>` for an actor or panel.
+  Corners are square in every theme: `article-scenes.css` sets `rx`/`ry` to 0 on every
+  `rect` of the stage, so a scene's `rx` is ignored.
 - **Hairlines.** Structural lines are 1–1.5 px in `var(--scene-hairline)`; only the
   path that matters right now gets tone and 2 px. Avoid thick strokes (> 2.5 px).
 - **Chips over labels.** Verdicts, measurements and states are `Tag`s; section
   titles inside a card are 11 px mono `caps` in `muted`.
 - **Hierarchy through restraint.** At any moment one thing is in tone at full
   strength; the rest is neutral or `dim()`-med. Colour is an event, not decoration.
-- **Code is an editor.** Use `CodeBlock` (dark editor panel in every theme, syntax
-  colouring, typing caret). Title = a real-looking file name or context, as written.
+- **Code is a listing.** Use `CodeBlock` (a flat `--scene-code-bg` panel under a
+  strong top rule, like the article's listings; keywords and numbers in the accent,
+  strings in `--ink-2`, comments in `--ink-3`; typing caret). Title = a real-looking
+  file name or context, as written.
 - **Space.** 40 px outer margin wide, 20 px compact; 16–24 px gutters; align to a
   simple column grid. Leave air: a sparse, well-aligned stage reads as expensive.
-- **Theme personality is automatic.** `Backdrop` draws paper / console / contours /
-  stars per theme and the CSS tunes shadows and glow. Scenes use only `TONE`, `tint()`
-  and the `--scene-*` tokens (`--scene-card`, `--scene-hairline`, `--scene-ink`,
-  `--scene-ink-soft`); never `--surface-raised`, `--divider` or hex colours.
+- **The page is the ground.** `Backdrop` is one flat `--scene-bg` (the page colour):
+  no grid, texture, glow or gradient, in any theme. No `<linearGradient>`,
+  `<radialGradient>`, `filter` or shadow in a scene: a wash is a flat `tint()`.
+  Scenes use only `TONE`, `tint()` and the `--scene-*` tokens (`--scene-card`,
+  `--scene-hairline`, `--scene-ink`, `--scene-ink-soft`, `--scene-code-*`); never a
+  hex colour or a token name of the previous design. Nothing glows: there is
+  no glow class, filter or drop shadow to reach for.
   For a playful per-theme touch, wrap purely decorative extras in
   `className="scene-only-light|dark|mountain|rocket"` (e.g. a summit flag in mountain,
   an orbit trail in rocket). Information must never live in a single theme.
@@ -97,6 +108,10 @@ a whiteboard wireframe. Reference: `scenes/postgresql-unique-nulls.tsx`.
 
 Timing: `ease` (Infinity-safe), `easeOut`, `pop`, `during`, `stagger`, `lerp`, `along`,
 `curve` (quadratic Bézier), `hash` (seeded noise). Layout: `textWidth`, `tagWidth`.
+`textWidth` uses the advances measured in Chromium: IBM Plex Mono is exactly 0.6 em;
+Source Serif 4 averages about 0.51 em at 11 px down to 0.47 em at 19 px. Spaced
+capitals take about 0.78 em a letter. `Text` sets the serif one weight lighter than
+asked (600 → 500) and the monospace has 400 and 500 only.
 Choreography: `enter`/`Enter` (pass extra fades as its `opacity` option: it owns the
 group's opacity), `Camera`, `dim`, `Flight` (a chip/record flying to its destination). Type: `Text` (`caps` for
 eyebrows), `Counter`. Surfaces: `Box` (`focus`, `fill`, `variant`), `Boundary`
@@ -113,4 +128,6 @@ with `map`/`reduce` instead of mutating `let` accumulators.
 With `npm run dev`, open `/blog/scene-lab.html?id=<figure-id>`: renders the midpoint of each beat,
 the poster frame and the last frame side by side. Parameters: `frame=12,90`,
 `compact=1`, `locale=fr`, `theme=light|dark|mountain|rocket`, `play=1` (live player).
+`/blog/scene-lab.html?sheet=1` draws a contact sheet of every scene (`from`, `count`,
+`cols`, `scale`, `at=poster|end|0.5`, with the same `theme`, `locale`, `compact`).
 Check all four themes and both canvases before shipping a scene.

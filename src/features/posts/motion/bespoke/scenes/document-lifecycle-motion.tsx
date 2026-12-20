@@ -25,7 +25,7 @@ const COPY = {
     kind: "RUNBOOK",
     status: { active: "ACTIVE ✓", review: "IN REVIEW ◐" },
     verified: ["last verified · before the change", "last verified · with the PR ✓"],
-    notAuthority: "⚠ not authoritative",
+    notAuthority: "⚠\uFE0E not authoritative",
     fields: ["STATUS", "OWNER", "EVIDENCE", "TRIGGER", "EXPIRY", "SUCCESSOR"],
     values: { status: ["active", "in review"], owner: "named team", evidence: "contract test", trigger: "PR changing the contract", expiry: "when the contract is replaced", successor: "none yet" },
     pr: ["PULL REQUEST", "changes a contract"],
@@ -41,7 +41,7 @@ const COPY = {
     kind: "RUNBOOK",
     status: { active: "ACTIF ✓", review: "EN REVUE ◐" },
     verified: ["dernière vérification · avant le changement", "dernière vérification · avec la PR ✓"],
-    notAuthority: "⚠ ne fait plus autorité",
+    notAuthority: "⚠\uFE0E ne fait plus autorité",
     fields: ["STATUT", "RESPONSABLE", "PREUVE", "DÉCLENCHEUR", "EXPIRATION", "SUCCESSEUR"],
     values: { status: ["actif", "en revue"], owner: "équipe nommée", evidence: "test de contrat", trigger: "PR qui modifie le contrat", expiry: "au remplacement du contrat", successor: "aucun pour l’instant" },
     pr: ["PULL REQUEST", "modifie un contrat"],
@@ -193,7 +193,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     {chipOn ? <g opacity={easeOut(frame, T.launch - 8, T.launch) * (1 - ease(frame, T.land, T.land + 10))}>
       <g transform={`translate(${chipX} ${chipY}) scale(${1 + .08 * Math.sin(Math.PI * chipT)})`}>
         <rect className="scene-card" x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: tint("hot", 22), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.6} />
+        <rect x={-38} y={-13} width={76} height={26} rx={13} style={{ fill: tint("hot", 22), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.6} />
         <Text x={0} y={.5} size={12} font="mono" weight={600} tone="hot" anchor="middle">{c.doc}</Text>
       </g>
     </g> : null}

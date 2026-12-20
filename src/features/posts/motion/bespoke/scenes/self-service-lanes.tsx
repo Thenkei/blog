@@ -195,7 +195,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {/* The analysis being promoted. */}
     {activeLane >= 0 ? <g opacity={tokenIn} transform={`translate(${tokenXArc + tokenW / 2} ${tokenY + 13}) scale(${.9 + .1 * tokenIn}) translate(${-tokenXArc - tokenW / 2} ${-tokenY - 13})`}>
       <rect className="scene-card" x={tokenXArc} y={tokenY} width={tokenW} height={26} rx={13} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={tokenXArc} y={tokenY} width={tokenW} height={26} rx={13} style={{ fill: tint(tokenTone, 18), color: TONE[tokenTone] }} stroke={TONE[tokenTone]} strokeOpacity={.7} strokeWidth={1} />
+      <rect x={tokenXArc} y={tokenY} width={tokenW} height={26} rx={13} style={{ fill: tint(tokenTone, 18), color: TONE[tokenTone] }} stroke={TONE[tokenTone]} strokeOpacity={.7} strokeWidth={1} />
       {LANES.map((l, i) => {
         const shown = i === tokenLane ? (i === 0 ? 1 : easeOut(frame, T.lanes[i]! + 7, T.lanes[i]! + 16)) : i === tokenLane - 1 ? 1 - ease(frame, T.lanes[tokenLane]! + 2, T.lanes[tokenLane]! + 10) : 0;
         return shown > 0 ? <Text key={l.key} x={tokenXArc + tokenW / 2} y={tokenY + 13.5} size={12} font="mono" weight={600} anchor="middle" tone={l.tone} opacity={shown}>{l.token[locale]}</Text> : null;

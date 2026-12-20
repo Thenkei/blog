@@ -36,7 +36,7 @@ const TILES: readonly Tile[] = [
 const START_TOTAL = 6;
 const MAX_TOTAL = TILES.reduce((sum, tile) => sum + tile.w * tile.h, 0) * EFFICIENCY;
 
-const GLYPH: Record<Kind, string> = { text: "", video: "▶", agent: "⟳" };
+const GLYPH: Record<Kind, string> = { text: "", video: "▶\uFE0E", agent: "⟳" };
 const LEGEND: readonly { kind: Kind; label: Localized }[] = [
   { kind: "text", label: { en: "text query", fr: "requête texte" } },
   { kind: "video", label: { en: "video generation", fr: "génération de vidéo" } },

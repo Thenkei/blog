@@ -182,7 +182,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <rect x={openFrom} y={sS + 1} width={openTo - openFrom} height={sA - sS - 2} style={{ fill: tint("ok", 9) }} />
       <line x1={openFrom} x2={openTo} y1={sS + .5} y2={sS + .5} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
       <line x1={openFrom} x2={openTo} y1={sA - .5} y2={sA - .5} stroke={TONE.ok} strokeOpacity={.55} strokeWidth={1.25} />
-      <path className="scene-glow" d={`M${openFrom} ${(sS + sA) / 2}H${openTo}`} fill="none" stroke={TONE.ok} strokeWidth={2} strokeLinecap="round" strokeDasharray="1.5 12" strokeDashoffset={-frame * .9} strokeOpacity={.6} style={{ color: TONE.ok }} />
+      <path d={`M${openFrom} ${(sS + sA) / 2}H${openTo}`} fill="none" stroke={TONE.ok} strokeWidth={2} strokeLinecap="round" strokeDasharray="1.5 12" strokeDashoffset={-frame * .9} strokeOpacity={.6} style={{ color: TONE.ok }} />
       <Text x={openFrom + 12} y={sS - 13} size={11} font="mono" weight={600} tone="ok" opacity={easeOut(frame, simFrame(1), simFrame(1) + 14)}>text/event-stream</Text>
     </g> : null}
     <Comet points={[[x(CHANGE_AT), sS], [x(CHANGE_AT), sA]]} t={pushT} tone="ok" r={5} tail={.6} />

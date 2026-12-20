@@ -72,7 +72,7 @@ function Parts({ x, y, w, h, frame }: { x: number; y: number; w: number; h: numb
       return <g key={slot}>
         <rect x={px} y={y} width={partW} height={h} rx={3} style={{ fill: tint("ink", 8) }} />
         {on ? <rect x={px} y={y} width={partW * progress} height={h} rx={3} fill={TONE[tone]} opacity={.75} /> : null}
-        {slot === 0 && committing ? <rect className="scene-glow" x={px} y={y} width={partW} height={h} rx={3} fill={TONE.ok} style={{ color: TONE.ok }} opacity={1 - ease(frame, T.commit + 4, T.commit + 14)} /> : null}
+        {slot === 0 && committing ? <rect x={px} y={y} width={partW} height={h} rx={3} fill={TONE.ok} style={{ color: TONE.ok }} opacity={1 - ease(frame, T.commit + 4, T.commit + 14)} /> : null}
       </g>;
     })}
   </g>;
@@ -81,7 +81,7 @@ function Parts({ x, y, w, h, frame }: { x: number; y: number; w: number; h: numb
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const wide = !compact;
-  const card = (i: number): Rect => wide ? { x: 40 + i * 233.3, y: 70, w: 180, h: 96 } : { x: 20, y: 60 + i * 86, w: 460, h: 64 };
+  const card = (i: number): Rect => wide ? { x: 40 + i * 233.3, y: 70, w: 180, h: 96 } : { x: 20, y: 60 + i * 86, w: 446, h: 64 };
   const meter = (i: number): Rect => {
     const b = card(i);
     return wide ? { x: b.x + 14, y: b.y + 66, w: b.w - 28, h: 12 } : { x: b.x + b.w - 216, y: b.y + 16, w: 200, h: 12 };
@@ -98,7 +98,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   // Pressure rail: runs against the data, from the S3 stage back to ES.
   const rail = wide
     ? { from: [card(3).x + card(3).w / 2, 236] as const, to: [card(0).x + card(0).w / 2, 236] as const }
-    : { from: [506, card(3).y + card(3).h / 2] as const, to: [506, card(0).y + card(0).h / 2] as const };
+    // Compact: the rail and its upright label stay inside the camera's 20 px margin.
+    : { from: [490, card(3).y + card(3).h / 2] as const, to: [490, card(0).y + card(0).h / 2] as const };
   const chart: Rect = wide ? { x: 40, y: 272, w: 880, h: 104 } : { x: 36, y: 424, w: 468, h: 72 };
 
   const pressureT = ease(frame, T.full[3], T.full[0], (x) => x);
@@ -110,11 +111,11 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     if (i === 3 && frame >= T.slow && frame < T.full[3]) return { text: fr ? "S3 ralentit" : "S3 slows down", tone: "hot", at: T.slow };
     if (i === 3 && frame >= T.commit && frame < T.resume[3] + 30) return { text: fr ? "✓ part commitée" : "✓ part committed", tone: "ok", at: T.commit };
     if (isFull(i, frame)) {
-      if (i === 0) return { text: fr ? "⏸ page suivante non demandée" : "⏸ next page not requested", tone: "hot", at: T.full[0] };
+      if (i === 0) return { text: fr ? "⏸\uFE0E page suivante non demandée" : "⏸\uFE0E next page not requested", tone: "hot", at: T.full[0] };
       return { text: wide ? "full · write() → false" : (fr ? "plein · write() → false" : "full · write() → false"), tone: "hot", at: T.full[i]! };
     }
     if (resumed(i, frame)) {
-      if (i === 0) return { text: fr ? "▶ reprise au débit aval" : "▶ resumes at downstream pace", tone: "ok", at: T.resume[0] };
+      if (i === 0) return { text: fr ? "▶\uFE0E reprise au débit aval" : "▶\uFE0E resumes at downstream pace", tone: "ok", at: T.resume[0] };
       return { text: "'drain'", tone: "ok", at: T.resume[i]! };
     }
     return null;

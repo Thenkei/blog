@@ -77,7 +77,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           <Text x={d.x + 14} y={d.y + 18} size={11} font="mono" weight={600} tone={judged(i) ? tone : "muted"} caps>{`draft ${letter}`}</Text>
           {DRAFT_LINES[i]!.map((len, k) => <rect key={k} x={d.x + 14 + (k === 1 ? 12 : 0)} y={d.y + 34 + k * 10} width={(d.w - 40) * len * Math.min(1, easeOut(frame, at + k * 3, at + 14 + k * 3))} height={3.5} rx={1.75} style={{ fill: tint(k === 0 ? "line" : "ink", k === 0 ? 55 : 22 + 8 * hash(i * 7 + k)) }} />)}
           {judged(i) ? <g transform={`translate(${d.x + d.w - 18} ${d.y + 18}) scale(${pop(frame, T.checks[i]!, 200)})`}>
-            <circle r={9} fill={TONE[tone]} className="scene-glow" style={{ color: TONE[tone] }} />
+            <circle r={9} fill={TONE[tone]} style={{ color: TONE[tone] }} />
             {i === KEEP
               ? <path d="M-3.6 .2L-1 2.9L3.8 -2.8" fill="none" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
               : <path d="M-3 -3L3 3M3 -3L-3 3" style={{ stroke: "var(--scene-card)" }} strokeWidth={2} strokeLinecap="round" />}
@@ -132,7 +132,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     {flying ? <g>
       <rect className="scene-card" x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: tint("ok", 16), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.7} />
+      <rect x={flyCx - flyW / 2} y={flyCy - flyH / 2} width={flyW} height={flyH} rx={13} style={{ fill: tint("ok", 16), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.7} />
       <Text x={flyCx} y={flyCy} size={13} font="mono" weight={600} tone="ok" anchor="middle">draft B</Text>
     </g> : null}
     {landed ? <g>

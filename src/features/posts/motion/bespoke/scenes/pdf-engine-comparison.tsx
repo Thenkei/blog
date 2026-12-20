@@ -166,7 +166,7 @@ function Page({ rect, words, shown, counted, countedTone, mark, edge, foot, flas
   return <g transform={`translate(${rect.x} ${rect.y}) scale(${rect.w / w})`}>
     <rect className="scene-card" width={w} height={h} rx={7} style={{ fill: "var(--scene-card)" }} />
     {flash > 0 ? <rect width={w} height={h} rx={7} style={{ fill: tint("line", 18 * flash) }} /> : null}
-    {edge > 0 ? <rect className="scene-glow" x={.75} y={.75} width={w - 1.5} height={h - 1.5} rx={6.25} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeOpacity={edge} style={{ color: TONE.ok }} /> : null}
+    {edge > 0 ? <rect x={.75} y={.75} width={w - 1.5} height={h - 1.5} rx={6.25} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeOpacity={edge} style={{ color: TONE.ok }} /> : null}
     <rect x={inset} y={13} width={38} height={6} rx={3} style={{ fill: tint("ink", 42) }} />
     <rect x={inset} y={24} width={22} height={3} rx={1.5} style={{ fill: tint("ink", 20) }} />
     {words.map((word, index) => {
@@ -178,7 +178,7 @@ function Page({ rect, words, shown, counted, countedTone, mark, edge, foot, flas
       return <g key={index} opacity={on}>
         <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} style={{ fill: tint("ink", 26) }} />
         {ok > 0 ? <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.ok} opacity={ok} /> : null}
-        {hot > 0 ? <rect className="scene-glow" x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.hot} opacity={hot} style={{ color: TONE.hot }} /> : null}
+        {hot > 0 ? <rect x={inset + word.x} y={y} width={word.w} height={SHEET.wordH} rx={2} fill={TONE.hot} opacity={hot} style={{ color: TONE.hot }} /> : null}
       </g>;
     })}
     <line x1={inset} x2={w - inset} y1={h - 23} y2={h - 23} stroke="var(--scene-hairline)" strokeWidth={1} />

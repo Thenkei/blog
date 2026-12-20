@@ -528,13 +528,10 @@ function DiagramFrame({
   markerId: string;
   children: ReactNode;
 }) {
+  // Flat paper with a faint graticule, as a map's ground: no wash, no glow.
   return (
     <>
       <defs>
-        <linearGradient id={`${markerId}-wash`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--visual-surface-strong)" />
-          <stop offset="1" stopColor="var(--visual-surface)" />
-        </linearGradient>
         <pattern id={`${markerId}-grid`} width="42" height="42" patternUnits="userSpaceOnUse">
           <path d="M42 0H0V42" className="visual-grid-line" />
         </pattern>
@@ -549,8 +546,8 @@ function DiagramFrame({
           <path d="M0 0L12 5L0 10Z" className="visual-arrow-head" />
         </marker>
       </defs>
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-wash)`} />
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-grid)`} />
+      <rect width="900" height="480" className="visual-ground" />
+      <rect width="900" height="480" fill={`url(#${markerId}-grid)`} />
       {children}
     </>
   );
@@ -571,18 +568,10 @@ function EditorialFrame({
   variant: PostVisualVariant;
   children: ReactNode;
 }) {
+  // Flat paper: no wash, no glow behind the composition.
   return (
     <>
       <defs>
-        <linearGradient id={`${markerId}-editorial-wash`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--visual-surface-strong)" />
-          <stop offset="0.62" stopColor="var(--visual-surface)" />
-          <stop offset="1" stopColor="var(--visual-surface-strong)" />
-        </linearGradient>
-        <radialGradient id={`${markerId}-editorial-glow`} cx="50%" cy="46%" r="58%">
-          <stop offset="0" stopColor="var(--visual-line)" stopOpacity="0.16" />
-          <stop offset="1" stopColor="var(--visual-line)" stopOpacity="0" />
-        </radialGradient>
         <marker
           id={`${markerId}-arrow`}
           markerWidth="12"
@@ -594,14 +583,7 @@ function EditorialFrame({
           <path d="M0 0L12 5L0 10Z" className="visual-arrow-head" />
         </marker>
       </defs>
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-editorial-wash)`} />
-      <ellipse
-        cx="450"
-        cy="224"
-        rx="430"
-        ry="264"
-        fill={`url(#${markerId}-editorial-glow)`}
-      />
+      <rect width="900" height="480" className="visual-ground" />
       <g
         className={`visual-editorial-composition visual-editorial-composition-${variant}`}
         data-composition={variant}

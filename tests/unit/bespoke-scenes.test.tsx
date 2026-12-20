@@ -173,9 +173,11 @@ describe("bespoke article scenes", () => {
     });
     const figure = await screen.findByRole("figure", { name: /upsert inserted twice/i });
 
-    // The poster's narration list leaves once the lazy player has mounted.
-    await waitFor(() => expect(figure.querySelector(".bespoke-scene-beats")).toBeNull(), { timeout: 5000 });
+    // The poster's drawing leaves once the lazy player has mounted; the steps
+    // under it are the same list for both, and stay.
+    await waitFor(() => expect(figure.querySelector(".bespoke-scene-poster")).toBeNull(), { timeout: 5000 });
 
+    expect(figure.querySelector(".bespoke-scene-beats")).not.toBeNull();
     expect(figure.isConnected).toBe(true);
     expect(screen.getByRole("figure", { name: /upsert inserted twice/i })).toBe(figure);
   });

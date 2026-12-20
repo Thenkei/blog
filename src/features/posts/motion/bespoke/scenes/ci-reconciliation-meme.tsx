@@ -228,7 +228,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       const [px, py] = bezier(from, control, to, t);
       return <g key={index} transform={`translate(${px} ${py})`}>
         <rect className="scene-card" width={slotW} height={slotH} rx={5} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" width={slotW} height={slotH} rx={5} style={{ fill: tint("line", 30), color: TONE.line }} stroke={TONE.line} />
+        <rect width={slotW} height={slotH} rx={5} style={{ fill: tint("line", 30), color: TONE.line }} stroke={TONE.line} />
         <Text x={slotW / 2} y={slotH / 2 + .5} size={11} font="mono" weight={600} anchor="middle" tone="line">{String(index + 1)}</Text>
       </g>;
     })}

@@ -148,7 +148,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const w = lerp(w0, w1, ease(t, .5, 1));
     return <g transform={`translate(${x} ${y})`} opacity={Math.min(1, t * 5)}>
       <rect className="scene-card" x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: tint(tone, 16), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
+      <rect x={-w / 2} y={-15} width={w} height={30} rx={9} style={{ fill: tint(tone, 16), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.55} />
       <Text x={0} y={.5} size={13} font="mono" weight={600} tone={tone} anchor="middle">{text}</Text>
     </g>;
   };
@@ -186,8 +186,10 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         const faded = index < 2 ? dim(ease(frame, T.fix, T.fix + 20), .4) : 1;
         const state = stateOf(index);
         const y = rowY(index);
-        const x0 = compact ? Q.x + 160 : Q.x + 12;
-        const w = compact ? Q.w - 172 : Q.w - 24;
+        // Compact: the strip starts just past the queue's name, so the renamed
+        // job and its status tag ("completed · rien exécuté") both fit on it.
+        const x0 = compact ? Q.x + 140 : Q.x + 12;
+        const w = compact ? Q.w - 152 : Q.w - 24;
         const nameTone: Tone = index === 1 ? "danger" : index === 2 ? "ok" : "ink";
         return <g key={index} opacity={faded}>
           {/* removeOnComplete: the silent no-op leaves no trace */}

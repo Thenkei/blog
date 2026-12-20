@@ -17,6 +17,10 @@ import {
   writeDiscoveryFilters,
   type PostDiscoveryFilters,
 } from "../../src/features/posts/content";
+import {
+  countPostsByCategory,
+  getPostPrimaryTopic,
+} from "../../src/features/posts/content/discovery";
 
 function filters(patch: Partial<PostDiscoveryFilters>): PostDiscoveryFilters {
   return { ...defaultDiscoveryFilters, ...patch };
@@ -263,5 +267,74 @@ describe("tag aliases outside the list page", () => {
         .map((summary) => summary.slug);
 
     expect(slugs("fr")).toEqual(slugs("en"));
+  });
+});
+
+describe("category counts", () => {
+  it("counts the posts of each category, whichever spelling they are tagged in", () => {
+    const posts = [
+      post("a", "2026-01-01", ["postgresql", "ai"]),
+      post("b", "2026-01-02", ["ia", "course"]),
+      post("c", "2026-01-03", ["engineering"]),
+      post("d", "2026-01-04", ["personal"]),
+    ];
+
+    expect(countPostsByCategory(posts)).toEqual({
+      engineering: 2,
+      data: 0,
+      ai: 2,
+      running: 1,
+      career: 0,
+    });
+  });
+
+  it("gives every category of the filter a figure, even without a post", () => {
+    expect(Object.keys(countPostsByCategory([])).sort()).toEqual(
+      postCategories.map((category) => category.slug).sort(),
+    );
+    expect(Object.values(countPostsByCategory([]))).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("agrees with the category filter on the published posts", () => {
+    const posts = getPostSummaries("en", "public");
+    const counts = countPostsByCategory(posts);
+
+    for (const category of postCategories) {
+      expect(counts[category.slug]).toBe(
+        filterPosts(posts, filters({ category: category.slug })).length,
+      );
+    }
+    // The figures do not depend on the language of the tags.
+    expect(countPostsByCategory(getPostSummaries("fr", "public"))).toEqual(counts);
+  });
+});
+
+describe("primary topic of an entry", () => {
+  it("files a post under the topic of its first tag that has one", () => {
+    expect(getPostPrimaryTopic(["personal", "science", "reflection"])?.slug).toBe("career");
+    expect(getPostPrimaryTopic(["ci-cd", "testing", "architecture"])?.slug).toBe("platform");
+    expect(getPostPrimaryTopic(["video", "remotion", "ai"])?.slug).toBe("ai");
+  });
+
+  it("reads French and variant spellings like the filter does", () => {
+    expect(getPostPrimaryTopic(["course", "equipement"])?.slug).toBe("running");
+    expect(getPostPrimaryTopic(["IA "])?.slug).toBe("ai");
+  });
+
+  it("has no topic for tags that belong to none", () => {
+    expect(getPostPrimaryTopic(["engineering", "personal"])).toBeNull();
+    expect(getPostPrimaryTopic([])).toBeNull();
+  });
+
+  it("files each published post under the same topic in both languages", () => {
+    const topicBySlug = (locale: "en" | "fr") =>
+      Object.fromEntries(
+        getPostSummaries(locale, "public").map((summary) => [
+          summary.slug,
+          getPostPrimaryTopic(summary.tags)?.slug ?? null,
+        ]),
+      );
+
+    expect(topicBySlug("fr")).toEqual(topicBySlug("en"));
   });
 });

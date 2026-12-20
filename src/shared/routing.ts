@@ -1,5 +1,11 @@
 import type { PostLocale } from "../features/posts/content";
 
+/**
+ * `id` of the post list on the home page, controls included. A link that
+ * carries it as its hash opens the list instead of the hero above it.
+ */
+export const POST_LIST_ANCHOR = "posts";
+
 export function isLocale(value: string | undefined): value is PostLocale {
   return value === "en" || value === "fr";
 }

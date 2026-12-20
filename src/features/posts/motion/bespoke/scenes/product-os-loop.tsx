@@ -37,7 +37,7 @@ const gateAt = (station: number) => arrival(P2, station) + 22;
 const STATIONS: readonly { title: Localized; owner: Localized }[] = [
   { title: { en: "Problem & discovery", fr: "Problème & discovery" }, owner: { en: "product", fr: "produit" } },
   { title: { en: "VE workshop", fr: "Workshop VE" }, owner: { en: "product", fr: "produit" } },
-  { title: { en: "DiveIn · DoD", fr: "DiveIn · DoD" }, owner: { en: "product ↔ tech", fr: "produit ↔ tech" } },
+  { title: { en: "DiveIn · DoD", fr: "DiveIn · DoD" }, owner: { en: "product ↔\uFE0E tech", fr: "produit ↔\uFE0E tech" } },
   { title: { en: "Slices", fr: "Slices" }, owner: { en: "engineering", fr: "engineering" } },
   { title: { en: "Protected branch", fr: "Branche protégée" }, owner: { en: "engineering", fr: "engineering" } },
   { title: { en: "PR & review", fr: "PR & review" }, owner: { en: "reviewers", fr: "reviewers" } },
@@ -47,7 +47,7 @@ const STATIONS: readonly { title: Localized; owner: Localized }[] = [
 // Owner brackets over the wide track (the text diagram's "each layer has an owner").
 const OWNERS: readonly { from: number; to: number; label: Localized }[] = [
   { from: 0, to: 1, label: { en: "product", fr: "produit" } },
-  { from: 2, to: 2, label: { en: "product ↔ tech", fr: "produit ↔ tech" } },
+  { from: 2, to: 2, label: { en: "product ↔\uFE0E tech", fr: "produit ↔\uFE0E tech" } },
   { from: 3, to: 4, label: { en: "engineering", fr: "engineering" } },
   { from: 5, to: 5, label: { en: "reviewers", fr: "reviewers" } },
 ];
@@ -219,8 +219,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
           : gatePending(i)
             ? <Checkpoint x={x} y={y} r={10} state="pending" />
             : <>
-              <circle cx={x} cy={y} r={active > .5 ? 7.5 : 6} style={{ fill: nodeTone === "muted" ? "var(--scene-card)" : TONE[nodeTone] }} stroke={nodeTone === "muted" ? "var(--scene-hairline)" : TONE[nodeTone]} strokeWidth={1.25} className={active > .5 ? "scene-glow" : undefined} />
-              {reviewFail ? <Text x={x} y={y + 1} size={10} weight={700} font="mono" tone="ink" anchor="middle">✗</Text> : null}
+              <circle cx={x} cy={y} r={active > .5 ? 7.5 : 6} style={{ fill: nodeTone === "muted" || reviewFail ? "var(--scene-card)" : TONE[nodeTone] }} stroke={nodeTone === "muted" ? "var(--scene-hairline)" : TONE[nodeTone]} strokeWidth={1.25} />
+              {/* A refused review: a ring with the cross in its ink (ink on the filled disc was 2:1). */}
+              {reviewFail ? <Text x={x} y={y + 1} size={10} weight={700} font="mono" tone={nodeTone} anchor="middle">✗</Text> : null}
             </>}
         {reviewFail && frame < T.lost + 90 ? <Pulse x={x} y={y} frame={frame} at={T.lost} period={45} r={9} tone="danger" /> : null}
         {gate && frame >= gateAt(i) && frame < gateAt(i) + 40 ? <Pulse x={x} y={y} frame={frame} at={gateAt(i)} period={40} r={10} tone="ok" /> : null}
@@ -307,7 +308,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const [sx, sy] = L.node(k);
       const target: Pt = [bx + 40, by + B.header + k * B.rowH + B.rowH / 2];
       const [x, y] = quad([sx, sy], [L.vertical ? target[0] - 40 : sx, L.vertical ? sy : target[1] - 20], target, t);
-      return <circle key={k} cx={x} cy={y} r={5} fill={TONE.ok} className="scene-glow" style={{ color: TONE.ok }} opacity={1 - t * .3} />;
+      return <circle key={k} cx={x} cy={y} r={5} fill={TONE.ok} style={{ color: TONE.ok }} opacity={1 - t * .3} />;
     }) : null}
 
     {/* Release feeds the next decision: a packet runs the return path. */}

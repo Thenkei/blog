@@ -436,18 +436,24 @@ export function hasPostEditorialArt(slug: string): boolean {
 
 /**
  * Rendered width of each placement, for the browser to pick a source from.
- * These mirror the grids in components.css and responsive.css: the content
+ * These mirror the grids in home.css, article.css and figures.css: the content
  * column is 1120px with 20px gutters. Stating the real width matters: a
  * compact card is about 350px wide, and without it every card on the home
  * page downloaded the 1600px file.
  */
 const ARTWORK_SIZES = {
-  // Three columns, two below 900px, one below 720px.
-  card: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 32px), 352px",
-  // The featured card gives the picture a little over half of its width.
-  featured: "(max-width: 720px) calc(100vw - 40px), (max-width: 1160px) 52vw, 580px",
-  // Beside the title on wide screens, full width (capped) under it otherwise.
-  header: "(max-width: 900px) min(calc(100vw - 40px), 680px), 420px",
+  // The widest cover that is not the featured one: a card under the featured
+  // story, a third of the column block (379px at most); 112px beside the title
+  // on a phone. Ledger rows (168px) and the Logbook (276px) are narrower.
+  card: "(max-width: 900px) 112px, min(calc(27.78vw - 21px), 379px)",
+  // The featured story: seven columns of twelve (687px at most) above 1040px,
+  // the whole column block, five sixths of the window, below.
+  featured: "(max-width: 1040px) 83.34vw, min(calc(48.61vw - 13px), 687px)",
+  // The article's cover: columns 8 to 12 beside the title (481px at most)
+  // above 1040px; under the title below, the column block up to the measure
+  // (640px, 580px from 900px down).
+  header:
+    "(max-width: 900px) min(83.34vw, 580px), (max-width: 1040px) min(83.34vw, 640px), min(calc(34.73vw - 18px), 482px)",
 } as const;
 
 export function PostEditorialArt({
@@ -455,12 +461,18 @@ export function PostEditorialArt({
   slug,
   variant,
   featured = false,
+  decorative = false,
 }: {
   locale: PostLocale;
   slug: string;
   variant: PostEditorialArtVariant;
   /** The large first card of the post list. */
   featured?: boolean;
+  /**
+   * The artwork sits next to the title it illustrates (a post card): it says
+   * nothing the title does not, so assistive technology skips it.
+   */
+  decorative?: boolean;
 }) {
   const art = getPostEditorialArt(slug);
   if (!art) {
@@ -493,7 +505,7 @@ export function PostEditorialArt({
         />
         <img
           src={art.fallback}
-          alt={art.alt[locale]}
+          alt={decorative ? "" : art.alt[locale]}
           loading={isCard ? "lazy" : "eager"}
           // The header artwork is the largest paint of an article page.
           fetchPriority={isCard ? "auto" : "high"}

@@ -141,7 +141,6 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     const sz = s * (filled ? .55 + .45 * Math.min(1, grow) : 1);
     return <rect
       key={i}
-      className={rejected || isCold ? "scene-glow" : undefined}
       x={cx - sz / 2} y={cy - sz / 2} width={sz} height={sz} rx={4}
       style={{ fill: filled ? tint(tone, rejected || isCold ? 70 : 55) : tint("ink", 5), color: TONE[tone] }}
       stroke={filled ? TONE[tone] : "none"} strokeOpacity={.7} strokeWidth={1}

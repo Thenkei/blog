@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The roman of the text face sets every page: fetch it before the
+         stylesheet is parsed, so the fallback serif shows for as short a time
+         as possible. Vite rewrites this path to the same hashed file the
+         @font-face rule in fonts.css points at. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-opsz-normal.woff2" />
 
     <meta name="keywords" content="backend engineering, distributed systems, nodejs, postgresql, ai engineering, architecture" />
     <meta name="author" content="Morgan Perre" />
@@ -29,17 +34,17 @@
     <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
     <!-- page-head:end -->
 
-    <meta name="theme-color" content="#0b1221" />
+    <meta name="theme-color" content="#f5f0e6" />
     <script>
       // Apply the saved theme before the first paint. Without this the page
       // renders with the default tokens until the app bundle has loaded, then
       // flips. Mirrors getInitialThemeMode in ThemeProvider.
       (function () {
         var themeColors = {
-          light: "#f6f9ff",
-          dark: "#0b1221",
-          mountain: "#0b1c1a",
-          rocket: "#040710",
+          light: "#f5f0e6",
+          dark: "#171614",
+          mountain: "#0e1e1b",
+          rocket: "#080c15",
         };
         var theme = null;
         try {
@@ -59,12 +64,14 @@
       })();
     </script>
     <style>
-      /* Matches --bg-color per theme, so the document is never white behind a
-         dark theme while the stylesheet loads. */
-      html { background: #0b1221; }
-      html[data-theme="light"] { background: #f6f9ff; }
-      html[data-theme="mountain"] { background: #0b1c1a; }
-      html[data-theme="rocket"] { background: #040710; }
+      /* Matches --bg-color per theme, so the document never shows another
+         colour than its theme's while the stylesheet loads. Light is the
+         default in tokens.css too. */
+      html { background: #f5f0e6; }
+      html[data-theme="light"] { background: #f5f0e6; }
+      html[data-theme="dark"] { background: #171614; }
+      html[data-theme="mountain"] { background: #0e1e1b; }
+      html[data-theme="rocket"] { background: #080c15; }
     </style>
   </head>
   <body>

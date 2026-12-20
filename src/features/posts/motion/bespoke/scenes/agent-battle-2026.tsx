@@ -210,7 +210,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       {/* The bounded problem in flight, growing into the contract. */}
       {flying ? <g>
         <rect className="scene-card" x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: "var(--scene-card)" }} />
-        <rect className="scene-glow" x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: tint("ok", 14), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.6} />
+        <rect x={fx - fw / 2} y={fy - fh / 2} width={fw} height={fh} rx={12} style={{ fill: tint("ok", 14), color: TONE.ok }} stroke={TONE.ok} strokeOpacity={.6} />
         <Text x={fx} y={fy} size={12} font="mono" weight={600} tone="ok" anchor="middle" opacity={1 - ease(frame, T.fly[1] - 8, T.fly[1])}>{fr ? "frontières nettes" : "boundaries clear"}</Text>
       </g> : null}
 

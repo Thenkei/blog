@@ -1,0 +1,192 @@
+/* About page. */
+
+/*
+ * Set like an article: a title page (label, title, the summary as a subtitle)
+ * closed by a strong rule, then a ledger, one row per section, with the name
+ * of the section in the rail and its text on the reading measure.
+ */
+
+.about-head {
+  padding-bottom: 56px;
+  border-bottom: var(--hairline-strong);
+}
+
+.about-head h1 {
+  margin: 0 0 20px -0.03em;
+}
+
+.about-summary {
+  max-width: 24em;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-subtitle);
+  font-style: italic;
+  font-weight: var(--fw-subtitle);
+  line-height: var(--lh-subtitle);
+  letter-spacing: var(--ls-subtitle);
+  text-wrap: pretty;
+}
+
+/* A row of the ledger. The label hangs on the first line of the text. */
+
+.about-section {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, var(--measure));
+  column-gap: var(--gap);
+  align-items: baseline;
+  padding-block: var(--s6);
+}
+
+.about-section + .about-section {
+  border-top: var(--hairline);
+}
+
+.about-section:last-child {
+  padding-bottom: 0;
+}
+
+.about-section-label {
+  margin: 0;
+  color: var(--ink-2);
+  font-family: var(--font-main);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  text-wrap: wrap;
+}
+
+.about-section-body {
+  grid-column: 2;
+}
+
+.about-text {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  text-wrap: pretty;
+}
+
+/* The row that only Space shows: its label carries the ring and dot. */
+
+.about-section-signal::before {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-inline-end: 10px;
+  border: var(--ring-w) solid var(--accent);
+  border-radius: var(--radius-round);
+  box-shadow:
+    inset 0 0 0 2.5px var(--bg-color),
+    inset 0 0 0 6px var(--accent);
+  vertical-align: -2px;
+  content: "";
+}
+
+.about-section-title {
+  margin: 0 0 12px;
+  font-size: var(--fs-h3);
+  line-height: var(--lh-h3);
+  font-weight: var(--fw-h3);
+  letter-spacing: var(--ls-h3);
+}
+
+.about-section .text-action {
+  margin-top: 12px;
+}
+
+/* Projects: entries of an index, separated by hairlines. */
+
+.about-projects,
+.about-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-links li {
+  margin: 0;
+}
+
+.about-project {
+  margin: 0;
+  padding-block: 20px;
+  border-top: var(--hairline);
+}
+
+.about-project:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-project:last-child {
+  padding-bottom: 0;
+}
+
+.about-project h3 {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: var(--lh-title);
+  font-weight: var(--fw-title);
+  letter-spacing: var(--ls-title);
+}
+
+.about-project p {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Where to find the author: text links, side by side. */
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s5);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+
+/* Below 1041px the rail folds away, as in an article: the label sits above
+   its text. */
+
+@media (max-width: 1040px) {
+  .about-section {
+    display: block;
+  }
+
+  .about-section-label {
+    margin-bottom: var(--s3);
+  }
+
+  .about-section-body {
+    max-width: var(--measure);
+  }
+}
+
+@media (max-width: 900px) {
+  .about-head {
+    padding-bottom: var(--s5);
+  }
+
+  .about-head h1 {
+    margin: 0 0 14px -0.02em;
+  }
+
+  .about-section {
+    padding-block: var(--s5);
+  }
+
+  .about-section-label {
+    margin-bottom: 12px;
+  }
+
+  /* A 44px target each. */
+  .about-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

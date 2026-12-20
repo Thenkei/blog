@@ -113,7 +113,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     open: fr ? "ouverte ✓" : "open ✓",
     thinks: fr ? "croit\u00a0: ouverte" : "thinks: open",
     idle: fr ? "inactivité" : "idle",
-    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le dernier ping" : "since last ping"),
+    // The meter puts its name and its value on one line: the French name is
+    // kept short enough to leave the value its room.
+    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le ping" : "since last ping"),
     silent: fr ? "coupée en silence · ni FIN ni RST" : "dropped silently · no FIN, no RST",
     vanished: fr ? "disparu" : "vanished",
     dead: fr ? "morte → reconnexion" : "dead → reconnect",
@@ -238,7 +240,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g opacity={clear}>
       <path d={trace(0, liveEnd)} fill="none" stroke={TONE.ok} strokeWidth={1.75} strokeLinejoin="round" strokeLinecap="round" />
       {sim > cut ? <path d={trace(cut, sim)} fill="none" stroke={TONE.danger} strokeWidth={1.5} strokeDasharray="2 5" strokeLinecap="round" /> : null}
-      {frame >= simStart ? <circle className="scene-glow" cx={mx(sim)} cy={traceY(sim)} r={4} fill={TONE[headTone]} style={{ color: TONE[headTone] }} /> : null}
+      {frame >= simStart ? <circle cx={mx(sim)} cy={traceY(sim)} r={4} fill={TONE[headTone]} style={{ color: TONE[headTone] }} /> : null}
 
       {act2 ? PINGS.map((p) => <Tag key={p} x={mx(p + .35)} y={L.baseline - amp - 16} text="ping" tone="ok" size={11} appear={pop(frame, T.sim2 + p * RATE + 2)} />) : null}
       {!act2 ? <Tag x={mx(IDLE_LIMIT) + 10} y={L.baseline - 22} anchor="start" text={t.drop} tone="danger" size={11} appear={pop(frame, drop1 + 4)} /> : null}

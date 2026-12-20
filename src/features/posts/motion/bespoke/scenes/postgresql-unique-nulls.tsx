@@ -154,7 +154,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     {flying ? <g transform={`translate(${ghostX} ${ghostY})`} opacity={.3 + .7 * Math.min(1, flight * 3)}>
       <rect className="scene-card" x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: "var(--scene-card)" }} />
-      <rect className="scene-glow" x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: tint(verdictTone, 20), color: `var(--visual-${actB ? "ok" : "danger"})` }} stroke={`var(--visual-${actB ? "ok" : "danger"})`} strokeOpacity={.6} />
+      <rect x={-ghostW / 2} y={-rowH / 2} width={ghostW} height={rowH} rx={9} style={{ fill: tint(verdictTone, 20), color: `var(--visual-${actB ? "ok" : "danger"})` }} stroke={`var(--visual-${actB ? "ok" : "danger"})`} strokeOpacity={.6} />
       <Text x={0} y={.5} size={14} font="mono" weight={600} tone={verdictTone} anchor="middle">{actB ? "DO UPDATE → FR0011" : "INSERT ('FR0011', NULL)"}</Text>
     </g> : null}
   </Camera>;

@@ -1,4 +1,8 @@
-import { topics, type PostCategorySlug } from "./topics";
+import {
+  topics,
+  type PostCategorySlug,
+  type TopicDefinition,
+} from "./topics";
 import type { PostLocale } from "./types";
 
 type LocalizedText = Record<PostLocale, string>;
@@ -269,4 +273,44 @@ export function collectPostTags(
   return [...tags].sort((a, b) =>
     getPostTagLabel(a, locale).localeCompare(getPostTagLabel(b, locale), locale),
   );
+}
+
+// How many of the given posts each category holds, for the figure printed
+// beside its filter. Counted on the whole list, not on the current results:
+// the figures must not change (and the filter must not move) while a reader
+// types in the search field.
+export function countPostsByCategory(
+  posts: readonly Pick<DiscoverablePost, "tags">[],
+): Record<PostCategorySlug, number> {
+  const count = (slug: PostCategorySlug): number => {
+    const category = postCategories.find((entry) => entry.slug === slug);
+    return category
+      ? posts.filter((post) => matchesPostCategory(post.tags, category)).length
+      : 0;
+  };
+
+  return {
+    engineering: count("engineering"),
+    data: count("data"),
+    ai: count("ai"),
+    running: count("running"),
+    career: count("career"),
+  };
+}
+
+// The topic an entry is filed under in a list: the topic of its first tag that
+// belongs to one, in the order the article lists its tags. Null when no tag
+// does (an article tagged "engineering" alone, for instance).
+export function getPostPrimaryTopic(
+  tags: readonly string[],
+): TopicDefinition | null {
+  for (const tag of tags) {
+    const canonical = canonicalPostTag(tag);
+    const topic = topics.find((entry) => entry.tags.includes(canonical));
+    if (topic) {
+      return topic;
+    }
+  }
+
+  return null;
 }

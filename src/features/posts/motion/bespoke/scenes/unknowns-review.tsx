@@ -143,7 +143,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       {/* The pass that catches it. */}
       <g {...enter(frame, stagger(i, 20, 6))}>
         <rect x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: "var(--scene-card)" }} />
-        <rect className={inStation > .05 ? "scene-glow" : undefined} x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: tint("hot", 6 + 18 * inStation), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.3 + .6 * Math.max(inStation, reviewed ? .3 : 0)} strokeWidth={1 + .5 * inStation} />
+        <rect x={pill.x} y={midY - 15} width={pill.w} height={30} rx={15} style={{ fill: tint("hot", 6 + 18 * inStation), color: TONE.hot }} stroke={TONE.hot} strokeOpacity={.3 + .6 * Math.max(inStation, reviewed ? .3 : 0)} strokeWidth={1 + .5 * inStation} />
         <Text x={pill.x + pill.w / 2} y={midY + .5} size={13.5} font="mono" weight={600} tone={inStation > .3 || reviewed ? "hot" : "muted"} anchor="middle">{l.pass}</Text>
       </g>
 

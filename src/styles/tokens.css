@@ -1,308 +1,440 @@
-:root {
-  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
-  color-scheme: dark;
+/*
+ * Design tokens of the atlas direction: one publication typeset in a single
+ * optical-size serif on warm paper, hairlines instead of boxes, one accent per
+ * theme. Everything a surface needs to stay in step with the others is here:
+ * families, type scale, spacing, grid, rules, radius, motion, focus, and the
+ * colours of the four themes.
+ *
+ * Order of this file:
+ *   1. Type            families, weights, one size/leading/weight/tracking per role
+ *   2. Space and grid  8px scale, page, article columns, header
+ *   3. Line and shape  rule widths, radius policy, focus geometry, motion
+ *   4. Breakpoints     the token overrides at 1439, 1279 and 900px
+ *   5. Colours         light (also the default), dark, mountain (Trail), rocket (Space)
+ *   6. Derived         page colour, rule styles, focus ring, diagram tokens
+ *   7. Surface tokens  added by the surface steps, each under its own comment
+ *
+ * Usage notes, tables and recipes: NOTES.md of this variant.
+ */
 
+/* ------------------------------------------------------------------ 1. Type */
+
+:root {
   /* Loaded in fonts.css. The rest of each stack is what shows while a font
-     loads, or if it never does. */
-  --font-main: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, "SF Mono",
+     loads, or if it never does: text serifs of similar width, then monospaces.
+     --font-main and --font-display are the same family on purpose: the optical
+     size axis draws the display cut from the font size. Keep using
+     --font-display for titles and --font-main for text and interface. */
+  --font-main: "Source Serif 4", "Source Serif Pro", Charter, "Bitstream Charter",
+    Cambria, Georgia, "Times New Roman", serif;
+  --font-display: "Source Serif 4", "Source Serif Pro", Charter, "Bitstream Charter",
+    Cambria, Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", "SFMono-Regular",
     "Cascadia Mono", Menlo, Consolas, monospace;
 
-  /* Fallback only: GlobalHeader publishes the measured height at runtime. */
-  --global-header-height: 3.5rem;
+  /* Weights. Source Serif 4 has the whole axis; IBM Plex Mono stops at 500. */
+  --fw-light: 300; /* display: nameplate, titles, abstract, subtitle, quotes */
+  --fw-regular: 400; /* text, interface, H2, H3, index titles */
+  --fw-medium: 500; /* the brand name; emphasis in monospace */
+  --fw-strong: 600; /* strong text, labels, table stubs */
 
-  --motion-fast: 0.18s;
+  /* One role, four tokens: font-size, line-height, font-weight, letter-spacing.
+     Sizes are in px: the scale is the designer's, not a ratio. Phone values
+     are in the 900px block below. */
+
+  /* Nameplate: the site name on the home page. */
+  --fs-nameplate: 104px;
+  --lh-nameplate: 1;
+  --fw-nameplate: var(--fw-light);
+  --ls-nameplate: -0.022em;
+
+  /* H1: the title of an article or of a page. */
+  --fs-h1: 52px;
+  --lh-h1: 1.08;
+  --fw-h1: var(--fw-light);
+  --ls-h1: -0.02em;
+
+  /* Lead: the title of the featured story. */
+  --fs-lead: 48px;
+  --lh-lead: 1.07;
+  --fw-lead: var(--fw-light);
+  --ls-lead: -0.02em;
+
+  /* H2: a section of an article or of a page. */
+  --fs-h2: 34px;
+  --lh-h2: 1.18;
+  --fw-h2: var(--fw-regular);
+  --ls-h2: -0.014em;
+
+  /* H3: a sub-section. Italic inside prose, roman as an entry title. */
+  --fs-h3: 25px;
+  --lh-h3: 1.3;
+  --fw-h3: var(--fw-regular);
+  --ls-h3: 0em;
+
+  /* Title: the title of an entry in an index (card, row, related post). */
+  --fs-title: 25px;
+  --lh-title: 1.22;
+  --fw-title: var(--fw-regular);
+  --ls-title: -0.008em;
+
+  /* Abstract: the summary that opens an article. */
+  --fs-abstract: 25px;
+  --lh-abstract: 1.42;
+  --fw-abstract: var(--fw-light);
+  --ls-abstract: -0.006em;
+
+  /* Subtitle: under a title. Always italic. */
+  --fs-subtitle: 24px;
+  --lh-subtitle: 1.36;
+  --fw-subtitle: var(--fw-light);
+  --ls-subtitle: 0em;
+
+  /* Quote: a pull quote or blockquote. Always italic. */
+  --fs-quote: 26px;
+  --lh-quote: 1.36;
+  --fw-quote: var(--fw-light);
+  --ls-quote: -0.006em;
+
+  /* Body: long-form reading, on the 640px measure. */
+  --fs-body: 20px;
+  --lh-body: 32px;
+  --fw-body: var(--fw-regular);
+  --ls-body: 0em;
+
+  /* UI: interface text, summaries in lists, metadata next to a title. */
+  --fs-ui: 17px;
+  --lh-ui: 1.5;
+  --fw-ui: var(--fw-regular);
+  --ls-ui: 0em;
+
+  /* Note: captions, marginalia, dates and tags in lists, the colophon. */
+  --fs-note: 15.5px;
+  --lh-note: 1.46;
+  --fw-note: var(--fw-regular);
+  --ls-note: 0em;
+
+  /* Label: spaced capitals. Every kicker, eyebrow and column head. */
+  --fs-label: 11.5px;
+  --lh-label: 1.4;
+  --fw-label: var(--fw-strong);
+  --ls-label: 0.15em;
+  /* A label set over a scene (the marks of a course, a chart's figures):
+     never under the phone floor of labels, on any window, as it stands on
+     a drawing and not on paper. */
+  --fs-scene-label: 12.5px;
+
+  /* Code: blocks of code, in --font-mono. */
+  --fs-code: 15px;
+  --lh-code: 25px;
+  --fw-code: var(--fw-regular);
+  --ls-code: 0em;
+
+  /* Monospace set inside serif text (inline code, a measurement): relative to
+     the text around it, so Plex Mono's wide glyphs do not look larger. */
+  --fs-mono-inline: 0.84em;
+
+  /* ------------------------------------------------------ 2. Space and grid */
+
+  /* Space: an 8px scale. Gaps, paddings and margins take these nine steps. */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 16px;
+  --s4: 24px;
+  --s5: 32px;
+  --s6: 48px;
+  --s7: 64px;
+  --s8: 96px;
+  --s9: 128px;
+
+  /* Page: 12 columns, 32px gutters, 1200px. `.container` (base.css) is the
+     column block; --pad is the least distance between it and the window. */
+  --container: 1200px;
+  --columns: 12;
+  --gutter: 32px;
+  --pad: clamp(20px, 8.3333vw, 120px);
+  /* Where the left column line falls, measured from the window edge. Built on
+     100vw so it also works inside font-size and width maths. */
+  --left: max(var(--pad), calc((100vw - var(--container)) / 2));
+  /* The same distance for padding-inline, margin-inline, left or right of a
+     full-width block: there the percentage is the block's own width, which
+     leaves a classic scrollbar out and lands exactly on `.container`. */
+  --inset: max(var(--pad), calc((100% - var(--container)) / 2));
+
+  /* Space above the first block of a page and below its last one
+     (`.blog-content`, base.css). A page that opens flush sets --page-top: 0. */
+  --page-top: var(--s6);
+  --page-bottom: var(--s8);
+
+  /* Article: rail (contents, reading device) + text + margin (captions). */
+  --measure: 640px;
+  --rail: 220px;
+  --gap: 60px;
+  --margin: 220px;
+
+  /* Header: the designed height of the bar. */
+  --header-h: 64px;
+  /* What is really on screen: GlobalHeader publishes its measured height here
+     at runtime. Anything pinned under the header reads this one. */
+  --global-header-height: var(--header-h);
+
+  /* ---------------------------------------------------- 3. Line and shape */
+
+  /* Rules are one pixel. The styles (colour included) are in section 6. */
+  --rule-w: 1px;
+  /* The ring of the checkpoint ornament, and the stroke of interface icons. */
+  --ring-w: 1.3px;
+  /* The accent bar under the current item of a set of tabs, and the weight a
+     link's underline takes on hover. */
+  --mark-w: 2px;
+  /* How far under the baseline a link's underline runs: below the descenders,
+     so the hairline is never cut. */
+  --underline-offset: 0.36em;
+
+  /* Radius: square everywhere. Two exceptions, nothing in between. */
+  --radius: 0;
+  --radius-code: 2px; /* inline code only */
+  --radius-round: 50%; /* rings and dots of the ornament only */
+
+  /* Focus: a 2px accent outline, 3px away from the element. */
+  --focus-w: 2px;
+  --focus-offset: 3px;
+
+  /* Motion. Hover and state changes use fast; nothing bounces. */
+  --motion-fast: 0.2s;
   --motion-base: 0.28s;
   --motion-slow: 0.55s;
   --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
-
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
-  /* Accent used as text. Same as the accent wherever it already passes
-     WCAG AA on the page background; the light theme overrides it. */
-  --accent-text: var(--accent-primary);
-
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
-
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
-
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
 }
 
+/* -------------------------------------------------------------- 4. Breakpoints */
+
+/* 1280 to 1439: the three article columns give up width in step with the
+   page; the measure does not move. */
+@media (max-width: 1439px) {
+  :root {
+    --rail: clamp(170px, calc(220px - (1440px - 100vw) * 0.3), 220px);
+    --gap: clamp(36px, calc(60px - (1440px - 100vw) * 0.15), 60px);
+    --margin: clamp(180px, calc(220px - (1440px - 100vw) * 0.25), 220px);
+  }
+}
+
+/* Below 1280 the margin column folds away (captions set under their figure). */
+@media (max-width: 1279px) {
+  :root {
+    --rail: 190px;
+    --gap: 44px;
+  }
+}
+
+/* Compact: phones and small tablets. Text a reader reads is 16px or more;
+   only spaced capitals go below, and never under 12.5px. */
+@media (max-width: 900px) {
+  :root {
+    --gutter: 20px;
+    --header-h: 56px;
+    --page-top: var(--s5);
+    --page-bottom: 56px;
+
+    --fs-nameplate: 58px;
+    --ls-nameplate: -0.02em;
+    --fs-h1: 35px;
+    --lh-h1: 1.12;
+    --fs-lead: 33px;
+    --lh-lead: 1.1;
+    --fs-h2: 27px;
+    --fs-h3: 22px;
+    --fs-title: 21px;
+    --fs-abstract: 21px;
+    --lh-abstract: 1.45;
+    --fs-subtitle: 20px;
+    --fs-quote: 22px;
+    --fs-body: 18px;
+    --lh-body: 29px;
+    --fs-ui: 16px;
+    --fs-note: 16px;
+    --fs-label: 12.5px;
+    --ls-label: 0.13em;
+    --fs-code: 14.5px;
+    --lh-code: 23px;
+    --fs-mono-inline: 0.89em;
+
+    /* With 18px text, 580px keeps the line at about 66 characters, as 640px
+       does with 20px (article and About alike). */
+    --measure: 580px;
+  }
+}
+
+/* ------------------------------------------------------------------ 5. Colours */
+
+/*
+ * The vocabulary, the same in the four themes:
+ *   --bg-color     the page (--paper is the same colour under the comp's name)
+ *   --paper-2      the second surface: plates behind images, inline code, bands
+ *   --ink          text and titles
+ *   --ink-2        secondary text: summaries, metadata, labels
+ *   --ink-3        tertiary text: tags, placeholders, quiet labels; also the
+ *                  underline of a field and the ring of the ornament
+ *   --rule         the hairline
+ *   --rule-2       a firmer hairline: short dividers, the route of a list
+ *   --rule-strong  the strong rule that opens a block
+ *   --accent       the one accent: link underlines, the current item, the
+ *                  ornament's dot, focus. Passes AA as text on both surfaces.
+ *   --signal       the accent of a scene's single signal (differs in Trail only)
+ *   --mark         the wash behind selected text
+ * Every text colour passes WCAG AA (4.5:1) on --bg-color and on --paper-2.
+ * The three rule colours are decorative: never the only boundary of a control.
+ */
+
+/* Light: warm paper and ink, one burnt-sienna accent (the brown of contour
+   lines). Also what the document shows before a theme is applied. */
+:root,
 [data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
   color-scheme: light;
+  --bg-color: #f5f0e6;
+  --paper-2: #ece6d8;
+  --ink: #1c1a16;
+  --ink-2: #4a453c;
+  --ink-3: #6a6458;
+  --rule: #d2cec5;
+  --rule-2: #b4b0a8;
+  --rule-strong: #1c1a16;
+  --accent: #8a3f17;
+  --signal: #8a3f17;
+  --mark: #e6d5c5;
 
-  --bg-color: #f6f9ff;
-  --surface-1: #ffffff;
-  --surface-2: #edf3ff;
-  --surface-3: #dfeaff;
-  --text-primary: #12243f;
-  --text-secondary: #486189;
-  /* 5.0:1 on the page background; #6480ab was 3.8:1. */
-  --text-muted: #526c96;
-  --accent-primary: #1d8fe1;
-  --accent-secondary: #17aa7b;
-  --accent-tertiary: #5e6ad2;
-  /* #1d8fe1 is 3.3:1 on this background: fine for rules and fills, too
-     light for links and labels. This one is 5.4:1. */
-  --accent-text: #0f69b0;
-
-  --gradient-start: #f7fbff;
-  --gradient-end: #ecf4ff;
-  --hero-atmosphere: rgba(29, 143, 225, 0.12);
-  --hero-stars-opacity: 0.06;
-  --hero-grid-color: rgba(18, 36, 63, 0.05);
-  --hero-layer-filter: saturate(0.78) brightness(1.08);
-
-  --card-bg: rgb(255 255 255 / 0.9);
-  --card-border: rgba(18, 36, 63, 0.12);
-  --card-hover-bg: rgb(255 255 255 / 1);
-  --card-elevated-bg: rgb(248 251 255 / 0.96);
-  --code-bg: rgba(18, 36, 63, 0.08);
-  --surface-raised: rgb(255 255 255 / 0.98);
-  --surface-subtle: #f6f9ff;
-  --accent-soft: rgba(29, 143, 225, 0.1);
-  --divider: rgba(18, 36, 63, 0.12);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 10px 20px rgb(13 41 75 / 0.08);
-  --shadow-md: 0 16px 36px rgb(13 41 75 / 0.12);
-  --shadow-lg: 0 24px 52px rgb(13 41 75 / 0.16);
-  --focus-ring: 0 0 0 3px rgb(29 143 225 / 0.24);
-
-  --progress-rail-bg: rgba(18, 36, 63, 0.12);
-  --progress-fill: linear-gradient(180deg, #1d8fe1 0%, #17aa7b 100%);
-  --progress-glow: 0 0 14px rgb(29 143 225 / 0.24);
-  --progress-marker-bg: #ffffff;
-  --progress-marker-shadow: 0 8px 20px rgb(29 143 225 / 0.2);
-
-  --switcher-bg: rgba(255, 255, 255, 0.92);
-  --switcher-border: rgba(18, 36, 63, 0.14);
-  --switcher-indicator: linear-gradient(135deg, rgba(29, 143, 225, 0.18), rgba(23, 170, 123, 0.2));
-
+  /* Diagram inks beyond the accent: a refusal and a correct outcome. */
+  --visual-danger: #a3282d;
+  --visual-ok: #2b6a4d;
 }
 
+/* Dark: warm charcoal, the same ink reversed, an ember accent. */
 [data-theme="dark"] {
-  --bg-color: #0b1221;
-  --surface-1: #111a2e;
-  --surface-2: #162038;
-  --surface-3: #1d2b4a;
-  --text-primary: #e5edf8;
-  --text-secondary: #acbfdc;
-  --text-muted: #7e92b5;
-  --accent-primary: #61dafb;
-  --accent-secondary: #8bf4cc;
-  --accent-tertiary: #9f7aea;
+  color-scheme: dark;
+  --bg-color: #171614;
+  --paper-2: #201f1c;
+  --ink: #ebe5d8;
+  --ink-2: #bdb6a8;
+  --ink-3: #958e80;
+  --rule: #393733;
+  --rule-2: #57544f;
+  --rule-strong: #a8a295;
+  --accent: #e0a070;
+  --signal: #e0a070;
+  --mark: #4a3a2c;
 
-  --gradient-start: #0d1426;
-  --gradient-end: #090f1e;
-  --hero-atmosphere: rgba(97, 218, 251, 0.15);
-  --hero-stars-opacity: 0.45;
-  --hero-grid-color: rgba(229, 237, 248, 0.04);
-  --hero-layer-filter: saturate(1) brightness(1);
-
-  --card-bg: rgba(17, 26, 46, 0.72);
-  --card-border: rgba(172, 191, 220, 0.2);
-  --card-hover-bg: rgba(22, 32, 56, 0.9);
-  --card-elevated-bg: rgba(22, 32, 56, 0.86);
-  --code-bg: rgba(172, 191, 220, 0.12);
-  --surface-raised: rgba(25, 38, 66, 0.94);
-  --surface-subtle: #0b1221;
-  --accent-soft: rgba(97, 218, 251, 0.12);
-  --divider: rgba(172, 191, 220, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 8px 20px rgb(2 8 20 / 0.25);
-  --shadow-md: 0 18px 34px rgb(2 8 20 / 0.32);
-  --shadow-lg: 0 28px 52px rgb(2 8 20 / 0.38);
-  --focus-ring: 0 0 0 3px rgb(97 218 251 / 0.35);
-
-  --progress-rail-bg: rgba(229, 237, 248, 0.12);
-  --progress-fill: linear-gradient(180deg, #61dafb 0%, #8bf4cc 100%);
-  --progress-glow: 0 0 18px rgb(97 218 251 / 0.35);
-  --progress-marker-bg: #e5edf8;
-  --progress-marker-shadow: 0 8px 22px rgb(97 218 251 / 0.28);
-
-  --switcher-bg: rgba(17, 26, 46, 0.82);
-  --switcher-border: rgba(172, 191, 220, 0.25);
-  --switcher-indicator: linear-gradient(135deg, rgba(97, 218, 251, 0.22), rgba(139, 244, 204, 0.3));
-
+  --visual-danger: #f08f86;
+  --visual-ok: #93cfa3;
 }
 
+/* Trail: deep spruce before dawn, sand for the trace, alpenglow kept for the
+   flag and the summit. */
 [data-theme="mountain"] {
-  --bg-color: #0b1c1a;
-  --surface-1: #102623;
-  --surface-2: #17322e;
-  --surface-3: #22423d;
-  --text-primary: #ecf3ee;
-  --text-secondary: #b8d1c8;
-  --text-muted: #8cad9f;
-  --accent-primary: #7de0bf;
-  --accent-secondary: #f0c277;
-  --accent-tertiary: #82b8ff;
+  color-scheme: dark;
+  --bg-color: #0e1e1b;
+  --paper-2: #142925;
+  --ink: #ece6d4;
+  --ink-2: #b7c0b2;
+  --ink-3: #8ea097;
+  --rule: #323e39;
+  --rule-2: #515a53;
+  --rule-strong: #a3ad9f;
+  --accent: #e2c58b;
+  --signal: #f0a58a;
+  --mark: #3d4a3a;
 
-  --gradient-start: #102622;
-  --gradient-end: #081211;
-  --hero-atmosphere: rgba(125, 224, 191, 0.2);
-  --hero-stars-opacity: 0.18;
-  --hero-grid-color: rgba(236, 243, 238, 0.03);
-  --hero-layer-filter: saturate(1.15) brightness(1.02);
-
-  --card-bg: rgba(16, 38, 35, 0.76);
-  --card-border: rgba(184, 209, 200, 0.18);
-  --card-hover-bg: rgba(23, 50, 46, 0.92);
-  --card-elevated-bg: rgba(22, 49, 45, 0.9);
-  --code-bg: rgba(184, 209, 200, 0.12);
-  --surface-raised: rgba(24, 54, 49, 0.94);
-  --surface-subtle: #0b1c1a;
-  --accent-soft: rgba(125, 224, 191, 0.12);
-  --divider: rgba(184, 209, 200, 0.16);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 10px 22px rgb(1 16 13 / 0.28);
-  --shadow-md: 0 22px 38px rgb(1 16 13 / 0.36);
-  --shadow-lg: 0 32px 56px rgb(1 16 13 / 0.42);
-  --focus-ring: 0 0 0 3px rgb(125 224 191 / 0.28);
-
-  --progress-rail-bg: rgba(236, 243, 238, 0.14);
-  --progress-fill: linear-gradient(180deg, #7de0bf 0%, #f0c277 100%);
-  --progress-glow: 0 0 20px rgb(125 224 191 / 0.3);
-  --progress-marker-bg: #f4f8f6;
-  --progress-marker-shadow: 0 8px 24px rgb(125 224 191 / 0.3);
-
-  --switcher-bg: rgba(16, 38, 35, 0.88);
-  --switcher-border: rgba(184, 209, 200, 0.2);
-  --switcher-indicator: linear-gradient(135deg, rgba(125, 224, 191, 0.24), rgba(240, 194, 119, 0.3));
-
+  /* Trail already has a second warm ink: the refusal takes the alpenglow. */
+  --visual-danger: var(--signal);
+  --visual-ok: #a5d6a0;
 }
 
+/* Space: ink blue-black, starlight white, one pale gold. */
 [data-theme="rocket"] {
-  --bg-color: #040710;
-  --surface-1: #0b1020;
-  --surface-2: #11172c;
-  --surface-3: #1a2242;
-  --text-primary: #f5f7ff;
-  --text-secondary: #b2bedf;
-  --text-muted: #7f8aaf;
-  --accent-primary: #8be4ff;
-  --accent-secondary: #ff8f5e;
-  --accent-tertiary: #ca78ff;
+  color-scheme: dark;
+  --bg-color: #080c15;
+  --paper-2: #0e1420;
+  --ink: #eeece4;
+  --ink-2: #b6bcc9;
+  --ink-3: #8a93a6;
+  --rule: #2d3036;
+  --rule-2: #4d4f53;
+  --rule-strong: #9da4b3;
+  --accent: #ead7a4;
+  --signal: #ead7a4;
+  --mark: #3a3a36;
 
-  --gradient-start: #060914;
-  --gradient-end: #050712;
-  --hero-atmosphere: rgba(202, 120, 255, 0.22);
-  --hero-stars-opacity: 0.85;
-  --hero-grid-color: rgba(245, 247, 255, 0.05);
-  --hero-layer-filter: saturate(1.2) brightness(1.08);
-
-  --card-bg: rgba(11, 16, 32, 0.78);
-  --card-border: rgba(178, 190, 223, 0.24);
-  --card-hover-bg: rgba(17, 23, 44, 0.94);
-  --card-elevated-bg: rgba(19, 26, 49, 0.9);
-  --code-bg: rgba(202, 120, 255, 0.14);
-  --surface-raised: rgba(16, 23, 45, 0.96);
-  --surface-subtle: #040710;
-  --accent-soft: rgba(202, 120, 255, 0.14);
-  --divider: rgba(178, 190, 223, 0.18);
-  --content-width: 1120px;
-  --reading-width: 760px;
-
-  --shadow-sm: 0 10px 24px rgb(0 3 12 / 0.35);
-  --shadow-md: 0 24px 44px rgb(0 3 12 / 0.45);
-  --shadow-lg: 0 36px 64px rgb(0 3 12 / 0.52);
-  --focus-ring: 0 0 0 3px rgb(202 120 255 / 0.35);
-
-  --progress-rail-bg: rgba(245, 247, 255, 0.16);
-  --progress-fill: linear-gradient(180deg, #ca78ff 0%, #ff8f5e 100%);
-  --progress-glow: 0 0 24px rgb(202 120 255 / 0.42);
-  --progress-marker-bg: #f5f7ff;
-  --progress-marker-shadow: 0 10px 26px rgb(202 120 255 / 0.38);
-
-  --switcher-bg: rgba(11, 16, 32, 0.9);
-  --switcher-border: rgba(178, 190, 223, 0.24);
-  --switcher-indicator: linear-gradient(135deg, rgba(202, 120, 255, 0.28), rgba(255, 143, 94, 0.32));
-
+  --visual-danger: #ff9488;
+  --visual-ok: #8fd3a8;
 }
+
+/* ------------------------------------------------------------------ 6. Derived */
+
+/* Built from the colours above. Declared on the element that carries the
+   theme, so each value resolves against that theme's colours. */
+:root,
+[data-theme] {
+  /* The page colour under the comp's name. --bg-color holds the value: it is
+     the name index.html, ThemeProvider.tsx and the README refer to. */
+  --paper: var(--bg-color);
+
+  /* Rule styles, for `border-*` (or `background` of a 1px box). */
+  --hairline: var(--rule-w) solid var(--rule);
+  --hairline-2: var(--rule-w) solid var(--rule-2);
+  --hairline-strong: var(--rule-w) solid var(--rule-strong);
+  /* The underline of a text field or a select: a boundary of a control, so it
+     takes a text colour (3:1 and more), not a rule colour. */
+  --hairline-field: var(--rule-w) solid var(--ink-3);
+
+  /* Focus. The outline is the default (base.css); the ring is the same
+     indicator as a box-shadow, for the rare box that clips its outline. */
+  --focus-outline: var(--focus-w) solid var(--accent);
+  --focus-ring: 0 0 0 var(--focus-w) var(--accent);
+
+  /*
+   * Diagrams (figures.css, PostVisual and friends): a first mapping onto the
+   * palette, to be finished by the figures step. Structure is drawn in ink,
+   * the accent marks what the reader must look at, and two more inks carry a
+   * refusal and a correct outcome (--visual-danger and --visual-ok, with the
+   * colours of each theme). Each passes 4.5:1 on both surfaces.
+   */
+  --visual-ink: var(--ink);
+  --visual-muted: var(--ink-3);
+  --visual-line: var(--ink-2);
+  --visual-line-secondary: var(--visual-ok);
+  --visual-grid: var(--rule);
+  --visual-surface: var(--bg-color);
+  --visual-surface-strong: var(--paper-2);
+  --visual-hot: var(--accent);
+}
+
+/* ----------------------------------------------------------- 7. Surface tokens */
+
+/* A step that needs a token of its own adds it here, under a comment naming
+   its surface. (The legacy aliases of the previous design that used to close
+   this file were removed by the integration step: nothing read them.) */
+
+/* Shell: the header and the footer (shell.css). */
 
 :root {
-  --visual-line: var(--accent-primary);
-  --visual-line-secondary: var(--accent-secondary);
-  --visual-ink: var(--text-primary);
-  --visual-muted: var(--text-secondary);
-  --visual-grid: color-mix(in srgb, var(--text-primary) 8%, transparent);
-  --visual-surface: color-mix(in srgb, var(--surface-1) 90%, transparent);
-  --visual-surface-strong: color-mix(in srgb, var(--surface-2) 86%, transparent);
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
-  /* "Correct outcome". Distinct from --visual-hot in every theme: in mountain
-     and rocket the secondary accent *is* the hot colour. */
-  --visual-ok: var(--accent-secondary);
+  /* The brand: the site name next to its mark, in the header and the footer. */
+  --fs-brand: 19px;
+  --ls-brand: -0.005em;
 }
 
-[data-theme="light"] {
-  --visual-grid: rgba(18, 36, 63, 0.08);
-  --visual-surface: #edf3ff;
-  --visual-surface-strong: #ffffff;
-  --visual-hot: #c86c18;
-  --visual-danger: #c63d58;
+@media (max-width: 900px) {
+  :root {
+    --fs-brand: 18px;
+  }
 }
 
-[data-theme="dark"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff7f8f;
-}
-
-[data-theme="mountain"] {
-  --visual-hot: #f0c277;
-  --visual-danger: #ff9279;
-  --visual-ok: #b9e27a;
-}
-
-[data-theme="rocket"] {
-  --visual-hot: #ff8f5e;
-  --visual-danger: #ff6f91;
-  --visual-ok: #7df0b4;
+/* Below 820px the header is two rows (brand and languages, then navigation
+   and themes): 48 + 44px and two hairlines. From 820px it is the bar of
+   section 2: 64px, 56px at 900px and below. */
+@media (max-width: 819px) {
+  :root {
+    --header-h: 94px;
+  }
 }

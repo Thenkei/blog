@@ -141,7 +141,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
           const breakdown = k === 3;
           return <g key={header} {...enter(frame, stagger(k, T.screen + 10, 5), { dur: 12, distance: 6 })}>
             <Text x={x} y={headerY} size={13} font="mono" weight={600} tone="muted">{header}</Text>
-            <Text x={x + w + 6} y={headerY} size={13} font="mono" weight={700} tone={litTone(0)} opacity={.4 + .6 * lit[0]!}>↕</Text>
+            <Text x={x + w + 6} y={headerY} size={13} font="mono" weight={700} tone={litTone(0)} opacity={.4 + .6 * lit[0]!}>{"↕\uFE0E"}</Text>
             <g opacity={.4 + .6 * lit[1]!}>
               <Funnel x={x + w + 24} y={headerY} tone={breakdown && optStruck > .5 ? "muted" : litTone(1)} struck={breakdown ? optStruck : 0} />
             </g>

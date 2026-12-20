@@ -174,7 +174,9 @@ export function getAssetScene(id: AssetSceneId, locale: PostLocale): FigureScene
   return {
     kind: plan.kind,
     motif: plan.motif,
-    title: localized[0][0],
+    // The three stations name the figure ("What I read · What I watch · What I
+    // accept"): the first alone read as the whole subject in the caption's head.
+    title: localized.map(([heading]) => heading).join(" · "),
     caption: localized[2][1],
     stages: localized.map(([heading, detail], index) => ({ heading, detail, nodeLabel: heading, x: plan.points[index]![0], y: plan.points[index]![1] })) as unknown as FigureScene["stages"],
   };

@@ -167,7 +167,7 @@ function liveFor(fr: boolean, c: Copy): readonly Live[] {
 
 function Sun({ x, y, frame }: { x: number; y: number; frame: number }) {
   return <g transform={`translate(${x} ${y}) rotate(${frame * .4})`}>
-    <circle r={6.5} fill={TONE.hot} className="scene-glow" style={{ color: TONE.hot }} />
+    <circle r={6.5} fill={TONE.hot} style={{ color: TONE.hot }} />
     {Array.from({ length: 8 }, (_, index) => {
       const angle = index * Math.PI / 4;
       return <line key={index} x1={Math.cos(angle) * 10} y1={Math.sin(angle) * 10} x2={Math.cos(angle) * 14} y2={Math.sin(angle) * 14} stroke={TONE.hot} strokeWidth={1.4} strokeLinecap="round" />;
@@ -193,14 +193,9 @@ function Band({ geo, from, to, kind, appear, id }: { geo: Geo; from: number; to:
   const x1 = xAt(geo, to);
   const top = geo.axis - geo.lift - geo.rise - 22;
   const tone: Tone = kind === "sun" ? "hot" : "ink";
-  return <g opacity={appear}>
-    <defs>
-      <linearGradient id={id} x1={kind === "sun" ? 0 : 0} y1={0} x2={kind === "sun" ? 0 : 1} y2={kind === "sun" ? 1 : 0}>
-        <stop offset="0" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .16 : .02 }} />
-        <stop offset="1" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .01 : .12 }} />
-      </linearGradient>
-    </defs>
-    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} fill={`url(#${id})`} />
+  // Flat washes, as on a map: no gradient.
+  return <g opacity={appear} data-band={id}>
+    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} style={{ fill: tint(tone, kind === "sun" ? 9 : 7) }} />
     <line x1={x0} x2={x0} y1={top} y2={geo.axis} stroke="var(--scene-hairline)" strokeDasharray="2 4" />
   </g>;
 }
@@ -265,20 +260,14 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g>;
   });
 
+  const fits = (label: string, room: number) => label.length * 7.9 <= room;
+  const sunLong = `${c.sun} · ${c.km16}`;
+  const nightLong = `${c.night} · ${c.km15}`;
+  const sunLabel = !compact && fits(sunLong, xAt(geo, CP.lac) - xAt(geo, CP.pont) - 18) ? sunLong : c.km16;
+  const nightLabel = !compact && fits(nightLong, geo.x1 - xAt(geo, CP.stChristophe) - 36) ? nightLong : c.km15;
+
   const chart = <g>
     <defs>
-      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .14 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-run`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .34 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: .03 }} />
-      </linearGradient>
-      <radialGradient id={`${uid}-lamp`} cx="0" cy=".5" r="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: .42 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-clip`}><rect x={geo.x0 - 2} y={0} width={Math.max(0, runner[0] - geo.x0 + 2)} height={geo.axis + 1} /></clipPath>
     </defs>
 
@@ -291,13 +280,13 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <g opacity={easeOut(frame, T.deves, T.deves + 20)}><Flag x={at(geo, CP.deves)[0]} y={at(geo, CP.deves)[1] - 3} tone="ok" scale={compact ? .8 : 1} /></g>
     </g>
 
-    <path d={area} fill={`url(#${uid}-fill)`} opacity={easeOut(frame, 8, 40)} />
-    <path d={area} fill={`url(#${uid}-run)`} clipPath={`url(#${uid}-clip)`} />
+    <path d={area} style={{ fill: tint("line", 7) }} opacity={easeOut(frame, 8, 40)} />
+    <path d={area} style={{ fill: tint("line", 16) }} clipPath={`url(#${uid}-clip)`} />
     <line x1={geo.x0} x2={geo.x1} y1={geo.axis} y2={geo.axis} stroke="var(--scene-hairline)" strokeWidth={1} opacity={drawn} />
     <path d={full} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.5} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - drawn} />
     {covered ? <path d={covered} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
     {dry ? <path d={dry} fill="none" stroke={TONE.danger} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
-    {trail && frame < T.finish + 6 ? <path className="scene-glow" d={trail} fill="none" stroke={progress > CP.dry && progress <= CP.pont ? TONE.danger : TONE.line} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={.55} style={{ color: TONE.line }} /> : null}
+    {trail && frame < T.finish + 6 ? <path d={trail} fill="none" stroke={progress > CP.dry && progress <= CP.pont ? TONE.danger : TONE.line} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" opacity={.55} style={{ color: TONE.line }} /> : null}
 
     {/* Summits on the map: named when the runner gets there. */}
     {([["recours", c.recours, T.leaveLac, "danger"], ["deves", c.deves, T.recours, "ok"]] as const).map(([key, name, start, tone]) => {
@@ -331,16 +320,18 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       </g>;
     })() : null}
 
-    {/* Band glyphs: sun overhead, dusk then night on the last 15 km. */}
+    {/* Band glyphs: sun overhead, dusk then night on the last 15 km. A band's
+        name stays inside its band (11px mono capitals: 7.9 units a letter);
+        where it does not fit, the distance alone, next to its glyph. */}
     <g opacity={sun}>{compact
       ? <g transform={`translate(${xAt(geo, CP.pont) + 16} ${geo.axis - 14}) scale(.62)`}><Sun x={0} y={0} frame={frame} /></g>
       : <Sun x={xAt(geo, (CP.pont + CP.lac) / 2)} y={geo.axis - geo.lift - geo.rise - 4} frame={frame} />}</g>
-    <g opacity={night} transform={`translate(${geo.x1 - 22 - (compact ? c.km15 : `${c.night} · ${c.km15}`).length * 7.9} ${geo.axis - 14}) scale(.62)`}><Moon x={0} y={0} /></g>
+    <g opacity={night} transform={`translate(${geo.x1 - 22 - nightLabel.length * 7.9} ${geo.axis - 14}) scale(.62)`}><Moon x={0} y={0} /></g>
     <g opacity={sun}>
-      <Text x={xAt(geo, CP.pont) + (compact ? 30 : 10)} y={geo.axis - 14} size={11} font="mono" weight={600} tone="hot" caps>{compact ? c.km16 : `${c.sun} · ${c.km16}`}</Text>
+      <Text x={xAt(geo, CP.pont) + (compact ? 30 : 10)} y={geo.axis - 14} size={11} font="mono" weight={600} tone="hot" caps>{sunLabel}</Text>
     </g>
     <g opacity={night}>
-      <Text x={geo.x1 - 8} y={geo.axis - 14} size={11} font="mono" weight={600} tone="muted" anchor="end" caps>{compact ? c.km15 : `${c.night} · ${c.km15}`}</Text>
+      <Text x={geo.x1 - 8} y={geo.axis - 14} size={11} font="mono" weight={600} tone="muted" anchor="end" caps>{nightLabel}</Text>
     </g>
 
     {/* Blandine: a quieter dot, sometimes ahead, sometimes behind. */}
@@ -352,12 +343,12 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g> : null}
 
     {/* Headlamp: a warm cone ahead of the runner once night falls. */}
-    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} fill={`url(#${uid}-lamp)`} opacity={headlamp} /> : null}
+    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} style={{ fill: tint("hot", 22) }} opacity={headlamp} /> : null}
 
     {/* The runner: halo, ring, core. */}
     {frame >= 6 ? <g opacity={easeOut(frame, 6, 22)}>
       <circle cx={runner[0]} cy={runner[1]} r={compact ? 13 : 15} style={{ fill: tint(frame < T.finish ? "line" : "ok", 16) }} />
-      <circle className="scene-glow" cx={runner[0]} cy={runner[1]} r={compact ? 6 : 7} style={{ fill: "var(--scene-card)", color: TONE.line }} stroke={frame < T.finish ? TONE.line : TONE.ok} strokeWidth={2.5} />
+      <circle cx={runner[0]} cy={runner[1]} r={compact ? 6 : 7} style={{ fill: "var(--scene-card)", color: TONE.line }} stroke={frame < T.finish ? TONE.line : TONE.ok} strokeWidth={2.5} />
       <circle cx={runner[0]} cy={runner[1]} r={compact ? 2.5 : 3} fill={frame < T.finish ? TONE.line : TONE.ok} />
     </g> : null}
     {frame >= T.pont && frame < T.leavePont ? <Pulse x={runner[0]} y={runner[1]} frame={frame} at={T.pont} period={26} r={10} tone="danger" /> : null}

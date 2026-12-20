@@ -230,7 +230,7 @@ function Retry({ c, lt, wide, fr }: RiskProps) {
         <rect x={x} y={barY} width={segW} height={barH} rx={4} style={{ fill: tint("ink", 7) }} />
         {share > 0 ? <rect x={x} y={barY} width={segW * share} height={barH} rx={4} fill={TONE[segmentTone]} opacity={failed ? .4 : .5} /> : null}
         {failing ? <g>
-          <rect className="scene-glow" x={x} y={barY} width={segW} height={barH} rx={4} fill={TONE.danger} style={{ color: TONE.danger }} opacity={pop(lt, FAIL)} />
+          <rect x={x} y={barY} width={segW} height={barH} rx={4} fill={TONE.danger} style={{ color: TONE.danger }} opacity={pop(lt, FAIL)} />
           <Text x={x + segW / 2} y={barY + barH / 2 + 1} size={13} font="mono" weight={700} anchor="middle" tone="ink" opacity={pop(lt, FAIL)}>✗</Text>
         </g> : null}
       </g>;

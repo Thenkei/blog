@@ -90,6 +90,17 @@ describe("PostEditorialArt", () => {
     expect(container.querySelector("img")).toHaveAttribute("alt");
   });
 
+  it("hides card artwork from assistive technology when it only illustrates the title", () => {
+    const { container } = render(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" decorative />,
+    );
+
+    // An empty alt, not a missing one: the image is skipped instead of being
+    // announced by its file name.
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("renders responsive sources for cards and headers", () => {
     const { container, rerender } = render(
       <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" />,
@@ -105,7 +116,11 @@ describe("PostEditorialArt", () => {
     ]);
     for (const source of sources) {
       expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
-      expect(source.getAttribute("sizes")).toContain("352px");
+      // A card is 112px wide on a phone and a third of the column block
+      // elsewhere, 379px at most: never wider than the small file.
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 900px) 112px, min(calc(27.78vw - 21px), 379px)",
+      );
       expect(source).not.toHaveAttribute("media");
     }
     expect(screen.getByRole("img", { name: /trail runner/i })).toHaveAttribute(
@@ -118,6 +133,39 @@ describe("PostEditorialArt", () => {
       "loading",
       "eager",
     );
+    // The article's cover: columns 8 to 12 beside the title (482px at most)
+    // above 1040px, then under the title on the measure (640px, 580px from
+    // 900px down), never wider than the column block.
+    const headerSources = Array.from(container.querySelectorAll("source"));
+    expect(headerSources).toHaveLength(2);
+    for (const source of headerSources) {
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 900px) min(83.34vw, 580px), (max-width: 1040px) min(83.34vw, 640px), min(calc(34.73vw - 18px), 482px)",
+      );
+      expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+    }
+  });
+
+  it("states the width of the featured cover, which may need the large file", () => {
+    const { container } = render(
+      <PostEditorialArt
+        locale="en"
+        slug="coros-apex-4"
+        variant="card"
+        featured
+        decorative
+      />,
+    );
+
+    const sources = Array.from(container.querySelectorAll("source"));
+    expect(sources).toHaveLength(2);
+    for (const source of sources) {
+      // Seven columns of twelve above 1040px, the column block below.
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 1040px) 83.34vw, min(calc(48.61vw - 13px), 687px)",
+      );
+      expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+    }
   });
 
   it("renders nothing for posts without editorial artwork", () => {

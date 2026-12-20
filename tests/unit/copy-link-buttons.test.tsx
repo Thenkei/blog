@@ -80,4 +80,51 @@ describe("CopyLinkButtons", () => {
 
     window.history.replaceState({}, "", "/");
   });
+
+  it("names the language of a listing and keeps the focus on a button that copied", async () => {
+    const article = document.createElement("article");
+    article.innerHTML = `
+      <div class="post-document">
+        <h2>Listings</h2>
+        <pre><code class="language-ts hljs">const value = 42;\n</code></pre>
+        <pre><code class="language-text">plain words\n</code></pre>
+      </div>
+    `;
+    document.body.append(article);
+
+    const writeText = vi.fn<(value: string) => Promise<void>>().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+
+    const view = render(
+      <CopyLinkButtons articleRef={{ current: article }} contentKey="en:listings" />,
+    );
+
+    const [typed, plain] = Array.from(article.querySelectorAll("pre"));
+    await waitFor(() => {
+      expect(article.querySelectorAll(".copy-code-button")).toHaveLength(2);
+    });
+    // The head line of a listing names its language; plain text names none.
+    expect(typed).toHaveAttribute("data-code-language", "TypeScript");
+    expect(plain).not.toHaveAttribute("data-code-language");
+
+    const button = typed!.querySelector<HTMLButtonElement>(".copy-code-button")!;
+    button.focus();
+    button.click();
+    await waitFor(() => expect(button).toHaveAttribute("data-copy-state", "copied"));
+    // The reader who pressed it is still on it, and a second press while it
+    // says "Copied" does not copy again.
+    expect(button).toHaveFocus();
+    expect(button).toBeEnabled();
+    button.click();
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith("const value = 42;\n");
+
+    view.unmount();
+    expect(typed).not.toHaveAttribute("data-code-language");
+    article.remove();
+  });
 });

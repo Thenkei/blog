@@ -163,18 +163,253 @@ async function highlightCodeBlocks(
   });
 }
 
-export function enhanceCodeBlocks(article: HTMLElement): () => void {
-  let cancelled = false;
-  const codeBlocks = Array.from(article.querySelectorAll<HTMLElement>("pre code"));
+type EnhanceCodeBlocksOptions = {
+  /** Accessible name of a code block that scrolls sideways. */
+  scrollRegionLabel?: string | undefined;
+  /**
+   * Class given to the `pre` of a block whose longest line is wider than its
+   * column, so the stylesheet can give it more room (the article passes
+   * `article-wide`); taken back once the line fits the column again.
+   */
+  wideClass?: string | undefined;
+};
 
-  void highlightCodeBlocks(codeBlocks, () => cancelled).catch((error) => {
-    if (!cancelled) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error("Failed to enhance article code blocks", { message });
+const SCROLLING_OVERFLOW = new Set(["auto", "scroll"]);
+
+function isScrolledSideways(element: HTMLElement): boolean {
+  return (
+    SCROLLING_OVERFLOW.has(window.getComputedStyle(element).overflowX) &&
+    element.scrollWidth > element.clientWidth + 1
+  );
+}
+
+/**
+ * Width of the longest line of a block, whatever the width of its box (the
+ * lines do not wrap); null where the browser lays nothing out.
+ */
+function longestLineWidth(code: HTMLElement): number | null {
+  if (typeof document.createRange !== "function") {
+    return null;
+  }
+  const range = document.createRange();
+  if (typeof range.getBoundingClientRect !== "function") {
+    return null;
+  }
+  range.selectNodeContents(code);
+  const width = range.getBoundingClientRect().width;
+  return width > 0 ? width : null;
+}
+
+/**
+ * The width a block has in the column: its parent's, at most the reading
+ * measure (`--measure`) when the stylesheet sets one.
+ */
+function columnWidth(pre: HTMLElement): number | null {
+  const parent = pre.parentElement;
+  if (!parent || parent.clientWidth <= 0) {
+    return null;
+  }
+  const measure = Number.parseFloat(
+    window.getComputedStyle(pre).getPropertyValue("--measure"),
+  );
+  return Number.isFinite(measure) && measure > 0
+    ? Math.min(parent.clientWidth, measure)
+    : parent.clientWidth;
+}
+
+export type ScrollEdges = "start" | "end" | "both" | null;
+
+/** Which edges of an element that scrolls sideways have content past them. */
+export function readScrollEdges(element: HTMLElement): ScrollEdges {
+  const room = element.scrollWidth - element.clientWidth;
+  const left = element.scrollLeft;
+  const start = room > 1 && left > 1;
+  const end = room > 1 && left < room - 1;
+  return start && end ? "both" : start ? "start" : end ? "end" : null;
+}
+
+/** Writes what `readScrollEdges` read as `data-more`, only when it changed. */
+export function writeScrollEdges(element: HTMLElement, more: ScrollEdges): void {
+  if (more === null) {
+    delete element.dataset.more;
+  } else if (element.dataset.more !== more) {
+    element.dataset.more = more;
+  }
+}
+
+/**
+ * Which edges of a block that scrolls sideways have code past them:
+ * `data-more` is "start", "end" or "both" (the stylesheet fades those
+ * edges, so a line cut by the edge shows that it goes on), and is absent
+ * when the whole line is in view. Tables use the same marks
+ * (`enhanceTables`).
+ */
+export function markScrollEdges(element: HTMLElement): void {
+  writeScrollEdges(element, readScrollEdges(element));
+}
+
+/**
+ * A line of code longer than the column scrolls sideways instead of wrapping.
+ * That scroll has to be reachable without a pointer, so the element that
+ * really scrolls (the `pre`, or its `code` when the stylesheet scrolls that
+ * one) becomes a named, focusable group. Only while it overflows: a block
+ * that fits adds no tab stop. A group and not a region: an article can hold
+ * several, and each named region would be one more landmark with the same
+ * name. The edges with code past them are marked (`markScrollEdges`) when
+ * the block scrolls or changes size.
+ *
+ * With `wideClass`, a block whose longest line is wider than its column
+ * first asks for more room; it scrolls only if the line is wider still.
+ */
+function watchScrollableCodeBlocks(
+  codeBlocks: HTMLElement[],
+  label: string | undefined,
+  wideClass: string | undefined,
+): { update: () => void; stop: () => void } {
+  if (codeBlocks.length === 0) {
+    return { update: () => {}, stop: () => {} };
+  }
+
+  const marked = new Map<HTMLElement, () => void>();
+  const widened = new Set<HTMLElement>();
+
+  const mark = (element: HTMLElement) => {
+    if (!marked.has(element)) {
+      const onScroll = () => markScrollEdges(element);
+      marked.set(element, onScroll);
+      element.addEventListener("scroll", onScroll, { passive: true });
+      element.tabIndex = 0;
+      if (label) {
+        element.setAttribute("role", "group");
+        element.setAttribute("aria-label", label);
+      }
+    }
+    markScrollEdges(element);
+  };
+
+  const unmark = (element: HTMLElement) => {
+    const onScroll = marked.get(element);
+    if (!onScroll) {
+      return;
+    }
+    marked.delete(element);
+    element.removeEventListener("scroll", onScroll);
+    delete element.dataset.more;
+    element.removeAttribute("tabindex");
+    if (label) {
+      element.removeAttribute("role");
+      element.removeAttribute("aria-label");
+    }
+  };
+
+  // The decision reads the lines and the column, never the block's own
+  // width, so widening a block cannot undo itself.
+  const widen = (code: HTMLElement) => {
+    const pre = code.parentElement;
+    if (!wideClass || !(pre instanceof HTMLElement)) {
+      return;
+    }
+    const line = longestLineWidth(code);
+    const column = columnWidth(pre);
+    if (line === null || column === null) {
+      return;
+    }
+    if (line > column + 1) {
+      widened.add(pre);
+      pre.classList.add(wideClass);
+    } else if (widened.delete(pre)) {
+      pre.classList.remove(wideClass);
+    }
+  };
+
+  const update = () => {
+    for (const code of codeBlocks) {
+      widen(code);
+      const candidates = [code, code.parentElement].filter(
+        (element): element is HTMLElement => element instanceof HTMLElement,
+      );
+      const scroller = candidates.find(isScrolledSideways);
+      for (const candidate of candidates) {
+        if (candidate === scroller) {
+          mark(candidate);
+        } else {
+          unmark(candidate);
+        }
+      }
+    }
+  };
+
+  update();
+
+  let stopped = false;
+  // The code font is narrower or wider than its fallback.
+  void document.fonts?.ready.then(() => {
+    if (!stopped) {
+      update();
     }
   });
 
+  const observer =
+    typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver(() => {
+          if (!stopped) {
+            update();
+          }
+        });
+  if (observer) {
+    for (const code of codeBlocks) {
+      observer.observe(code);
+      if (code.parentElement) {
+        observer.observe(code.parentElement);
+      }
+    }
+  }
+
+  return {
+    update: () => {
+      if (!stopped) {
+        update();
+      }
+    },
+    stop: () => {
+      stopped = true;
+      observer?.disconnect();
+      [...marked.keys()].forEach(unmark);
+      if (wideClass) {
+        widened.forEach((pre) => pre.classList.remove(wideClass));
+      }
+      widened.clear();
+    },
+  };
+}
+
+export function enhanceCodeBlocks(
+  article: HTMLElement,
+  { scrollRegionLabel, wideClass }: EnhanceCodeBlocksOptions = {},
+): () => void {
+  let cancelled = false;
+  const codeBlocks = Array.from(article.querySelectorAll<HTMLElement>("pre code"));
+  const scrollWatch = watchScrollableCodeBlocks(
+    codeBlocks,
+    scrollRegionLabel,
+    wideClass,
+  );
+
+  void highlightCodeBlocks(codeBlocks, () => cancelled)
+    // Highlighting gives the code a class, and the stylesheet may scroll a
+    // highlighted `code` where it scrolled the `pre` before: look again at
+    // which of the two scrolls. A resize would not always report it.
+    .then(scrollWatch.update)
+    .catch((error) => {
+      if (!cancelled) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Failed to enhance article code blocks", { message });
+      }
+    });
+
   return () => {
     cancelled = true;
+    scrollWatch.stop();
   };
 }

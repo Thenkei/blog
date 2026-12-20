@@ -123,7 +123,7 @@ function Message({ x, y, w, h, pitch, gap, size, lines, second = 1, tone = "mute
   const first = y + (pitch - gap) / 2;
   return <g>
     <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: "var(--scene-card)" }} stroke="var(--scene-hairline)" strokeWidth={1} />
-    {focus > 0 ? <rect className="scene-glow" x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint(tone, 14 * focus), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={focus} strokeWidth={1.5} /> : null}
+    {focus > 0 ? <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint(tone, 14 * focus), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={focus} strokeWidth={1.5} /> : null}
     {pair ? <g opacity={second}>
       <line x1={x + 14} x2={x + 14} y1={first} y2={first + pitch} stroke={TONE.muted} strokeWidth={1.25} />
       <circle cx={x + 14} cy={first} r={2.6} fill={TONE.muted} />
@@ -139,7 +139,7 @@ function Summary({ x, y, w, h, size, text, appear, opacity, focus }: { x: number
   if (appear <= 0) return null;
   return <g opacity={appear * opacity} transform={`translate(0 ${(1 - appear) * 6})`}>
     <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: "var(--scene-card)" }} />
-    <rect className={focus > .01 ? "scene-glow" : undefined} x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint("line", 9 + 9 * focus), color: TONE.line }} stroke={TONE.line} strokeOpacity={.45 + .55 * focus} strokeWidth={1 + .5 * focus} />
+    <rect x={x} y={y} width={w} height={h} rx={7} style={{ fill: tint("line", 9 + 9 * focus), color: TONE.line }} stroke={TONE.line} strokeOpacity={.45 + .55 * focus} strokeWidth={1 + .5 * focus} />
     <rect x={x + 5} y={y + 4.5} width={3} height={h - 9} rx={1.5} fill={TONE.line} />
     <Text x={x + 17} y={y + h / 2 + .5} size={size} weight={650}>{text}</Text>
   </g>;

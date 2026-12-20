@@ -32,7 +32,7 @@ const NotFoundPage = lazy(() =>
 import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
-import { useScrollManagement } from "./useScrollManagement";
+import { ScrollArrivalProvider, useScrollManagement } from "./useScrollManagement";
 import { LoadErrorBoundary, PageLoadError } from "./LoadErrorBoundary";
 
 /**
@@ -73,14 +73,14 @@ function RootRedirect() {
 }
 
 function LocaleLayout() {
-  const { i18n, t } = useTranslation();
+  const { i18n } = useTranslation();
   const { appliedTheme } = useTheme();
   const params = useParams();
   const location = useLocation();
   const locale = normalizeLocale(params.locale);
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
 
-  useScrollManagement();
+  const scrollArrival = useScrollManagement();
 
   useEffect(() => {
     if (i18n.language !== locale) {
@@ -101,19 +101,7 @@ function LocaleLayout() {
 
   return (
     <div className="app">
-      <a
-        className="skip-link"
-        href="#main-content"
-        onClick={(event) => {
-          // Move focus without leaving "#main-content" in the address bar.
-          event.preventDefault();
-          const main = document.getElementById("main-content");
-          main?.focus({ preventScroll: true });
-          main?.scrollIntoView({ block: "start" });
-        }}
-      >
-        {t("ui.skipToContent")}
-      </a>
+      {/* The header opens with the skip link: the first stop of the keyboard. */}
       <GlobalHeader />
       <div className="view-transition">
         {/* Holds the page height while a route chunk loads, so the footer
@@ -123,7 +111,9 @@ function LocaleLayout() {
           fallback={<PageLoadError />}
         >
           <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
-            <Outlet />
+            <ScrollArrivalProvider value={scrollArrival}>
+              <Outlet />
+            </ScrollArrivalProvider>
           </Suspense>
         </LoadErrorBoundary>
       </div>

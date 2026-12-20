@@ -104,7 +104,7 @@ function Packet({ x, y, text, tone, opacity = 1, scale = 1 }: { x: number; y: nu
   const h = 30;
   return <g opacity={opacity} transform={`translate(${x} ${y}) scale(${scale})`}>
     <rect className="scene-card" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
-    <rect className="scene-glow" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: tint(tone, 18), color: TONE[tone] }} stroke={TONE[tone]} strokeOpacity={.6} strokeWidth={1} />
     <Text x={0} y={.5} size={13} font="mono" weight={600} tone={tone} anchor="middle">{text}</Text>
   </g>;
 }
@@ -207,7 +207,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     {openOn > 0 ? <g opacity={openOn}>
       <path d={laneD} fill="none" style={{ stroke: tint("ok", 12) }} strokeWidth={16} strokeLinecap="round" />
       <path d={laneD} fill="none" stroke={TONE.ok} strokeWidth={1.5} strokeOpacity={.45} />
-      <path className="scene-glow" d={laneD} fill="none" stroke={TONE.ok} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1.5 13" strokeDashoffset={-frame * 1.1} style={{ color: TONE.ok }} />
+      <path d={laneD} fill="none" stroke={TONE.ok} strokeWidth={2.5} strokeLinecap="round" strokeDasharray="1.5 13" strokeDashoffset={-frame * 1.1} style={{ color: TONE.ok }} />
     </g> : null}
 
     <g {...enter(frame, stagger(0, 8, 6), { from: "right" })}>
