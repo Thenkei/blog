@@ -411,6 +411,9 @@
 }
 
 .post-controls {
+  /* The list anchor (#posts): a tag link from an article lands here, below
+     the sticky header. */
+  scroll-margin-top: calc(var(--global-header-height, 5rem) + 1.25rem);
   margin-bottom: 1.5rem;
   padding: clamp(1rem, 2.2vw, 1.35rem);
   background: color-mix(in srgb, var(--card-bg) 88%, transparent);

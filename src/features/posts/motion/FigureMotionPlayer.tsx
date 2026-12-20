@@ -32,6 +32,10 @@ export default function FigureMotionPlayer({ imageSrc, scene }: {
       loop={false}
       moveToBeginningWhenEnded={false}
       showVolumeControls={false}
+      // With the shortcut on, the player focuses its play button each time
+      // playback starts or stops, which pulls the reader's focus out of the
+      // page when a scene scrolls into view. The button still answers Space.
+      spaceKeyToPlayOrPause={false}
       allowFullscreen
       style={{ width: "100%", aspectRatio: compact ? "39 / 59" : "3 / 2" }}
     />

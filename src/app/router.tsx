@@ -32,7 +32,7 @@ const NotFoundPage = lazy(() =>
 import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
-import { useScrollManagement } from "./useScrollManagement";
+import { ScrollArrivalProvider, useScrollManagement } from "./useScrollManagement";
 import { LoadErrorBoundary, PageLoadError } from "./LoadErrorBoundary";
 
 /**
@@ -80,7 +80,7 @@ function LocaleLayout() {
   const locale = normalizeLocale(params.locale);
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
 
-  useScrollManagement();
+  const scrollArrival = useScrollManagement();
 
   useEffect(() => {
     if (i18n.language !== locale) {
@@ -123,7 +123,9 @@ function LocaleLayout() {
           fallback={<PageLoadError />}
         >
           <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
-            <Outlet />
+            <ScrollArrivalProvider value={scrollArrival}>
+              <Outlet />
+            </ScrollArrivalProvider>
           </Suspense>
         </LoadErrorBoundary>
       </div>

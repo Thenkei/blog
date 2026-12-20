@@ -41,6 +41,11 @@ const THEME_GLYPHS: Record<ThemeMode, ReactNode> = {
  * move, the checked state announced, no popover to open or dismiss. The inputs
  * stay in the accessibility tree and are only hidden visually, so the visible
  * face of each option is free to be a glyph, a word, or both.
+ *
+ * A pointer selects a theme without taking the focus. With the focus left on
+ * the radio, the next arrow key the reader presses to scroll the page would
+ * select the neighbouring theme instead. From the keyboard the radios keep
+ * the focus, as any radio group does.
  */
 export function ThemeSwitcher({
   themeMode,
@@ -71,6 +76,11 @@ export function ThemeSwitcher({
           className="theme-switcher-option"
           data-theme-option={option.mode}
           title={option.label}
+          // The default action of mousedown is to focus; the click that
+          // follows still selects the radio.
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
         >
           <input
             className="theme-switcher-input"
