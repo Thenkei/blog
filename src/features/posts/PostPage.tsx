@@ -80,7 +80,7 @@ function getPostContentComponent(
 
 export function PostPage({ locale, slug }: PostPageProps) {
   const articleRef = useRef<HTMLElement | null>(null);
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { appliedTheme } = useTheme();
   const themeAccess: PostAccessScope =
     appliedTheme === "rocket" ? "rocket" : "public";
@@ -136,15 +136,18 @@ export function PostPage({ locale, slug }: PostPageProps) {
     [locale],
   );
 
+  // Named in the language of the route, not of the i18n instance: the
+  // instance changes language a moment before the route does, and running the
+  // effect below at that moment would highlight the outgoing article again.
+  const scrollRegionLabel = i18n.getFixedT(locale)("ui.scrollableCode");
+
   useEffect(() => {
     if (!articleRef.current || !post || !isContentReady) {
       return;
     }
 
-    return enhanceCodeBlocks(articleRef.current, {
-      scrollRegionLabel: t("ui.scrollableCode"),
-    });
-  }, [isContentReady, post, t]);
+    return enhanceCodeBlocks(articleRef.current, { scrollRegionLabel });
+  }, [isContentReady, post, scrollRegionLabel]);
 
   const markContentReady = useCallback(() => {
     setReadyContentKey(postKey);

@@ -339,7 +339,11 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   opens at the top; back, forward and reload return to where the reader was,
   once the lazy route is tall enough; filter changes, in-page anchors and a
   language switch keep the current position. Browser restoration is switched
-  off because it runs before lazy content exists.
+  off because it runs before lazy content exists. The hook tells the pages how
+  it opened the current location (`useScrollArrival`): a page that scrolls to
+  an anchor of its own on arrival, as the post list does for `#posts`, does
+  so only when the location was opened at the top, never over a restored
+  position.
 - **Unknown addresses** render `src/features/not-found/NotFoundPage.tsx`
   (`noindex`). An address without a locale (`/about`, `/posts/<slug>`) is
   redirected to the same page in the reader's language. A Space transmission
@@ -348,7 +352,8 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   control selects on arrow keys, and the page must not unload under them);
   it then links to public posts only.
 - **Keyboard**: `j` / `k` move focus through the post cards and Enter opens the
-  focused one. Arrow keys are not intercepted. A skip link is the first tab
+  focused one; they also work while a theme option has the focus, since a
+  radio does nothing with a letter. Arrow keys are not intercepted. A skip link is the first tab
   stop, and the table of contents is a button-driven disclosure (Escape and an
   outside click close it; hovering opens it with a mouse).
 - **Post cards**: a card is a block whose title is its only link
@@ -361,8 +366,14 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   article with several of them does not gain as many landmarks. The syntax
   theme makes the `code` the element that scrolls, inside a `pre` that clips:
   the focus ring is drawn on the `pre`.
-- **Article tags** link to the post list filtered on that tag. A tag no
-  public post carries (some tags of the Space transmissions) is plain text.
+- **Article tags** link to the post list filtered on that tag, at the list
+  itself (`#posts`, the anchor of the list and its controls) rather than at
+  the hero above it. A tag no public post carries (some tags of the Space
+  transmissions) is plain text.
+- **Scene players** never take the reader's focus. Remotion's space-key
+  shortcut is off on both players: with it on, the player focuses its play
+  button each time playback starts or stops, which is every time a scene
+  scrolls into view and plays.
 - **Links in articles** go through `src/app/mdxComponents.tsx`. Write links to
   another post as `../posts/<slug>`: they are routed inside the app in the
   active locale. A link to a scheduled article shows as text until it is
@@ -396,7 +407,7 @@ Locale files:
 - `src/i18n/locales/en.json`
 - `src/i18n/locales/fr.json`
 
-Theme labels are `lightTheme`, `darkTheme`, `mountainTheme` and `rocketTheme`; the control itself is named by `appearance`.
+Theme labels are `lightTheme`, `darkTheme`, `mountainTheme` and `rocketTheme`; the control itself is named by `appearance`. A pointer selects a theme without taking the focus, so the next arrow key scrolls the page instead of selecting the neighbouring theme; from the keyboard the radios keep the focus, as any radio group does.
 
 A first visit without a locale in the address follows the browser language,
 regional variants included (`fr-FR`, `fr-CA` open `/fr`); anything else opens

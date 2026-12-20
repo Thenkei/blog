@@ -387,9 +387,9 @@ Mobile :
 
 Le sélecteur d’apparence présente les quatre thèmes en ligne, sous la forme d’un groupe de boutons radio natifs : Clair, Sombre, Trail, Espace (Light, Dark, Trail, Space en anglais). Il n’y a ni menu à ouvrir ni popover à fermer. Le groupe est un seul arrêt de tabulation, les flèches passent d’un thème à l’autre et le choix est conservé pendant la navigation. `Trail` et `Espace` sont les noms affichés ; les identifiants techniques restent `mountain` et `rocket`. Le thème sélectionné porte un signe qui ne dépend pas d’une teinte seule (un contour, un soulignement) et le focus est dessiné par un `outline`, pour que l’état et le focus restent visibles en mode de contraste forcé.
 
-Comme les flèches appliquent le thème, changer de thème ne doit jamais décharger la page : une transmission du thème Espace déjà affichée le reste quand le lecteur passe à un autre thème.
+Comme les flèches appliquent le thème, changer de thème ne doit jamais décharger la page : une transmission du thème Espace déjà affichée le reste quand le lecteur passe à un autre thème. Pour la même raison, un clic ou un toucher choisit un thème sans y laisser le focus : la flèche suivante fait défiler la page au lieu de changer de thème. Au clavier, le focus reste sur le groupe, comme pour tout groupe de boutons radio.
 
-Le sélecteur de langue nomme chaque langue dans sa propre langue (`English`, `Français`). Ce nom est le contenu réel du bouton ; le code (`EN`, `FR`) en est l’abréviation visuelle, et la feuille de style affiche l’un ou l’autre selon la place disponible.
+Le sélecteur de langue nomme chaque langue dans sa propre langue (`English`, `Français`). Ce nom est le contenu réel du bouton ; le code (`EN`, `FR`) en est l’abréviation visuelle. La feuille de style actuelle affiche le code et masque le nom visuellement. Le nom ne doit jamais être masqué par `display: none` : le code est `aria-hidden`, et le bouton n’aurait plus de nom.
 
 Une carte d’article est un bloc dont le titre est le seul lien. La feuille de style étend ce lien à toute la carte : le nom accessible du lien reste le titre visible, et toute la surface reste cliquable.
 
@@ -485,12 +485,15 @@ Règles :
 
 ### Accessibilité
 
-- les couvertures raster `card` et `header` possèdent un texte alternatif
-  localisé ;
+- la couverture raster `header` possède un texte alternatif localisé ; dans
+  une carte, la couverture répète le titre, qui est le lien de la carte : elle
+  est décorative (`alt=""`) ;
 - les SVG techniques `card` et `header` de fallback sont décoratifs et utilisent
   `aria-hidden="true"` ;
 - la version `inline` possède un `title`, un `desc` et une légende ;
 - une branche ou un état ne doit pas être identifiable uniquement par sa couleur ;
+- une scène animée ne prend jamais le focus du lecteur, ni quand elle démarre
+  ni quand elle s’arrête ;
 - les labels essentiels doivent rester lisibles à `390px` de large ;
 - les menus, filtres, cartes et changements de langue restent utilisables au clavier ;
 - les focus visibles utilisent les tokens du thème.

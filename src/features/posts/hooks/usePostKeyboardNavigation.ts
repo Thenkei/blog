@@ -6,11 +6,14 @@ type UsePostKeyboardNavigationParams = {
 };
 
 /**
- * Anything that already gives keys a meaning. A shortcut fired from inside a
- * field, a menu or a dialog would fight the control the reader is using.
+ * Anything that already gives letter keys a meaning. A shortcut fired from
+ * inside a field, a menu or a dialog would fight the control the reader is
+ * using. A radio or a checkbox does nothing with a letter, so the shortcut
+ * keeps working while one of them holds the focus (the theme options are
+ * radios).
  */
 const KEY_CONSUMER_SELECTOR =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="listbox"], [role="dialog"]';
+  'input:not([type="radio"]):not([type="checkbox"]), textarea, select, [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="listbox"], [role="dialog"]';
 
 function isKeyConsumer(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest(KEY_CONSUMER_SELECTOR) !== null;
