@@ -1,0 +1,198 @@
+/* Topics index and topic page, in the language of the home index: an ink
+   rule opens each block, the margin holds the labels, hairlines separate
+   the rows. A topic page lists its entries with the index rows of home.css
+   (.post-index). */
+
+/* ---- Head: the label and the facts in the margin, the title beside them ---- */
+
+.topics-head {
+  align-items: start;
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.topics-margin {
+  min-width: 0;
+}
+
+.topics-margin .label + .note {
+  max-width: 11em;
+  margin-top: var(--s3);
+  text-wrap: balance;
+}
+
+.topics-main {
+  min-width: 0;
+}
+
+.topics-title {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
+}
+
+.topics-lede {
+  max-width: 32em;
+  margin-top: var(--s4);
+  color: var(--ink-2);
+  font: var(--type-lede);
+  text-wrap: balance;
+}
+
+/* "All topics": an action link, the arrow in the spot. It stands above the
+   label, its 44px box reaching into the space over the rule's text. */
+.page-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  margin: calc(-1 * var(--s3)) 0 var(--s2);
+  color: var(--ink);
+  font: var(--fw-medium) var(--fs-ui) / var(--lh-ui) var(--font-main);
+  text-decoration: none;
+}
+
+.page-back-link .post-icon {
+  color: var(--spot);
+}
+
+.page-back-link:hover {
+  color: var(--spot);
+}
+
+/* ---- Topics index: one block per category of the filter --------------------- */
+
+.topics-group {
+  align-items: start;
+  margin-top: var(--s7);
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.topics-group-label {
+  padding-top: 7px;
+}
+
+.topics-list {
+  min-width: 0;
+  list-style: none;
+}
+
+.topics-item + .topics-item {
+  border-top: var(--line);
+}
+
+/* A topic: its name and what it covers, the number of entries at the right.
+   The name is the link, stretched over the row. */
+.topic-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s5);
+  align-items: baseline;
+  padding-block: var(--s4);
+}
+
+.topics-item:first-child .topic-row {
+  padding-top: 0;
+}
+
+.topic-row-title {
+  grid-column: 1;
+  font: var(--type-entry);
+  letter-spacing: var(--track-entry);
+}
+
+.topic-row-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.topic-row-link::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+}
+
+.topic-row:hover .topic-row-link {
+  color: var(--spot);
+}
+
+.topic-row-description {
+  grid-column: 1;
+  max-width: 34em;
+  margin-top: 2px;
+  color: var(--ink-2);
+  font: var(--type-summary);
+  text-wrap: pretty;
+}
+
+.topic-row-count {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ink-2);
+  font: var(--type-note);
+  font-style: normal;
+  font-variant-numeric: lining-nums tabular-nums;
+  white-space: nowrap;
+}
+
+@supports selector(:has(*)) {
+  .topic-row:has(.topic-row-link:focus-visible) {
+    outline: var(--focus-width) solid var(--focus-color);
+    outline-offset: var(--focus-offset);
+  }
+
+  .topic-row:has(.topic-row-link:focus-visible) .topic-row-link {
+    color: var(--spot);
+  }
+
+  .topic-row .topic-row-link:focus-visible {
+    outline: none;
+  }
+}
+
+/* ---- Topic page: the entries, by month ------------------------------------------ */
+
+.topics-entries {
+  margin-top: var(--s5);
+}
+
+/* ---- Phones --------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .page-back-link {
+    margin: 0 0 var(--s2);
+  }
+
+  .topics-margin {
+    margin-bottom: var(--s3);
+  }
+
+  .topics-margin .label + .note {
+    margin-top: var(--s1);
+  }
+
+  .topics-lede {
+    margin-top: var(--s3);
+  }
+
+  .topics-group {
+    margin-top: var(--s6);
+  }
+
+  .topics-group-label {
+    padding: 0 0 var(--s3);
+  }
+
+  .topic-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topic-row-count {
+    grid-row: auto;
+    grid-column: 1;
+    margin-top: var(--s1);
+    font-style: italic;
+  }
+}

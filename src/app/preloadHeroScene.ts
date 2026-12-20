@@ -1,4 +1,5 @@
 import { loadMountainScene } from "../shared/components/parallax/loadMountainScene";
+import { loadTrailHero } from "../shared/components/parallax/loadSceneHeroes";
 import { isLocale } from "../shared/routing";
 
 /** The home page: the base path alone, or followed by nothing but a locale. */
@@ -14,12 +15,18 @@ export function isHomePath(pathname: string, basePath: string): boolean {
   );
 }
 
+/** The Trail hero (plate, journey, camera) and its map, each its own chunk. */
+function loadTrailScene(): Promise<unknown> {
+  return Promise.all([loadTrailHero(), loadMountainScene()]);
+}
+
 /**
- * Starts downloading the Mountain scene while the app boots.
+ * Starts downloading the Mountain scene while the app boots: the Trail hero
+ * and its map.
  *
- * Without this the chunk is only requested once the home page has rendered,
- * which is itself a lazy route: on a first visit the hero then shows an empty
- * stage for one more network round trip.
+ * Without this the chunks are only requested once the home page has
+ * rendered, which is itself a lazy route: on a first visit the hero then
+ * shows an empty stage for one more network round trip.
  *
  * `theme` is what the inline script in index.html put on <html>.
  */
@@ -27,7 +34,7 @@ export function preloadHeroScene(
   theme: string | undefined,
   pathname: string,
   basePath: string,
-  load: () => Promise<unknown> = loadMountainScene,
+  load: () => Promise<unknown> = loadTrailScene,
 ): boolean {
   if (theme !== "mountain" || !isHomePath(pathname, basePath)) {
     return false;

@@ -29,7 +29,7 @@ export function AssetMotionFigure({ assetId, src, children }: Props) {
     // Keep the article's own media (e.g. a <picture>): the scene explains it, it doesn't replace it.
     const media = caption ? parts.filter((child) => child !== caption) : [];
     return <>
-      {media.length > 0 ? <div className="bespoke-scene-media">{media}</div> : null}
+      {media.length > 0 ? <div className="bespoke-scene-media article-wide">{media}</div> : null}
       <BespokeMotionFigure id={assetId} caption={caption ?? children} fallback={fallback} />
     </>;
   }
@@ -47,7 +47,7 @@ function GenericAssetFigure({ assetId, src, scene, caption, fallback }: {
   const { ref, animate } = useMotionGate(assetId);
 
   return (
-    <div ref={ref} className="inline-motion-root" data-inline-motion={assetId}>
+    <div ref={ref} className="inline-motion-root article-wide" data-inline-motion={assetId}>
       {animate ? (
         <FigureErrorBoundary key={assetId} fallback={fallback} id={assetId}>
           <Suspense fallback={fallback}>

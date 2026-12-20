@@ -90,6 +90,17 @@ describe("PostEditorialArt", () => {
     expect(container.querySelector("img")).toHaveAttribute("alt");
   });
 
+  it("hides card artwork from assistive technology when it only illustrates the title", () => {
+    const { container } = render(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" decorative />,
+    );
+
+    // An empty alt, not a missing one: the image is skipped instead of being
+    // announced by its file name.
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("renders responsive sources for cards and headers", () => {
     const { container, rerender } = render(
       <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" />,
@@ -105,13 +116,58 @@ describe("PostEditorialArt", () => {
     ]);
     for (const source of sources) {
       expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
-      expect(source.getAttribute("sizes")).toContain("352px");
+      // The index thumbnail: 134px of picture inside its mat, 88px on phones.
+      expect(source.getAttribute("sizes")).toBe("(max-width: 760px) 88px, 134px");
       expect(source).not.toHaveAttribute("media");
     }
     expect(screen.getByRole("img", { name: /trail runner/i })).toHaveAttribute(
       "loading",
       "lazy",
     );
+
+    // The lead story's plate: 428px of picture beside the text on wide
+    // screens, narrower plates down to 1021px, the main column under them,
+    // the page width less the gutters and the mat on phones.
+    rerender(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" placement="featured" />,
+    );
+    const featuredSources = Array.from(container.querySelectorAll("source"));
+    expect(featuredSources).toHaveLength(2);
+    for (const source of featuredSources) {
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 760px) calc(100vw - 52px), (max-width: 1020px) calc(100vw - 308px), (max-width: 1099px) 308px, (max-width: 1180px) 348px, 428px",
+      );
+      expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+    }
+
+    // A Logbook plate: three across the column from 1136px up (268px at the
+    // full page), then a row whose plate takes 38% of the column, the whole
+    // column under 480px.
+    rerender(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" placement="logbook" />,
+    );
+    const logbookSources = Array.from(container.querySelectorAll("source"));
+    expect(logbookSources).toHaveLength(2);
+    for (const source of logbookSources) {
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 479px) calc(100vw - 52px), (max-width: 760px) calc(38vw - 27px), (max-width: 1135px) calc(38vw - 124px), (max-width: 1199px) calc(33.33vw - 132px), 268px",
+      );
+      expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+    }
+
+    // The next recommended entry at the end of an article: a 300px plate
+    // beside its text, two fifths of the text column below 1181px.
+    rerender(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" placement="next" />,
+    );
+    const nextSources = Array.from(container.querySelectorAll("source"));
+    expect(nextSources).toHaveLength(2);
+    for (const source of nextSources) {
+      expect(source.getAttribute("sizes")).toBe(
+        "(max-width: 760px) calc(100vw - 52px), (max-width: 943px) calc(40vw - 143px), (max-width: 1180px) 234px, 288px",
+      );
+      expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+    }
 
     rerender(<PostEditorialArt locale="fr" slug="coros-apex-4" variant="header" />);
     expect(screen.getByRole("img", { name: /coureur de trail/i })).toHaveAttribute(

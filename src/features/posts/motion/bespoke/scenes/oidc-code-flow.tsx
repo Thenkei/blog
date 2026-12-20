@@ -31,10 +31,10 @@ const RIDE = {
 
 type RowSpec = { key: string; rule: [string, string]; decideAt: number };
 const ROWS: readonly RowSpec[] = [
-  { key: "state", rule: ["= the one Forest sent", "= celui envoyé par Forest"], decideAt: T.state + 4 },
+  { key: "state", rule: ["= the one Forest sent", "= envoyé par Forest"], decideAt: T.state + 4 },
   { key: "signature", rule: ["IdP key from metadata", "clé IdP (métadonnées)"], decideAt: T.checks },
   { key: "iss", rule: ["allowed upstream issuer", "émetteur amont autorisé"], decideAt: T.checks + T.step },
-  { key: "aud", rule: ["exactly Forest’s client", "exactement le client Forest"], decideAt: T.checks + T.step * 2 },
+  { key: "aud", rule: ["exactly Forest’s client", "= client Forest exact"], decideAt: T.checks + T.step * 2 },
   { key: "exp · nbf", rule: ["within clock-skew policy", "dans la dérive tolérée"], decideAt: T.checks + T.step * 3 },
   { key: "nonce", rule: ["= the login nonce", "= nonce de la connexion"], decideAt: T.checks + T.step * 4 },
   { key: "tenant", rule: ["from trusted claims only", "via claims approuvés"], decideAt: T.checks + T.step * 5 },

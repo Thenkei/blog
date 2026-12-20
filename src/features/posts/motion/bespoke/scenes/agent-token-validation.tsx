@@ -178,7 +178,10 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
 export default defineScene({
   durationInFrames: T.end,
-  posterFrame: RUNS[1] + RUN_LEN - 30,
+  // The replay denied, its verdict at rest on the panel before it flies to
+  // the audit trail: a still caught in that flight left the chip over the
+  // first log line on phones.
+  posterFrame: decideOf(1) + 12,
   title: { en: "The agent checks every claim", fr: "L’agent vérifie chaque claim" },
   caption: {
     en: "The agent validates each claim of the Forest-issued token explicitly: signature, issuer, exact audience, tenant, lifetime, replay, scope. Every allow or deny is observable and auditable.",

@@ -113,7 +113,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     open: fr ? "ouverte ✓" : "open ✓",
     thinks: fr ? "croit\u00a0: ouverte" : "thinks: open",
     idle: fr ? "inactivité" : "idle",
-    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le dernier ping" : "since last ping"),
+    watchdog: fr ? "sans ping" : compact ? "since ping" : "since last ping",
     silent: fr ? "coupée en silence · ni FIN ni RST" : "dropped silently · no FIN, no RST",
     vanished: fr ? "disparu" : "vanished",
     dead: fr ? "morte → reconnexion" : "dead → reconnect",

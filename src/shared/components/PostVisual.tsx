@@ -531,10 +531,6 @@ function DiagramFrame({
   return (
     <>
       <defs>
-        <linearGradient id={`${markerId}-wash`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--visual-surface-strong)" />
-          <stop offset="1" stopColor="var(--visual-surface)" />
-        </linearGradient>
         <pattern id={`${markerId}-grid`} width="42" height="42" patternUnits="userSpaceOnUse">
           <path d="M42 0H0V42" className="visual-grid-line" />
         </pattern>
@@ -549,8 +545,9 @@ function DiagramFrame({
           <path d="M0 0L12 5L0 10Z" className="visual-arrow-head" />
         </marker>
       </defs>
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-wash)`} />
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-grid)`} />
+      {/* Squared paper: the page, then its grid in hairlines. */}
+      <rect width="900" height="480" fill="var(--visual-surface)" />
+      <rect width="900" height="480" fill={`url(#${markerId}-grid)`} />
       {children}
     </>
   );
@@ -574,15 +571,6 @@ function EditorialFrame({
   return (
     <>
       <defs>
-        <linearGradient id={`${markerId}-editorial-wash`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--visual-surface-strong)" />
-          <stop offset="0.62" stopColor="var(--visual-surface)" />
-          <stop offset="1" stopColor="var(--visual-surface-strong)" />
-        </linearGradient>
-        <radialGradient id={`${markerId}-editorial-glow`} cx="50%" cy="46%" r="58%">
-          <stop offset="0" stopColor="var(--visual-line)" stopOpacity="0.16" />
-          <stop offset="1" stopColor="var(--visual-line)" stopOpacity="0" />
-        </radialGradient>
         <marker
           id={`${markerId}-arrow`}
           markerWidth="12"
@@ -594,14 +582,8 @@ function EditorialFrame({
           <path d="M0 0L12 5L0 10Z" className="visual-arrow-head" />
         </marker>
       </defs>
-      <rect width="900" height="480" rx="28" fill={`url(#${markerId}-editorial-wash)`} />
-      <ellipse
-        cx="450"
-        cy="224"
-        rx="430"
-        ry="264"
-        fill={`url(#${markerId}-editorial-glow)`}
-      />
+      {/* The page itself: no wash, no glow (carnet draws on paper). */}
+      <rect width="900" height="480" fill="var(--visual-surface)" />
       <g
         className={`visual-editorial-composition visual-editorial-composition-${variant}`}
         data-composition={variant}

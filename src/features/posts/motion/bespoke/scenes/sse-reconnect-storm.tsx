@@ -47,6 +47,8 @@ type Layout = {
   code: { x: number; y: number; w: number; size: number; title: boolean };
   cpu: { x: number; y: number; w: number; h: number } | null;
   meter: { x: number; y: number; w: number };
+  /** Centre line of the status tag, right-aligned over the end of the gauge. */
+  statusY: number;
 };
 
 const WIDE_LAYOUT: Layout = {
@@ -54,7 +56,10 @@ const WIDE_LAYOUT: Layout = {
   x0: 484, x1: 888, base: 350, fleetY: 116, rowH: 7, colW: 7.6, r: 3.1, perRow: 2,
   code: { x: 40, y: 64, w: 388, size: 15, title: true },
   cpu: { x: 40, y: 258, w: 388, h: 134 },
-  meter: { x: 60, y: 330, w: 348 },
+  // The status tag has a row of its own between the gauge's title and the
+  // gauge: in French the title runs under it on the same row.
+  meter: { x: 60, y: 338, w: 348 },
+  statusY: 310,
 };
 
 const COMPACT_LAYOUT: Layout = {
@@ -63,6 +68,7 @@ const COMPACT_LAYOUT: Layout = {
   code: { x: 20, y: 56, w: 500, size: 14, title: false },
   cpu: null,
   meter: { x: 20, y: 232, w: 500 },
+  statusY: 214,
 };
 
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
@@ -160,7 +166,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         label={L.cpu ? undefined : t.cpu} limitLabel={fr ? "capacité" : "capacity"}
       />
       {L.cpu ? <Text x={L.cpu.x + 20} y={L.cpu.y + 24} size={11} weight={600} font="mono" tone="muted" caps>{t.cpu}</Text> : null}
-      {statusAppear > 0 ? <Tag x={L.meter.x + L.meter.w} y={L.cpu ? L.cpu.y + 24 : L.meter.y - 18} text={status!} tone={statusTone} anchor="end" size={12} appear={statusAppear} /> : null}
+      {statusAppear > 0 ? <Tag x={L.meter.x + L.meter.w} y={L.statusY} text={status!} tone={statusTone} anchor="end" size={12} appear={statusAppear} /> : null}
     </g>
 
     {/* The chart: fleet on top, reconnects falling into half-second buckets. */}

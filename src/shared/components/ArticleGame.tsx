@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PostLocale } from "../../features/posts/content";
 import { normalizeLocale } from "../routing";
@@ -51,12 +51,20 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
   const locale = normalizeLocale(i18n.resolvedLanguage ?? i18n.language);
   const game = getArticleGame(id, locale);
   const [playing, setPlaying] = useState(false);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  // The play button goes away once pressed: the focus follows the reader
+  // into the game instead of falling back to the top of the page.
+  useEffect(() => {
+    if (playing) frame.current?.focus();
+  }, [playing]);
 
   return (
-    <figure className="post-visual article-game" aria-label={game.title} data-article-game={id}>
-      <div className="article-game-stage">
+    <figure className="post-visual article-game article-wide" aria-label={game.title} data-article-game={id}>
+      <div className="article-game-stage" data-state={playing ? "playing" : "idle"}>
         {playing ? (
           <iframe
+            ref={frame}
             src={game.src}
             title={game.title}
             // Scripts only. The games are served from this site's own origin,
@@ -70,9 +78,21 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
-            {t("ui.playGame")}
-          </button>
+          <>
+            {/* Until the reader asks for it, the stage shows the rule of the
+                game in hairlines: each shape is placed inside the previous one. */}
+            <svg className="article-game-rings" viewBox="0 0 640 640" aria-hidden="true" focusable="false">
+              {[300, 236, 176, 122, 76].map((r) => <circle key={r} cx="320" cy="320" r={r} />)}
+            </svg>
+            <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
+              <span className="article-game-play-ring" aria-hidden="true">
+                <svg className="article-game-play-icon" viewBox="0 0 16 16" focusable="false">
+                  <path d="M5.5 3.2v9.6L12.8 8z" />
+                </svg>
+              </span>
+              <span>{t("ui.playGame")}</span>
+            </button>
+          </>
         )}
       </div>
       <figcaption>

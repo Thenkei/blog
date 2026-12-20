@@ -187,20 +187,14 @@ function Flag({ x, y, tone = "hot", scale = 1 }: { x: number; y: number; tone?: 
 }
 
 /** Condition band over a stretch of the course: sun from above, night from the right. */
-function Band({ geo, from, to, kind, appear, id }: { geo: Geo; from: number; to: number; kind: "sun" | "night"; appear: number; id: string }) {
+function Band({ geo, from, to, kind, appear }: { geo: Geo; from: number; to: number; kind: "sun" | "night"; appear: number }) {
   if (appear <= 0) return null;
   const x0 = xAt(geo, from);
   const x1 = xAt(geo, to);
   const top = geo.axis - geo.lift - geo.rise - 22;
   const tone: Tone = kind === "sun" ? "hot" : "ink";
   return <g opacity={appear}>
-    <defs>
-      <linearGradient id={id} x1={kind === "sun" ? 0 : 0} y1={0} x2={kind === "sun" ? 0 : 1} y2={kind === "sun" ? 1 : 0}>
-        <stop offset="0" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .16 : .02 }} />
-        <stop offset="1" style={{ stopColor: TONE[tone], stopOpacity: kind === "sun" ? .01 : .12 }} />
-      </linearGradient>
-    </defs>
-    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} fill={`url(#${id})`} />
+    <rect x={x0} y={top} width={x1 - x0} height={geo.axis - top} style={{ fill: tint(tone, kind === "sun" ? 7 : 6) }} />
     <line x1={x0} x2={x0} y1={top} y2={geo.axis} stroke="var(--scene-hairline)" strokeDasharray="2 4" />
   </g>;
 }
@@ -267,23 +261,11 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
   const chart = <g>
     <defs>
-      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .14 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-run`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .34 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: .03 }} />
-      </linearGradient>
-      <radialGradient id={`${uid}-lamp`} cx="0" cy=".5" r="1">
-        <stop offset="0" style={{ stopColor: TONE.hot, stopOpacity: .42 }} />
-        <stop offset="1" style={{ stopColor: TONE.hot, stopOpacity: 0 }} />
-      </radialGradient>
       <clipPath id={`${uid}-clip`}><rect x={geo.x0 - 2} y={0} width={Math.max(0, runner[0] - geo.x0 + 2)} height={geo.axis + 1} /></clipPath>
     </defs>
 
-    <Band geo={geo} from={CP.pont} to={CP.lac} kind="sun" appear={sun} id={`${uid}-sun`} />
-    <Band geo={geo} from={CP.stChristophe} to={1} kind="night" appear={night} id={`${uid}-night`} />
+    <Band geo={geo} from={CP.pont} to={CP.lac} kind="sun" appear={sun} />
+    <Band geo={geo} from={CP.stChristophe} to={1} kind="night" appear={night} />
 
     {/* Topographic echoes of the relief: a mountain-theme flourish only. */}
     <g className="scene-only-mountain" opacity={drawn}>
@@ -291,8 +273,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <g opacity={easeOut(frame, T.deves, T.deves + 20)}><Flag x={at(geo, CP.deves)[0]} y={at(geo, CP.deves)[1] - 3} tone="ok" scale={compact ? .8 : 1} /></g>
     </g>
 
-    <path d={area} fill={`url(#${uid}-fill)`} opacity={easeOut(frame, 8, 40)} />
-    <path d={area} fill={`url(#${uid}-run)`} clipPath={`url(#${uid}-clip)`} />
+    <path d={area} style={{ fill: tint("line", 6) }} opacity={easeOut(frame, 8, 40)} />
+    <path d={area} style={{ fill: tint("line", 12) }} clipPath={`url(#${uid}-clip)`} />
     <line x1={geo.x0} x2={geo.x1} y1={geo.axis} y2={geo.axis} stroke="var(--scene-hairline)" strokeWidth={1} opacity={drawn} />
     <path d={full} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.5} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - drawn} />
     {covered ? <path d={covered} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round" /> : null}
@@ -352,7 +334,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g> : null}
 
     {/* Headlamp: a warm cone ahead of the runner once night falls. */}
-    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} fill={`url(#${uid}-lamp)`} opacity={headlamp} /> : null}
+    {headlamp > 0 ? <path d={`M${runner[0]} ${runner[1] - 2}L${runner[0] + 64} ${runner[1] - 24}L${runner[0] + 64} ${runner[1] + 22}Z`} style={{ fill: tint("hot", 18) }} opacity={headlamp} /> : null}
 
     {/* The runner: halo, ring, core. */}
     {frame >= 6 ? <g opacity={easeOut(frame, 6, 22)}>

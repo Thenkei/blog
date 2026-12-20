@@ -191,7 +191,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
     <g {...enter(frame, 14)}>
       <Box x={gc.x} y={gc.y} w={gc.w} h={gc.h} tone="line" radius={16}>
-        <Text x={gc.x + 22} y={gc.y + 24} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "exécutions dans le temps" : "runs over time"}</Text>
+        <Text x={gc.x + 22} y={gc.y + 24} size={11} font="mono" weight={600} tone="muted" caps>{fr ? "au fil du temps" : "runs over time"}</Text>
         {LANE_IDS.map((id, index) => <g key={id}>
           <Text x={gc.x + 22} y={rowY[index]!} size={12.5} font="mono" weight={600} tone="muted">{`id ${id}`}</Text>
           <line x1={track.x0} x2={track.x1} y1={rowY[index]} y2={rowY[index]} stroke="var(--scene-hairline)" strokeWidth={1} strokeDasharray="1 5" strokeLinecap="round" />

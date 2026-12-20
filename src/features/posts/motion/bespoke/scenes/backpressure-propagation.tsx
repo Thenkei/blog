@@ -98,7 +98,9 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   // Pressure rail: runs against the data, from the S3 stage back to ES.
   const rail = wide
     ? { from: [card(3).x + card(3).w / 2, 236] as const, to: [card(0).x + card(0).w / 2, 236] as const }
-    : { from: [506, card(3).y + card(3).h / 2] as const, to: [506, card(0).y + card(0).h / 2] as const };
+    // Compact: in the 20px gutter right of the cards, with room after it for
+    // the label set up the rail (it ran past the frame's edge at 506).
+    : { from: [494, card(3).y + card(3).h / 2] as const, to: [494, card(0).y + card(0).h / 2] as const };
   const chart: Rect = wide ? { x: 40, y: 272, w: 880, h: 104 } : { x: 36, y: 424, w: 468, h: 72 };
 
   const pressureT = ease(frame, T.full[3], T.full[0], (x) => x);
@@ -172,7 +174,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
         const tone: Tone = draining ? "ok" : "hot";
         return wide
           ? <Text x={Math.max(rail.to[0], Math.min(rail.from[0], hx))} y={hy - 16} size={11} font="mono" weight={600} tone={tone} anchor="middle" caps>{text}</Text>
-          : <g transform={`translate(${hx + 16} ${Math.max(rail.to[1] + 40, Math.min(rail.from[1] - 40, hy))}) rotate(-90)`}>
+          : <g transform={`translate(${hx + 13} ${Math.max(rail.to[1] + 40, Math.min(rail.from[1] - 40, hy))}) rotate(-90)`}>
             <Text x={0} y={0} size={11} font="mono" weight={600} tone={tone} anchor="middle" caps>{text}</Text>
           </g>;
       })()}

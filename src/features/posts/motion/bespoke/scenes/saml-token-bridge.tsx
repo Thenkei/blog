@@ -1,5 +1,5 @@
 import { Actor, Gate, Label, Lifeline, Message, Orbit, Ping, SummitFlag, TokenCard, partial, pathOf, tr, travel, inFlight, type Point } from "../identityKit";
-import { Boundary, Box, ease, easeOut, lerp, pop, Tag, Text, tint, TONE } from "../primitives";
+import { Boundary, Box, ease, easeOut, lerp, pop, Tag, Text, textWidth, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // RFC 7522 bridge in the series' sequence language, replayed twice with the
@@ -49,6 +49,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const act2 = frame >= T.reset;
   const act1 = 1 - ease(frame, T.reset, T.reset + 18);
   const pick = (pair: readonly [string, string]) => (fr ? pair[1] : pair[0]);
+  const nameSpan = Math.max(...PIPELINE.map((step) => textWidth(pick(step.name), 13.5)));
 
   // ── Geometry: a vertical run of six stations inside Forest ──
   const idp: Point = compact ? [100, 54] : [110, 64];
@@ -143,7 +144,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     <path d={pathOf([entry, top, ...outPath.slice(1)])} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.1} opacity={spineAppear} />
     {act2 && frame >= T.ride2[0] ? <path d={pathOf(trace)} fill="none" stroke={TONE.ok} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" /> : null}
 
-    {/* Stations */}
+    {/* Stations. The details start clear of the longest name, so French
+        ("politique d’autorisation") never runs into its detail. */}
     {PIPELINE.map((step, index) => {
       const [sx, sy] = stations[index]!;
       const passed = act2 && frame >= stepAt(index);
@@ -151,7 +153,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       // Labels start clear of the card riding the spine.
       const nameX = sx + (compact ? 52 : 56);
       const nameY = compact ? sy - 8 : sy;
-      const detailX = compact ? nameX : 512;
+      const detailX = compact ? nameX : Math.max(512, nameX + nameSpan + 18);
       const detailY = compact ? sy + 10 : sy;
       const band = active ? ease(frame, stepAt(index) - 16, stepAt(index) - 10) * (1 - ease(frame, stepAt(index) + 4, stepAt(index) + 14)) : 0;
       const recede = act2 ? 1 : lerp(1, .38, ease(frame, T.hop[0] - 16, T.hop[0]));

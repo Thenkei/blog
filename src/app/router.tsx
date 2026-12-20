@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Navigate,
@@ -32,7 +32,8 @@ const NotFoundPage = lazy(() =>
 import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
-import { useScrollManagement } from "./useScrollManagement";
+import { ScrollArrivalProvider, useScrollManagement } from "./useScrollManagement";
+import { usePageHeightHold } from "./usePageHeightHold";
 import { LoadErrorBoundary, PageLoadError } from "./LoadErrorBoundary";
 
 /**
@@ -80,7 +81,12 @@ function LocaleLayout() {
   const locale = normalizeLocale(params.locale);
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
 
-  useScrollManagement();
+  const scrollArrival = useScrollManagement();
+  const viewRef = useRef<HTMLDivElement | null>(null);
+  const heldHeight = usePageHeightHold(
+    viewRef,
+    `${location.key}:${location.pathname}${location.search}`,
+  );
 
   useEffect(() => {
     if (i18n.language !== locale) {
@@ -115,7 +121,11 @@ function LocaleLayout() {
         {t("ui.skipToContent")}
       </a>
       <GlobalHeader />
-      <div className="view-transition">
+      <div
+        className="view-transition"
+        ref={viewRef}
+        style={heldHeight}
+      >
         {/* Holds the page height while a route chunk loads, so the footer
             does not jump to the top and back. */}
         <LoadErrorBoundary
@@ -123,7 +133,9 @@ function LocaleLayout() {
           fallback={<PageLoadError />}
         >
           <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
-            <Outlet />
+            <ScrollArrivalProvider value={scrollArrival}>
+              <Outlet />
+            </ScrollArrivalProvider>
           </Suspense>
         </LoadErrorBoundary>
       </div>

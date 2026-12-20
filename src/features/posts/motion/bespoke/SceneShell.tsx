@@ -11,7 +11,8 @@ export function activeBeatIndex(scene: BespokeScene, frame: number) {
   return index;
 }
 
-const BEAT_FADE = 16;
+/** Frames of the dissolve from one sentence of the narration to the next, from each beat's start. */
+export const BEAT_FADE = 16;
 
 // Pure frame → picture. Used by the Remotion composition and, at `posterFrame`,
 // by the static poster, so both render the exact same drawing.
@@ -31,7 +32,7 @@ export function SceneShell({ scene, frame, compact, locale, showNarration = true
 
   return <div className={`bespoke-scene${compact ? " bespoke-scene-compact" : ""}`} data-beat={beatIndex}>
     <svg className="bespoke-scene-stage" viewBox={`0 0 ${size.width} ${size.stageHeight}`} role="presentation" aria-hidden="true">
-      <Backdrop frame={frame} width={size.width} height={size.stageHeight} />
+      <Backdrop width={size.width} height={size.stageHeight} />
       <Stage frame={frame} compact={compact} locale={locale} width={size.width} height={size.stageHeight} />
     </svg>
     <div className="bespoke-scene-kicker"><i aria-hidden="true" />{scene.title[locale]}</div>
@@ -44,7 +45,7 @@ export function SceneShell({ scene, frame, compact, locale, showNarration = true
         })}
       </div>
       <div className="bespoke-scene-caption">
-        <span className="bespoke-scene-beat-index">{String(beatIndex + 1).padStart(2, "0")}</span>
+        <span className="bespoke-scene-beat-index">{beatIndex + 1}</span>
         <div className="bespoke-scene-lines">
           {previous && beatIn < 1 ? <p aria-hidden="true" style={{ opacity: 1 - beatIn, transform: `translateY(${-10 * beatIn}px)` }}>{previous.text[locale]}</p> : null}
           <p style={{ opacity: previous ? beatIn : 1, transform: `translateY(${previous ? 12 * (1 - beatIn) : 0}px)` }}>{beat.text[locale]}</p>

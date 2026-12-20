@@ -15,45 +15,48 @@ type CopyButtonOptions = {
 
 type CopyIcon = CopyButtonOptions["icon"] | "check" | "alert";
 
+// Line icons on the 16px grid of the other icons of the site; the stylesheet
+// sizes and strokes them (`.copy-icon` in article.css).
+const ICON_PATHS: Record<CopyIcon, readonly string[]> = {
+  link: [
+    "M7 9a2.5 2.5 0 0 0 3.54 0l2.12-2.12a2.5 2.5 0 0 0-3.54-3.54L8.06 4.4",
+    "M9 7a2.5 2.5 0 0 0-3.54 0L3.34 9.12a2.5 2.5 0 0 0 3.54 3.54l1.06-1.06",
+  ],
+  code: ["M5.5 5.5H13V13H5.5Z", "M3 10.5V3h7.5"],
+  check: ["M3 8.5 6.5 12 13 4.5"],
+  alert: ["M8 2.5 14 13H2Z", "M8 6.5v3", "M8 11.25h.01"],
+};
+
 function createIcon(kind: CopyIcon): SVGSVGElement {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("class", "copy-icon");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
   svg.dataset.copyIcon = kind;
 
-  const iconPaths: Record<CopyIcon, Array<[string, string]>> = {
-    link: [
-        ["path", "M10 13a5 5 0 0 0 7.07.07l2-2a5 5 0 0 0-7.07-7.07l-1.15 1.15"],
-        ["path", "M14 11a5 5 0 0 0-7.07-.07l-2 2A5 5 0 0 0 12 20l1.15-1.15"],
-      ],
-    code: [
-        ["path", "M8 8h11v11H8z"],
-        ["path", "M5 16H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v1"],
-      ],
-    check: [["path", "M5 12.5 9.25 17 19 7"]],
-    alert: [
-      ["path", "M12 8v5"],
-      ["path", "M12 17.25h.01"],
-      ["path", "M10.3 3.9 2.6 17.25A2 2 0 0 0 4.33 20h15.34a2 2 0 0 0 1.73-2.75L13.7 3.9a2 2 0 0 0-3.4 0Z"],
-    ],
-  };
-
-  iconPaths[kind].forEach(([tagName, pathData]) => {
+  ICON_PATHS[kind].forEach((pathData) => {
     const element = document.createElementNS(
       "http://www.w3.org/2000/svg",
-      tagName,
+      "path",
     );
     element.setAttribute("d", pathData);
-    element.setAttribute("fill", "none");
-    element.setAttribute("stroke", "currentColor");
-    element.setAttribute("stroke-width", "1.8");
-    element.setAttribute("stroke-linecap", "round");
-    element.setAttribute("stroke-linejoin", "round");
     svg.append(element);
   });
 
   return svg;
+}
+
+/** The language a fenced block declares (`ts`, `sql`, ...), if it is code. */
+function codeLanguageOf(block: HTMLElement): string | null {
+  const code = block.querySelector("code");
+  const languageClass = code
+    ? Array.from(code.classList).find((name) => name.startsWith("language-"))
+    : undefined;
+  const language = languageClass?.slice("language-".length).toLowerCase();
+  return language && language !== "text" && language !== "plaintext"
+    ? language
+    : null;
 }
 
 async function copyText(value: string): Promise<void> {
@@ -183,9 +186,13 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
   const { t } = useTranslation();
 
   useEffect(() => {
-    const article = articleRef.current;
-    if (!article) return;
-    const contentRoot = article.querySelector<HTMLElement>(".post-document") ?? article;
+    // The text of the article only, not the headings of its end (next
+    // recommended, related posts), and nothing while the text loads or when
+    // it could not be loaded.
+    const contentRoot = articleRef.current?.querySelector<HTMLElement>(
+      ".post-document:not(.post-load-error)",
+    );
+    if (!contentRoot) return;
 
     const timers = new Set<number>();
     const scheduleReset = (callback: () => void) => {
@@ -228,10 +235,18 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
     linkedHeading?.scrollIntoView({ block: "start" });
 
     const codeBlocks = Array.from(contentRoot.querySelectorAll<HTMLElement>("pre"));
+    const labelledCodeBlocks = new Set<HTMLElement>();
     codeBlocks.forEach((block) => {
       if (!block.classList.contains("copy-code-block")) {
         block.classList.add("copy-code-block");
         addedCodeBlockClass.add(block);
+      }
+
+      // The head of the block names the language beside its copy button.
+      const language = codeLanguageOf(block);
+      if (language && !block.dataset.codeLanguage) {
+        block.dataset.codeLanguage = language;
+        labelledCodeBlocks.add(block);
       }
 
       const button = createCopyButton(
@@ -245,7 +260,9 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
         t("ui.copyFailed"),
         scheduleReset,
       );
-      block.append(button);
+      // Before the code: the button sits in the head row above it, and the
+      // Tab key follows what the reader sees.
+      block.prepend(button);
     });
 
     return () => {
@@ -260,6 +277,9 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
       });
       addedCodeBlockClass.forEach((block) => {
         block.classList.remove("copy-code-block");
+      });
+      labelledCodeBlocks.forEach((block) => {
+        delete block.dataset.codeLanguage;
       });
     };
   }, [articleRef, contentKey, t]);

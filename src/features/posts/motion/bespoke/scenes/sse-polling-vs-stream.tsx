@@ -133,6 +133,17 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     </g>
     <Pulse x={x(CHANGE_AT)} y={pS} frame={frame} at={T.change} period={40} r={7} tone="hot" />
 
+    {/* Thousands of other agents polling the same server, drawn under this agent's own
+        requests so the swarm never covers the "no", "config ✓" and "up to 5 s late" tags. */}
+    {fleet > 0 ? <g opacity={fleet}>
+      <line x1={L.x0 - 10} x2={L.x1 + 30} y1={pS} y2={pS} stroke={TONE.danger} strokeWidth={1.75} strokeOpacity={.8} />
+      {FLEET.map((drop, i) => {
+        const k = (((frame - T.fleet) / drop.speed) + drop.phase) % 1;
+        const dx = lerp(L.x0, L.x1, drop.at);
+        return <circle key={i} cx={dx + k * 8} cy={lerp(pA, pS, k)} r={2.2} fill={TONE.danger} opacity={.25 + .55 * Math.sin(Math.PI * k)} />;
+      })}
+    </g> : null}
+
     {/* Polling lane: request up, answer down, a trace left behind, almost always "no". */}
     {POLLS.map((s) => {
       const at = simFrame(s);
@@ -163,15 +174,6 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       <Tag x={compact ? x(CHANGE_AT) - 8 : x(CAUGHT + 2 * HOP) + 10} y={pA + 17} text={t.stale} tone="danger" anchor={compact ? "end" : "start"} size={11} appear={pop(frame, T.caught + 18)} />
     </g> : null}
 
-    {/* Thousands of other agents polling the same server. */}
-    {fleet > 0 ? <g opacity={fleet}>
-      <line x1={L.x0 - 10} x2={L.x1 + 30} y1={pS} y2={pS} stroke={TONE.danger} strokeWidth={1.75} strokeOpacity={.8} />
-      {FLEET.map((drop, i) => {
-        const k = (((frame - T.fleet) / drop.speed) + drop.phase) % 1;
-        const dx = lerp(L.x0, L.x1, drop.at);
-        return <circle key={i} cx={dx + k * 8} cy={lerp(pA, pS, k)} r={2.2} fill={TONE.danger} opacity={.25 + .55 * Math.sin(Math.PI * k)} />;
-      })}
-    </g> : null}
     <Tag x={L.fleetTag.x} y={L.fleetTag.y} anchor={L.fleetTag.anchor} text={t.fleetTag} tone="danger" size={compact ? 13 : 12} appear={pop(frame, T.fleet + 24)} />
 
     {/* SSE lane: one GET, then an open pipe the change is pushed down. */}

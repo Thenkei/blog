@@ -21,10 +21,10 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 /** `--bg-color` of each theme. Keep in sync with tokens.css and index.html. */
 const THEME_COLORS: Record<ThemeMode, string> = {
-  light: "#f6f9ff",
-  dark: "#0b1221",
-  mountain: "#0b1c1a",
-  rocket: "#040710",
+  light: "#faf8f2",
+  dark: "#191b1f",
+  mountain: "#f0e8d5",
+  rocket: "#14183d",
 };
 
 function getSystemTheme(): "dark" | "light" {
@@ -100,6 +100,35 @@ function getInitialThemeMode(): ThemeMode {
   return inferredMode;
 }
 
+/**
+ * Runs `callback` once the next frame has been painted (two animation
+ * frames; a timer where there are none). Returns a cancel function that
+ * runs the callback at once, so nothing is left behind.
+ */
+function afterNextFrame(callback: () => void): () => void {
+  let done = false;
+  const run = () => {
+    if (!done) {
+      done = true;
+      callback();
+    }
+  };
+  if (typeof window.requestAnimationFrame !== "function") {
+    const timer = window.setTimeout(run, 50);
+    return () => {
+      window.clearTimeout(timer);
+      run();
+    };
+  }
+  let frame = window.requestAnimationFrame(() => {
+    frame = window.requestAnimationFrame(run);
+  });
+  return () => {
+    window.cancelAnimationFrame(frame);
+    run();
+  };
+}
+
 export function ThemeProvider({ children }: PropsWithChildren) {
   const [themeMode, setThemeModeState] = useState<ThemeMode>(getInitialThemeMode);
 
@@ -109,11 +138,26 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }, []);
 
   useLayoutEffect(() => {
-    document.documentElement.setAttribute("data-theme", themeMode);
+    const root = document.documentElement;
+    const current = root.getAttribute("data-theme");
+    // Paper and ink change in the same frame: the hover fades of links and
+    // buttons (base.css) would otherwise leave them in the old ink on the
+    // new paper. Transitions are off from this frame to the next.
+    const switching = current !== null && current !== themeMode;
+    if (switching) {
+      root.setAttribute("data-theme-switching", "");
+    }
+    root.setAttribute("data-theme", themeMode);
     // Browser chrome (mobile address bar, PWA title bar) follows the theme.
     document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute("content", THEME_COLORS[themeMode]);
+    if (!switching) {
+      return;
+    }
+    return afterNextFrame(() => {
+      root.removeAttribute("data-theme-switching");
+    });
   }, [themeMode]);
 
   const value = useMemo(

@@ -1,4 +1,11 @@
-import { lazy, type ComponentProps } from "react";
+import {
+  lazy,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type RefObject,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { normalizeLocale } from "../shared/routing";
@@ -136,19 +143,74 @@ function ArticleLink({ href, children, ...props }: ComponentProps<"a">) {
 }
 
 /**
+ * How a table sits in its wrapper, kept up to date: `wide` while its narrowest
+ * layout (min-content) is wider than the text measure (`.post-document`), so
+ * the wrapper asks for the wide measure of a figure; `scrolls` while it is
+ * still wider than the wrapper. `wide` does not depend on the wrapper's own
+ * width, so taking the wide measure never undoes itself.
+ */
+function useTableFit(ref: RefObject<HTMLElement | null>): {
+  scrolls: boolean;
+  wide: boolean;
+} {
+  const [scrolls, setScrolls] = useState(false);
+  const [wide, setWide] = useState(false);
+
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) {
+      return;
+    }
+    const measure = () => {
+      const table = box.firstElementChild;
+      const column = box.closest(".post-document");
+      if (table instanceof HTMLElement && column) {
+        const width = table.style.width;
+        table.style.width = "min-content";
+        const need = table.getBoundingClientRect().width;
+        table.style.width = width;
+        setWide(need > column.clientWidth + 1);
+      }
+      setScrolls(box.scrollWidth > box.clientWidth + 1);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") {
+      return;
+    }
+    // The box follows the window; the table, its fonts and its content.
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) {
+      observer.observe(box.firstElementChild);
+    }
+    return () => observer.disconnect();
+  }, [ref]);
+
+  return { scrolls, wide };
+}
+
+/**
  * A table sizes itself to its content, so a few long cells push the whole page
- * sideways on a phone. The wrapper scrolls instead; it is a focusable, named
- * region so the overflow is reachable from the keyboard.
+ * sideways on a phone. The wrapper scrolls instead. While the table is wider
+ * than it, the wrapper is a focusable, named group, so the overflow is
+ * reachable from the keyboard; a table that fits adds no tab stop, as for
+ * code (enhanceCodeBlocks.ts). A group and not a region: an article with
+ * several tables would otherwise expose as many landmarks with the same name.
+ * A table that cannot fit the text measure takes the class of a wide figure
+ * (`article-wide`): above 760px it reaches over the margin (article.css).
  */
 function ArticleTable(props: ComponentProps<"table">) {
   const { t } = useTranslation();
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const { scrolls, wide } = useTableFit(wrapRef);
 
   return (
     <div
-      className="article-table-wrap"
-      role="region"
-      aria-label={t("ui.scrollableTable")}
-      tabIndex={0}
+      ref={wrapRef}
+      className={wide ? "article-table-wrap article-wide" : "article-table-wrap"}
+      {...(scrolls
+        ? { role: "group", "aria-label": t("ui.scrollableTable"), tabIndex: 0 }
+        : {})}
     >
       <table {...props} />
     </div>

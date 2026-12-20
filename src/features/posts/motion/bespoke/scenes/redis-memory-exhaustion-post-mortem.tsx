@@ -62,7 +62,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       inputsFull: { x: 20, y: 398, w: 500, h: 104 },
     }
     : {
-      rail: { x: 380, y: 38, w: 540 },
+      // The rail starts clear of the kicker (the scene title over the stage).
+      rail: { x: 440, y: 38, w: 480 },
       card: { x: 40, y: 72, w: 560, h: 312 },
       slot: (i: number): Rect => ({ x: 60, y: 122 + i * 50, w: 520, h: 42 }),
       bar: { x: 60, y: 344, w: 520, h: 20 },

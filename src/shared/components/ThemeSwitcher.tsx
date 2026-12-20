@@ -1,10 +1,4 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-} from "react";
+import { useId, type ReactNode } from "react";
 import type { ThemeMode } from "../../app/providers/ThemeProvider";
 
 type ThemeSwitcherProps = {
@@ -16,174 +10,107 @@ type ThemeSwitcherProps = {
     darkTheme: string;
     mountainTheme: string;
     rocketTheme: string;
-    themeSwitcher: string;
   };
-  variant?: "default" | "compact";
 };
 
-const THEME_GLYPHS: Record<ThemeMode, string> = {
-  light: "○",
-  dark: "●",
-  mountain: "△",
-  rocket: "↗",
+// One glyph per theme, drawn on the same 18px grid with the stroke of the
+// line icons, so the four options read as one family. They are decoration:
+// the option's name comes from its text label.
+const THEME_GLYPHS: Record<ThemeMode, ReactNode> = {
+  light: (
+    <>
+      <circle cx="9" cy="9" r="3.1" />
+      <path d="M9 1.6v2.1M9 14.3v2.1M1.6 9h2.1M14.3 9h2.1M3.8 3.8l1.5 1.5M12.7 12.7l1.5 1.5M3.8 14.2l1.5-1.5M12.7 5.3l1.5-1.5" />
+    </>
+  ),
+  dark: <path d="M14.8 10.8A6.3 6.3 0 0 1 7.2 3.2a6.3 6.3 0 1 0 7.6 7.6Z" />,
+  mountain: (
+    <>
+      <path d="M1.5 14.7 6.8 5.2l2.7 4.4 2-2.9 5 8Z" />
+      <path d="M6.8 5.2v-3l2.3.9-2.3.9" />
+    </>
+  ),
+  rocket: (
+    <>
+      <circle cx="9" cy="9" r="3.5" />
+      <ellipse cx="9" cy="9" rx="8" ry="2.5" transform="rotate(-24 9 9)" />
+    </>
+  ),
 };
-const THEME_MODES: readonly ThemeMode[] = [
-  "light",
-  "dark",
-  "mountain",
-  "rocket",
-];
 
-export function ThemeSwitcher({
-  themeMode,
-  onThemeChange,
-  labels,
-  variant = "default",
-}: ThemeSwitcherProps) {
-  const [isOpen, setIsOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const menuId = useId();
-  const themeOptions: Array<{ mode: ThemeMode; label: string }> = [
+/**
+ * The four themes as one inline radio group.
+ *
+ * Native radio inputs carry the whole interaction: one tab stop, arrow keys to
+ * move, the checked state announced, no popover to open or dismiss. The inputs
+ * stay in the accessibility tree and are only hidden visually, so the visible
+ * face of each option is free to be a glyph, a word, or both.
+ *
+ * A pointer selects a theme without taking the focus. With the focus left on
+ * the radio, the next arrow key the reader presses to scroll the page would
+ * select the neighbouring theme instead. From the keyboard the radios keep
+ * the focus, as any radio group does.
+ */
+export function ThemeSwitcher({ themeMode, onThemeChange, labels }: ThemeSwitcherProps) {
+  const groupName = useId();
+  const themeOptions: ReadonlyArray<{ mode: ThemeMode; label: string }> = [
     { mode: "light", label: labels.lightTheme },
     { mode: "dark", label: labels.darkTheme },
     { mode: "mountain", label: labels.mountainTheme },
     { mode: "rocket", label: labels.rocketTheme },
   ];
-  const activeOption =
-    themeOptions.find((option) => option.mode === themeMode) ?? {
-      mode: "light" as const,
-      label: labels.lightTheme,
-    };
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const selectedIndex = Math.max(THEME_MODES.indexOf(themeMode), 0);
-    optionRefs.current[selectedIndex]?.focus();
-
-    const handlePointerDown = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !containerRef.current?.contains(event.target)
-      ) {
-        setIsOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
-      setIsOpen(false);
-      triggerRef.current?.focus();
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen, themeMode]);
-
-  const handleOptionKeyDown = (
-    event: ReactKeyboardEvent<HTMLButtonElement>,
-    optionIndex: number,
-  ) => {
-    let nextIndex: number | null = null;
-
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-      nextIndex = (optionIndex + 1) % themeOptions.length;
-    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      nextIndex =
-        (optionIndex - 1 + themeOptions.length) % themeOptions.length;
-    } else if (event.key === "Home") {
-      nextIndex = 0;
-    } else if (event.key === "End") {
-      nextIndex = themeOptions.length - 1;
-    }
-
-    if (nextIndex === null) {
-      return;
-    }
-
-    event.preventDefault();
-    optionRefs.current[nextIndex]?.focus();
-  };
-
-  const className = `theme-menu-container${variant === "compact" ? " compact" : ""}`;
 
   return (
     <div
-      className={className}
-      ref={containerRef}
-      onBlur={(event) => {
-        // Tabbing out of the menu closes it instead of leaving it open behind.
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setIsOpen(false);
-        }
-      }}
+      className="theme-switcher"
+      role="radiogroup"
+      aria-label={labels.appearance}
+      data-theme-current={themeMode}
     >
-      <button
-        ref={triggerRef}
-        className="theme-menu-trigger"
-        type="button"
-        aria-expanded={isOpen}
-        aria-haspopup="menu"
-        aria-controls={menuId}
-        aria-label={`${labels.appearance}: ${activeOption.label}`}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        <span className="theme-menu-glyph" aria-hidden="true">
-          {THEME_GLYPHS[themeMode]}
-        </span>
-        <span className="theme-menu-trigger-copy">{labels.appearance}</span>
-        <span className="theme-menu-current">{activeOption.label}</span>
-        <span className="theme-menu-chevron" aria-hidden="true">
-          ▾
-        </span>
-      </button>
-
-      {isOpen ? (
-        <div
-          className="theme-menu"
-          id={menuId}
-          role="menu"
-          aria-label={labels.themeSwitcher}
+      {/* The current theme's name, in front of the glyphs. All four names are
+          set in the same cell and only the current one is shown, so the
+          control keeps one width whichever theme is chosen. The radios
+          already announce the name: this copy is for sighted readers. */}
+      <span className="theme-switcher-current" aria-hidden="true">
+        {themeOptions.map((option) => (
+          <span key={option.mode} data-current={option.mode === themeMode ? "" : undefined}>
+            {option.label}
+          </span>
+        ))}
+      </span>
+      {themeOptions.map((option) => (
+        <label
+          key={option.mode}
+          className="theme-switcher-option"
+          data-theme-option={option.mode}
+          title={option.label}
+          // The default action of mousedown is to focus; the click that
+          // follows still selects the radio.
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
         >
-          {themeOptions.map((option, optionIndex) => (
-            <button
-              key={option.mode}
-              ref={(element) => {
-                optionRefs.current[optionIndex] = element;
-              }}
-              className={`theme-menu-option ${themeMode === option.mode ? "active" : ""}`}
-              onClick={() => {
-                onThemeChange(option.mode);
-                setIsOpen(false);
-                triggerRef.current?.focus();
-              }}
-              type="button"
-              role="menuitemradio"
-              aria-checked={themeMode === option.mode}
-              onKeyDown={(event) => handleOptionKeyDown(event, optionIndex)}
+          <input
+            className="theme-switcher-input"
+            type="radio"
+            name={groupName}
+            value={option.mode}
+            checked={option.mode === themeMode}
+            onChange={() => onThemeChange(option.mode)}
+          />
+          <span className="theme-switcher-face">
+            <svg
+              className="theme-switcher-glyph"
+              viewBox="0 0 18 18"
+              aria-hidden="true"
+              focusable="false"
             >
-              <span className="theme-menu-option-glyph" aria-hidden="true">
-                {THEME_GLYPHS[option.mode]}
-              </span>
-              <span>{option.label}</span>
-              <span className="theme-menu-option-check" aria-hidden="true">
-                {themeMode === option.mode ? "✓" : ""}
-              </span>
-            </button>
-          ))}
-        </div>
-      ) : null}
+              {THEME_GLYPHS[option.mode]}
+            </svg>
+          </span>
+          <span className="theme-switcher-label">{option.label}</span>
+        </label>
+      ))}
     </div>
   );
 }

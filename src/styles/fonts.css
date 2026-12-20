@@ -1,22 +1,33 @@
 /*
- * The three families of the art direction (ART_DIRECTION.md, "Système
- * typographique"), self-hosted: no request leaves the site and the service
- * worker can cache them. Only the Latin subsets are declared, which covers
- * English and French; `unicode-range` keeps "latin-ext" off the wire unless a
- * page actually uses one of its characters.
+ * The two families of the notebook, self-hosted: no request leaves the site
+ * and the service worker can cache them.
+ *
+ *   Literata        titles, text, labels and the interface. One variable file
+ *                   per style, carrying the weight axis (200 to 900) and the
+ *                   optical-size axis (7 to 72): the browser sets "opsz" from
+ *                   the font size, so a 92px title is drawn finer and tighter
+ *                   than 19px text without a second family.
+ *   IBM Plex Mono   code and every measured number. Static files: 400, 400
+ *                   italic and 500, the only cuts the design sets.
+ *
+ * Latin covers English and French; `unicode-range` keeps "latin-ext" off the
+ * wire unless a page actually uses one of its characters. The Greek italic
+ * subset exists for the Bayer letters of the star chart and is fetched only
+ * by a page that prints one.
  *
  * `font-display: swap` shows the fallback stack first, so text is readable
- * before a font arrives. The fallbacks in tokens.css are chosen to be close
- * in width to limit the reflow when the swap happens.
+ * before a font arrives. index.html preloads the Latin roman, the file every
+ * page needs for its first screen. base.css turns font synthesis off: a weight
+ * or a style that is not declared here is never faked by the browser.
  */
 
-/* Manrope: long-form reading. */
+/* Literata roman. */
 @font-face {
-  font-family: "Manrope";
+  font-family: "Literata";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2")
+  font-weight: 200 900;
+  src: url("@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2")
     format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
@@ -24,24 +35,24 @@
 }
 
 @font-face {
-  font-family: "Manrope";
+  font-family: "Literata";
   font-style: normal;
   font-display: swap;
-  font-weight: 200 800;
-  src: url("@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2")
+  font-weight: 200 900;
+  src: url("@fontsource-variable/literata/files/literata-latin-ext-opsz-normal.woff2")
     format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
     U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* Space Grotesk: titles and structure. */
+/* Literata italic: taglines, subtitles, summaries, captions, margin notes. */
 @font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
+  font-family: "Literata";
+  font-style: italic;
   font-display: swap;
-  font-weight: 300 700;
-  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2")
+  font-weight: 200 900;
+  src: url("@fontsource-variable/literata/files/literata-latin-opsz-italic.woff2")
     format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
     U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
@@ -49,18 +60,83 @@
 }
 
 @font-face {
-  font-family: "Space Grotesk";
-  font-style: normal;
+  font-family: "Literata";
+  font-style: italic;
   font-display: swap;
-  font-weight: 300 700;
-  src: url("@fontsource-variable/space-grotesk/files/space-grotesk-latin-ext-wght-normal.woff2")
+  font-weight: 200 900;
+  src: url("@fontsource-variable/literata/files/literata-latin-ext-opsz-italic.woff2")
     format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
     U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
     U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* IBM Plex Mono: metadata, labels and code. Static weights. */
+/* Literata Greek, italic only: the Bayer letters of the star chart. */
+@font-face {
+  font-family: "Literata";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url("@fontsource-variable/literata/files/literata-greek-opsz-italic.woff2")
+    format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1,
+    U+03A3-03FF;
+}
+
+/*
+ * What shows while Literata loads, where Georgia is installed (Windows, macOS,
+ * iOS): Georgia scaled to Literata's average character width and vertical
+ * metrics, so the swap moves almost nothing. Computed from the two fonts'
+ * metrics (Literata at optical size 19: 0.4795em roman, 0.4526em italic,
+ * 0.505em and 0.485em at weight 650; Georgia 0.4458em, 0.4546em, 0.5186em and
+ * 0.5283em bold). Elsewhere the stack in tokens.css goes on to the system
+ * serif; Android's is Noto Serif, 0.481em.
+ */
+@font-face {
+  font-family: "Literata Fallback";
+  font-style: normal;
+  font-weight: 200 599;
+  src: local("Georgia");
+  size-adjust: 107.6%;
+  ascent-override: 109.4%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  font-style: italic;
+  font-weight: 200 599;
+  src: local("Georgia Italic"), local("Georgia-Italic");
+  size-adjust: 99.6%;
+  ascent-override: 118.2%;
+  descent-override: 30.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  font-style: normal;
+  font-weight: 600 900;
+  src: local("Georgia Bold"), local("Georgia-Bold");
+  size-adjust: 97.4%;
+  ascent-override: 120.8%;
+  descent-override: 31.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Literata Fallback";
+  font-style: italic;
+  font-weight: 600 900;
+  src: local("Georgia Bold Italic"), local("Georgia-BoldItalic");
+  size-adjust: 91.8%;
+  ascent-override: 128.2%;
+  descent-override: 33.6%;
+  line-gap-override: 0%;
+}
+
+/* IBM Plex Mono: code, readouts, counts. Static weights. */
 @font-face {
   font-family: "IBM Plex Mono";
   font-style: normal;
@@ -68,22 +144,67 @@
   font-weight: 400;
   src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2")
     format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
 @font-face {
   font-family: "IBM Plex Mono";
   font-style: normal;
   font-display: swap;
-  font-weight: 600;
-  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2")
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-normal.woff2")
     format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-italic.woff2")
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-400-italic.woff2")
+    format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
 @font-face {
   font-family: "IBM Plex Mono";
   font-style: normal;
   font-display: swap;
-  font-weight: 700;
-  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-700-normal.woff2")
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2")
     format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-ext-500-normal.woff2")
+    format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }

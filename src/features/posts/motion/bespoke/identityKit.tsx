@@ -1,5 +1,5 @@
 import type { PostLocale } from "../../content/types";
-import { along, Box, Checkpoint, ease, lerp, pop, Pulse, Text, TONE, tint, type Tone } from "./primitives";
+import { along, Box, Checkpoint, ease, lerp, pop, Pulse, Text, textWidth as measure, TONE, tint, type Tone } from "./primitives";
 
 // Shared sequence-diagram language for the identity-federation series
 // (security-authentication-idp-openid-connect and its four asset figures).
@@ -23,8 +23,8 @@ export const pt = ([x, y]: readonly [number, number]) => ({ x, y });
 /** Point-list → SVG path. */
 export const pathOf = (points: readonly Point[]) => points.map(([x, y], index) => `${index === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
 
-/** Rough rendered width of a label, for layout (mono is exact enough). */
-export const textWidth = (text: string, size: number, mono = true) => text.length * size * (mono ? .6 : .54);
+/** Rendered width of a label, for layout: see `textWidth` in primitives (measured). */
+export const textWidth = (text: string, size: number, mono = true) => measure(text, size, mono ? "mono" : "display");
 
 /** Position along a route, for packets (tokens, secrets, codes) in transit. */
 export const at = (points: readonly Point[], t: number) => along(points, t);
@@ -116,8 +116,8 @@ export function Activation({ x, y0, y1, t = 1, tone = "hot" }: { x: number; y0: 
   if (t <= 0) return null;
   const h = (y1 - y0) * t;
   return <g>
-    <rect x={x - 4.5} y={y0} width={9} height={h} rx={4.5} style={{ fill: "var(--scene-card)" }} />
-    <rect x={x - 4.5} y={y0} width={9} height={h} rx={4.5} style={{ fill: tint(tone, 26) }} stroke={TONE[tone]} strokeOpacity={.55} strokeWidth={1} />
+    <rect x={x - 4.5} y={y0} width={9} height={h} style={{ fill: "var(--scene-card)" }} />
+    <rect x={x - 4} y={y0 + .5} width={8} height={Math.max(0, h - 1)} style={{ fill: tint(tone, 26) }} stroke={TONE[tone]} strokeOpacity={.7} strokeWidth={1} />
   </g>;
 }
 
@@ -173,14 +173,17 @@ export function Label({ x, y, text, live = 0, appear = 1, anchor = "middle", siz
   </g>;
 }
 
-/** Numbered origin of a message: ties it to a numbered line in the article. */
+/**
+ * Numbered origin of a message, as the numbered ring of the notebook: ties it
+ * to a numbered line in the article. The live step is filled with its tone.
+ */
 export function Step({ x, y, n, tone = "line", appear = 1, live = 0 }: { x: number; y: number; n: string; tone?: Tone | undefined; appear?: number | undefined; live?: number | undefined }) {
   if (appear <= 0) return null;
   const s = .6 + .4 * appear;
   return <g opacity={Math.min(1, appear)} transform={`translate(${x} ${y}) scale(${s})`}>
-    <circle r={10} style={{ fill: "var(--scene-card)" }} />
-    <circle r={10} style={{ fill: tint(tone, 14 + 16 * live) }} stroke={TONE[tone]} strokeOpacity={.4 + .6 * live} strokeWidth={1} />
-    <Text x={0} y={.5} size={11.5} weight={700} font="mono" tone={tone} anchor="middle">{n}</Text>
+    <circle r={10} style={{ fill: "var(--scene-bg)" }} />
+    <circle r={10} style={{ fill: tint(tone, 12 * live) }} stroke={TONE[tone]} strokeOpacity={.6 + .4 * live} strokeWidth={1.5} />
+    <Text x={0} y={.5} size={11.5} weight={700} font="main" tone={tone} anchor="middle" spacing={0}>{n}</Text>
   </g>;
 }
 
@@ -192,12 +195,15 @@ export function Ping({ x, y, frame, at: start, r = 11, tone = "ok", dur = 40 }: 
 
 // ─── Artifacts ───────────────────────────────────────────────────────────────
 
-export const tokenWidth = (kind: string, text: string | undefined, size = 12.5) => kind.length * 6.7 + 16 + (text ? text.length * size * .6 + 16 : 0);
+/** Width of a token: its kind (mono 10px, tracked .8) and its value (mono), each with 8px a side. */
+export const tokenWidth = (kind: string, text: string | undefined, size = 12.5) => kindWidth(kind) + (text ? measure(text, size) + 16 : 0);
+const kindWidth = (kind: string) => measure(kind, 10) + .8 * kind.length + 16;
 
 /**
- * The artifact in transit (JWT, SAML assertion, code, secret): a small raised
- * card with a toned kind segment. `lift` (0→1) is the in-flight state: a halo
- * and a slight scale-up, so the token visibly leaves the lane and docks again.
+ * The artifact in transit (JWT, SAML assertion, code, secret): a small square
+ * card with a toned kind segment. `lift` (0→1) is the in-flight state: a full
+ * tone edge and a slight scale-up, so the token visibly leaves the lane and
+ * docks again.
  */
 export function TokenCard({ x, y, kind, text, tone = "hot", appear = 1, lift = 0, size = 12.5, strike = 0 }: {
   x: number;
@@ -212,19 +218,18 @@ export function TokenCard({ x, y, kind, text, tone = "hot", appear = 1, lift = 0
   strike?: number | undefined;
 }) {
   if (appear <= 0) return null;
-  const kindW = kind.length * 6.7 + 16;
+  const kindW = kindWidth(kind);
   const w = tokenWidth(kind, text, size);
   const h = size + 15;
   const left = -w / 2;
   const s = (.86 + .14 * Math.min(1, appear)) * (1 + .05 * lift);
   const colour = TONE[tone];
   return <g opacity={Math.min(1, appear)} transform={`translate(${x} ${y}) scale(${s})`}>
-    {lift > 0 ? <rect x={left - 5} y={-h / 2 - 5} width={w + 10} height={h + 10} rx={h / 2 + 5} style={{ fill: tint(tone, 14 * lift) }} /> : null}
-    <rect className="scene-card" x={left} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
-    <path d={`M${left + kindW} ${-h / 2}H${left + h / 2}A${h / 2} ${h / 2} 0 0 0 ${left + h / 2} ${h / 2}H${left + kindW}Z`} style={{ fill: tint(tone, text ? 18 : 22) }} />
-    {text ? <line x1={left + kindW} x2={left + kindW} y1={-h / 2 + 5} y2={h / 2 - 5} stroke={colour} strokeOpacity={.3} strokeWidth={1} /> : null}
-    <rect className={lift > .05 ? "scene-glow" : undefined} x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} rx={h / 2 - .5} fill="none"
-      stroke={colour} strokeOpacity={.45 + .45 * lift} strokeWidth={1} style={{ color: colour }} />
+    <rect x={left} y={-h / 2} width={w} height={h} style={{ fill: "var(--scene-card)" }} />
+    <rect x={left} y={-h / 2} width={kindW} height={h} style={{ fill: tint(tone, text ? 16 : 20) }} />
+    {text ? <line x1={left + kindW} x2={left + kindW} y1={-h / 2} y2={h / 2} stroke={colour} strokeOpacity={.5} strokeWidth={1} /> : null}
+    <rect x={left + .5} y={-h / 2 + .5} width={w - 1} height={h - 1} fill="none"
+      stroke={colour} strokeOpacity={.6 + .4 * lift} strokeWidth={1 + .5 * lift} />
     <Text x={left + kindW / 2 + 2} y={.5} size={10} weight={700} font="mono" tone={tone} anchor="middle" spacing={.8}>{kind}</Text>
     {text ? <Text x={left + kindW + (w - kindW) / 2} y={.5} size={size} weight={600} font="mono" tone="ink" anchor="middle">{text}</Text> : null}
     {strike > 0 ? <line x1={left + 8} x2={left + 8 + (w - 16) * strike} y1={0} y2={0} stroke={TONE.danger} strokeWidth={1.75} strokeLinecap="round" /> : null}
@@ -297,7 +302,7 @@ export function ClaimList({ x, y, w, rowH, frame, claims, keyW, size = 14, ruleS
       const cx = x + 18;
       const recede = claim.skipped ? .38 : 1;
       return <g key={claim.key} opacity={recede}>
-        {band > 0 ? <rect x={x} y={cy - rowH / 2 + 2} width={w} height={rowH - 4} rx={(rowH - 4) / 2} style={{ fill: tint(bandTone, 12 * band) }} /> : null}
+        {band > 0 ? <rect x={x} y={cy - rowH / 2 + 2} width={w} height={rowH - 4} style={{ fill: tint(bandTone, 12 * band) }} /> : null}
         {decided || scanning
           ? <Gate x={cx} y={cy} frame={frame} decideAt={claim.decideAt} result={claim.result} r={8.5} />
           : <circle cx={cx} cy={cy} r={7.5} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.2} />}

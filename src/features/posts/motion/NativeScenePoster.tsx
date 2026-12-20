@@ -11,7 +11,7 @@ export function NativeScenePoster({ scene, caption, imageSrc }: {
     <SceneArtwork scene={scene} frame={314} compact={false} imageSrc={imageSrc} />
     <ol className="native-scene-poster-steps">
       {scene.stages.map((stage, index) => <li key={`${index}-${stage.heading}`}>
-        <span>{String(index + 1).padStart(2, "0")}</span>
+        <span>{index + 1}</span>
         <strong>{stage.heading}</strong>
         <small>{stage.detail}</small>
       </li>)}

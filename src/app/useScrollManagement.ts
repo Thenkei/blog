@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import { NavigationType, useLocation, useNavigationType } from "react-router-dom";
 
 const STORAGE_KEY = "blog:scroll-positions";
@@ -11,6 +11,29 @@ export type ScrollNavigationState = {
   /** Keep the reader where they are, e.g. when only the language changes. */
   preserveScroll?: boolean;
 };
+
+/**
+ * How the current location was opened: at the top of the page ("top"), or at
+ * a position that was kept or restored ("kept": back, forward, a reload, a
+ * language switch, a filter change, an in-page anchor).
+ */
+export type ScrollArrival = "top" | "kept";
+
+type ScrollArrivalRef = { readonly current: ScrollArrival };
+
+const ScrollArrivalContext = createContext<ScrollArrivalRef>({ current: "top" });
+
+/** Hands the value returned by `useScrollManagement` to the pages. */
+export const ScrollArrivalProvider = ScrollArrivalContext.Provider;
+
+/**
+ * For a page that scrolls to an anchor of its own when it is opened. Read
+ * `.current` from an effect, and only move the reader when it says "top":
+ * otherwise the scroll manager has just put them back where they were.
+ */
+export function useScrollArrival(): ScrollArrivalRef {
+  return useContext(ScrollArrivalContext);
+}
 
 type LocationSnapshot = {
   key: string;
@@ -63,10 +86,13 @@ function isReloadOrHistoryTraversal(): boolean {
  *   route is tall enough to scroll there;
  * - filter changes, in-page anchors and language switches leave it alone.
  *
+ * It returns how it opened the current location (`ScrollArrival`), for the
+ * pages that scroll to an anchor of their own on arrival.
+ *
  * The browser's own restoration runs before lazy content exists, so it lands
  * short; it is switched off while this hook is mounted.
  */
-export function useScrollManagement(): void {
+export function useScrollManagement(): ScrollArrivalRef {
   const location = useLocation();
   const navigationType = useNavigationType();
   const positionsRef = useRef<Map<string, number> | null>(null);
@@ -75,6 +101,7 @@ export function useScrollManagement(): void {
   const lastScrollYRef = useRef(0);
   const cancelRestoreRef = useRef<(() => void) | null>(null);
   const isTraversingRef = useRef(false);
+  const arrivalRef = useRef<ScrollArrival>("top");
 
   // The router only keys the entries it creates. A reload and a native anchor
   // click both leave "default", so the path and the hash tell them apart.
@@ -175,7 +202,12 @@ export function useScrollManagement(): void {
       lastScrollYRef.current = window.scrollY;
     };
 
+    // Each branch below that leaves the reader in place says so; the others
+    // go through `restore`, which records where it opens the page.
+    arrivalRef.current = "top";
+
     const restore = (top: number) => {
+      arrivalRef.current = top > 0 ? "kept" : "top";
       window.scrollTo(0, top);
       if (top <= 0) {
         positions.set(positionKey, 0);
@@ -245,6 +277,7 @@ export function useScrollManagement(): void {
       } else if (location.hash) {
         // An unseen entry with a hash is an in-page anchor the browser has
         // already scrolled to.
+        arrivalRef.current = "kept";
         settle();
       } else {
         restore(0);
@@ -254,6 +287,8 @@ export function useScrollManagement(): void {
 
     if (state?.preserveScroll) {
       restore(departingScrollY);
+      // Kept even at the very top: the reader asked to stay where they are.
+      arrivalRef.current = "kept";
       return;
     }
 
@@ -270,6 +305,7 @@ export function useScrollManagement(): void {
       restore(0);
     } else {
       // Filters and in-page anchors keep the reader where they are.
+      arrivalRef.current = "kept";
       settle();
     }
   }, [
@@ -290,4 +326,6 @@ export function useScrollManagement(): void {
     },
     [],
   );
+
+  return arrivalRef;
 }

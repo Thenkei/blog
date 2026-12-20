@@ -1,0 +1,215 @@
+/* About page. */
+
+/* The grid of an article's first screen (article.css): the margin column,
+   its gap, the text measure, then the aside on the right edge. The head and
+   every section share it, so the label of each section sits in the margin on
+   the baseline of its first line, and the text starts where the article's
+   and the footer's do. */
+
+.about-head,
+.about-section {
+  display: grid;
+  grid-template-columns:
+    var(--col-margin) var(--col-gap) minmax(0, var(--col-text))
+    minmax(var(--s6), 1fr) var(--col-aside);
+  align-items: baseline;
+}
+
+.about-head > .label,
+.about-section > h2 {
+  grid-column: 1;
+}
+
+.about-head-main,
+.about-section > :not(h2) {
+  grid-column: 3;
+}
+
+.about-elsewhere {
+  grid-column: 5;
+}
+
+.about-title {
+  font: var(--type-h1);
+  letter-spacing: var(--track-h1);
+}
+
+.about-summary {
+  margin-top: var(--s4);
+  color: var(--ink-2);
+  font: var(--type-subtitle);
+}
+
+/* Where to find the author: a small card in the aside, its name over an ink
+   rule, one row per link. */
+
+.about-elsewhere > .label {
+  padding-bottom: var(--s2);
+  border-bottom: var(--line-ink);
+}
+
+.about-elsewhere-links {
+  list-style: none;
+}
+
+/* No last line of a single word. */
+
+.about-page p {
+  text-wrap: pretty;
+}
+
+.about-elsewhere-links li + li {
+  border-top: var(--line);
+}
+
+.about-elsewhere-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-height: var(--control-h);
+  color: var(--ink);
+  font: var(--type-ui);
+  text-decoration: none;
+}
+
+.about-elsewhere-links a:hover {
+  color: var(--spot);
+}
+
+/* A section: an ink rule across the page, its name in the margin. */
+
+.about-section {
+  margin-top: var(--s8);
+  padding-top: var(--s5);
+  border-top: var(--line-ink);
+}
+
+.about-text {
+  font: var(--type-body);
+}
+
+.about-entry-title {
+  font: var(--type-entry);
+  letter-spacing: var(--track-entry);
+}
+
+.about-entry-title + .about-text {
+  margin-top: var(--s2);
+}
+
+.about-signal .shell-action {
+  display: flex;
+  width: fit-content;
+  margin-top: var(--s3);
+}
+
+/* A row of links ends with the lower half of targets taller than a line of
+   their words. That half is taken back from the space below, so each rule
+   sits as far under the last words above it as under a paragraph. */
+
+.about-elsewhere-links,
+.about-signal .shell-action {
+  margin-bottom: calc((var(--fs-ui) * var(--lh-ui) - var(--control-h)) / 2);
+}
+
+/* The projects: three columns across the text measure and the aside. */
+
+.about-section > .about-projects {
+  grid-column: 3 / -1;
+}
+
+.about-projects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s6);
+  list-style: none;
+}
+
+.about-project-text {
+  margin-top: var(--s2);
+  color: var(--ink-2);
+  font: var(--type-summary);
+}
+
+/* Medium widths: no aside. The links come under the title as one row, and
+   the projects are listed down the text measure. */
+
+@media (max-width: 1180px) {
+  .about-head,
+  .about-section,
+  .about-elsewhere {
+    grid-template-columns: var(--col-margin) minmax(0, var(--col-text));
+    column-gap: var(--col-gap);
+  }
+
+  .about-head-main,
+  .about-section > :not(h2) {
+    grid-column: 2;
+  }
+
+  .about-elsewhere {
+    display: grid;
+    grid-column: 1 / -1;
+    align-items: baseline;
+    margin-top: var(--s5);
+  }
+
+  .about-elsewhere > .label {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .about-elsewhere-links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--s6);
+  }
+
+  .about-elsewhere-links li + li {
+    border-top: 0;
+  }
+
+  .about-elsewhere-links a {
+    justify-content: start;
+  }
+
+  .about-section > .about-projects {
+    grid-column: 2;
+  }
+
+  .about-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-project + .about-project {
+    margin-top: var(--s4);
+    padding-top: var(--s4);
+    border-top: var(--line);
+  }
+}
+
+/* Phones: one column, each label above what it names. */
+
+@media (max-width: 760px) {
+  .about-head,
+  .about-section,
+  .about-elsewhere {
+    display: block;
+  }
+
+  .about-head > .label,
+  .about-section > .label,
+  .about-elsewhere > .label {
+    margin-bottom: var(--s2);
+  }
+
+  .about-elsewhere {
+    margin-top: var(--s5);
+  }
+
+  .about-section {
+    margin-top: var(--s7);
+    padding-top: var(--s4);
+  }
+}
