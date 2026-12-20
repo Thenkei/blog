@@ -38,30 +38,53 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
   draws 540 units at 0.72 (390 px) or 0.59 (320 px), so each size under 22 units is
   raised toward 22 by the scene's `compactTypeLift` (0 to 0.6). Chips, tags, flights,
   tokens, boundary labels and code panels keep the box they were laid out at and
-  grow only by their text's real width. The lift may only make type larger: what
+  grow only by their text's real width; a boundary label's cut grows from its side
+  of the edge and slides back along it rather than reach into the frame's rounded
+  corner (a label set wider than its zone at lift 0 grows on past the corner it
+  already crosses).
+  The lift may only make type larger: what
   reads as separate at lift 0 must stay separate. The lab's probe
   (`scene-lab.html?id=<id>&compact=1&frame=probe&lift=<n>`, `src/dev/sceneProbe.ts`)
-  draws the beat middles, the beat landings, the poster and the last frame at that
-  lift and again at lift 0, and lists what the lift adds or makes worse: two lines
+  draws the beat middles, the beat landings, the poster and the last frame (with
+  `every=10`, also every tenth frame) at that lift and again at lift 0, and lists
+  what the lift adds or makes worse: two lines
   whose text boxes come to touch; two texts on one line closer than 0.3 em (of the
   larger), or overlapping, where lift 0 left a gap (a run-in: the words fuse), and
   the same between a text and the edge of any mark on its line, opaque or not (a
   card, a chip, a translucent legend swatch, a hatched bar; not a mark hidden under
   the text's own opaque chip, nor a fill of that chip); two chips or cards running
   into each other; a text under an opaque shape painted after it by 1.5 × 3 units
-  or more (a chip cutting the end of a word); a text closer than 0.3 em to the left
-  or right edge of the surface it is set on, or its letters past that surface's top
-  or bottom (a text overflowing its own card); a chip closer than 2 units to the
-  side of the card it sits in; a text, chip or card past the stage; anything under
-  the kicker. A label already set across an edge at lift 0 (a zone's name on its
-  frame) does not count for growing. The verdict is
+  or more (a chip cutting the end of a word); a text closer than 0.3 em to an edge
+  of the opaque surface it is set on, where lift 0 kept at least 0.3 em, or that
+  loses more than half of an inset lift 0 already set under it (a text resting on
+  its card's border counts, not only one crossing it), in either case by more than
+  the measure's precision (0.3 units). The surface is the last rect under the text
+  whose fill shows at 0.2 or more (a card, a chip, a code panel, a plot as wide as
+  the stage's margins), or the frame stroked on its edges (its border); not a code
+  line's translucent highlight band (under 0.2: the text sits in it, not on it),
+  not a zone drawn by a dashed stroke alone, and not a knock-out (the patch filled
+  with the ground's own colour that breaks a zone's frame behind its caption). The
+  inset is measured on the string's own ink, from where the browser sets its
+  glyphs: the sides of the first and last letters, the top of the letters, the foot
+  of the descenders (typically within 0.25 units of an 8x render, whose ink edge sits
+  about 0.1 inside the glyph's outline). Also a knock-out reaching past the straight
+  part of a zone frame's top or bottom edge, into a rounded corner that lift 0 left
+  whole (the caption's cut erasing its own frame's corner); a chip
+  closer than 2 units to the side of the card it sits in; a text, chip or card past
+  the stage; anything under the kicker. A label already set across an edge at
+  lift 0 (a zone's name on its frame) does not count for growing sideways, and
+  counts downward only if its letters go 0.5 units further out.
+  With `every=10` the insets count at every frame drawn (a label keeps them while
+  it stands); the other checks at the probe's own frames, where a comet or a token
+  in flight is not caught mid-pass. The verdict is
   printed under the tiles and set on `window.__sceneProbe`. A scene's lift is the
-  largest multiple of 0.05 at which, and at every step under it, the probe finds
-  nothing new in EN and in FR; lift 0 is always acceptable. Three scenes sit lower
-  than the probe allows (agents-behind-the-engine 0.1, websocket-reconnect-jitter
-  0.15, cloud-lambda-pool-exhaustion 0.5): a check of the drawn pixels found their
-  text pressed against the edge of its own card, which the probe does not yet
-  measure. A label or chip placed
+  largest multiple of 0.05 at which, and at every step under it, the probe (with
+  `every=10`) finds nothing new in EN and in FR, confirmed by an 8x render of each
+  text alone, measured on its pixels against lift 0. Where the two fall on either
+  side of the 0.3-unit precision, the render decides: `agents-behind-the-engine`
+  (0.05) and `jobify-sequential-lanes` (0) are one step under what the probe
+  accepts, `conversation-compaction-cuts` (0.1) one step over (its labels at
+  4.27 units against 4.31 by the probe, 4.5 on the pixels). Lift 0 is always acceptable. A label or chip placed
   after another at a fixed x follows the first one's drawn width
   (`textWidth(text, useTypeSize(size))`, exactly the same at lift 0). Lay a new
   compact canvas out with room for it, then measure it the same way.
@@ -164,6 +187,7 @@ with `map`/`reduce` instead of mutating `let` accumulators.
 With `npm run dev`, open `/blog/scene-lab.html?id=<figure-id>`: renders the midpoint of each beat,
 the poster frame and the last frame side by side. Parameters: `frame=12,90`
 (or `all`, `settled`: where each beat lands, `probe`: both, the poster and the last
-frame, checked against the same frames at lift 0, see "Contract"), `compact=1`, `locale=fr`, `theme=light|dark|mountain|rocket`, `lift=0.3`
+frame, checked against the same frames at lift 0, see "Contract"; add `every=10` for
+every tenth frame too), `compact=1`, `locale=fr`, `theme=light|dark|mountain|rocket`, `lift=0.3`
 (the compact canvas's type lift in place of the scene's own), `play=1` (live player).
 Check all four themes and both canvases before shipping a scene.

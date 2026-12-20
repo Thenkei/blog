@@ -1,5 +1,5 @@
 // Dev-only preview for bespoke scenes (served by `npm run dev`, not built):
-//   /blog/scene-lab.html?id=<scene>&frame=<n|all|settled|probe>&theme=<light|dark|mountain|rocket>&compact=1&locale=fr&play=1&lift=0.3
+//   /blog/scene-lab.html?id=<scene>&frame=<n|all|settled|probe>&theme=<light|dark|mountain|rocket>&compact=1&locale=fr&play=1&lift=0.3&every=10
 import { StrictMode, use, Suspense, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "../styles/fonts.css";
@@ -14,7 +14,7 @@ import { SceneShell } from "../features/posts/motion/bespoke/SceneShell";
 import { COMPACT, COMPACT_TYPE_LIFT, WIDE } from "../features/posts/motion/bespoke/primitives";
 import type { BespokeScene } from "../features/posts/motion/bespoke/types";
 import type { PostLocale } from "../features/posts/content/types";
-import { diffProbe, isFault, probeTile, type ProbeFinding } from "./sceneProbe";
+import { diffProbe, HELD_KINDS, isFault, probeTile, type ProbeFinding } from "./sceneProbe";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");
@@ -38,15 +38,16 @@ function Lab({ sceneId }: { sceneId: string }) {
   const frameParam = params.get("frame") ?? "all";
   // all: the middle of each beat; settled: the end of each beat, when its moves
   // are done (where each beat lands); probe: both, the poster and the last frame,
-  // checked by the probe (sceneProbe.ts) against the same frames at lift 0.
-  const middles = scene.beats.map((beat, index) => Math.round((beat.at + (scene.beats[index + 1]?.at ?? scene.durationInFrames)) / 2));
-  const ends = scene.beats.map((beat, index) => (scene.beats[index + 1]?.at ?? scene.durationInFrames) - 3);
+  // checked by the probe (sceneProbe.ts) against the same frames at lift 0, and
+  // with every=<n> also every n-th frame (what plays between those), where
+  // only a text's inset from its own card counts (HELD_KINDS).
+  const { middles, ends } = beatFrames(scene);
   const frames = frameParam === "all"
     ? [...middles, scene.posterFrame, scene.durationInFrames - 1]
     : frameParam === "settled"
       ? [...new Set([...ends, scene.posterFrame])]
       : frameParam === "probe"
-        ? [...new Set([...middles, ...ends, scene.posterFrame, scene.durationInFrames - 1])]
+        ? [...new Set([...keyFramesOf(scene), ...everyNth(scene.durationInFrames)])].sort((a, b) => a - b)
         : frameParam.split(",").map(Number);
   const probe = frameParam === "probe";
   return <>
@@ -54,6 +55,26 @@ function Lab({ sceneId }: { sceneId: string }) {
     {probe && compact ? <Tiles scene={scene} frames={frames} lift={0} reference /> : null}
     {probe ? <ProbeReport scene={scene} /> : null}
   </>;
+}
+
+/** The middle of each beat and where it lands (3 frames before the next one). */
+function beatFrames(scene: BespokeScene) {
+  return {
+    middles: scene.beats.map((beat, index) => Math.round((beat.at + (scene.beats[index + 1]?.at ?? scene.durationInFrames)) / 2)),
+    ends: scene.beats.map((beat, index) => (scene.beats[index + 1]?.at ?? scene.durationInFrames) - 3),
+  };
+}
+
+/** The probe's own frames: the beats' middles and landings, the poster, the last frame. */
+function keyFramesOf(scene: BespokeScene) {
+  const { middles, ends } = beatFrames(scene);
+  return [...new Set([...middles, ...ends, scene.posterFrame, scene.durationInFrames - 1])];
+}
+
+/** Every n-th frame of a scene for `every=<n>` (none without it). */
+function everyNth(duration: number) {
+  const every = Number(params.get("every"));
+  return every >= 1 ? Array.from({ length: Math.ceil(duration / every) }, (_, index) => index * every) : [];
 }
 
 function Tiles({ scene, frames, lift, reference = false }: { scene: BespokeScene; frames: readonly number[]; lift: number | undefined; reference?: boolean }) {
@@ -73,7 +94,7 @@ export type SceneProbeResult = { id: string; locale: PostLocale; compact: boolea
 
 // The probe's verdict once the fonts are in: on the compact canvas, what the
 // lift adds against lift 0 (`added`, which must be empty); on the wide one,
-// what it finds. Also on window.__sceneProbe for scripts.
+// what it finds; at a frame drawn only for every=<n>, only a text's inset. Also on window.__sceneProbe for scripts.
 function ProbeReport({ scene }: { scene: BespokeScene }) {
   const [result, setResult] = useState<SceneProbeResult>();
   const done = useRef(false);
@@ -85,7 +106,10 @@ function ProbeReport({ scene }: { scene: BespokeScene }) {
       const findings = read("data-frame");
       const reference = compact ? read("data-reference-frame") : [];
       const lift = compact ? Math.min(COMPACT_TYPE_LIFT, typeLift ?? scene.compactTypeLift ?? 0) : 0;
-      const next = { id: id ?? "", locale, compact, lift, findings, reference, added: compact ? diffProbe(reference, findings) : findings.filter(isFault) };
+      // Between the key frames (every=<n>), only what a still label keeps.
+      const keyFrames = new Set(keyFramesOf(scene).map(String));
+      const counted = (f: ProbeFinding) => keyFrames.has(f.frame) || HELD_KINDS.has(f.kind);
+      const next = { id: id ?? "", locale, compact, lift, findings, reference, added: (compact ? diffProbe(reference, findings) : findings.filter(isFault)).filter(counted) };
       (window as unknown as { __sceneProbe?: SceneProbeResult }).__sceneProbe = next;
       setResult(next);
     });

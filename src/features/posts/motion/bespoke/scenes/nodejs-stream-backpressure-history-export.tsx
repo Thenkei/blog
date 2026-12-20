@@ -368,7 +368,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 20,
-  compactTypeLift: 0.2,
+  compactTypeLift: 0.15,
   title: { en: "Four ways the export explodes", fr: "Quatre façons d’exploser" },
   caption: {
     en: "Without a control mechanism, the history export fails on memory, on the DB pool, on worker capacity and on retries. Backpressure, bounded concurrency and queue isolation each answer one of them.",

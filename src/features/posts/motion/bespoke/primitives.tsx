@@ -21,8 +21,12 @@ export const COMPACT_SCENE_QUERY = "(max-width: 650px)";
  * probe (`frame=probe&lift=`, src/dev/sceneProbe.ts, README) finding nothing
  * under it that lift 0 does not have (no lines meeting, no run-in between two
  * labels or a label and a mark on one line, no text under a shape painted
- * after it, no text crowding the edge of its card, no chip the side of its
- * card). A scene that
+ * after it, no text closer than 0.3 em to an edge of the opaque card or chip
+ * it is set on (a fill at 0.2 or more, not a code line's translucent band),
+ * measured on its ink, where lift 0 kept that much, or losing more than half
+ * of a closer inset, by more than the measure's 0.3-unit precision, no chip
+ * the side of its card, no zone caption's cut reaching into a corner of its
+ * frame that lift 0 left whole). A scene that
  * has not been measured is drawn as asked. The wide canvas is always drawn as asked.
  * SceneShell gives the stage its lift; `Text`, the chips, the code panel and
  * the other primitives read it, and a scene that measures a label for its own
@@ -380,10 +384,20 @@ export function Boundary({ x, y, w, h, label, tone = "muted", appear = 1, labelA
   // a label that keeps its case is an identifier, set in mono.
   const drawn = useTypeSize(11);
   // 7 units each side at 11, in proportion to the type when it is lifted.
-  const labelW = (keepCase ? textWidth(text, drawn) : text.length * drawn * .68) + drawn * 14 / 11;
+  const cutWidth = (size: number) => (keepCase ? textWidth(text, size) : text.length * size * .68) + size * 14 / 11;
+  const labelW = cutWidth(drawn);
   // The cut only has to clear the glyphs: it covers what lies behind it.
   const labelH = Math.max(18, drawn + 3);
-  const labelX = end ? x + w - 18 - labelW : x + 18;
+  // A lifted cut grows from its side of the edge, but stays off the frame's
+  // rounded corners: it slides back along the edge rather than erase a corner.
+  // A corner the cut already crosses as asked (a label set wider than its
+  // zone) bounds nothing: growing past it erases no more of the frame. As
+  // asked (lift 0, the wide canvas) the cut is exactly where it was.
+  const asked = cutWidth(11);
+  const askedX = end ? x + w - 18 - asked : x + 18;
+  const low = askedX < x + SCENE_RADIUS ? -Infinity : x + SCENE_RADIUS;
+  const high = askedX + asked > x + w - SCENE_RADIUS ? Infinity : x + w - SCENE_RADIUS;
+  const labelX = end ? Math.min(high - labelW, Math.max(x + w - 18 - labelW, low)) : Math.max(low, Math.min(x + 18, high - labelW));
   const labelY = bottom ? y + h : y;
   if (appear <= 0) return null;
   return <g opacity={appear}>

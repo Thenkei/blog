@@ -188,7 +188,7 @@ export default defineScene({
   // frames from landOf(2)) and the panel's wash (to RUNS[2] + RUN_LEN - 6),
   // so nothing in the still is caught half-way.
   posterFrame: landOf(2) + 54,
-  compactTypeLift: 0.25,
+  compactTypeLift: 0.2,
   title: { en: "The agent checks every claim", fr: "L’agent vérifie chaque claim" },
   caption: {
     en: "The agent validates each claim of the Forest-issued token explicitly: signature, issuer, exact audience, tenant, lifetime, replay, scope. Every allow or deny is observable and auditable.",

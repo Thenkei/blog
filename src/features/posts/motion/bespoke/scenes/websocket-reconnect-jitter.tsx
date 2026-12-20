@@ -144,7 +144,7 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.settled + 40,
-  compactTypeLift: 0.15,
+  compactTypeLift: 0.2,
   title: { fr: "Étaler les reconnexions", en: "Spreading reconnections" },
   caption: {
     fr: "24 clients fictifs, une première tentative chacun, la même échelle sur les trois graphiques. Une attente fixe déplace le pic ; une attente aléatoire l'étale, sans garantir un plafond de débit. Ce schéma ne représente pas des mesures de Forest.",

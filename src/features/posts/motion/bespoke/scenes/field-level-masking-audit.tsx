@@ -174,7 +174,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 420,
-  compactTypeLift: 0.15,
+  compactTypeLift: 0.1,
   title: { en: "Same query, two roles, one audit", fr: "Même requête, deux rôles, un audit" },
   caption: {
     en: "Field-level permissions live in the engine: the same row comes back masked for a role without the right, filters on a masked field are refused before any SQL, and every access lands in the audit.",

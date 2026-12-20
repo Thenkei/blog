@@ -321,7 +321,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
-  compactTypeLift: 0.2,
+  compactTypeLift: 0.1,
   title: { fr: "Où l’historique peut être coupé", en: "Where the history can be cut" },
   caption: {
     fr: `Une coupe ne tombe qu’au début d’un tour ou après une étape d’outil terminée${NBSP}: un appel n’est jamais séparé de ses résultats. Le résumé ne remplace que ce qui est envoyé au modèle${NBSP}; la base garde les messages d’origine. Schéma illustratif${NBSP}: rien n’a été mesuré en staging.`,
