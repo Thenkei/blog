@@ -112,10 +112,13 @@ npm run build
 ```
 
 The article motion uses Remotion's client-side Player. It loads only when the
-figure enters the viewport, plays once, and offers replay and scrubbing. Narrow
-screens use a vertical composition. Readers who request reduced motion see the
-same three beats as a static figure. A failed Player load also falls back to
-that figure, so the article text remains available.
+figure enters the viewport and plays once. `SceneControls` offers play, pause or
+replay, the time in mono and full screen; there is no scrubbing. The
+composition follows the width of the figure, not of the screen
+(`src/features/posts/motion/bespoke/sceneLayout.ts`): the compact canvas below
+900px, the wide one from 900px. Readers who request reduced motion see the
+beats as a static figure. A failed Player load also falls back to that figure,
+so the article text remains available.
 
 ## Design System (2026 Redesign)
 
@@ -139,10 +142,28 @@ Behavior:
 
 ### Theme Tokens
 All visual tokens live in `src/styles/tokens.css`:
-- colors, surfaces, borders, shadows
-- typography tokens
+- thirteen colours per theme: `--bg-color` (aliased as `--bg`), `--ink`,
+  `--body`, `--muted`, `--rule`, `--rule-strong`, `--tone`, `--plate-tone`,
+  `--signal`, `--on-signal` and the three plot inks `--plot-1/2/3` (the ink at
+  about 20, 40 and 72% opacity). `--signal` is the one accent of a theme and
+  marks only what is active (the current theme, the selected tab, the trace,
+  the reader's position)
+- diagram tokens: `--visual-*` (line, ink, muted, grid, surfaces, mapped onto
+  the colours above) and three status hues per theme, `--visual-hot`,
+  `--visual-danger` and `--visual-ok`
+- type: the two families (`--font-main`, `--font-mono`; `--font-display` is
+  the same as `--font-main`) and the scale as `font` shorthands (`--type-*`,
+  with `--tracking-*`), each with its phone value at 760px and below
+- spacing `--sp-1` to `--sp-10` (4 to 128px), the 12-column grid (`--margin`,
+  `--gutter`, `--measure` 604px, `--measure-wide` 636px), page rhythm, header,
+  band and anchor offsets
+- lines (`--line`, `--line-strong`, `--line-signal`), `--radius` (0), control
+  sizes, focus ring (`--focus-outline`, 2px in the signal colour)
 - motion tokens (durations/easing)
-- theme-specific hero/progress/switcher variables
+
+Values, measured contrast ratios and where each token is used are in
+[`ART_DIRECTION.md`](./ART_DIRECTION.md). There are no box shadows, gradients or
+blurs, and no legacy aliases.
 
 ### Stylesheets
 `src/main.tsx` imports one stylesheet per surface, in cascade order. Each file
@@ -153,87 +174,140 @@ keyframes, so a change to one surface touches one file.
 | --- | --- |
 | `fonts.css`, `tokens.css` | font faces; colour, type, spacing and motion tokens of the four themes |
 | `base.css` | reset, document, focus, primitives shared by every surface |
-| `shell.css` | skip link, header, theme and language controls, footer, not-found page |
-| `home.css` | light and dark hero, hero text shared by the scenes, discovery controls, post list and cards, Logbook |
+| `shell.css` | skip link, header, theme and language controls, footer, status pages (404, load error) |
+| `home.css` | light and dark masthead, hero text shared by the plates, lead story, discovery bar, post index rows, Logbook |
 | `topics.css`, `about.css` | topics index and topic page; about page |
-| `article.css` | article header, prose, code, tables, table of contents, copy buttons, end-of-article navigation |
-| `figures.css` | system diagrams, editorial artwork, media, video, games, inline motion figures |
+| `article.css` | article header, prose, code (including its four syntax roles), tables, table of contents, copy buttons, end-of-article navigation |
+| `figures.css` | figure frames, system diagrams, editorial artwork, media, video, games, inline motion figures |
 | `article-scenes.css` | bespoke animated scenes of the articles |
-| `reading.css`, `reading-trail.css`, `reading-space.css` | reading progress: shared rules and the thin line, the mountain climb, the rocket launch |
-| `scene-trail.css`, `scene-space.css` | home hero of the mountain and rocket themes |
+| `reading.css`, `reading-trail.css`, `reading-space.css` | reading progress: shared rules and the ruler on the header rule, the Trail band, the Space band |
+| `scene-trail.css`, `scene-space.css` | home hero of the Trail and Space themes (Plate 01, Plate 02) |
 
-`highlight.js/styles/github-dark.css` is imported last: its `pre code.hljs`
-rule is what makes a code block scroll sideways.
+No highlight.js theme is imported: the syntax colours are set in `article.css`
+from the theme tokens, and the `code` element is what scrolls sideways.
 
 ### Motion Architecture
 Keyframes live in the stylesheet of the surface they animate; durations and
-easings come from the tokens.
+easings come from the tokens (`--motion-fast` 0.12s, `--motion-base` 0.2s,
+`--motion-slow` 0.4s).
 
 Key points:
 - shared timing via tokens
-- reduced motion support via `prefers-reduced-motion`
+- reduced motion support via `prefers-reduced-motion`: `base.css` turns every
+  animation off and makes transitions instant; the home plates show their
+  poster, article figures their still, and the Space reading band leaves out
+  its lift-off rings
 - no duplicated motion primitives across stylesheets
+- what moves is information: a page change is an opacity fade (`viewEnter`),
+  the two home plates follow the scroll, article figures play once when they
+  enter the viewport. There are no entrance animations on scroll and no
+  parallax outside the plates
 
 ### Hero + Background System
 Hero layering is implemented in `src/shared/components/ParallaxHero.tsx`, with
-`src/styles/home.css` (light and dark hero, hero text), `scene-trail.css` and
-`scene-space.css`.
+`src/styles/home.css` (light and dark masthead, hero text), `scene-trail.css`
+and `scene-space.css`.
 
 Design intent:
-- `light` / `dark`: clean atmospheric depth, restrained decoration
-- `mountain`: trail-focused environmental mood
-- `rocket`: space/engineering mood with stronger glow/star treatment
+- `light` / `dark`: no illustration. A typographic masthead: the blog's name
+  (`home.nameplate`) set as large as its nine columns allow, three figures
+  (posts, topics, languages) in columns 10–12, an ink rule, the tagline and
+  the one-sentence bio
+- `mountain` (Trail): Plate 01, a plotted contour drawing of the climb to a pass
+  above its elevation profile
+- `rocket` (Space): Plate 02, a Saturn flyby above its velocity profile, then
+  the Logbook
+
+The two plates share one model: a `1440 × 726` scene-px drawing anchored
+bottom-right, over a strip of `110px` (`96px` on phones), on a sticky stage
+under the opaque header (`100svh` minus the header) inside a bounded scroll
+shell. The only colour on a plate is the theme's `--signal`. Every number on a
+plate comes from the geometry that is drawn. Each scene is its own chunk,
+fetched early for a visitor who lands on the home page in that theme
+(`src/app/preloadHeroScene.ts`). One normalized scroll driver,
+`src/shared/components/parallax/useCinematicScroll.ts`, serves both.
+
+Both generators are authoring tools: neither runs in the build or in the
+browser, and their output is committed. Re-run them only to change a drawing.
 
 ### Mountain Multiplane Camera
-The mountain homepage hero is an alpine valley at first light, with one trail climbing from the foreground trailhead to a pass. Scrolling runs the trail and brings the sun up.
+Plate 01 (`src/shared/components/parallax/MountainScene.tsx`, framing and
+labels in `trailPlate.ts`) is a hidden-line contour drawing in perspective: 50 m
+contours, 250 m index contours, two summits and a side spot height (3183, 3054,
+2325 m), and one dotted route in the signal colour from a trailhead at 1180 m
+through two checkpoints (CP1 5.8 km, CP2 7.4 km) to a flag on the Col de l’Aube
+(2483 m, 12.4 km). Wide plates add a bearing frame and the "First light 06:42 ·
+az 073" note. The strip under it reads "Plate 01 · Elevation profile" with the
+route totals, the contour interval, the live position and the profile.
 
 Core architecture:
-- a `100svh` sticky stage inside a bounded long-scroll shell (`100svh + clamp(760px, 120svh, 1400px)` on desktop)
-- three inline-SVG depth planes in `src/shared/components/parallax/MountainScene.tsx`:
-  - sky (stars, dawn glow, sun, clouds)
-  - far (two hazy ranges, the main massif with lit faces and snow, valley mist)
-  - near (forested hill, the slope, the trail, the runner, foreground trees)
-- one coordinate system for all three planes: a `1920 × 1080` scene fitted to the stage height and anchored bottom-right. The trail and the runner are drawn inside the near plane, so they stay on the slope whatever the camera or the aspect ratio does. Artwork continues past the left and bottom edges of the viewBox, so ultra-wide screens and upward camera travel never uncover an edge
-- geometry (ridges, lit faces, snow, trees, trail) is generated by `scripts/generate-mountain-scene.mjs` from a few control points and committed as `mountainSceneGeometry.ts`; re-run the script to change the art
-- one normalized scroll driver in `src/shared/components/parallax/useCinematicScroll.ts`, shared by both cinematic themes
+- the shell is the stage plus a journey of `clamp(560px, 110svh, 1100px)`
+  (`.mountain-camera-shell`)
+- three planes in one coordinate system: sky (dawn discs in `--plate-tone`,
+  sun, its leaders), far (two ridges), near (contours, skyline, route). The
+  drawing runs from x = -950 to 1700, so wide windows never show its edge
+- geometry: `scripts/mountain-plate/export_plate.py` (Python; numpy and
+  contourpy pinned in `requirements.txt`) writes `plate.json`, and
+  `node scripts/generate-mountain-scene.mjs` turns it into
+  `mountainRoute.ts` (route, checkpoints, profile; also read by the reading
+  band) and `mountainSceneGeometry.ts` (the drawing)
 
 Scene choreography (`useMultiplaneCamera.ts`):
-- continuous, eased camera depth with no hard reveal threshold
-- the runner follows the real trail path (`getPointAtLength`), faces the direction of travel on switchbacks and leans partly with the slope; the lit part of the route always ends at the runner
-- `--mountain-dawn` goes from first light to sunrise: stars fade, the sun rises behind the pass, summits and the slope pick up warm light, the runner's headlamp goes out
-- the title stays fully readable in open sky for the whole journey
+- the runner, an HTML ring-and-dot marker, travels the route as
+  `0.7p + 0.3·smoothstep(p)`; the segments behind it light up and the strip
+  shows its position
+- `dawn = smoothstep(0, 0.85, p)` raises the sun outline over the ridge (16
+  scene px)
+- the planes drift by at most 2, 6 and 12px (1, 3 and 6px in the compact
+  layout), rounded to whole device pixels
 
-Framing and fallbacks:
-- compact and portrait layouts look at the right-hand part of the same scene under a taller sky; the run starts where the trail enters the frame
-- `prefers-reduced-motion: reduce`: a complete static poster, mid-climb, with the whole route and the pass visible
+Framing and fallbacks (`computePlateFraming`):
+- a stage at least 1.15 times wider than tall shows the whole plate, shrunk in
+  3% steps until its top lines clear the hero copy by 8px (floor: 0.6 of the
+  fit); a taller stage looks at the climb under the copy (scale at most 1.25).
+  Labels that find no place are dropped, never overlapped
+- `prefers-reduced-motion: reduce` and windows 520px tall or less: no pinned
+  scroll, a still with the runner about 9.6 km up the route
 
 ### Rocket Multiplane Camera
-The rocket homepage hero presents a complete launch-to-arrival sequence with SVG layers and a viewport-relative trajectory.
+Plate 02 (`src/shared/components/parallax/SpaceScene.tsx`; the plate logic in
+`spacePlate.ts`, loaded as its own chunk) is an orbital-mechanics drawing: a
+hyperbolic flyby of Saturn (e 1.70, closest approach 2.6 R = 156 700 km at
+25.57 km/s, turn 72.1°), seen 19° above the ring plane and tilted 7°. Rings at
+their real proportions with the Cassini division, the lit globe in
+`--plate-tone`, dotted orbits of Mimas, Enceladus and Tethys, the asymptote,
+hour ticks, the TCM-3 burn mark, Canopus as the star-tracker reference and a
+"To Sun · Earth" arrow. The strip reads "Plate 02 · Velocity profile" with the
+live mission time and speed, squares for the three transmissions and the closest
+approach mark. The "Signal detected // 3 personal transmissions" link
+(`a.hero-signal`) leads to the Logbook.
 
 Core architecture:
-- the same bounded sticky-stage and normalized-scroll architecture as Mountain
-- layered SVG scene:
-  - `rocket_camera_space.svg` (nebula and multi-depth star field)
-  - `rocket_camera_planet.svg` (ringed planet with front/back occlusion)
-  - `rocket_camera_asteroids.svg` (three depth bands)
-  - `rocket_camera_ship.svg` (detailed ship and unclipped exhaust)
-- vector contrail and arrival marker overlays complete the trajectory
+- the same sticky stage and normalized scroll as Trail, with a journey of
+  `clamp(600px, 120svh, 1200px)` (`.rocket-camera-shell`)
+- geometry: `node scripts/generate-space-scene.mjs`, a port of the designer's
+  generator (positions by Kepler's equation, speeds by vis-viva, stars from a
+  seeded random generator; no star catalogue), writes `spaceFlyby.ts` (course,
+  speeds, marks; also read by the reading band) and `spaceSceneGeometry.ts`
+  (the drawing)
 
-Scene choreography:
-- the ship enters off-canvas, crosses the scene, boosts, and exits fully beyond the upper-right boundary at every supported width
-- continuous title, planet, asteroid, exhaust, arrival, and content-handoff phases avoid the previous late-scene stall
-- transform/opacity-driven motion keeps the full-screen layers compositor-friendly
+Scene choreography (`useRocketCamera.ts`):
+- the ship (`src/shared/components/rocket/ShipMarker.tsx`) flies the course
+  from T−6.9 h to T+2.0 h; the course lights up behind it
+- only the stars drift, by at most 10 and 4px (5 and 2px in the compact layout)
 
 Fallbacks:
-- compact and portrait layouts use dedicated composition and trajectory values
-- `prefers-reduced-motion: reduce`: complete static poster with a visible route and arrival state
+- the same aspect rule as Trail: a taller stage frames Saturn and the flyby
+  under the copy (no frame ruler there, no moons on phones)
+- `prefers-reduced-motion: reduce` and windows 520px tall or less: a still at
+  T+1.7 h, past the third transmission
 
 ### Editorial Cover Artwork
 
 The blog uses two complementary visual languages:
 
-- `PostEditorialArt` provides article-specific raster artwork for post-list cards,
-  article headers, and Rocket Logbook cards. The current set uses polished,
+- `PostEditorialArt` provides article-specific raster artwork for the lead story
+  and the rows of the post list, article headers, and the Rocket Logbook. The current set uses polished,
   original editorial illustration, including manga-inspired, cartoon, pixel-art,
   sports, and pop-culture-adjacent visual language.
 - `PostVisual` and `ArticleDiagram` remain the technical SVG system for figures
@@ -256,12 +330,23 @@ figures for moments where time, pressure, repetition, or a handoff is the idea:
 - CI artifact reconciliation and AI code-review meme panels;
 - the Product OS loop and document lifecycle.
 
-These figures do not appear in post cards or headers. They use the same visual
+These figures do not appear in post-list rows or headers. They use the same visual
 tokens as the technical diagrams, include accessible `title`, `desc`, and
 captions, and stop time-based animation under `prefers-reduced-motion`. The
 meme-style figures are original compositions, not copied internet memes or
 franchise imagery. Use `<ArticleMedia mediaId="..." />` only when motion adds
 information or gives a dense section a deliberate pause.
+
+Every article figure sits in the same frame (`src/styles/figures.css`): no
+margin, border, radius or shadow; a head drawn under an ink rule, "Fig. N ·
+name", numbered across the article; the caption in `--muted` under a hairline,
+led by "Fig. N" in mono. Bespoke scenes draw with the same line language as the
+home plates: flat boxes in the page colour with a 1px edge, square corners,
+hairlines in `--scene-hairline`, code on `--tone` with the four syntax roles of
+the article's code blocks. The status hues (`--visual-ok`, `--visual-hot`,
+`--visual-danger`) are kept for marks (a tag, a dot, a short mono readout, a
+meter past its limit); structure is redrawn in the signal colour or in ink
+(`structure()` in `src/features/posts/motion/bespoke/primitives.tsx`).
 
 ### Rendered Films
 
@@ -278,12 +363,14 @@ muted, and small: the painted films are 540p, H.264 CRF 42 and HE-AAC 32 kb/s,
 about 15 KB per second, under 600 KB for 40 seconds (recipe in `docs/artwork/short-films-series.md`). A film without a `sound` entry in the registry is
 silent and marked muted. `sound: "music"` and `sound: "voice"` play with their
 sound on. A film with a voice also needs a `<name>.<locale>.vtt` caption file
-next to each MP4, offered as a captions track the reader turns on. They build into `assets/videos/`, which the service
+next to each MP4, offered as a captions track the reader turns on. The films
+were rendered for the previous design and keep its type and colours; they sit
+in the figure frame at 16:9 on `--tone`, with the browser's own controls. They build into `assets/videos/`, which the service
 worker neither precaches nor serves from cache: the `assets/posts/` cache does
 not answer the range requests a video makes.
 
 `src/shared/components/PostEditorialArt.tsx` owns the slug-to-artwork mapping,
-localized alt text, responsive `<picture>` sources, and card/header behavior.
+localized alt text, responsive `<picture>` sources, and card, logbook and header behavior.
 Mapped artwork is used by the standard post list, the Rocket Logbook, and the
 article header. The mapping is deliberately separate from frontmatter so that
 the editorial cover can evolve without changing the article content contract.
@@ -299,8 +386,13 @@ For each mapped slug, the component expects these generated files in
 - `<slug>-source-1600.webp`
 - `<slug>-source-1600.jpg`
 
-Cards use lazy loading and a compact crop; article headers use eager loading and
-a wider crop. Every cover needs English and French alt text, and the same slug
+Every cover is placed as it is: no radius, no shadow, no overlay, on the flat
+`--tone` while it loads. Crops by placement: a 16:9 thumbnail at most 168px
+wide in a post-list row, 16:9 for the lead story and the Logbook, between 2:1
+and 3:2 beside the article title (2:1 under it at 1100px and below, 3:2 on
+phones). `ARTWORK_SIZES` states the rendered width of each placement so the
+browser picks the right source. List covers (`card`, `logbook`) load lazily;
+article headers load eagerly with a high fetch priority. Every cover needs English and French alt text, and the same slug
 must resolve in both locales. A draft article may have artwork prepared while
 remaining absent from public discovery until its frontmatter is published.
 
@@ -308,30 +400,67 @@ remaining absent from public discovery until its frontmatter is published.
 Implemented in `src/features/reading/ReadingProgressBar.tsx`, with `src/styles/reading.css`,
 `reading-trail.css` and `reading-space.css`.
 
+One instrument, three dials. `useReadingEngine` computes one progress value and
+the positions of the article's H2 in a single `requestAnimationFrame`
+(`readingStore.ts`); the reading line sits 32px under the header and band. The
+table of contents marks the same current section. Each dial is a
+`role="progressbar"` named "Reading N%".
+
 Variants:
-- `light` / `dark`: a thin line flush under the sticky header, with a small marker
-- `mountain`: a small mountain in the right margin with a switchback trail; the hero's runner climbs it as the article is read and reaches the summit flag at `100%`. Below `1100px` wide it becomes the same thin line under the header, so the article keeps its full width
-- `rocket`: the canonical cinematic ship launches linearly from the viewport bottom while boost power changes independently; lift-off emits expanding dust rings and particles, then at `100%` the ship enters a continuous orbit around the moon
+- `light` / `dark`: the ruler (`ReadingRuler.tsx`), portaled into the header and
+  drawn on its bottom rule: a 2px signal line that grows with reading, an 8px
+  tick per section (the current one 12px, in ink) and the section numbers in
+  11px mono. On phones the ticks are 5 and 8px and the numbers are left out
+- `mountain`: a 64px band pinned under the header (`ReadingBand.tsx`,
+  `MountainReadingProgress.tsx`). Columns 1–3 carry the label and a live
+  readout ("6.6 km · 1798 m"); columns 4–12 carry the route's real elevation
+  profile (`mountainRoute.ts`), a tick and a number per section, the end label
+  "Col de l’Aube · 2483 m", and the runner riding the profile
+- `rocket`: the same band as an ascent to a 200 km orbit in 520 s
+  (`RocketReadingProgress.tsx`). Mission time, and with it the ship
+  (`ShipMarker`), moves linearly with reading; the altitude follows the drawn
+  ascent curve. The readout is "T+mm:ss · km" and the end label "Orbit · 200 km".
+  Leaving the pad by scrolling sends one pair of rings out (0.9s); they are not
+  rendered under reduced motion
+- every theme at `max-width: 900px` or `max-height: 520px`
+  (`COMPACT_READING_QUERY`): the ruler
 
-The header is sticky, so the top variants hang from its bottom edge. `GlobalHeader` publishes its measured height as `--global-header-height`; anything pinned below the header should use that token rather than a fixed offset.
-
-The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver, preserves the article's direct progress-to-position mapping, and exposes semantic `progressbar` values. Engine power rises from a restrained lift-off to a late-flight peak before settling for approach. Launch particles replay only after the reader returns to the launch point; the completed orbit moves slowly across its upper arc and accelerates around the lower arc. Reduced-motion mode suppresses the burst and keeps the completed orbital composition without time-based motion.
+The band sets `--band-h` to 64px (`html:has(.reading-band)`), which moves the
+anchor offset and the pinned table of contents down with it. The header is
+sticky, so the ruler and the band hang from its bottom edge. `GlobalHeader`
+publishes its measured height as `--global-header-height`; anything pinned below
+the header should use that token rather than a fixed offset.
 
 ## UI Components Updated for Themes
 - `src/shared/components/ThemeSwitcher.tsx`
   - the four themes inline, as one group of native radio inputs labelled
     Light, Dark, Trail and Space (theme ids stay `light`, `dark`, `mountain`,
-    `rocket`); one tab stop, arrow keys move between themes
+    `rocket`); one tab stop, arrow keys move between themes. Each position is a
+    6px ring and its name; the current one is in ink, weight 600, its ring
+    filled with the signal colour
+- `src/shared/components/GlobalHeader.tsx`, `BrandMark.tsx`,
+  `LanguageSwitcher.tsx`, `SiteFooter.tsx`
+  - the sticky header on one hairline (two rows on phones), the brand mark, EN /
+    FR as text, the ruled footer
 - `src/shared/components/PostVisual.tsx`
   - localized technical SVG system for card, header, and inline article diagrams
 - `src/shared/components/PostEditorialArt.tsx`
-  - localized responsive editorial covers for cards and article headers
+  - localized responsive editorial covers for list rows, the lead story, the
+    Logbook and article headers
 - `src/shared/components/ArticleMedia.tsx`
   - localized motion figures for article-only mechanisms and deliberate meme-style pauses
+- `src/features/posts/motion/SceneControls.tsx`
+  - play, pause or replay, the time in mono and full screen under a figure
 - `src/shared/components/PostHeader.tsx`
+  - kicker, title, cover, and the title block (Published, Reading time, Topic, Tags)
 - `src/shared/components/ParallaxHero.tsx`
-- `src/features/posts/PostListPage.tsx`
-- `src/features/posts/PostPage.tsx`
+  - the Light/Dark masthead, or the Trail and Space plates
+- `src/features/posts/PostListPage.tsx`, `PostLeadStory.tsx`,
+  `PostIndexEntry.tsx`, `RocketLogbook.tsx`
+  - the lead story, the discovery bar, the post index as ruled rows, the Logbook
+- `src/features/posts/PostPage.tsx`, `src/features/reading/TableOfContents.tsx`
+- `src/features/not-found/StatusPage.tsx`
+  - the 404 and load-error pages
 
 ## Navigation and Reading Behaviour
 
@@ -351,21 +480,31 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   already on screen stays there when the reader changes theme (the theme
   control selects on arrow keys, and the page must not unload under them);
   it then links to public posts only.
-- **Keyboard**: `j` / `k` move focus through the post cards and Enter opens the
+- **Keyboard**: `j` / `k` move focus through the post entries and Enter opens the
   focused one; they also work while a theme option has the focus, since a
   radio does nothing with a letter. Arrow keys are not intercepted. A skip link is the first tab
-  stop, and the table of contents is a button-driven disclosure (Escape and an
-  outside click close it; hovering opens it with a mouse).
-- **Post cards**: a card is a block whose title is its only link
-  (`.post-card-title-link`); the stylesheet stretches that link over the card.
-  The link is named by the title alone, so the list of headings reads as a
-  list of titles. `j` / `k` focus the title link.
+  stop. From 1100px down the table of contents is a button-driven disclosure
+  before the text: Escape closes it and returns the focus to its button, and a
+  link closes it before the jump. Above 1100px it is a pinned list beside the
+  text.
+- **Post entries**: the lead story, each row of the post index and each Logbook
+  entry is a block whose title is its only link (`.post-card-title-link`); the
+  stylesheet stretches that link over the whole entry. The link is named by the
+  title alone, so the list of headings reads as a list of titles. `j` / `k`
+  focus the title link, and the focus ring is drawn round the whole entry.
+- **Categories** on phones scroll sideways; the selected category is brought
+  into view (smoothly, unless the reader asks for reduced motion).
+- **Language switch**: the other locale starts loading on hover, touch or
+  focus, and the link shows a pending state until it is ready. In an article
+  the reader stays on the same passage in the other language
+  (`src/features/reading/ReadingPlaceKeeper.tsx`).
 - **Code blocks**: a block that overflows sideways becomes a focusable, named
   group (`enhanceCodeBlocks`), so its scroll is reachable from the keyboard.
   A block that fits adds no tab stop. It is a group and not a region, so an
   article with several of them does not gain as many landmarks. The syntax
-  theme makes the `code` the element that scrolls, inside a `pre` that clips:
-  the focus ring is drawn on the `pre`.
+  stylesheet makes the `code` the element that scrolls, and the focus ring is
+  drawn on the `code` (inset on phones, where the block reaches the screen
+  edges).
 - **Article tags** link to the post list filtered on that tag, at the list
   itself (`#posts`, the anchor of the list and its controls) rather than at
   the hero above it. A tag no public post carries (some tags of the Space
@@ -390,15 +529,22 @@ The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver
   they are hosted on this site's origin and would otherwise share its storage.
   Scores are only kept in the full game, opened from the link under the frame.
 - **Tables in articles** are wrapped in a scrollable, focusable, named group
-  automatically, so a wide table never widens the page on a phone.
+  automatically, so a wide table never widens the page on a phone. While it
+  overflows, a note says it scrolls and how many columns it has. Animated
+  figures too narrow for their compact canvas scroll the same way.
 - **Article figures** (diagrams, motion scenes) are loaded on demand from
   `mdxComponents.tsx`; the home, topic and about pages do not download them.
 
 ## Typography
 
-`src/styles/fonts.css` self-hosts the three families of the art direction
-(Space Grotesk, Manrope, IBM Plex Mono) from the `@fontsource` packages, Latin
-subsets only. Nothing is requested from a third party, and the service worker
+`src/styles/fonts.css` self-hosts the two families of the art direction from
+`@fontsource-variable/inter` and `@fontsource-variable/geist-mono`, Latin
+subsets only: Inter Variable with its optical-size axis (roman and italic) for
+all text, and Geist Mono Variable for everything measured (dates, read times,
+tags, counts, section numbers, plate annotations, code), plus its box-drawing
+range for code. Weights run from 400 to 600, and `font-synthesis-weight: none`
+keeps the browser from faking others. `index.html` preloads Inter roman and
+Geist Mono. Nothing is requested from a third party, and the service worker
 precaches the files. The stacks in `tokens.css` list the system fallbacks shown
 while a font loads.
 
@@ -428,11 +574,34 @@ Relevant tests for the redesign:
 - `tests/unit/theme-provider.test.tsx`
   - theme initialization + migration behavior
 - `tests/unit/reading-progress-bar.test.tsx`
-  - variant rendering, theme isolation, semantic progress, launch, and orbit behavior
+  - the ruler, the Trail and Space bands, theme isolation, semantic progress, lift-off and orbit
 - `tests/unit/reading-progress-state.test.ts`
-  - article mapping, linear Rocket travel, independent boost envelope, and completion threshold
+  - article mapping, linear Space travel, the ascent curve, mission time, the Trail route
+- `tests/unit/reading-place.test.tsx`
+  - the reader kept on the same passage across a language switch
+- `tests/unit/parallax-hero-mountain.test.tsx`, `tests/unit/trail-plate.test.ts`,
+  `tests/unit/multiplane-camera.test.ts`
+  - the Light/Dark masthead; Plate 01: three planes, framing, labels, poster,
+    whole-pixel drift, the runner's travel and first light
+- `tests/unit/space-scene.test.tsx`, `tests/unit/space-plate.test.ts`,
+  `tests/unit/rocket-camera.test.ts`
+  - Plate 02: framing, French copy, poster, the flyby's speeds and course, star drift
+- `tests/unit/preload-hero-scene.test.ts`, `tests/unit/preload-space-scene.test.ts`,
+  `tests/unit/cinematic-scroll.test.ts`
+  - early fetch of each plate's chunk, the shared scroll driver
+- `tests/unit/post-index.test.ts`, `tests/unit/post-category-row.test.tsx`
+  - derived topics, category counts, masthead figures and dates; the category
+    row on phones
+- `tests/unit/scene-layout.test.tsx`, `tests/unit/scene-inks.test.tsx`,
+  `tests/unit/scrolls-sideways.test.tsx`
+  - composition by figure width, the scenes' structure and status inks, the
+    "scrolls" notes and focusable groups of figures and tables
+- `tests/unit/language-switch.test.tsx`, `tests/unit/article-french-punctuation.test.tsx`
+  - preloading and the pending state of the language link; French punctuation in figures
 - `tests/unit/post-editorial-art.test.tsx`
-  - complete slug registration, localized alt text, responsive sources, loading behavior, and unknown-slug fallback
+  - complete slug registration, localized alt text, responsive sources and the
+    stated width of each placement (lead story, Logbook), loading behavior, and
+    unknown-slug fallback
 - `tests/unit/scroll-management.test.tsx`
   - top on a new page, restoration on back, untouched on filters and language switch
 - `tests/unit/post-keyboard-navigation.test.tsx`

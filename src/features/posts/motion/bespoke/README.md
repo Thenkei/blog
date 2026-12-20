@@ -29,8 +29,8 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
   top-left ~48 px free for the kicker (the scene title).
 - Minimum text size: 13 px in stage units for labels, 15–16 px for anything the reader
   must read. Mono for measurements, code, verdicts; display font for actors.
-- Colours only through `TONE` / `tint()` / `--scene-*` tokens; never `var(--accent-secondary)`
-  for success (it equals `hot` in mountain and rocket), use `TONE.ok`. Semantics from
+- Colours only through `TONE` / `tint()` / `--scene-*` tokens, never a legacy alias of
+  `tokens.css`; success is `TONE.ok`, not the signal. Semantics from
   `ART_DIRECTION.md`: `line` normal step, `ok` correct outcome, `hot` checkpoint /
   boundary / human decision, `danger` failure or escalation. Never convey meaning by
   colour alone: pair it with a word, glyph (✓ ✗ ≠ ≡) or shape.
@@ -52,29 +52,50 @@ Reference implementation: `scenes/postgresql-unique-nulls.tsx`.
 
 ## Design language
 
-The bar is an editorial explainer (think Stripe, Linear, Vercel launch videos), not
-a whiteboard wireframe. Reference: `scenes/postgresql-unique-nulls.tsx`.
+The bar is an instrument panel printed in a journal: flat, ruled, measured. A scene is
+an exhibit of the article (the page gives it a "Fig. N" head under an ink rule and a
+caption), so it draws like the page: hairlines, square corners, one signal colour.
+Reference: `scenes/postgresql-unique-nulls.tsx`.
 
-- **Surfaces, not outlines.** Actors are `Box` cards (raised, soft shadow, tone carried
-  by a hairline edge and a top wash). Regions are `Boundary` or `Box variant="ghost"`.
+- **Flat surfaces.** Actors are `Box` cards: the card colour (`--scene-card`), a
+  hairline edge, square corners. Tone shows as an edge (`focus`) or a wash (`fill`),
+  never as a shadow. Regions are `Boundary` (dotted frame, its label knocked out of
+  the line; pass `cuts` for labels that sit on its edge) or `Box variant="ghost"`.
   Never draw your own `<rect stroke=… strokeWidth={2}>` for an actor or panel.
+- **No effects.** No shadow, glow, blur, gradient, rounded corner or pill. The
+  stylesheet sets `rx: 0` on every rect of a scene; `var(--radius-round)` is only for
+  drawn dots. A `Pulse` is the one transient mark, and it draws nothing in a still.
 - **Hairlines.** Structural lines are 1–1.5 px in `var(--scene-hairline)`; only the
   path that matters right now gets tone and 2 px. Avoid thick strokes (> 2.5 px).
-- **Chips over labels.** Verdicts, measurements and states are `Tag`s; section
-  titles inside a card are 11 px mono `caps` in `muted`.
+- **Type.** Actors in Inter 600 (`Text`), labels in Inter 500 capitals tracked 0.09em
+  (`Text caps`), data, code and verdicts in Geist Mono (`font="mono"`, never tracked).
+  Verdicts, measurements and states are `Tag`s: square mono chips on the card colour.
+- **Measure, do not guess.** `textWidth` and `tagWidth` use the measured advances
+  (Geist Mono 0.6 em, Inter about 0.5 em, tracked capitals 0.7 em). Size a column for
+  its longest string in both locales: French runs 15–30 % longer. A label that touches
+  a frame, a line or another label is a bug, in either locale.
 - **Hierarchy through restraint.** At any moment one thing is in tone at full
   strength; the rest is neutral or `dim()`-med. Colour is an event, not decoration.
-- **Code is an editor.** Use `CodeBlock` (dark editor panel in every theme, syntax
-  colouring, typing caret). Title = a real-looking file name or context, as written.
+  A dimmed label that sits on a line needs an opaque backing (see
+  `scenes/rocket-heavencraft-systems.tsx`), or the line shows through its words.
+- **Code is a listing.** Use `CodeBlock` (the page's code tokens: a quiet panel and a
+  four-role syntax palette, typing caret). Title = a real-looking file name or
+  context, as written.
 - **Space.** 40 px outer margin wide, 20 px compact; 16–24 px gutters; align to a
-  simple column grid. Leave air: a sparse, well-aligned stage reads as expensive.
-- **Theme personality is automatic.** `Backdrop` draws paper / console / contours /
-  stars per theme and the CSS tunes shadows and glow. Scenes use only `TONE`, `tint()`
-  and the `--scene-*` tokens (`--scene-card`, `--scene-hairline`, `--scene-ink`,
-  `--scene-ink-soft`); never `--surface-raised`, `--divider` or hex colours.
+  simple column grid. `Camera` keeps 12 px (8 px compact) of air inside the margins
+  at any zoom. Leave air: a sparse, well-aligned stage reads as expensive.
+- **Theme personality is automatic.** `Backdrop` draws a clean sheet in light and
+  dark, faint contours in mountain and a still star field in rocket. Scenes use only
+  `TONE`, `tint()` and the `--scene-*` tokens (`--scene-card`, `--scene-hairline`,
+  `--scene-ink`, `--scene-ink-soft`), which `article-scenes.css` derives from the
+  page tokens; never legacy aliases or hex colours. The status hues (`ok`, `hot`,
+  `danger`) are the `--visual-*` tokens of `tokens.css`.
   For a playful per-theme touch, wrap purely decorative extras in
   `className="scene-only-light|dark|mountain|rocket"` (e.g. a summit flag in mountain,
   an orbit trail in rocket). Information must never live in a single theme.
+- **Stills.** The poster (reduced motion, print, before the player loads) is drawn
+  inside `StillFrame`: a mark that only means something in motion reads
+  `use(StillFrame)` and stays out of the still.
 
 ## Motion language
 
