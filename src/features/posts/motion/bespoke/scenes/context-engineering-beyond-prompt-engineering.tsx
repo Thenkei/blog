@@ -422,6 +422,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0,
   title: { en: "What actually enters the context", fr: "Ce qui entre vraiment dans le contexte" },
   caption: {
     en: "A prompt cannot compensate for missing, stale or unauthorised context. Each source crosses the interface with its provenance, access rules and validity period; what nothing answers is flagged, not guessed.",

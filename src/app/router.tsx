@@ -1,4 +1,4 @@
-import { useEffect, lazy, Suspense } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Navigate,
@@ -32,7 +32,7 @@ const NotFoundPage = lazy(() =>
 import { SiteFooter } from "../shared/components/SiteFooter";
 import { GlobalHeader } from "../shared/components/GlobalHeader";
 import { isLocale, normalizeLocale } from "../shared/routing";
-import { useScrollManagement } from "./useScrollManagement";
+import { ScrollArrivalProvider, useScrollManagement } from "./useScrollManagement";
 import { LoadErrorBoundary, PageLoadError } from "./LoadErrorBoundary";
 
 /**
@@ -79,8 +79,10 @@ function LocaleLayout() {
   const location = useLocation();
   const locale = normalizeLocale(params.locale);
   const postAccess = appliedTheme === "rocket" ? "rocket" : "public";
+  // The header watches the page for a hero scene to float over.
+  const pageRef = useRef<HTMLDivElement | null>(null);
 
-  useScrollManagement();
+  const scrollArrival = useScrollManagement();
 
   useEffect(() => {
     if (i18n.language !== locale) {
@@ -114,8 +116,8 @@ function LocaleLayout() {
       >
         {t("ui.skipToContent")}
       </a>
-      <GlobalHeader />
-      <div className="view-transition">
+      <GlobalHeader pageRef={pageRef} />
+      <div className="view-transition" ref={pageRef}>
         {/* Holds the page height while a route chunk loads, so the footer
             does not jump to the top and back. */}
         <LoadErrorBoundary
@@ -123,7 +125,9 @@ function LocaleLayout() {
           fallback={<PageLoadError />}
         >
           <Suspense fallback={<div className="route-fallback" aria-busy="true" />}>
-            <Outlet />
+            <ScrollArrivalProvider value={scrollArrival}>
+              <Outlet />
+            </ScrollArrivalProvider>
           </Suspense>
         </LoadErrorBoundary>
       </div>

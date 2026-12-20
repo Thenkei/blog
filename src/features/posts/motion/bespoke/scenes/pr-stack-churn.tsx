@@ -346,6 +346,7 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { fr: "Le même refactoring découpé deux fois", en: "The same refactor sliced twice" },
   caption: {
     fr: "Le premier empilement suit l'ordre du travail\u00a0: 24 fichiers y sont créés par une PR puis supprimés par une autre, et il faut lire 32 381 lignes de diff pour un changement de 22 051. Le second, redécoupé en 11 PR, n'en a aucun\u00a0: 24 120 lignes à lire pour un diff final de 24 118.",

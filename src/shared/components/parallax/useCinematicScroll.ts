@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 
 export type CinematicProgressRenderer = (
   stage: HTMLElement,
@@ -42,7 +42,11 @@ export function useCinematicScroll({
   isReducedMotion,
   renderProgress,
 }: UseCinematicScrollOptions): void {
-  useEffect(() => {
+  // A layout effect: the first frame is measured and drawn for the current
+  // scroll before the browser paints. In a passive effect it came after the
+  // first paint, so a reload in the middle of the scene showed the start
+  // pose before the runner and the sun jumped to the reader's place.
+  useLayoutEffect(() => {
     if (!enabled) {
       return;
     }

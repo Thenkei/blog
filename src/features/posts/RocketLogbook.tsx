@@ -7,13 +7,19 @@ import {
   type PostLocale,
   type PostSummary,
 } from "./content";
+import { typeset } from "../../shared/typeset";
+import { EntryText } from "./PostEntries";
 
 type RocketLogbookProps = {
   locale: PostLocale;
   posts: PostSummary[];
+  /** Registers each title link for `j` / `k`, in the order shown. */
+  linkRef?: (index: number, element: HTMLAnchorElement | null) => void;
 };
 
-export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
+// The Space theme's personal channel: three numbered transmissions. React
+// mounts it only in that theme (PostListPage), never hides it with CSS.
+export function RocketLogbook({ locale, posts, linkRef }: RocketLogbookProps) {
   const { t } = useTranslation();
 
   if (posts.length === 0) {
@@ -26,54 +32,83 @@ export function RocketLogbook({ locale, posts }: RocketLogbookProps) {
       id="rocket-logbook"
       aria-labelledby="rocket-logbook-title"
     >
-      <div className="rocket-logbook-header">
-        <div>
-          <p className="section-eyebrow">{t("ui.rocketLogbookEyebrow")}</p>
-          <h2 id="rocket-logbook-title">{t("ui.rocketLogbook")}</h2>
+      <div className="container rocket-logbook-inner">
+        <div className="rocket-logbook-intro">
+          <div className="rocket-logbook-heading">
+            <p className="section-eyebrow">{t("ui.rocketLogbookEyebrow")}</p>
+            <h2 id="rocket-logbook-title" className="rocket-logbook-title">
+              {t("ui.rocketLogbook")}
+            </h2>
+            <p className="rocket-logbook-text">
+              {typeset(t("ui.rocketLogbookIntro"))}
+            </p>
+          </div>
+          {/* The channel's trajectory, from its title down to the note. */}
+          <span className="rocket-logbook-path" aria-hidden="true" />
+          <p className="rocket-logbook-note">
+            <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+              <circle cx="7" cy="7" r="5" />
+            </svg>
+            <span>{t("ui.rocketOnly")}</span>
+          </p>
         </div>
-        <p className="rocket-logbook-intro">{t("ui.rocketLogbookIntro")}</p>
-      </div>
 
-      <div className="rocket-logbook-grid">
-        {posts.map((post) => {
-          const transmissionLabel = t("ui.rocketTransmission", {
-            count: String(post.seriesOrder ?? 0).padStart(3, "0"),
-          });
+        <ol className="rocket-logbook-list">
+          {posts.map((post, index) => {
+            const number = String(post.seriesOrder ?? index + 1).padStart(3, "0");
 
-          return (
-            <Link
-              key={post.slug}
-              className="post-card rocket-logbook-card"
-              to={`/${locale}/posts/${post.slug}`}
-              aria-label={`${post.title} - ${transmissionLabel} - ${t("ui.rocketOnly")} - ${t("ui.readPost")}`}
-            >
-              {hasPostEditorialArt(post.slug) ? (
-                <PostEditorialArt locale={locale} slug={post.slug} variant="card" />
-              ) : (
-                <PostVisual
-                  locale={locale}
-                  slug={post.slug}
-                  variant="card"
-                  visualId={
-                    isPostDiagramVisualId(post.visualId)
-                      ? post.visualId
-                      : undefined
-                  }
-                />
-              )}
-              <div className="post-card-body">
-                <div className="rocket-logbook-meta">
-                  <span>{transmissionLabel}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>{t("ui.rocketOnly")}</span>
+            return (
+              <li key={post.slug} className="rocket-logbook-item">
+                <div className="post-card rocket-logbook-entry">
+                  <p className="rocket-logbook-number">
+                    <span aria-hidden="true">{number}</span>
+                    <span className="visually-hidden">
+                      {t("ui.rocketTransmission", { count: number })}
+                    </span>
+                  </p>
+                  <div className="post-card-cover rocket-logbook-cover">
+                    {hasPostEditorialArt(post.slug) ? (
+                      <PostEditorialArt
+                        locale={locale}
+                        slug={post.slug}
+                        variant="card"
+                        decorative
+                      />
+                    ) : (
+                      <PostVisual
+                        locale={locale}
+                        slug={post.slug}
+                        variant="card"
+                        visualId={
+                          isPostDiagramVisualId(post.visualId)
+                            ? post.visualId
+                            : undefined
+                        }
+                      />
+                    )}
+                  </div>
+                  <div className="post-card-body rocket-logbook-copy">
+                    <h3 className="post-card-title rocket-logbook-entry-title">
+                      <Link
+                        ref={(element) => linkRef?.(index, element)}
+                        className="post-card-title-link"
+                        to={`/${locale}/posts/${post.slug}`}
+                      >
+                        <EntryText text={post.title} locale={locale} />
+                      </Link>
+                    </h3>
+                    <p className="post-subtitle">
+                      <EntryText text={post.subtitle} locale={locale} />
+                    </p>
+                    <p className="meta">
+                      {t("ui.readTime", { count: post.readTimeMinutes })}
+                    </p>
+                  </div>
                 </div>
-                <h3>{post.title}</h3>
-                <p className="post-subtitle">{post.subtitle}</p>
-                <span className="post-card-link">{t("ui.readPost")} →</span>
-              </div>
-            </Link>
-          );
-        })}
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

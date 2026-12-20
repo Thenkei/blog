@@ -1,0 +1,442 @@
+/* Home hero of the mountain theme: the trail scene and its scroll-driven camera. */
+
+/* 1. Shell and stage ─────────────────────────────────────────────────────────
+   The shell is the scroll the scene plays over. Its stage is pinned to the
+   top of the window, under the floating header, for the shell's extra height
+   (--trail-scroll), then leaves with the page. useMultiplaneCamera turns that
+   scroll into a transform or an opacity written on each moving element
+   itself, never on the stage (a property changed there would reach every
+   gradient of the scene and have both planes painted again on each frame);
+   the rules here are the first frame. The stage carries only what changes
+   with the layout. The drawing ends in the page colour: the stage needs no
+   edge of its own. */
+
+.mountain-camera-shell {
+  --trail-scroll: clamp(600px, 100svh, 1000px);
+  position: relative;
+  height: calc(100svh + var(--trail-scroll));
+}
+
+.mountain-camera-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.mountain-camera-stage.parallax-container {
+  /* How much lower the drawing sits in a portrait frame that is short for
+     its header, so the summit stays clear of the copy (set at layout). */
+  --trail-drop: 0px;
+  /* One scene unit on screen, and the top of the crop, in scene units. */
+  --trail-unit: calc(100cqh / 1080);
+  --trail-view-top: 0;
+  /* Where the copy column starts: the page grid, measured on the stage. */
+  --trail-edge: max(var(--page-pad), (100cqw - var(--page-max)) / 2);
+  /* Distance from the right edge of the stage to the massif's left flank at
+     the height of the title, with the far plane at the end of its rise
+     (scene x 1300, as a share of the stage height). */
+  --trail-massif: 57.4cqh;
+  /* Top of the hero copy: under the header, and never higher than 23% of
+     the stage, so it keeps its place in the sky whatever the window. */
+  --trail-copy-top: max(calc(var(--global-header-height) + 2.5rem), 23cqh);
+  display: block;
+  height: 100%;
+  container-type: size;
+  isolation: isolate;
+  /* Until the scene has loaded: its sky, its ranges and its foot in one
+     gradient, so the drawing fades in over a picture of itself. */
+  background: linear-gradient(
+    180deg,
+    #112a34 0%,
+    #183743 30%,
+    #2b4956 45%,
+    #5e6879 53%,
+    #7d8193 57%,
+    #63768b 63%,
+    #486274 72%,
+    #27474e 82%,
+    #142c33 92%,
+    var(--bg-color) 100%
+  );
+}
+
+.mountain-camera-stage[data-framing="portrait"] {
+  --trail-unit: calc(100cqh / 1520);
+  --trail-view-top: -440;
+  background: linear-gradient(
+    180deg,
+    #0d222b 0%,
+    #142f3b 30%,
+    #2f4757 44%,
+    #5f6f84 52%,
+    #6d7e92 62%,
+    #2f4d55 70%,
+    #1b363d 82%,
+    #12292f 92%,
+    var(--bg-color) 100%
+  );
+}
+
+.mountain-camera-stage[data-framing="low"] {
+  --trail-unit: calc(100cqh / 1480);
+  --trail-view-top: -400;
+  --trail-copy-top: calc(var(--global-header-height) + var(--space-4));
+  --trail-massif: 41.9cqh;
+  /* The wide picture under 400 units more sky: the light band of the
+     horizon stays below the copy here too. */
+  background: linear-gradient(
+    180deg,
+    #0c1f29 0%,
+    #112a34 27%,
+    #183743 49%,
+    #2b4956 60%,
+    #5e6879 65.7%,
+    #7d8193 68.6%,
+    #63768b 73%,
+    #486274 79.6%,
+    #27474e 86.9%,
+    #142c33 94.2%,
+    var(--bg-color) 100%
+  );
+}
+
+/* 2. Planes ──────────────────────────────────────────────────────────────────
+   Each plane is an inline SVG fitted to the stage height and anchored
+   bottom-right; its drawing runs on past the left and the bottom of the
+   viewBox, so no aspect ratio and no camera move uncovers an edge. Only the
+   planes and the sun move, by a translation of their own layer (never a
+   scale: the browser would draw the plane again at each step); the stars
+   and the sunrise light on the massif fade by opacity on theirs. The
+   defaults below are the first frame. Nothing in the scene has a filter, a
+   mask or a clip path. */
+
+/* The planes fade in once, over the stage's own picture of them; the fade
+   then ends (no fill forwards), so it leaves nothing running. */
+.mountain-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: trail-scene-arrive 0.6s var(--motion-ease) backwards;
+}
+
+.mountain-layer svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+.mountain-layer-sky {
+  z-index: 1;
+}
+
+/* The stars start under the header, so none is ever drawn behind its text,
+   and end under the lowest star of the field (--stars-bottom, scene units);
+   their drawing keeps the stage's height and its place on the stage. */
+.mountain-stars {
+  --stars-top: calc(var(--global-header-height) + var(--space-2));
+  position: absolute;
+  inset: var(--stars-top) 0 auto;
+  height: calc(
+    (var(--stars-bottom) - var(--trail-view-top)) * var(--trail-unit) -
+      var(--stars-top)
+  );
+  overflow: hidden;
+  will-change: opacity;
+}
+
+.mountain-layer .mountain-stars svg {
+  top: calc(-1 * var(--stars-top));
+  bottom: auto;
+  height: 100cqh;
+}
+
+/* The sky never moves: it is lowered with the drawing, nothing more. */
+.mountain-sky {
+  transform: translateY(var(--trail-drop));
+}
+
+/* The sun's own small SVG, placed where the scene draws it (the planes'
+   right edge is scene x 1920), then moved in scene units by the camera. */
+.mountain-layer svg.mountain-sunrise {
+  top: calc((var(--sun-top) - var(--trail-view-top)) * var(--trail-unit));
+  right: calc((1920 - var(--sun-left) - var(--sun-size)) * var(--trail-unit));
+  bottom: auto;
+  width: calc(var(--sun-size) * var(--trail-unit));
+  height: calc(var(--sun-size) * var(--trail-unit));
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
+}
+
+.mountain-layer-far {
+  z-index: 2;
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
+}
+
+.mountain-layer-near {
+  z-index: 3;
+  transform: translate3d(0, var(--trail-drop), 0);
+  will-change: transform;
+}
+
+/* The sunrise warms the three lit faces of the massif: their own small SVG
+   in the far plane, placed on it by the same scene units as the sun. */
+.mountain-layer svg.mountain-alpenglow {
+  top: calc((var(--lit-top) - var(--trail-view-top)) * var(--trail-unit));
+  right: calc((1920 - var(--lit-left) - var(--lit-width)) * var(--trail-unit));
+  bottom: auto;
+  width: calc(var(--lit-width) * var(--trail-unit));
+  height: calc(var(--lit-height) * var(--trail-unit));
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* The foreground and the foot of the scene are the page itself. */
+.mountain-page-fill {
+  fill: var(--bg-color);
+}
+
+.mountain-page-stop {
+  stop-color: var(--bg-color);
+}
+
+/* 3. The trail ───────────────────────────────────────────────────────────────
+   A warm hairline over the whole route; behind the runner, a brighter and
+   wider trace made of short steps, each of which lights up as the runner
+   crosses it (its opacity follows --route-fraction, so the trace grows with
+   the scroll without a dash offset). The camera writes that share of the
+   route on the trail's group, the only part of the plane that reads it. */
+
+.mountain-trail-journey {
+  --route-fraction: 0;
+}
+
+.mountain-route-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.mountain-route-lit path {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: clamp(
+    0,
+    (var(--route-fraction) - var(--step-at)) / var(--step-share),
+    1
+  );
+}
+
+/* An open ring; it fills over a short stretch once the runner has passed. */
+.mountain-checkpoint-ring {
+  stroke: #f6d8bb;
+}
+
+.mountain-checkpoint-core {
+  fill: #f6d8bb;
+  opacity: clamp(
+    0,
+    (var(--route-fraction) - var(--checkpoint-at)) * 40,
+    1
+  );
+}
+
+/* The flag at the pass. Also drawn by the reading progress of the Trail
+   theme (MountainReadingProgress.tsx). */
+.mountain-pass-pole {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.mountain-pass-flag {
+  fill: #f29c7e;
+}
+
+/* The runner: two stride poses, the one named by data-stride shown. Also
+   drawn by the reading progress of the Trail theme. */
+.mountain-runner-pose {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+[data-stride="a"] > .mountain-runner-pose-a,
+[data-stride="b"] > .mountain-runner-pose-b {
+  opacity: 1;
+}
+
+.mountain-runner-head {
+  fill: #fff3dc;
+}
+
+/* 4. Hero copy ───────────────────────────────────────────────────────────────
+   Title and tagline sit in the calm sky at the top left of the page grid,
+   under the header. The title keeps to one line: below its hero size it
+   follows the column, and in the wide framings it also stops short of the
+   massif (--trail-massif). The copy does not move with the camera: it
+   belongs to the sky. It leaves with the stage at the end of the climb,
+   going up under the header, which turns solid and shows the brand. */
+
+.mountain-camera-stage .hero-content {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 8;
+  display: block;
+  place-items: normal;
+  width: min(100% - 2 * var(--page-pad), var(--page-max));
+  margin-inline: auto;
+  padding: var(--trail-copy-top) 0 0;
+  text-align: left;
+  color: var(--on-scene);
+}
+
+.mountain-camera-stage .hero-title {
+  color: var(--on-scene);
+  /* The hero size; the column; the massif; and on short windows, the rose
+     band of the horizon, which the tagline must stay above (48% of the
+     stage, 25% under the copy's top). */
+  font-size: min(
+    var(--step-hero),
+    (100cqw - 2 * var(--trail-edge)) / 6,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 5.8,
+    25cqh - 2 * var(--step-lead)
+  );
+  white-space: nowrap;
+}
+
+.mountain-camera-stage .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 7.6,
+    25cqh - 2 * var(--step-lead)
+  );
+}
+
+.mountain-camera-stage .hero-subtitle {
+  margin-top: 0.7em;
+  color: var(--on-scene-soft);
+}
+
+/* Portrait: the copy sits in the open sky above the massif. */
+.mountain-camera-stage[data-framing="portrait"] .hero-title {
+  font-size: min(var(--step-hero), (100cqw - 2 * var(--trail-edge)) / 6);
+}
+
+.mountain-camera-stage[data-framing="portrait"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8
+  );
+}
+
+/* Low: a landscape phone. The copy comes closer to the header and is sized
+   by the height as well, so it ends above the rose band of the horizon,
+   which would not carry the tagline at 4.5:1. */
+.mountain-camera-stage[data-framing="low"] .hero-title {
+  font-size: min(
+    var(--step-hero),
+    (100cqw - 2 * var(--trail-edge)) / 6,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 5.8,
+    14cqh
+  );
+}
+
+.mountain-camera-stage[data-framing="low"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--trail-edge)) / 8,
+    (100cqw - var(--trail-massif) - var(--trail-edge) - 2.5rem) / 7.6,
+    11cqh
+  );
+}
+
+.mountain-camera-stage[data-framing="low"] .hero-subtitle {
+  font-size: 1.125rem;
+}
+
+@keyframes trail-scene-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 5. Phones ─────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .mountain-camera-shell {
+    --trail-scroll: clamp(480px, 85svh, 760px);
+  }
+
+  .mountain-camera-stage[data-framing="portrait"] {
+    --trail-copy-top: max(
+      calc(var(--global-header-height) + 1.75rem),
+      clamp(6.5rem, 17cqh, 9.5rem)
+    );
+  }
+}
+
+/* Under 360px the header takes three rows: the tagline keeps to one line, so
+   the copy leaves the summit as much sky as it can. */
+@media (max-width: 359px) {
+  .mountain-camera-stage .hero-subtitle {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-height: 500px) {
+  .mountain-camera-shell {
+    --trail-scroll: clamp(420px, 140svh, 600px);
+  }
+}
+
+/* 6. Reduced motion ────────────────────────────────────────────────────────────
+   No pinned scroll: the stage is one screen, a composed still (the camera
+   draws its poster frame), and the scene appears without a fade. */
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-camera-shell {
+    height: 100svh;
+  }
+
+  .mountain-camera-sticky {
+    position: relative;
+  }
+
+  .mountain-layer {
+    animation: none;
+  }
+}
+
+/* 7. Forced colours ───────────────────────────────────────────────────────────
+   The drawing keeps its own paints, where the forced inks of the header and
+   the hero copy would not read: the decorative planes step aside and the copy
+   sits on Canvas, like a page with its background images dropped. With the
+   picture gone there is nothing to pin: the stage is one screen that scrolls
+   with the page, as under reduced motion (section 6). */
+
+@media (forced-colors: active) {
+  .mountain-camera-shell {
+    height: 100svh;
+  }
+
+  .mountain-camera-sticky {
+    position: relative;
+  }
+
+  .mountain-layer {
+    display: none;
+  }
+}

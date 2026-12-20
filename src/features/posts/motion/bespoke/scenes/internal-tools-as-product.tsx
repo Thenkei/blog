@@ -185,6 +185,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.verdict + 40,
+  compactTypeLift: 0.1,
   title: { en: "Move the truth out of the screens", fr: "Sortir la vérité des écrans" },
   caption: {
     en: "When every screen redefines the rules, each copy adds a version that drifts. An engine that owns the definitions turns screens into thin declarations that inherit them.",

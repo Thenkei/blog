@@ -288,6 +288,7 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 490,
+  compactTypeLift: 0,
   title: { en: "Three ways to work with an agent", fr: "Trois façons de travailler avec un agent" },
   caption: {
     en: "Several agents on an uncertain design produce as many interpretations to reconcile. Choose the mode from the shape of the work: explore in pairing, delegate a bounded task under a contract, parallelise only independent units, and integrate under human accountability.",

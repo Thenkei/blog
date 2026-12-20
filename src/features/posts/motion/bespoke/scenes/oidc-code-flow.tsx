@@ -185,7 +185,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
         <ClaimList x={panel.x + 10} y={panel.y + 36} w={236} rowH={26} frame={frame} claims={claims.slice(0, 4)} keyW={0} size={13.5} />
         <ClaimList x={panel.x + 254} y={panel.y + 36} w={236} rowH={26} frame={frame} claims={claims.slice(4)} keyW={0} size={13.5} />
       </g>
-      : <ClaimList x={panel.x + 12} y={panel.y + 46} w={panel.w - 24} rowH={32} frame={frame} claims={claims} keyW={96} size={14} appear={easeOut(frame, 20, 40)} />}
+      : <ClaimList x={panel.x + 12} y={panel.y + 46} w={panel.w - 24} rowH={32} frame={frame} claims={claims} keyW={96} size={14} ruleAnchor="end" appear={easeOut(frame, 20, 40)} />}
     {compact
       ? <Tag x={panel.x + 262} y={panel.y + 36 + 3 * 26 + 13} anchor="start" text={tr(locale, "✓ authenticated upstream", "✓ authentifié en amont")} tone="ok" size={12.5} appear={verdict} />
       : <Tag x={panel.x + panel.w / 2} y={panel.y + panel.h - 30} text={tr(locale, "✓ authenticated by an allowed IdP", "✓ authentifié par un IdP autorisé")} tone="ok" size={13} appear={verdict} />}
@@ -199,6 +199,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0,
   title: { en: "OIDC Authorization Code flow", fr: "Flux OIDC Authorization Code" },
   caption: {
     en: "Forest redirects to the upstream IdP, receives an authorization code on its callback, exchanges it for tokens, and trusts the ID token only after signature, issuer, audience, lifetime, nonce/state and tenant checks.",

@@ -60,9 +60,12 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
   const cardW = compact ? 136 : 144;
   const mintY = compact ? 126 : 152;
   const reqY = compact ? 0 : 214;
-  const panel = compact ? { x: 20, y: 196, w: 500, h: 226 } : { x: 428, y: 64, w: 492, h: 326 };
-  const zone = compact ? { x: 12, y: 186, w: 516, h: 244 } : { x: 404, y: 46, w: 532, h: 360 };
-  const audit = compact ? { x: 20, y: 440, w: 500, h: 72 } : { x: 40, y: 272, w: 346, h: 118 };
+  // Compact: the zone and the agent's panel sit 4 units higher so that the
+  // audit trail is 4 units taller and keeps as much room under its third line
+  // as over its title (the poster shows all three lines).
+  const panel = compact ? { x: 20, y: 192, w: 500, h: 226 } : { x: 428, y: 64, w: 492, h: 326 };
+  const zone = compact ? { x: 12, y: 182, w: 516, h: 244 } : { x: 404, y: 46, w: 532, h: 360 };
+  const audit = compact ? { x: 20, y: 436, w: 500, h: 76 } : { x: 40, y: 272, w: 346, h: 118 };
   const listY = panel.y + (compact ? 30 : 44);
   const rowH = compact ? 22 : 32;
   const lifeBottom = compact ? panel.y : 226;
@@ -172,13 +175,20 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
       </g>;
     })}
     {flying ? <Tag x={flyPos[0]} y={flyPos[1]} text={verdictText} tone={tone} size={compact ? 12 : 13} appear={1 - ease(flyT, .78, 1)} /> : null}
-    <Ping x={lineX - 4} y={lineY(runIndex)} frame={frame} at={landAt} r={7} tone={tone} />
+    {/* In the margin of the line (18 units), not on its ✓ or ✗ and never
+        across the trail's edge: a 3-unit ring opens to 7.8 there. */}
+    <Ping x={audit.x + 9} y={lineY(runIndex)} frame={frame} at={landAt} r={3} tone={tone} />
   </g>;
 }
 
 export default defineScene({
   durationInFrames: T.end,
-  posterFrame: RUNS[1] + RUN_LEN - 30,
+  // The whole story at rest: the three decisions in the audit trail, the
+  // last request's failed check in the list. After the last line's ping (40
+  // frames from landOf(2)) and the panel's wash (to RUNS[2] + RUN_LEN - 6),
+  // so nothing in the still is caught half-way.
+  posterFrame: landOf(2) + 54,
+  compactTypeLift: 0.2,
   title: { en: "The agent checks every claim", fr: "L’agent vérifie chaque claim" },
   caption: {
     en: "The agent validates each claim of the Forest-issued token explicitly: signature, issuer, exact audience, tenant, lifetime, replay, scope. Every allow or deny is observable and auditable.",

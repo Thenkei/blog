@@ -223,6 +223,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0,
   title: { en: "Sequential lanes in Redis", fr: "Lanes séquentielles dans Redis" },
   caption: {
     en: "make-jobify-sequential serializes calls for the same entity with a Redis list per lane and id, while other ids run concurrently. Dequeuing in finally keeps a failed processor from blocking its lane.",

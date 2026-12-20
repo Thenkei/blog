@@ -154,14 +154,6 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 
   return <g>
     <defs>
-      <linearGradient id={`${uid}-fill`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.line, stopOpacity: .13 }} />
-        <stop offset="1" style={{ stopColor: TONE.line, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-rec`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE[actB ? "ok" : "line"], stopOpacity: .3 }} />
-        <stop offset="1" style={{ stopColor: TONE[actB ? "ok" : "line"], stopOpacity: .02 }} />
-      </linearGradient>
       <clipPath id={`${uid}-clip`}>
         <rect x={x(0)} y={0} width={Math.max(0, x(actB ? hB : Math.min(hA, SMART_LIMIT)) - x(0))} height={L.axis} />
       </clipPath>
@@ -179,8 +171,8 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
     <g className="scene-only-mountain" opacity={drawn}>
       {[14, 28].map((offset, index) => <path key={offset} d={full} transform={`translate(0 ${-offset})`} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.45 - index * .15} strokeWidth={1} />)}
     </g>
-    <path d={area} fill={`url(#${uid}-fill)`} opacity={easeOut(frame, 8, 36)} />
-    <path d={area} fill={`url(#${uid}-rec)`} clipPath={`url(#${uid}-clip)`} opacity={actB ? 1 : actAFade} />
+    <path d={area} fill={tint("line", 6)} opacity={easeOut(frame, 8, 36)} />
+    <path d={area} fill={tint(actB ? "ok" : "line", 14)} clipPath={`url(#${uid}-clip)`} opacity={actB ? 1 : actAFade} />
     <path d={full} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.5} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - drawn} />
     <g opacity={actAFade}>
       <path d={path(0, Math.min(hA, SMART_LIMIT))} fill="none" stroke={TONE.line} strokeWidth={2.25} strokeLinecap="round" />
@@ -264,6 +256,7 @@ function during01(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.15,
   title: { en: "Battery vs race window", fr: "Batterie contre fenêtre" },
   caption: {
     en: "The requirement is not another feature: it is enough battery to cover the complete race window.",

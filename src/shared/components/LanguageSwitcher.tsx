@@ -4,17 +4,13 @@ import { normalizeLocale, withLocale } from "../routing";
 import type { PostLocale } from "../../features/posts/content";
 import type { ScrollNavigationState } from "../../app/useScrollManagement";
 
-type LanguageSwitcherProps = {
-  variant?: "default" | "compact";
-};
-
 // Each language is named in itself: that is the name its readers look for.
 const LANGUAGES: ReadonlyArray<{ locale: PostLocale; code: string; name: string }> = [
   { locale: "en", code: "EN", name: "English" },
   { locale: "fr", code: "FR", name: "Français" },
 ];
 
-export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps) {
+export function LanguageSwitcher() {
   const { i18n, t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
@@ -36,26 +32,29 @@ export function LanguageSwitcher({ variant = "default" }: LanguageSwitcherProps)
     );
   };
 
-  const className = `lang-switcher-container${variant === "compact" ? " compact" : ""}`;
-
   return (
-    <div className={className} role="group" aria-label={t("ui.language")}>
+    <div className="lang-switcher-container" role="group" aria-label={t("ui.language")}>
       {LANGUAGES.map((language, index) => (
         <span className="lang-switcher-item" key={language.locale}>
           {index > 0 ? (
             <span className="lang-separator" aria-hidden="true">
-              |
+              /
             </span>
           ) : null}
           <button
-            className={`lang-btn ${currentLocale === language.locale ? "active" : ""}`}
+            className="lang-btn"
             onClick={() => switchLocale(language.locale)}
             type="button"
             lang={language.locale}
-            aria-label={language.name}
             aria-pressed={currentLocale === language.locale}
           >
-            {language.code}
+            {/* The button's name is the language's own name, as real content.
+                The code is what is shown; the name stays in the accessibility
+                tree only. */}
+            <span className="lang-code" aria-hidden="true">
+              {language.code}
+            </span>
+            <span className="lang-name">{language.name}</span>
           </button>
         </span>
       ))}

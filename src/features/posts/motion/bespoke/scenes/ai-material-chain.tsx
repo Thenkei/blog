@@ -247,6 +247,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "Beneath the interface", fr: "Sous l’interface" },
   caption: {
     en: "The physical chain behind AI: extraction, electricity and computation sharing the same landscape.",

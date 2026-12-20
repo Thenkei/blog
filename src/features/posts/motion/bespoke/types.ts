@@ -27,6 +27,13 @@ export type BespokeScene = {
   title: Localized;
   caption: Localized;
   beats: readonly [SceneBeat, ...SceneBeat[]];
+  /**
+   * How far the compact canvas raises this scene's small type (primitives.tsx,
+   * typeSize), 0 to COMPACT_TYPE_LIFT: the largest lift under which the lab's
+   * probe finds nothing that lift 0 does not have (README, "Contract"). Left
+   * out, the scene is drawn as asked.
+   */
+  compactTypeLift?: number | undefined;
   Stage: ComponentType<SceneStageProps>;
 };
 

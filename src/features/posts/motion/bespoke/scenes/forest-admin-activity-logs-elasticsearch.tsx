@@ -302,6 +302,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0,
   title: { en: "One request, two engines", fr: "Une requête, deux moteurs" },
   caption: {
     en: "PostgreSQL keeps the relational context, Elasticsearch does the heavy search: filter IDs in PostgreSQL, fetch documents in Elasticsearch, enrich in PostgreSQL.",

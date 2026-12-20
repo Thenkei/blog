@@ -257,6 +257,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.fatal + 34,
+  compactTypeLift: 0.5,
   title: { en: "Horizontal compute vs one database", fr: "Compute horizontal contre une base" },
   caption: {
     en: "Every Lambda opens its own connection, so compute scaling becomes connection scaling. Capping concurrency and dropping idle connections protects the database, at the cost of throttled requests and heavier cold starts.",

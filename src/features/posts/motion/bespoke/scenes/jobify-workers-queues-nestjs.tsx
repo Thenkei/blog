@@ -283,6 +283,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0,
   title: { en: "A string contract vs a jobify contract", fr: "Contrat par chaîne vs contrat jobify" },
   caption: {
     en: "In the baseline, producer and processor only share a job name string. jobify registers one named function on workers, exposes a typed runner, and wraps every run the same way.",

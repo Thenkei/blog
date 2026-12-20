@@ -1,4 +1,4 @@
-import { Box, Boundary, Camera, Checkpoint, CodeBlock, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
+import { Box, Boundary, Camera, Checkpoint, CodeBlock, Comet, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, useTypeSize, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). Act 1: the config change is pushed inbound and bounces off
@@ -99,8 +99,9 @@ function Firewall({ vertical, at, from, to, appear }: Layout["wall"] & { appear:
 
 /** A small card that physically travels: the config change itself. */
 function Packet({ x, y, text, tone, opacity = 1, scale = 1 }: { x: number; y: number; text: string; tone: Tone; opacity?: number; scale?: number }) {
+  // As wide as its label is drawn (under the compact lift), with 13 units each side.
+  const w = text.length * useTypeSize(13) * .6 + 26;
   if (opacity <= 0) return null;
-  const w = text.length * 13 * .6 + 26;
   const h = 30;
   return <g opacity={opacity} transform={`translate(${x} ${y}) scale(${scale})`}>
     <rect className="scene-card" x={-w / 2} y={-h / 2} width={w} height={h} rx={h / 2} style={{ fill: "var(--scene-card)" }} />
@@ -280,6 +281,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.applied + 40,
+  compactTypeLift: 0.35,
   title: { en: "Who dials through the firewall", fr: "Qui appelle à travers le pare-feu" },
   caption: {
     en: "The firewall judges who opens the connection, not which way data flows. An outbound HTTPS GET held open as an SSE stream lets the control plane push without a single inbound port.",

@@ -163,6 +163,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.landA + 20,
+  compactTypeLift: 0.55,
   title: { en: "Why the upsert inserted twice", fr: "Pourquoi l’upsert insère deux fois" },
   caption: {
     en: "By default a unique index treats every NULL as distinct, so ON CONFLICT never fires on nullable keys. NULLS NOT DISTINCT (PostgreSQL 15+) makes the conflict detectable.",

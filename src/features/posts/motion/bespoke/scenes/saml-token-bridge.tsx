@@ -219,6 +219,7 @@ const at = (points: readonly Point[], t: number): Point => {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0,
   title: { en: "SAML → OAuth2 bridge (RFC 7522)", fr: "Pont SAML → OAuth2 (RFC 7522)" },
   caption: {
     en: "The same SAML assertion, exchanged twice. Converted as-is it becomes a broad bearer token; under strict policy it is validated, mapped, authorized and minted into a narrow token for one agent, with an audit link back to the assertion.",

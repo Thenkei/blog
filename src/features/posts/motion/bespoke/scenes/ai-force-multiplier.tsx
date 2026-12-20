@@ -161,6 +161,7 @@ function during(frame: number, start: number, end: number) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: 278,
+  compactTypeLift: 0.45,
   title: { en: "Comparing architecture proposals", fr: "Comparer des propositions d'architecture" },
   caption: {
     en: "AI drafts several approaches. The engineer checks their assumptions against transaction boundaries, retries, and consumer lag before choosing what to validate in the repository.",

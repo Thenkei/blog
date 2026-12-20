@@ -287,6 +287,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.stats + 50,
+  compactTypeLift: 0,
   title: { en: "Adding a database, before and after", fr: "Ajouter une base, avant et après" },
   caption: {
     en: "In the if/else matrix, every new stack meant another template branch. With flow factories, a new database is a small config object: the factory composes the steps, pure functions pick the commands, and the UI only renders.",

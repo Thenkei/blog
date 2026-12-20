@@ -34,7 +34,9 @@ export default defineConfig({
       manifest: {
         name: "Morgan's Blog",
         short_name: "Blog",
-        theme_color: "#ffffff",
+        // The light theme's page colour (--bg-color in tokens.css).
+        theme_color: "#f4f4f1",
+        background_color: "#f4f4f1",
         icons: [
           {
             src: "favicon.svg",

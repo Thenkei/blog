@@ -247,6 +247,7 @@ function Mission({ frame, compact, c, panel }: {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "The route to RockFi", fr: "Le chemin jusqu’à RockFi" },
   caption: {
     en: "R&D, industrial scale and team growth lead to one mission: turning partner data into a centralized, real-time view of asset portfolios.",

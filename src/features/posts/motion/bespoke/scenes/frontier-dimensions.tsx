@@ -287,6 +287,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0,
   title: { en: "A frontier is not one leaderboard", fr: "Une frontière, pas un classement" },
   caption: {
     en: "The best score on one axis does not settle the others. Compare the model, the operating constraints and the product workflow before naming a leader.",

@@ -185,6 +185,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 40,
+  compactTypeLift: 0.25,
   title: { en: "Three boundaries, three proofs", fr: "Trois frontières, trois preuves" },
   caption: {
     en: "Forest sits between users and agents it does not host. Each boundary asks a different question and accepts a different proof, and the firewall forces the agent to dial out.",

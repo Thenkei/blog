@@ -1,4 +1,4 @@
-import { Box, Camera, Comet, ease, easeOut, enter, lerp, Meter, pop, Pulse, stagger, Tag, Text, tint, TONE, Wire, type Tone } from "../primitives";
+import { Box, Camera, Comet, ease, easeOut, enter, lerp, Meter, pop, Pulse, stagger, Tag, Text, textWidth, tint, TONE, useTypeSize, Wire, type Tone } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 
 // Timeline (30 fps). Act A: the shared pool creeps up unwatched, a weekend
@@ -211,9 +211,11 @@ function SharedInstance({ frame, compact, fr, rect, level, oom }: { frame: numbe
   const stateTone: Tone = oom ? "danger" : frame >= T.spike - 12 ? "hot" : "muted";
   const alertTone: Tone = oom ? "danger" : "muted";
   const flash = ease(frame, T.limit, T.limit + 8) * (1 - ease(frame, T.limit + 30, T.limit + 60));
+  // "monitoring" follows "Datadog" by what the compact lift adds to its width (0 unlifted).
+  const datadogGrowth = textWidth("Datadog", useTypeSize(14), "main") - textWidth("Datadog", 14, "main");
   const datadog = <>
     <Text x={0} y={0} size={14} weight={600}>Datadog</Text>
-    <Text x={70} y={0} size={12.5} font="mono" weight={500} tone="muted">{fr ? "monitoring ✓" : "monitoring ✓"}</Text>
+    <Text x={70 + datadogGrowth} y={0} size={12.5} font="mono" weight={500} tone="muted">{fr ? "monitoring ✓" : "monitoring ✓"}</Text>
   </>;
   if (compact) {
     return <Box x={x} y={y} w={w} h={h} tone={tone} focus={oom ? 1 : 0} fill={flash} radius={16}>
@@ -273,6 +275,7 @@ function IsolatedCard({ frame, compact, rect, name, level, full, fr }: { frame: 
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.verdictA + 30,
+  compactTypeLift: 0.3,
   title: { en: "One pool, four outages", fr: "Un pool, quatre pannes" },
   caption: {
     en: "The outage was not four independent failures but one exhausted memory limit shared by four responsibilities. Isolated instances keep the same spike inside the cache.",

@@ -301,6 +301,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.05,
   title: { en: "Faster CI, new failure point", fr: "CI plus rapide, nouveau point de panne" },
   caption: {
     en: "Parallelism made the tests faster. Artifact reconciliation became the new system to make reliable: wait for every shard, count them, and fail loudly instead of publishing a partial report.",

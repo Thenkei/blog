@@ -1,7 +1,9 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
+import { LinkArrow, ReloadGlyph, ShellPageHead, ShellTrace } from "../shared/components/ShellPage";
 import { normalizeLocale } from "../shared/routing";
+import { typeset } from "../shared/typeset";
 
 type LoadErrorBoundaryProps = {
   children: ReactNode;
@@ -55,7 +57,7 @@ function reloadPage() {
   window.location.reload();
 }
 
-/** Stands in for a whole page that could not be loaded. */
+/** Stands in for a whole page that could not be loaded: the 404's layout. */
 export function PageLoadError() {
   const { t } = useTranslation();
   const params = useParams();
@@ -63,17 +65,23 @@ export function PageLoadError() {
 
   return (
     <main className="blog-content" id="main-content" tabIndex={-1}>
-      <div className="container not-found-page" role="alert">
-        <h1>{t("ui.loadErrorTitle")}</h1>
-        <p className="topic-index-intro">{t("ui.loadErrorText")}</p>
-        <div className="not-found-actions">
-          <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
-            {t("ui.loadErrorRetry")}
-          </button>
-          <Link className="not-found-link" to={`/${locale}`}>
-            {t("ui.notFoundHome")} →
-          </Link>
-        </div>
+      <div className="container" role="alert">
+        <ShellPageHead
+          title={typeset(t("ui.loadErrorTitle"))}
+          lead={typeset(t("ui.loadErrorText"))}
+        >
+          <ShellTrace />
+          <div className="shell-page-actions">
+            <button className="shell-link load-error-retry" type="button" onClick={reloadPage}>
+              <span>{t("ui.loadErrorRetry")}</span>
+              <ReloadGlyph />
+            </button>
+            <Link className="shell-link" to={`/${locale}`}>
+              <span>{t("ui.notFoundHome")}</span>
+              <LinkArrow />
+            </Link>
+          </div>
+        </ShellPageHead>
       </div>
     </main>
   );
@@ -85,9 +93,10 @@ export function ArticleLoadError() {
 
   return (
     <div className="post-document post-load-error" role="alert">
-      <p>{t("ui.loadErrorText")}</p>
-      <button className="not-found-link load-error-retry" type="button" onClick={reloadPage}>
-        {t("ui.loadErrorRetry")}
+      <p>{typeset(t("ui.loadErrorText"))}</p>
+      <button className="shell-link load-error-retry" type="button" onClick={reloadPage}>
+        <span>{t("ui.loadErrorRetry")}</span>
+        <ReloadGlyph />
       </button>
     </div>
   );

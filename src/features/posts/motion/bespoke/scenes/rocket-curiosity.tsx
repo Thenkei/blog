@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Camera, Comet, ease, easeOut, hash, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
 
@@ -40,8 +39,8 @@ const WIDE_L: Layout = {
   volcano: { x: 760, half: 156, rim: 22, height: 76 },
   chamber: { cx: 760, cy: 360, rx: 96, ry: 26 },
   strata: [268, 300, 336, 388],
-  rail: "vertical", skyRail: [44, 102], groundRail: [44, 300],
-  skyEyebrow: [36, 72], groundEyebrow: [36, 270], here: [476, 212], same: [476, 272],
+  rail: "vertical", skyRail: [48, 102], groundRail: [48, 300],
+  skyEyebrow: [42, 72], groundEyebrow: [42, 270], here: [476, 212], same: [476, 272],
 };
 
 const COMPACT_L: Layout = {
@@ -104,7 +103,6 @@ function Anchor({ x, y, appear, tone = "line", core = "ink" }: { x: number; y: n
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   const fr = locale === "fr";
   const c = copy(fr);
-  const uid = useId().replaceAll(":", "");
   const L = compact ? COMPACT_L : WIDE_L;
   const [ox, oy] = L.observer;
   const { horizon: H } = L;
@@ -179,46 +177,15 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
   };
 
   return <Camera frame={frame} keys={camera} width={width} height={height}>
-    <defs>
-      <linearGradient id={`${uid}-ground`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: TONE.ink, stopOpacity: .07 }} />
-        <stop offset="1" style={{ stopColor: TONE.ink, stopOpacity: .01 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-horizon`} x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" style={{ stopColor: TONE.ink, stopOpacity: 0 }} />
-        <stop offset=".2" style={{ stopColor: TONE.ink, stopOpacity: .5 }} />
-        <stop offset=".8" style={{ stopColor: TONE.ink, stopOpacity: .5 }} />
-        <stop offset="1" style={{ stopColor: TONE.ink, stopOpacity: 0 }} />
-      </linearGradient>
-      <linearGradient id={`${uid}-cone`} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" style={{ stopColor: "var(--scene-card)", stopOpacity: 1 }} />
-        <stop offset="1" style={{ stopColor: "var(--scene-card)", stopOpacity: .55 }} />
-      </linearGradient>
-      <radialGradient id={`${uid}-magma`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: TONE.danger, stopOpacity: .55 }} />
-        <stop offset=".6" style={{ stopColor: TONE.danger, stopOpacity: .18 }} />
-        <stop offset="1" style={{ stopColor: TONE.danger, stopOpacity: 0 }} />
-      </radialGradient>
-      <radialGradient id={`${uid}-milky`} cx=".5" cy=".5" r=".5">
-        <stop offset="0" style={{ stopColor: "var(--accent-tertiary)", stopOpacity: .12 }} />
-        <stop offset="1" style={{ stopColor: "var(--accent-tertiary)", stopOpacity: 0 }} />
-      </radialGradient>
-    </defs>
-
-    {/* Rocket flourish: a faint galactic band across the sky. */}
-    <g className="scene-only-rocket" opacity={easeOut(frame, T.up, T.up + 60)}>
-      <ellipse cx={width * .5} cy={H * .42} rx={width * .46} ry={H * .16} fill={`url(#${uid}-milky)`} transform={`rotate(-9 ${width * .5} ${H * .42})`} />
-    </g>
-
     {/* Ground: a quiet section of the crust, layered. */}
-    <rect x={0} y={H} width={width} height={height - H} fill={`url(#${uid}-ground)`} opacity={intro} />
+    <rect x={0} y={H} width={width} height={height - H} fill={tint("ink", 4)} opacity={intro} />
     <g opacity={easeOut(frame, 10, 40)}>
       {L.strata.map((y, index) => <path key={y} d={strata(y, index)} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.7 - index * .12} strokeWidth={1} />)}
     </g>
 
     {/* Magma chamber and conduit: forces out of view. */}
     <g opacity={rise}>
-      <ellipse cx={K.cx} cy={K.cy} rx={K.rx * 1.35 * breathe} ry={K.ry * 2 * breathe} fill={`url(#${uid}-magma)`} />
+      <ellipse cx={K.cx} cy={K.cy} rx={K.rx * 1.35 * breathe} ry={K.ry * 2 * breathe} fill={tint("danger", 14)} />
       <ellipse cx={K.cx} cy={K.cy} rx={K.rx} ry={K.ry} fill="none" stroke={TONE.danger} strokeOpacity={.45} strokeWidth={1} />
       <line x1={V.x} x2={V.x} y1={K.cy - K.ry} y2={peak + 4} stroke={TONE.danger} strokeOpacity={.4} strokeWidth={1.25} />
     </g>
@@ -233,7 +200,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     <g className="scene-only-mountain" opacity={rise * .8}>
       {[1, 2, 3].map((ring) => <path key={ring} d={`M${V.x - V.half - ring * 22} ${H}Q${V.x - V.half * .38 - ring * 12} ${H - 6} ${V.x - V.rim - ring * 10} ${peak - ring * 9}L${V.x + V.rim + ring * 10} ${peak - ring * 9}Q${V.x + V.half * .38 + ring * 12} ${H - 6} ${V.x + V.half + ring * 22} ${H}`} fill="none" stroke="var(--scene-hairline)" strokeOpacity={.55 - ring * .12} strokeWidth={1} />)}
     </g>
-    {rise > 0 ? <path className="scene-card" d={volcanoPath} fill={`url(#${uid}-cone)`} /> : null}
+    {rise > 0 ? <path className="scene-card" d={volcanoPath} fill="var(--scene-card)" /> : null}
     {rise > 0 ? <path d={volcanoPath} fill="none" stroke="var(--scene-hairline)" strokeWidth={1.25} strokeLinejoin="round" /> : null}
     {traces > 0 ? <path className="scene-glow" d={flowD} fill="none" stroke={TONE.danger} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - traces} style={{ color: TONE.danger }} /> : null}
     {/* A plume of ash drifting off the vent. */}
@@ -246,7 +213,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     }) : null}
 
     {/* Horizon and sky. */}
-    <line x1={lerp(ox, L.left, intro)} x2={lerp(ox, L.right, intro)} y1={H} y2={H} stroke={`url(#${uid}-horizon)`} strokeWidth={1.25} />
+    <line x1={lerp(ox, L.left, intro)} x2={lerp(ox, L.right, intro)} y1={H} y2={H} stroke="var(--scene-hairline)" strokeWidth={1.25} />
     {field.map((star, index) => {
       const born = easeOut(frame, T.up + 4 + index * .7, T.up + 24 + index * .7);
       return born > 0 ? <circle key={index} cx={star.x} cy={star.y} r={star.r} style={{ fill: "var(--scene-ink)" }} opacity={born * (.28 + .22 * Math.sin(frame / 17 + star.phase)) * (1 - .3 * ease(frame, T.stable, T.stable + 30))} /> : null;
@@ -309,6 +276,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 1,
+  compactTypeLift: 0.1,
   title: { en: "Two directions, one curiosity", fr: "Deux directions, une curiosité" },
   caption: {
     en: "Looking up and looking beneath our feet are two directions of the same desire to understand.",

@@ -331,6 +331,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.recap + 44,
+  compactTypeLift: 0.05,
   title: { fr: "La même page sous deux règles", en: "The same page under two rules" },
   caption: {
     fr: "Un utilisateur sans la permission, la même page aux mêmes positions. La pull request propose de garder le bouton et la section à leur place, verrouillés, avec le nom du groupe qui détient la permission. Le serveur vérifie la permission dans les deux cas. Les noms sont inventés pour l'article.",

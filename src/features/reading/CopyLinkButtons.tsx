@@ -117,23 +117,27 @@ function createCopyButton(
 
   setState("idle");
 
+  // A click while the button shows its result does nothing. The button is
+  // not disabled for that time: a disabled button would drop the keyboard
+  // focus that just pressed it.
+  let busy = false;
   button.addEventListener("click", () => {
-    if (button.disabled) return;
+    if (busy) return;
 
-    button.disabled = true;
+    busy = true;
     void copyText(options.getValue())
       .then(() => {
         setState("copied");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          busy = false;
         });
       })
       .catch(() => {
         setState("failed");
         scheduleReset(() => {
           setState("idle");
-          button.disabled = false;
+          busy = false;
         });
       });
   });
@@ -221,7 +225,13 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
         scheduleReset,
       );
       button.dataset.copyTargetId = id;
-      heading.append(button);
+      // A word joiner keeps the button on the line of the heading's last
+      // word: alone at the start of a line it would point at nothing.
+      const joiner = document.createElement("span");
+      joiner.className = "copy-link-joiner";
+      joiner.setAttribute("aria-hidden", "true");
+      joiner.textContent = "\u2060";
+      heading.append(joiner, button);
     });
 
     const linkedHeading = headings.find((heading) => heading.id === getCurrentHashId());
@@ -251,6 +261,7 @@ export function CopyLinkButtons({ articleRef, contentKey }: CopyLinkButtonsProps
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer));
       contentRoot.querySelectorAll(".copy-link-button").forEach((button) => button.remove());
+      contentRoot.querySelectorAll(".copy-link-joiner").forEach((joiner) => joiner.remove());
       contentRoot.querySelectorAll(".copy-link-heading").forEach((heading) => {
         heading.classList.remove("copy-link-heading");
       });

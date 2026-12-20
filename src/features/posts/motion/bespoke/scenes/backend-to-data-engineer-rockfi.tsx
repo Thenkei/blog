@@ -245,6 +245,7 @@ function SourceCard({ rect, source, locale, compact, tone, bare = false }: { rec
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "From data we own to data we govern", fr: "De la donnée produite à gouvernée" },
   caption: {
     en: "The hat changes when most of the data comes from partners you do not control: it must be orchestrated through Bronze, Silver and Gold and governed before anyone can trust the numbers.",

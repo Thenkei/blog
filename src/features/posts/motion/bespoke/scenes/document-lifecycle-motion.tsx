@@ -204,6 +204,7 @@ function Stage({ frame, compact, locale }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "Review when something changes", fr: "Réviser quand quelque chose change" },
   caption: {
     en: "A document becomes trustworthy when the event that can make it wrong also triggers its review.",

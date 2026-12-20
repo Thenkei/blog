@@ -1,7 +1,13 @@
 import type { CSSProperties } from "react";
 import type { PostLocale } from "../../features/posts/content";
 
-export type PostEditorialArtVariant = "card" | "header";
+/**
+ * Where the artwork is placed: a cover card of the lists, the article's
+ * header, or an entry at the end of an article ("next": the next recommended
+ * post, "related": the three posts after it, "related-row": one or two of
+ * them, set as rows). Each placement has its `sizes`.
+ */
+export type PostEditorialArtVariant = "card" | "header" | "next" | "related" | "related-row";
 
 type EditorialArtCopy = {
   alt: Record<PostLocale, string>;
@@ -436,18 +442,33 @@ export function hasPostEditorialArt(slug: string): boolean {
 
 /**
  * Rendered width of each placement, for the browser to pick a source from.
- * These mirror the grids in components.css and responsive.css: the content
- * column is 1120px with 20px gutters. Stating the real width matters: a
- * compact card is about 350px wide, and without it every card on the home
- * page downloaded the 1600px file.
+ * These mirror the page grid (NOTES.md, "Grid and breakpoints"): twelve
+ * columns in a page of 1200px at most, 32px gutters, a page margin of 5vw
+ * that stops at 64px from 1280px wide. Stating the real width matters:
+ * without it every cover downloaded the 1600px file.
  */
 const ARTWORK_SIZES = {
-  // Three columns, two below 900px, one below 720px.
-  card: "(max-width: 720px) calc(100vw - 40px), (max-width: 900px) calc(50vw - 32px), 352px",
-  // The featured card gives the picture a little over half of its width.
-  featured: "(max-width: 720px) calc(100vw - 40px), (max-width: 1160px) 52vw, 580px",
-  // Beside the title on wide screens, full width (capped) under it otherwise.
-  header: "(max-width: 900px) min(calc(100vw - 40px), 680px), 420px",
+  // Home and topic cover cards (home.css .post-grid): two columns of the
+  // 1200px page with a 72px gutter (32px at 960px and under), one column at
+  // 640px and under; the page margin is 5vw, 64px from 1280px.
+  card: "(max-width: 640px) 90vw, (max-width: 960px) calc(45vw - 16px), (max-width: 1280px) calc(45vw - 36px), (max-width: 1328px) calc(50vw - 100px), 564px",
+  // The lead story (home.css .lead-story): eight of twelve columns, the
+  // whole page width at 960px and under.
+  featured: "(max-width: 960px) 90vw, (max-width: 1280px) calc(60vw - 11px), (max-width: 1328px) calc(66.67vw - 96px), 790px",
+  // The article cover (article.css .post-hero-cover): columns 3 to 10 of the
+  // page grid from 1180px, the page width under it (the one column runs from
+  // the left page padding to the right one), the whole window on phones.
+  header: "(max-width: 640px) 100vw, (max-width: 1179px) 90vw, (max-width: 1280px) calc(60vw - 11px), (max-width: 1328px) calc(66.67vw - 96px), 789px",
+  // The next recommended post at the end of an article (article.css
+  // .next-recommended): columns 1 to 6 of the page grid, the whole page
+  // width at 960px and under.
+  next: "(max-width: 960px) 90vw, (max-width: 1280px) calc(45vw - 16px), (max-width: 1328px) calc(50vw - 80px), 584px",
+  // The posts after it (article.css .related-post): a third of the page
+  // grid, a 104px square beside the title on phones.
+  related: "(max-width: 640px) 104px, (max-width: 960px) calc(30vw - 16px), (max-width: 1280px) calc(30vw - 22px), (max-width: 1328px) calc(33.3vw - 64px), 379px",
+  // One or two of them, as rows (article.css .related-post-list[data-layout="rows"]):
+  // columns 1 to 3 of the page grid, a 104px square on phones.
+  "related-row": "(max-width: 640px) 104px, (max-width: 960px) calc(22.5vw - 18px), (max-width: 1280px) calc(22.5vw - 24px), (max-width: 1328px) calc(25vw - 56px), 276px",
 } as const;
 
 export function PostEditorialArt({
@@ -455,22 +476,37 @@ export function PostEditorialArt({
   slug,
   variant,
   featured = false,
+  priority = false,
+  decorative = false,
 }: {
   locale: PostLocale;
   slug: string;
   variant: PostEditorialArtVariant;
   /** The large first card of the post list. */
   featured?: boolean;
+  /**
+   * The largest paint of the first screen: the lead story's picture under
+   * the light and dark masthead. Under a hero scene it is screens below the
+   * fold, and loads lazily as the other cards do.
+   */
+  priority?: boolean;
+  /**
+   * The artwork sits next to the title it illustrates (a post card): it says
+   * nothing the title does not, so assistive technology skips it.
+   */
+  decorative?: boolean;
 }) {
   const art = getPostEditorialArt(slug);
   if (!art) {
     return null;
   }
 
-  const isCard = variant === "card";
-  const sizes = isCard
-    ? ARTWORK_SIZES[featured ? "featured" : "card"]
-    : ARTWORK_SIZES.header;
+  const sizes = ARTWORK_SIZES[variant === "card" && featured ? "featured" : variant];
+  // The header artwork is the largest paint of an article page, the lead
+  // story's that of the home in light and dark (`priority`): both load first.
+  // Other cards, the lead under a hero scene, and the entries at the end of
+  // an article wait until they are near the window.
+  const isFirstPaint = variant === "header" || (variant === "card" && priority);
 
   return (
     <div
@@ -493,10 +529,9 @@ export function PostEditorialArt({
         />
         <img
           src={art.fallback}
-          alt={art.alt[locale]}
-          loading={isCard ? "lazy" : "eager"}
-          // The header artwork is the largest paint of an article page.
-          fetchPriority={isCard ? "auto" : "high"}
+          alt={decorative ? "" : art.alt[locale]}
+          loading={isFirstPaint ? "eager" : "lazy"}
+          fetchPriority={isFirstPaint ? "high" : "auto"}
           decoding="async"
         />
       </picture>

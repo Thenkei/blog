@@ -271,6 +271,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.1,
   title: { en: "What the review does not see", fr: "Ce que la revue ne voit pas" },
   caption: {
     en: "The review covered load, availability, migrations and retries. What broke was the assumption nobody wrote down: tests only answer the questions we planned for.",

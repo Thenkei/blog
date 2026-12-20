@@ -284,6 +284,7 @@ function Inputs({ frame, compact, fr, rect, growth, expand }: { frame: number; c
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.grown + 30,
+  compactTypeLift: 0.25,
   title: { en: "How everything ended up in one Redis", fr: "Comment tout a fini dans un seul Redis" },
   caption: {
     en: "A cache built for tiny objects, then BullMQ, sessions and rate limiting, all in one instance. As clients grew, the cache's share of the single memory limit grew with them.",

@@ -208,6 +208,7 @@ function Stage({ frame, compact, locale, width }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.2,
   title: { en: "One platform, two roles", fr: "Une plateforme, deux rôles" },
   caption: {
     en: "Upstream, Forest is a Service Provider that consumes IdP artifacts; downstream, it is the Identity Provider that issues the token agents trust. Flatten the two and the agent loses audience, replay, provenance and tenant control.",

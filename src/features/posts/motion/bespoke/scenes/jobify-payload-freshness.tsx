@@ -246,6 +246,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.runA + RUN_FLY + 40,
+  compactTypeLift: 0,
   title: { en: "When debounce runs stale data", fr: "Debounce et payload obsolète" },
   caption: {
     en: "A debounced job keeps the payload it was created with. Include every behavior-changing argument in makeJobId, or read the latest state inside the processor.",

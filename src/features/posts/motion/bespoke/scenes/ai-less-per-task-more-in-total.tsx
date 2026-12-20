@@ -1,4 +1,4 @@
-import { Box, Camera, Comet, during, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, TONE, tint } from "../primitives";
+import { Box, Camera, Comet, during, ease, easeOut, enter, lerp, pop, Pulse, Tag, Text, TONE, tint, useTypeSize } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 
 // Rebound effect, in illustrative units (the article gives no per-task figures):
@@ -92,6 +92,7 @@ function TileShape({ x, y, w, h, kind, scale, appear, tone }: { x: number; y: nu
 }
 
 function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
+  const legendSize = useTypeSize(12.5);
   const fr = locale === "fr";
   const L = compact ? COMPACT : WIDE;
   const { grid, perTask: pt, total: tt } = L;
@@ -138,7 +139,8 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 
     <g {...enter(frame, 24)}>
       {(() => {
-        const widths = LEGEND.map((item) => item.label[locale].length * 7.4 + 44);
+        // Each entry is as wide as its label is drawn (under the compact lift), so the next swatch keeps its distance.
+        const widths = LEGEND.map((item) => item.label[locale].length * legendSize * .592 + 44);
         return LEGEND.map((item, i) => {
           const x = grid.x + widths.slice(0, i).reduce((sum, w) => sum + w, 0);
           const swatch = item.kind === "text" ? [13, 13] : item.kind === "video" ? [20, 20] : [24, 12];
@@ -197,7 +199,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
       const flat = during(frame, T.efficient + 24, T.more + 16, 10);
       const up = easeOut(frame, T.more + 40, T.more + 56);
       return <>
-        {flat > 0 ? <g opacity={flat}><Text x={labelX} y={Math.max(top, startY + 18)} size={12} weight={600} font="mono" tone="ok">{fr ? "↓ à usage constant" : "↓ if use stayed flat"}</Text></g> : null}
+        {flat > 0 ? <g opacity={flat}><Text x={labelX} y={Math.max(top, startY + 18)} size={12} weight={600} font="mono" tone="ok">{fr ? "↓ à usage constant" : "↓ if use held flat"}</Text></g> : null}
         {up > 0 ? <g opacity={up}><Text x={labelX} y={Math.min(top + 6, startY - 20)} size={12} weight={600} font="mono" tone={over ? "danger" : "ink"}>{fr ? "↑ plus d’usages" : "↑ more use"}</Text></g> : null}
       </>;
     })()}
@@ -226,6 +228,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.end - 30,
+  compactTypeLift: 0.05,
   title: { en: "Less per task, more in total", fr: "Moins par usage, plus au total" },
   caption: {
     en: "Efficiency lowers the energy of each use; more and heavier uses can still raise total consumption. Units are illustrative, not measurements.",

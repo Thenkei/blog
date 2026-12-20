@@ -12,6 +12,8 @@ import { normalizeLocale } from "../routing";
 type ArticleGameCopy = {
   /** Page that runs the game. */
   src: string;
+  /** The game's name, set on the plate until the reader presses play. */
+  name: string;
   /** Accessible name of the frame. */
   title: Record<PostLocale, string>;
   /** How to play, shown under the frame. */
@@ -21,6 +23,7 @@ type ArticleGameCopy = {
 const ARTICLE_GAMES = {
   jokarikara: {
     src: "https://thenkei.github.io/jokarikara/",
+    name: "Jokarikara",
     title: {
       en: "Jokarikara, playable in the article",
       fr: "Jokarikara, jouable dans l’article",
@@ -41,6 +44,7 @@ export function getArticleGame(id: ArticleGameId, locale: PostLocale) {
 
   return {
     src: game.src,
+    name: game.name,
     title: game.title[locale],
     description: game.description[locale],
   };
@@ -54,7 +58,10 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
 
   return (
     <figure className="post-visual article-game" aria-label={game.title} data-article-game={id}>
-      <div className="article-game-stage">
+      {/* Before play the plate is a 16:9 title card, the game's name over the
+          control; it takes the game's full height once the frame loads
+          (figures.css, "Games"). */}
+      <div className="article-game-stage" data-playing={playing || undefined}>
         {playing ? (
           <iframe
             src={game.src}
@@ -70,9 +77,17 @@ export function ArticleGame({ id }: { id: ArticleGameId }) {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
-            {t("ui.playGame")}
-          </button>
+          <>
+            <p className="article-game-name">{game.name}</p>
+            <button type="button" className="article-game-play" onClick={() => setPlaying(true)}>
+              {/* An open ring and the play glyph, above the words (figures.css, "Games"). */}
+              <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <circle cx="32" cy="32" r="31.5" />
+                <path d="M26 21.5 44 32 26 42.5z" />
+              </svg>
+              {t("ui.playGame")}
+            </button>
+          </>
         )}
       </div>
       <figcaption>

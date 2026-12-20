@@ -90,6 +90,17 @@ describe("PostEditorialArt", () => {
     expect(container.querySelector("img")).toHaveAttribute("alt");
   });
 
+  it("hides card artwork from assistive technology when it only illustrates the title", () => {
+    const { container } = render(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" decorative />,
+    );
+
+    // An empty alt, not a missing one: the image is skipped instead of being
+    // announced by its file name.
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  });
+
   it("renders responsive sources for cards and headers", () => {
     const { container, rerender } = render(
       <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" />,
@@ -105,7 +116,7 @@ describe("PostEditorialArt", () => {
     ]);
     for (const source of sources) {
       expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
-      expect(source.getAttribute("sizes")).toContain("352px");
+      expect(source.getAttribute("sizes")).toContain("564px");
       expect(source).not.toHaveAttribute("media");
     }
     expect(screen.getByRole("img", { name: /trail runner/i })).toHaveAttribute(
@@ -119,6 +130,61 @@ describe("PostEditorialArt", () => {
       "eager",
     );
   });
+
+  it("loads the lead story's picture first, like the header's, and the other cards lazily", () => {
+    const { rerender } = render(
+      <PostEditorialArt locale="en" slug="coros-apex-4" variant="card" featured priority />,
+    );
+
+    // Under the light and dark masthead, the lead story's picture is the
+    // largest paint of the home page.
+    const featured = screen.getByRole("img", { name: /trail runner/i });
+    expect(featured).toHaveAttribute("loading", "eager");
+    expect(featured).toHaveAttribute("fetchpriority", "high");
+
+    // Under a hero scene it is screens below the fold: lazy, as the cards.
+    rerender(<PostEditorialArt locale="en" slug="coros-apex-4" variant="card" featured />);
+    const belowScene = screen.getByRole("img", { name: /trail runner/i });
+    expect(belowScene).toHaveAttribute("loading", "lazy");
+    expect(belowScene).toHaveAttribute("fetchpriority", "auto");
+
+    rerender(<PostEditorialArt locale="en" slug="coros-apex-4" variant="card" />);
+    const card = screen.getByRole("img", { name: /trail runner/i });
+    expect(card).toHaveAttribute("loading", "lazy");
+    expect(card).toHaveAttribute("fetchpriority", "auto");
+  });
+
+  it.each([
+    // Columns 1 to 6 of the page grid at 1440px.
+    ["next", "584px"],
+    // A third of the page grid at 1440px.
+    ["related", "379px"],
+    // Columns 1 to 3 of the page grid at 1440px.
+    ["related-row", "276px"],
+  ] as const)(
+    "states the rendered width of the %s cover at the end of an article, decorative and lazy",
+    (variant, widest) => {
+      const { container } = render(
+        <PostEditorialArt locale="en" slug="coros-apex-4" variant={variant} decorative />,
+      );
+
+      for (const source of Array.from(container.querySelectorAll("source"))) {
+        expect(source.getAttribute("srcset")).toMatch(/960w, .+ 1600w$/);
+        expect(source.getAttribute("sizes")).toMatch(new RegExp(`, ${widest}$`));
+      }
+      // The title beside it says it all; the end of the article loads last.
+      const img = container.querySelector("img");
+      expect(img).toHaveAttribute("alt", "");
+      expect(img).toHaveAttribute("loading", "lazy");
+      expect(img).toHaveAttribute("fetchpriority", "auto");
+      // Phones set the related covers as 104px squares beside the title.
+      if (variant !== "next") {
+        expect(container.querySelector("source")?.getAttribute("sizes")).toMatch(
+          /^\(max-width: 640px\) 104px, /,
+        );
+      }
+    },
+  );
 
   it("renders nothing for posts without editorial artwork", () => {
     const { container } = render(

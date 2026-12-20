@@ -113,7 +113,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
     open: fr ? "ouverte ✓" : "open ✓",
     thinks: fr ? "croit\u00a0: ouverte" : "thinks: open",
     idle: fr ? "inactivité" : "idle",
-    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le dernier ping" : "since last ping"),
+    watchdog: compact ? (fr ? "sans ping" : "since ping") : (fr ? "depuis le ping" : "since last ping"),
     silent: fr ? "coupée en silence · ni FIN ni RST" : "dropped silently · no FIN, no RST",
     vanished: fr ? "disparu" : "vanished",
     dead: fr ? "morte → reconnexion" : "dead → reconnect",
@@ -253,6 +253,7 @@ function Stage({ frame, compact, locale, width, height }: SceneStageProps) {
 export default defineScene({
   durationInFrames: T.end,
   posterFrame: T.stop2 + 30,
+  compactTypeLift: 0.3,
   title: { en: "The silent killer", fr: "Le tueur silencieux" },
   caption: {
     en: "Middleboxes drop idle connections without telling either side. A ping every 30 seconds keeps traffic flowing under the 60-second idle limit and turns silence into a failure the agent can detect.",
