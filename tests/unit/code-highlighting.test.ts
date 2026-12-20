@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { waitFor } from "@testing-library/react";
 import { enhanceCodeBlocks } from "../../src/features/reading/enhanceCodeBlocks";
 
@@ -158,6 +158,89 @@ describe("code blocks that scroll sideways", () => {
       expect(element).not.toHaveAttribute("tabindex");
       expect(element).not.toHaveAttribute("role");
     }
+  });
+
+  it("follows a block that starts or stops overflowing, until it is stopped", () => {
+    const callbacks: ResizeObserverCallback[] = [];
+    const disconnect = vi.fn();
+    class FakeResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        callbacks.push(callback);
+      }
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = disconnect;
+    }
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+
+    try {
+      const { article, pre } = buildBlock();
+      layOut(pre, { scrollWidth: 320, clientWidth: 320 });
+      const stop = enhanceCodeBlocks(article, {
+        scrollRegionLabel: "Code, scrolls sideways",
+      });
+      const observer = {} as ResizeObserver;
+      const resize = () => {
+        for (const callback of [...callbacks]) {
+          callback([], observer);
+        }
+      };
+      expect(callbacks).toHaveLength(1);
+      expect(pre).not.toHaveAttribute("tabindex");
+
+      // The column narrows: the block starts to scroll.
+      layOut(pre, { scrollWidth: 900, clientWidth: 320 });
+      resize();
+      expect(pre).toHaveAttribute("tabindex", "0");
+      expect(pre).toHaveAttribute("role", "group");
+
+      // It widens again: the tab stop goes away.
+      layOut(pre, { scrollWidth: 320, clientWidth: 320 });
+      resize();
+      expect(pre).not.toHaveAttribute("tabindex");
+      expect(pre).not.toHaveAttribute("role");
+
+      // Once stopped, nothing is observed and a late notification changes
+      // nothing.
+      layOut(pre, { scrollWidth: 900, clientWidth: 320 });
+      stop();
+      expect(disconnect).toHaveBeenCalledTimes(1);
+      resize();
+      expect(pre).not.toHaveAttribute("tabindex");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("looks again once highlighting has changed which element scrolls", async () => {
+    // The highlight.js stylesheet scrolls `pre code.hljs`: the class that
+    // highlighting adds moves the scroll from the pre to the code. jsdom has
+    // no ResizeObserver, so only the check that follows highlighting can see
+    // the move.
+    const { article, pre, code } = buildBlock();
+    code.className = "language-javascript";
+    const highlighted = () => code.classList.contains("hljs");
+    for (const element of [pre, code]) {
+      element.style.overflowX = "auto";
+      Object.defineProperty(element, "clientWidth", { configurable: true, value: 320 });
+    }
+    Object.defineProperty(pre, "scrollWidth", {
+      configurable: true,
+      get: () => (highlighted() ? 320 : 900),
+    });
+    Object.defineProperty(code, "scrollWidth", {
+      configurable: true,
+      get: () => (highlighted() ? 900 : 320),
+    });
+
+    enhanceCodeBlocks(article, { scrollRegionLabel: "Code, scrolls sideways" });
+    expect(pre).toHaveAttribute("tabindex", "0");
+
+    await waitFor(() => expect(code).toHaveAttribute("tabindex", "0"));
+    expect(code).toHaveClass("hljs");
+    expect(code).toHaveAttribute("role", "group");
+    expect(pre).not.toHaveAttribute("tabindex");
+    expect(pre).not.toHaveAttribute("role");
   });
 
   it("stays focusable without a label, but claims no region role", () => {

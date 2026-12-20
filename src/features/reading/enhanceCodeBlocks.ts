@@ -189,9 +189,9 @@ function isScrolledSideways(element: HTMLElement): boolean {
 function watchScrollableCodeBlocks(
   codeBlocks: HTMLElement[],
   label: string | undefined,
-): () => void {
+): { update: () => void; stop: () => void } {
   if (codeBlocks.length === 0) {
-    return () => {};
+    return { update: () => {}, stop: () => {} };
   }
 
   const marked = new Set<HTMLElement>();
@@ -246,7 +246,13 @@ function watchScrollableCodeBlocks(
   });
 
   const observer =
-    typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    typeof ResizeObserver === "undefined"
+      ? null
+      : new ResizeObserver(() => {
+          if (!stopped) {
+            update();
+          }
+        });
   if (observer) {
     for (const code of codeBlocks) {
       observer.observe(code);
@@ -256,10 +262,17 @@ function watchScrollableCodeBlocks(
     }
   }
 
-  return () => {
-    stopped = true;
-    observer?.disconnect();
-    [...marked].forEach(unmark);
+  return {
+    update: () => {
+      if (!stopped) {
+        update();
+      }
+    },
+    stop: () => {
+      stopped = true;
+      observer?.disconnect();
+      [...marked].forEach(unmark);
+    },
   };
 }
 
@@ -269,18 +282,22 @@ export function enhanceCodeBlocks(
 ): () => void {
   let cancelled = false;
   const codeBlocks = Array.from(article.querySelectorAll<HTMLElement>("pre code"));
+  const scrollWatch = watchScrollableCodeBlocks(codeBlocks, scrollRegionLabel);
 
-  void highlightCodeBlocks(codeBlocks, () => cancelled).catch((error) => {
-    if (!cancelled) {
-      const message = error instanceof Error ? error.message : String(error);
-      console.error("Failed to enhance article code blocks", { message });
-    }
-  });
-
-  const stopWatching = watchScrollableCodeBlocks(codeBlocks, scrollRegionLabel);
+  void highlightCodeBlocks(codeBlocks, () => cancelled)
+    // Highlighting gives the code a class, and the stylesheet may scroll a
+    // highlighted `code` where it scrolled the `pre` before: look again at
+    // which of the two scrolls. A resize would not always report it.
+    .then(scrollWatch.update)
+    .catch((error) => {
+      if (!cancelled) {
+        const message = error instanceof Error ? error.message : String(error);
+        console.error("Failed to enhance article code blocks", { message });
+      }
+    });
 
   return () => {
     cancelled = true;
-    stopWatching();
+    scrollWatch.stop();
   };
 }
