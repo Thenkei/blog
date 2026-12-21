@@ -1,0 +1,219 @@
+/* Reading progress shared by every theme, and the thin line of the light and dark themes. */
+
+/*
+ * Reading progress, variant "Atlas" (decision 7).
+ *
+ *   From 1041px: the reading course, first in the article's rail
+ *   (`.post-rail-device`, article.css), above the contents. One drawing per
+ *   theme, 220 units wide (one unit is one pixel at 1440px), then a readout:
+ *   the percentage in mono, the minutes left in italic.
+ *     Light, Dark   a ruled line                      (this file)
+ *     Trail         the elevation profile and runner  (reading-trail.css)
+ *     Space         a launch arc to a moon            (reading-space.css)
+ *   The Trail and Space drawings give way to the ruled line in a window
+ *   lower than 641px (COMPACT_READING_QUERY), where they would leave the
+ *   contents under them two or three entries.
+ *
+ *   To 1040px: a 2px line in the accent under the header, in every theme.
+ *
+ * ReadingProgressBar.tsx writes on the device, once per scroll frame:
+ *   --read     the reading progress, 0 to 1
+ *   --course   where the marker stands on the course, 0 to 1
+ *   --reached  the number of sections reached (only when it changes)
+ *   --boost    Space only: the length of the plume, 0 to 1
+ * and moves the marker with its `transform` attribute. These are read in
+ * transforms and opacities only. Each section's ring carries `--index`, its
+ * rank, and `--at`, its place on the course: it is full once --reached
+ * passes its rank.
+ */
+
+/* ------------------------------------------------------------- The course */
+
+.reading-course {
+  margin: 0;
+}
+
+.reading-course-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Rules keep their weight when the rail narrows (172 to 220px). The marker
+   is a drawing at its own scale and keeps its strokes in proportion. */
+
+.reading-course-drawing > :not(.reading-course-marker),
+.reading-course-drawing > :not(.reading-course-marker) * {
+  vector-effect: non-scaling-stroke;
+}
+
+.reading-course-axis {
+  fill: none;
+  stroke: var(--rule-2);
+  stroke-width: 1;
+}
+
+/* The course still to run, then the course run. */
+
+.reading-course-plan {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 3.5;
+  opacity: 0.65;
+}
+
+.reading-course-lit,
+.reading-course-lit-piece {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A curved course lights piece by piece: each piece fades in over its own
+   length, under the marker. */
+
+.reading-course-lit-piece {
+  opacity: clamp(0, calc(var(--course, 0) * var(--segments) - var(--piece)), 1);
+}
+
+/* The ruled line grows from its start. */
+
+.reading-course-lit-line {
+  transform: scaleX(var(--course, 0));
+  transform-origin: 2px 12px;
+}
+
+/* One ring per section: hollow ahead, full once its section is reached. The
+   full disc shows when the count of sections reached passes the ring's
+   --index, on the scroll position where the marker arrives on the ring and
+   the contents list makes its section current. */
+
+.reading-course-ring {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 1.1;
+}
+
+.reading-course-ring-lit {
+  fill: var(--accent);
+  opacity: clamp(0, calc(var(--reached, 0) - var(--index)), 1);
+}
+
+/* The reader on the ruled line: the ring and dot of the site's ornament. */
+
+.reading-course-dot {
+  fill: var(--paper);
+  stroke: var(--accent);
+  stroke-width: 1.3;
+}
+
+.reading-course-dot-core {
+  fill: var(--accent);
+}
+
+/* The readout: the figure in mono and ink, the minutes in italic. */
+
+.reading-course-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin: var(--s2) 0 0;
+  color: var(--ink-3);
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.reading-course-percent {
+  flex: none;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.reading-course-left {
+  min-width: 0;
+  text-align: right;
+}
+
+/* ------------------------------------------------------ The line, to 1040px */
+
+/* Directly under the header's hairline. The page is a stacking context
+   under the header, so nothing here can paint over it. */
+
+.reading-line {
+  position: fixed;
+  top: var(--global-header-height);
+  right: 0;
+  left: 0;
+  z-index: 40;
+  height: 2px;
+  pointer-events: none;
+}
+
+.reading-line-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--read, 0));
+  transform-origin: 0 50%;
+}
+
+/* ------------------------------------------------------------------ Print */
+
+@media print {
+  .reading-course,
+  .reading-line {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------- Forced colours */
+
+/* The drawing keeps its shapes in the system's colours: rules and rings in
+   text colours, what is run and the reader in the highlight. */
+
+@media (forced-colors: active) {
+  .reading-course-drawing,
+  .reading-line-fill {
+    forced-color-adjust: none;
+  }
+
+  .reading-course-axis {
+    stroke: GrayText;
+  }
+
+  .reading-course-plan,
+  .reading-course-lit,
+  .reading-course-lit-piece,
+  .reading-course-ring,
+  .reading-course-dot {
+    stroke: Highlight;
+  }
+
+  .reading-course-plan {
+    opacity: 1;
+  }
+
+  .reading-course-ring,
+  .reading-course-dot {
+    fill: Canvas;
+  }
+
+  .reading-course-ring-lit,
+  .reading-course-dot-core {
+    fill: Highlight;
+  }
+
+  .reading-line-fill {
+    background: Highlight;
+  }
+}

@@ -1,0 +1,99 @@
+/* Reading progress of the rocket theme: the launch in the rail. */
+
+/*
+ * A launch from a pad on a planet's limb, an arc over the chart and a moon
+ * at its end (RocketReadingProgress.tsx): stars, two dotted orbits, the limb
+ * hatched, the pad, the moon and its shade. The ship is the home scene's
+ * (SpaceShipShape, with its own inks); its plume follows --boost, written
+ * per frame from the flight's state: none on the pad and in orbit, longest
+ * in the middle of the flight, one steady length under reduced motion. The
+ * shared pieces (course, rings, readout) are in reading.css.
+ */
+
+.reading-space-stars circle {
+  fill: var(--ink);
+}
+
+.reading-space-orbits {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  stroke-dasharray: 1 4;
+  opacity: 0.4;
+}
+
+.reading-space-ground {
+  fill: var(--paper-2);
+}
+
+.reading-space-hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  opacity: 0.22;
+}
+
+.reading-space-pad {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.reading-space-moon {
+  fill: var(--ink-3);
+}
+
+.reading-space-moon-shade {
+  fill: var(--paper);
+  opacity: 0.55;
+}
+
+/* The plume grows from the bell (x = -23 in the ship's units). */
+
+.reading-course-space :is(.ship-plume, .ship-plume-line) {
+  transform: translateX(-23px) scaleX(var(--boost, 0)) translateX(23px);
+}
+
+.reading-course-space .ship-plume {
+  opacity: calc(0.6 * clamp(0, var(--boost, 0) * 5, 1));
+}
+
+.reading-course-space .ship-plume-line {
+  opacity: calc(0.5 * clamp(0, var(--boost, 0) * 5, 1));
+}
+
+@media (forced-colors: active) {
+  .reading-space-stars circle,
+  .reading-space-moon {
+    fill: CanvasText;
+  }
+
+  .reading-space-ground {
+    fill: Canvas;
+  }
+
+  .reading-space-orbits,
+  .reading-space-hatch,
+  .reading-space-pad {
+    stroke: GrayText;
+    opacity: 1;
+  }
+
+  .reading-space-moon-shade {
+    fill: Canvas;
+  }
+
+  .reading-course-space :is(.ship-hull, .ship-hull-shade, .ship-nose, .ship-fin, .ship-bell) {
+    fill: CanvasText;
+  }
+
+  .reading-course-space .ship-port {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .reading-course-space :is(.ship-plume, .ship-plume-line, .ship-seam) {
+    fill: none;
+    stroke: none;
+  }
+}

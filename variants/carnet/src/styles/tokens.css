@@ -1,0 +1,431 @@
+/*
+ * Design tokens. One notebook printed on four papers: plain writing paper
+ * (light), the same page in ink-black (dark), a buff map sheet (mountain,
+ * shown as "Trail") and an indigo star chart (rocket, shown as "Space").
+ *
+ * In this order:
+ *   1. what every theme shares: families, type scale, spacing, grid, lines,
+ *      radius, focus, motion;
+ *   2. the four palettes, in one vocabulary: paper, ink, rule, spot;
+ *   3. the inks of the diagrams (--visual-*);
+ *   4. tokens added by a surface, each under a comment naming that surface.
+ *
+ * The token names of the previous design (--text-primary, --accent-*,
+ * --surface-*, --card-*, --shadow-*, --content-width...) are gone: nothing
+ * may bring them back.
+ *
+ * The theme is always set on the root element (data-theme on <html>), so a
+ * token defined from another token sees the current theme. A token defined
+ * here from var() is resolved on the root: overriding one of its parts on a
+ * descendant does not change it there.
+ */
+
+:root {
+  /* ---- Families ---------------------------------------------------------
+     Loaded in fonts.css. One serif does titles, text and interface (its
+     optical-size axis draws a 92px title finer than 19px text); the mono is
+     for code and for every measured number. "Literata Fallback" is Georgia
+     scaled to Literata's metrics: what shows while the font loads. */
+  --font-main: "Literata", "Literata Fallback", Georgia, "Iowan Old Style",
+    "Palatino Linotype", "Noto Serif", serif;
+  --font-display: var(--font-main);
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, "Cascadia Mono",
+    Consolas, monospace;
+
+  /* ---- Type scale -------------------------------------------------------
+     One row per role: size, line height, weight, tracking. Sizes change at
+     the two breakpoints below (1180px and 760px). Use the --type-* shorthands
+     further down rather than these parts. */
+
+  /* Titles. */
+  --fs-hero: 92px;      --lh-hero: 0.98;      --fw-hero: 370;      --track-hero: -0.024em;
+  --fs-masthead: 78px;  --lh-masthead: 0.98;  --fw-masthead: 370;  --track-masthead: -0.024em;
+  --fs-h1: 40px;        --lh-h1: 1.14;        --fw-h1: 450;        --track-h1: -0.016em;
+  --fs-featured: 40px;  --lh-featured: 1.12;  --fw-featured: 450;  --track-featured: -0.012em;
+  --fs-next: 32px;      --lh-next: 1.16;      --fw-next: 450;      --track-next: -0.01em;
+  --fs-h2: 30px;        --lh-h2: 1.2;         --fw-h2: 500;        --track-h2: -0.01em;
+  --fs-h3: 22px;        --lh-h3: 1.3;         --fw-h3: 600;        --track-h3: -0.004em;
+  --fs-entry: 22px;     --lh-entry: 30px;     --fw-entry: 500;     --track-entry: -0.004em;
+  --fs-numeral: 27px;   --lh-numeral: 30px;   --fw-numeral: 400;   --track-numeral: -0.01em;
+
+  /* Text. Roman for the body, the interface and tables; italic for
+     everything said beside the text: taglines, subtitles, summaries, notes,
+     captions. */
+  --fs-body: 19px;          --lh-body: 1.62;
+  --fs-tagline: 24px;       --lh-tagline: 1.35;
+  --fs-tagline-hero: 25px;
+  --fs-subtitle: 23px;      --lh-subtitle: 1.4;
+  --fs-lede: 22px;          --lh-lede: 1.4;
+  --fs-quote: 25px;         --lh-quote: 1.4;       --track-quote: -0.004em;
+  --fs-summary: 17px;       --lh-summary: 1.45;
+  --fs-note: 15px;          --lh-note: 1.5;
+  --fs-caption: 14px;       --lh-caption: 1.45;
+  --fs-ui: 17px;            --lh-ui: 1.5;
+  --fs-nav: 16px;
+  --fs-table: 16.5px;       --lh-table: 1.42;
+  --fs-toc: 14.5px;         --lh-toc: 1.38;
+  --fs-toc-sub: 13.5px;
+  --fw-medium: 500;
+  --fw-strong: 650;
+
+  /* Labels are tracked capitals (the font files carry no small caps);
+     readouts and code are the mono. --track is the tracking of a label. */
+  --fs-label: 12px;         --lh-label: 1.4;       --fw-label: 600;    --track: 0.14em;
+  --fs-readout: 12px;       --lh-readout: 1.4;     --track-readout: 0.02em;
+  --fs-code: 14px;          --lh-code: 1.66;
+  --fs-code-inline: 0.84em;
+
+  /* The numbered ring: checkpoint, fix, section number, stop on a device. */
+  --ring-size: 22px;
+  --ring-border: 1.5px;
+  --fs-ring: 12px;          --fw-ring: 700;
+
+  /* One declaration per role: `font: var(--type-h2)`, then the role's
+     `letter-spacing: var(--track-h2)` when it has one. The shorthand resets
+     font-variant-numeric: declare tabular-nums after it, never before. */
+  --type-hero: var(--fw-hero) var(--fs-hero) / var(--lh-hero) var(--font-display);
+  --type-masthead: var(--fw-masthead) var(--fs-masthead) / var(--lh-masthead) var(--font-display);
+  --type-h1: var(--fw-h1) var(--fs-h1) / var(--lh-h1) var(--font-display);
+  --type-featured: var(--fw-featured) var(--fs-featured) / var(--lh-featured) var(--font-display);
+  --type-next: var(--fw-next) var(--fs-next) / var(--lh-next) var(--font-display);
+  --type-h2: var(--fw-h2) var(--fs-h2) / var(--lh-h2) var(--font-display);
+  --type-h3: var(--fw-h3) var(--fs-h3) / var(--lh-h3) var(--font-display);
+  --type-entry: var(--fw-entry) var(--fs-entry) / var(--lh-entry) var(--font-display);
+  --type-numeral: var(--fw-numeral) var(--fs-numeral) / var(--lh-numeral) var(--font-display);
+  --type-body: 400 var(--fs-body) / var(--lh-body) var(--font-main);
+  --type-tagline: italic 400 var(--fs-tagline) / var(--lh-tagline) var(--font-main);
+  --type-tagline-hero: italic 400 var(--fs-tagline-hero) / var(--lh-tagline) var(--font-main);
+  --type-subtitle: italic 400 var(--fs-subtitle) / var(--lh-subtitle) var(--font-main);
+  --type-lede: italic 400 var(--fs-lede) / var(--lh-lede) var(--font-main);
+  --type-quote: italic 400 var(--fs-quote) / var(--lh-quote) var(--font-main);
+  --type-summary: italic 400 var(--fs-summary) / var(--lh-summary) var(--font-main);
+  --type-note: italic 400 var(--fs-note) / var(--lh-note) var(--font-main);
+  --type-caption: italic 400 var(--fs-caption) / var(--lh-caption) var(--font-main);
+  --type-ui: 400 var(--fs-ui) / var(--lh-ui) var(--font-main);
+  --type-table: 400 var(--fs-table) / var(--lh-table) var(--font-main);
+  --type-toc: 400 var(--fs-toc) / var(--lh-toc) var(--font-main);
+  --type-toc-sub: italic 400 var(--fs-toc-sub) / var(--lh-toc) var(--font-main);
+  --type-label: var(--fw-label) var(--fs-label) / var(--lh-label) var(--font-main);
+  --type-readout: 400 var(--fs-readout) / var(--lh-readout) var(--font-mono);
+  --type-code: 400 var(--fs-code) / var(--lh-code) var(--font-mono);
+  --type-ring: var(--fw-ring) var(--fs-ring) / 1 var(--font-main);
+
+  /* ---- Spacing ---------------------------------------------------------- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  /* ---- Grid ---------------------------------------------------------------
+     A 1120px page between two gutters. Home and index pages: a margin column
+     for labels and notes, a gap, the main column. Articles: the same margin
+     column, the text measure, an aside. */
+  --page: 1120px;
+  --gutter: 40px;
+  --col-margin: 168px;
+  --col-gap: 48px;
+  --col-text: 648px;
+  --col-aside: 200px;
+
+  /* Space above the first block of a page and below its last one. */
+  --page-top: 40px;
+  --page-bottom: var(--s9);
+
+  /* The designed height of the header: one 64px row, two 48px rows on
+     phones. GlobalHeader publishes the measured height at runtime as
+     --global-header-height; this is what holds before it has run. */
+  --header-h: 64px;
+  --global-header-height: var(--header-h);
+
+  /* Smallest height of anything a finger has to hit, and of a form field. */
+  --control-h: 44px;
+
+  /* ---- Lines ------------------------------------------------------------
+     Hairlines instead of boxes. The ink rule opens a section or a block, the
+     strong rule closes one and underlines a field, the hairline separates
+     the items inside. */
+  --line: 1px solid var(--rule);
+  --line-strong: 1px solid var(--rule-strong);
+  --line-ink: 1px solid var(--ink);
+  --line-plate: 1px solid var(--plate-edge);
+
+  /* A cover is a plate: the image, a mat this wide, a thin frame. */
+  --plate-pad: 5px;
+  --plate-pad-s: 3px;
+
+  /* Line icons: drawn on a 16px grid, stroked with the text colour. */
+  --icon-size: 16px;
+  --icon-stroke: 1.3;
+
+  /* ---- Radius -------------------------------------------------------------
+     Square corners everywhere: plates, fields, buttons, code, tables. The
+     two exceptions are below. */
+  --radius-s: 2px; /* the focus outline, the tint behind inline code */
+  --radius-round: 50%; /* rings and dots */
+
+  /* ---- Focus, selection, links ------------------------------------------ */
+  --focus-color: var(--spot);
+  --focus-width: 2px;
+  --focus-offset: 3px;
+  --selection: color-mix(in srgb, var(--spot) 24%, transparent);
+  --underline-thickness: 1px;
+  --underline-offset: 4px;
+
+  /* ---- Motion -------------------------------------------------------------
+     Colour changes on hover use the fast duration; nothing moves except the
+     two hero scenes and the reading devices. */
+  --motion-fast: 0.15s;
+  --motion-base: 0.28s;
+  --motion-slow: 0.55s;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* The page background keeps its historical name (index.html and
+     ThemeProvider.tsx mirror it); the palette calls it paper. */
+  --paper: var(--bg-color);
+}
+
+/* Medium widths: the article's aside folds away and the two big titles
+   step down. */
+@media (max-width: 1180px) {
+  :root {
+    --fs-hero: 80px;
+    --fs-masthead: 68px;
+  }
+}
+
+/* Compact: one column, 20px gutters, a two-row header. Labels, notes,
+   captions, readouts and code all come up to 16px. */
+@media (max-width: 760px) {
+  :root {
+    --fs-hero: 50px;
+    --fs-masthead: 50px;
+    --fs-h1: 32px;
+    --fs-featured: 32px;
+    --fs-next: 26px;
+    --fs-h2: 26px;
+    --fs-h3: 21px;
+    --fs-entry: 20px;         --lh-entry: 1.28;
+
+    --fs-body: 18px;
+    --fs-tagline: 19px;
+    --fs-tagline-hero: 19px;
+    --fs-subtitle: 20px;
+    --fs-lede: 19px;
+    --fs-quote: 22px;
+    --fs-summary: 16px;       --lh-summary: 1.42;
+    --fs-note: 16px;
+    --fs-caption: 16px;
+    --fs-nav: 17px;
+    --fs-table: 17px;
+    --fs-toc: 17px;           --lh-toc: 1.3;
+    --fs-toc-sub: 16px;
+
+    --fs-label: 16px;         --fw-label: 500;       --track: 0.09em;
+    --fs-readout: 16px;       --track-readout: 0em;
+    --fs-code: 16px;          --lh-code: 1.6;
+    --fs-code-inline: 0.9em;
+
+    --ring-size: 28px;
+    --fs-ring: 16px;
+
+    --gutter: 20px;
+    --page-top: var(--s4);
+    --page-bottom: var(--s8);
+    --header-h: 96px;
+    --control-h: 48px;
+  }
+}
+
+/* ==========================================================================
+   Palettes
+   --bg-color (= --paper)  the page
+   --paper-2               a tint of the page: inline code, a chosen row
+   --ink                   text, titles, the ink rule
+   --ink-2                 secondary text, notes, labels (passes AA as text)
+   --ink-3                 drawing only: never text (about 3:1)
+   --rule                  the hairline (decorative, about 1.3:1)
+   --rule-strong           a rule that bounds something; 3:1 on --paper only
+   --spot                  the one accent: links' underline, rings, the route
+   --on-spot               text on a --spot fill
+   --second                a second ink for code strings and drawings
+   --plate-edge, -mat      the frame and the mat of a cover
+   ========================================================================== */
+
+/* Plain writing paper, writing ink, a fountain-pen blue. */
+:root,
+[data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
+  color-scheme: light;
+
+  --bg-color: #faf8f2;
+  --paper-2: #f1ede3;
+  --ink: #1d1f24;
+  --ink-2: #565962;
+  --ink-3: #8a8c92;
+  --rule: #dddbd4;
+  --rule-strong: #8a8c92;
+  --spot: #1f4690;
+  --on-spot: #faf8f2;
+  --second: #7a5b2e;
+  --plate-edge: #c9c6be;
+  --plate-mat: #ffffff;
+}
+
+/* The same notebook written on ink-black paper. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-color: #191b1f;
+  --paper-2: #212429;
+  --ink: #ece8df;
+  --ink-2: #a9a69e;
+  --ink-3: #74736f;
+  --rule: #33363b;
+  --rule-strong: #74736f;
+  --spot: #a9c0ea;
+  --on-spot: #191b1f;
+  --second: #d2b48c;
+  --plate-edge: #4a4d53;
+  --plate-mat: #23262b;
+}
+
+/* Trail: buff map paper, sepia ink, route red. A light theme. */
+[data-theme="mountain"] {
+  color-scheme: light;
+
+  --bg-color: #f0e8d5;
+  --paper-2: #e7ddc6;
+  --ink: #2b2219;
+  --ink-2: #5f5446;
+  --ink-3: #8c7f6e;
+  --rule: #d6ccb6;
+  --rule-strong: #8c7f6e;
+  --spot: #ae2a1a;
+  --on-spot: #f7f1e2;
+  --second: #3c6638;
+  --plate-edge: #bdb199;
+  --plate-mat: #f8f2e3;
+
+  /* The printing inks of the map. This theme only; for the hero scene and
+     the drawings derived from it. */
+  --map-contour: #b58a58;
+  --map-contour-index: #9a6b38;
+  --map-rock: #7b7067;
+  --map-water: #447ca3;
+  --map-water-fill: #cadbdd;
+  --map-ice: #f8f7f1;
+  --map-forest: #d3dbb0;
+  --map-shadow: #5a6f9c;
+}
+
+/* Space: indigo chart paper, white ink, gold. */
+[data-theme="rocket"] {
+  color-scheme: dark;
+
+  --bg-color: #14183d;
+  --paper-2: #1b2050;
+  --ink: #f0eee8;
+  --ink-2: #aeb1cf;
+  --ink-3: #7479a6;
+  --rule: #2c315c;
+  --rule-strong: #7479a6;
+  --spot: #d9b15e;
+  --on-spot: #14183d;
+  --second: #b8c4f0;
+  --plate-edge: #454a7a;
+  --plate-mat: #1b2050;
+}
+
+/* ==========================================================================
+   Figures: the inks of the diagrams and of the animated scenes
+   A figure is drawn on the page between an ink rule and a strong rule, its
+   nodes on the mat. The line is the spot colour; three semantic inks say
+   "correct" (ok), "in flight, waiting" (hot) and "failed" (danger). Each of
+   them, and --ink-2, passes 4.5:1 on --paper, --paper-2 and --plate-mat of
+   its theme (lowest: 4.67, the Trail ochre on --paper-2), and every pair of
+   the four stays apart by a CIEDE2000 distance of 20 or more, except the
+   Trail spot and ochre (27.7, fine) and the ochre against --ink-2 (17.2):
+   the figures step's notes list the measures. A scene takes its other
+   tokens (--scene-*) from these in article-scenes.css.
+   ========================================================================== */
+
+:root {
+  --visual-ink: var(--ink);
+  --visual-muted: var(--ink-2);
+  /* The hairline of a diagram's grid (figures.css, .visual-grid-line), as a
+     tint of the ink rather than a flat colour: on paper it is the colour of
+     --rule in the four themes, and it stays a hairline on the mat and on a
+     tint. */
+  --visual-grid: color-mix(in srgb, var(--ink) 13%, transparent);
+  --visual-surface: var(--paper);
+  --visual-surface-strong: var(--plate-mat);
+  --visual-line: var(--spot);
+}
+
+:root,
+[data-theme="light"] {
+  --visual-ok: #2f6b4a;
+  --visual-hot: var(--second);
+  --visual-danger: #a3282c;
+}
+
+/* The tan of the palette is too close to the grey of --ink-2 for a state:
+   "waiting" is an amber here. */
+[data-theme="dark"] {
+  --visual-ok: #9ccba4;
+  --visual-hot: #e8b45e;
+  --visual-danger: #e8958c;
+}
+
+/* Red is the route on this sheet, so danger is a plum and the warm ink an
+   ochre (a brown read as the sepia of the text); the forest green of the
+   palette says "correct". */
+[data-theme="mountain"] {
+  --visual-ok: var(--second);
+  --visual-hot: #7d5a00;
+  --visual-danger: #742c62;
+}
+
+/* Gold is the course on the chart: waiting is a coral, failure a rose that
+   no longer reads as the same warm pink. */
+[data-theme="rocket"] {
+  --visual-ok: #93d8b1;
+  --visual-hot: #f09a78;
+  --visual-danger: #f77fc0;
+}
+
+/* ==========================================================================
+   Surface tokens
+   A step that needs a token of its own adds it here, under a comment naming
+   its surface (home, shell, article, trail, space, figures, devices).
+   ========================================================================== */
+
+/* ---- shell ----------------------------------------------------------------
+   Under 360px the header has three rows (145px) and is not sticky: it covers
+   nothing once the page scrolls, so the height it publishes is 0. This is
+   what holds before GlobalHeader has measured it. */
+
+@media (max-width: 359px) {
+  :root {
+    --header-h: 145px;
+    --global-header-height: 0px;
+  }
+}
+
+/* ---- home -----------------------------------------------------------------
+   Under 360px the 50px masthead title would break the name over two lines,
+   and the 19px tagline too: both scale with the window there, so each keeps
+   one line down to 320px. Only the masthead (home.css) reads these two. */
+
+@media (max-width: 359px) {
+  :root {
+    --fs-masthead: min(50px, 13.6vw);
+    --fs-tagline: min(19px, 5.6vw);
+  }
+}

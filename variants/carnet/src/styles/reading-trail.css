@@ -1,0 +1,69 @@
+/* ==========================================================================
+   The Trail reading device (TrailReadingDevice.tsx)
+   The elevation profile of the home plate's route, 200 by 84: the hill
+   under the profile in the second paper, down to the ground line that
+   carries the stops, the profile in ink, the walked line in the spot
+   colour, a flag on the pass, the runner (the plate's runner mark,
+   smaller). Shared parts (stops, readout): reading.css.
+   ========================================================================== */
+
+.reading-device-trail .device-area {
+  fill: var(--paper-2);
+  stroke: none;
+}
+
+.reading-device-trail .device-ground {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+
+.reading-device-trail .device-profile {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.reading-device-trail .device-pole {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.reading-device-trail .device-pennant {
+  fill: var(--spot);
+}
+
+.reading-device-trail .device-runner-halo {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.2;
+}
+
+.reading-device-trail .device-runner-dot {
+  fill: var(--spot);
+}
+
+@media (forced-colors: active) {
+  .reading-device-trail .device-area {
+    fill: Canvas;
+  }
+
+  .reading-device-trail .device-ground,
+  .reading-device-trail .device-profile,
+  .reading-device-trail .device-pole {
+    stroke: CanvasText;
+  }
+
+  .reading-device-trail .device-pennant,
+  .reading-device-trail .device-runner-dot {
+    fill: Highlight;
+  }
+
+  .reading-device-trail .device-runner-halo {
+    fill: Canvas;
+    stroke: Highlight;
+  }
+}

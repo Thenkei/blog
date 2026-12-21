@@ -1,0 +1,1056 @@
+/* Home hero of the Trail theme: Plate I, a topographic map of the route
+   printed inside a ticked neatline, pinned under the header while a camera
+   walks the route.
+
+   The drawing is generated (scripts/generate-mountain-scene.mjs) and its
+   inks are set here by class. The choreography is useMultiplaneCamera.ts
+   and trailJourney.ts: the hook writes transforms and opacities inline, and
+   nothing else moves. Layout numbers are in NOTES.md (trail). */
+
+/* ---- Shell, sticky stage ----------------------------------------------------
+   The stage sticks under the opaque header and is as tall as what the
+   header leaves of the window. The shell is that plus the scroll travel of
+   the journey; the journey ends where the stage lets go. */
+
+.mountain-camera-shell {
+  --trail-stage-h: calc(100svh - var(--global-header-height));
+  --trail-travel: clamp(1000px, 160svh, 1700px);
+  /* The neatline and the frames of the sheet. */
+  --trail-neat: var(--ink-2);
+
+  position: relative;
+  height: calc(var(--trail-stage-h) + var(--trail-travel));
+}
+
+.mountain-camera-shell[data-layout="compact"] {
+  --trail-travel: clamp(760px, 120svh, 1100px);
+}
+
+.mountain-camera-sticky {
+  position: sticky;
+  top: var(--global-header-height);
+  height: var(--trail-stage-h);
+}
+
+.mountain-camera-stage.parallax-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100%;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.mountain-camera-shell[data-layout="compact"] .mountain-camera-stage {
+  padding: 0 max(12px, calc(var(--gutter) - 8px)) var(--s3);
+}
+
+/* Wide, the plate is at most as tall as the sheet's proportions want (the
+   1372 by 940 map units of the overview, CORE and MAP_EXTENT in
+   trailJourney.ts, inside its 4px margin and rules): a window under 1.46:1
+   does not crop the sheet's sides, the plate stands in the middle of the
+   stage instead, its title block and caption with it. 56px is the caption's
+   band. */
+.mountain-camera-shell[data-layout="wide"] .mountain-camera-sticky {
+  container-type: size;
+}
+
+.mountain-camera-shell[data-layout="wide"] .mountain-camera-stage {
+  --trail-plate-h: min(
+    calc(100cqh - 56px),
+    calc((100cqw - 2 * var(--gutter) - 10px) * 940 / 1372 + 10px)
+  );
+  --trail-plate-top: calc((100cqh - 56px - var(--trail-plate-h)) / 2);
+}
+
+.mountain-camera-shell[data-layout="wide"] .mountain-plate {
+  flex: 0 1 var(--trail-plate-h);
+  margin-top: var(--trail-plate-top);
+}
+
+/* ---- The plate ----------------------------------------------------------------
+   A printed sheet: a neatline ticked every 42px, a 4px margin, the map
+   window. The window clips the moving map; it never moves itself. */
+
+.mountain-plate {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px;
+  border: 1px solid var(--trail-neat);
+  background:
+    repeating-linear-gradient(90deg, var(--trail-neat) 0 42px, transparent 42px 84px) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 42px, var(--trail-neat) 42px 84px) 0 100% / 100% 3px no-repeat,
+    repeating-linear-gradient(0deg, var(--trail-neat) 0 42px, transparent 42px 84px) 0 0 / 3px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 42px, var(--trail-neat) 42px 84px) 100% 0 / 3px 100% no-repeat,
+    var(--paper);
+
+  /* Inks of the map lettering, darker than the line inks of the same
+     colour so the names read at 4.5:1 on the paper (scene only). */
+  --trail-ink-contour-label: #885e31;
+  --trail-ink-shade-label: #536690;
+  --trail-ink-water-name: #35617f;
+  --trail-ink-forest-name: #4c6839;
+  --trail-ink-forest-halo: #dce0bc;
+}
+
+.mountain-plate-window {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  outline: 1px solid var(--trail-neat);
+  background: var(--paper);
+  contain: layout paint;
+}
+
+/* The camera: one layer holding the map, its sunrise bands and the route,
+   laid out at its closest zoom (the hook sets its size) and only ever scaled
+   down, so it stays sharp. */
+.mountain-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1520 / 940;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.mountain-camera > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* The route changes while the map does not: on a layer of its own, so a
+   frame repaints it and not the sheet. Each sunrise band is a drawing of its
+   own on a layer of its own: its fade is the layer's opacity, which the
+   compositor applies without painting anything again (a band covers much of
+   the sheet). */
+.mountain-trail-journey {
+  will-change: transform;
+}
+
+.mountain-shades {
+  position: absolute;
+  inset: 0;
+}
+
+.mountain-shades > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+  will-change: opacity;
+}
+
+/* A map that arrives after the plate was shown fades in over the route. */
+.mountain-camera[data-map-arrival="late"] > :is(.mountain-map, .mountain-shades) {
+  animation: trail-map-arrives var(--motion-slow) var(--motion-ease-standard) both;
+}
+
+@keyframes trail-map-arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The map: printing inks ----------------------------------------------------
+   Sizes are map units (1 unit = 5 m; the camera scales them). Lettering
+   sizes match LETTERING in scripts/trail-map/scene.mjs, which kept the rock
+   hachures clear of them. */
+
+.mountain-map text,
+.mountain-shades text,
+.mountain-trail-journey text {
+  font-family: var(--font-main);
+}
+
+.m-forest {
+  fill: var(--map-forest);
+  opacity: 0.7;
+}
+
+.m-ice {
+  fill: var(--map-ice);
+}
+
+.m-lake {
+  fill: var(--map-water-fill);
+}
+
+.m-shadow {
+  fill: var(--map-shadow);
+  opacity: 0.052;
+}
+
+.m-grid {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.5;
+  opacity: 0.13;
+}
+
+.m-c {
+  fill: none;
+  stroke: var(--map-contour);
+  stroke-width: 0.55;
+}
+
+.m-c.idx {
+  stroke: var(--map-contour-index);
+  stroke-width: 1.05;
+}
+
+.m-c.rock {
+  stroke: var(--map-rock);
+}
+
+.m-c.ice {
+  stroke: var(--map-water);
+}
+
+.m-hachure {
+  fill: none;
+  stroke: var(--map-rock);
+  stroke-width: 0.5;
+  opacity: 0.85;
+}
+
+.m-scree {
+  fill: none;
+  stroke: var(--map-rock);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+.m-stream {
+  fill: none;
+  stroke: var(--map-water);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.m-stream.main {
+  stroke-width: 1.5;
+}
+
+.m-lake-edge {
+  fill: none;
+  stroke: var(--map-water);
+  stroke-width: 0.9;
+}
+
+.m-falls {
+  stroke: var(--map-water);
+  stroke-width: 1;
+}
+
+.m-track {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 5 2.5;
+  opacity: 0.7;
+}
+
+.m-building {
+  fill: var(--ink);
+}
+
+.m-summit {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.m-guide {
+  fill: none;
+  stroke: none;
+}
+
+/* Lettering: each name on a halo of the ground it sits on. */
+.m-clabel,
+.m-slabel,
+.m-water-name,
+.m-area-name,
+.m-peak-name,
+.m-place-name,
+.m-cp-name,
+.m-spot {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.m-clabel {
+  fill: var(--trail-ink-contour-label);
+  font-size: 10.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+  stroke-width: 3.5px;
+  text-anchor: middle;
+}
+
+.m-slabel {
+  fill: var(--trail-ink-shade-label);
+  font-size: 10.5px;
+  font-style: italic;
+  font-variant-numeric: lining-nums;
+  text-anchor: middle;
+}
+
+.m-coord {
+  fill: var(--ink-2);
+  font-family: var(--font-mono) !important;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+
+.m-water-name {
+  fill: var(--trail-ink-water-name);
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: 0.06em;
+}
+
+.m-water-name.ice {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  stroke: var(--map-ice);
+}
+
+.m-area-name {
+  fill: var(--ink-2);
+  font-size: 13px;
+  font-style: italic;
+  letter-spacing: 0.3em;
+}
+
+.m-area-name.forest {
+  fill: var(--trail-ink-forest-name);
+  stroke: var(--trail-ink-forest-halo);
+}
+
+.m-area-name.far {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.46em;
+  text-transform: uppercase;
+}
+
+.m-peak-name,
+.m-place-name,
+.m-cp-name {
+  fill: var(--ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  stroke-width: 3.5px;
+}
+
+.m-cp-name {
+  font-style: italic;
+  font-weight: 500;
+}
+
+.m-spot {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.m-spot.water {
+  fill: var(--trail-ink-water-name);
+  font-style: italic;
+  stroke: var(--map-water-fill);
+}
+
+/* ---- The route: planned, walked, marked ---------------------------------------- */
+
+.m-route-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.82;
+}
+
+.m-route-plan {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.45;
+  stroke-linejoin: round;
+}
+
+.m-km {
+  stroke: var(--spot);
+  stroke-width: 1.2;
+}
+
+/* The walked line, in pieces the hook lights one after the other. */
+.mountain-route-segment {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.m-start {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/* Numbered checkpoints: a ring, filled in the spot once the runner passes. */
+.mountain-checkpoint-ring,
+.mountain-checkpoint-lit circle {
+  stroke: var(--spot);
+  stroke-width: 1.6;
+}
+
+.mountain-checkpoint-ring {
+  fill: var(--paper);
+}
+
+.mountain-checkpoint text {
+  fill: var(--spot);
+  font-size: 11.5px;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.mountain-checkpoint-lit {
+  opacity: 0;
+}
+
+.mountain-checkpoint-lit circle {
+  fill: var(--spot);
+}
+
+.mountain-checkpoint .mountain-checkpoint-lit text {
+  fill: var(--on-spot);
+}
+
+.mountain-pass-lit {
+  fill: var(--spot);
+  opacity: 0;
+}
+
+.m-finish {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.4;
+}
+
+.m-pole {
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.m-pennant {
+  fill: var(--spot);
+}
+
+/* ---- The runner -------------------------------------------------------------------
+   In the window's own pixels, at reading size whatever the zoom: a ring with
+   a dot, a leader and the readout (time, distance, altitude) on a paper
+   chip between two rules. useMultiplaneCamera moves the readout along its
+   rules, away from the runner or below it, as the plan in trailJourney.ts
+   says, to keep it off the lettering, the marks and the route ahead. */
+
+.mountain-cinematic-runner {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.mountain-runner-mark {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+
+.mountain-runner-ring {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.4;
+}
+
+.mountain-runner-dot {
+  fill: var(--spot);
+}
+
+/* The leader grows (scaleY, from its foot) as the readout moves away, and
+   turns over when it hangs below; 9px, 31px and 40px are READOUT_RING,
+   READOUT_LEADER and READOUT_GAP in trailJourney.ts. */
+.mountain-runner-leader {
+  position: absolute;
+  bottom: 9px;
+  left: -0.5px;
+  width: 1px;
+  height: 31px;
+  background: var(--ink);
+  transform-origin: 50% 100%;
+}
+
+.mountain-runner-readout {
+  position: absolute;
+  bottom: 40px;
+  left: -8px;
+  padding: 1px var(--s1);
+  border-block: 1px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--type-readout);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-readout);
+  white-space: nowrap;
+}
+
+/* ---- Title block (wide) -----------------------------------------------------------
+   The hero copy is the plate's title block: a box of paper with the
+   double rule of the legend, top left, its text on the page column. It
+   leaves with the page: the hook moves it up as far as the page has
+   scrolled and, the moment its double rule reaches the stage's top edge
+   (the header's), sets its opacity to 0 and data-shown="0"; it fades
+   here. Whole or gone wherever the scroll rests, never cut by the header,
+   and a block that has gone takes no pointer (nor text selection). */
+
+.mountain-camera-stage .hero-content {
+  position: absolute;
+  z-index: 3;
+  top: calc(31px + var(--trail-plate-top, 0px));
+  left: max(calc(var(--gutter) + 31px), calc((100% - var(--page)) / 2 - 36px));
+  justify-items: start;
+  gap: 0;
+  width: auto;
+  max-width: min(680px, 50%);
+  padding: var(--s5) 36px 0;
+  border: 1px solid var(--trail-neat);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5px var(--trail-neat);
+  text-align: left;
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  will-change: transform, opacity;
+}
+
+.mountain-camera-stage .hero-content[data-shown="0"] {
+  pointer-events: none;
+}
+
+.mountain-camera-stage .hero-title {
+  /* The title's line, in em: "Morgan’s Blog" is 6.2em long, "Le blog de
+     Morgan" 8.1em (the Space title block keeps the same measures). */
+  --trail-title-line: 6.3;
+  margin-top: var(--s3);
+  /* On a short window the title gives way to the map; on a narrow one, or
+     in French, it keeps to one line in the block. */
+  font-size: min(
+    var(--fs-hero),
+    max(56px, calc(var(--trail-stage-h) * 0.11)),
+    calc((min(680px, 50vw) - 72px) / var(--trail-title-line))
+  );
+  text-wrap: balance;
+}
+
+.mountain-camera-stage .hero-title:lang(fr) {
+  --trail-title-line: 8.2;
+}
+
+.mountain-camera-stage .hero-subtitle {
+  margin-top: var(--s4);
+}
+
+/* The cue closes the block, under an ink rule. */
+.mountain-camera-stage .hero-cue {
+  justify-self: stretch;
+  margin-top: var(--s5);
+  border-top: var(--line-ink);
+}
+
+/* ---- Caption and legend (wide) ------------------------------------------------- */
+
+.mountain-caption {
+  color: var(--ink-2);
+  font: var(--type-note);
+  text-wrap: pretty;
+}
+
+.mountain-caption b {
+  margin-right: 10px;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+/* Under the plate, centred in a 56px band (it grows if the caption wraps).
+   The plate takes the stage's width; the caption's text starts on the page
+   column (.container), under the brand and over the sections' margin
+   labels, as the comp's .plate-caption.wrap. */
+.mountain-camera-stage .mountain-caption {
+  order: 2;
+  flex: none;
+  padding-block: calc((56px - 1lh) / 2);
+  padding-inline: max(0px, (100% - var(--page)) / 2);
+}
+
+/* Compact, the stage keeps 12px from the window's edges; what stands under
+   the plate starts on the page column (the comp's 8px inset). */
+.mountain-camera-shell[data-layout="compact"] .mountain-caption {
+  padding-inline: calc(var(--gutter) - max(12px, var(--gutter) - 8px));
+}
+
+/* Wide: a marginal strip on the sheet, bottom right. */
+.mountain-plate .mountain-legend {
+  position: absolute;
+  z-index: 2;
+  right: 30px;
+  bottom: 30px;
+  display: flex;
+  border: 1px solid var(--trail-neat);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5px var(--trail-neat);
+}
+
+.mountain-legend-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px var(--s4);
+}
+
+.mountain-plate .mountain-legend-cell + .mountain-legend-cell {
+  border-left: var(--line-strong);
+}
+
+.mountain-plate .mountain-legend-graph {
+  width: 322px;
+}
+
+.mountain-plate .mountain-legend-key {
+  width: 306px;
+}
+
+.mountain-legend-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.mountain-legend-head .label {
+  color: var(--ink);
+}
+
+.mountain-legend-head .readout {
+  color: var(--ink);
+}
+
+.mountain-legend-profile {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--s2);
+  overflow: visible;
+}
+
+.mountain-legend-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font: 400 14.5px / 1.3 var(--font-main);
+  list-style: none;
+}
+
+.mountain-legend-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.mountain-plate .mountain-legend-list .ring {
+  --ring-size: 18px;
+  --ring-border: 1.3px;
+
+  font-size: 10.5px;
+}
+
+.mountain-legend-list .readout {
+  margin-left: var(--s4);
+}
+
+.mountain-legend-glyph {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.mountain-legend-glyph .mountain-legend-flag {
+  fill: var(--spot);
+}
+
+/* The scale bar and the contour interval share a line where they fit; the
+   interval goes under the bar, whole, where they do not. */
+.mountain-legend-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  margin-top: var(--s3);
+  padding-top: var(--s2);
+  border-top: var(--line);
+}
+
+.mountain-legend-foot .readout {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.mountain-scalebar {
+  flex: none;
+  width: 112px;
+  height: 16px;
+  overflow: visible;
+}
+
+.mountain-scalebar-bar {
+  transform-origin: 2px 0;
+}
+
+/* The bar is scaled along its length: its ticks keep their weight. */
+.mountain-scalebar-bar .pf-ground {
+  vector-effect: non-scaling-stroke;
+}
+
+.mountain-scalebar-fill {
+  fill: var(--ink);
+}
+
+/* The profile, in the legend's 296 by 68 drawing. */
+.pf-ground {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+}
+
+.pf-area {
+  fill: var(--paper-2);
+  stroke: none;
+}
+
+.pf-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.pf-done {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.pf-drop {
+  stroke: var(--ink-3);
+  stroke-width: 0.7;
+  stroke-dasharray: 1.5 2;
+}
+
+.pf-ring {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.3;
+}
+
+.pf-num {
+  fill: var(--spot);
+  font: 700 8.5px var(--font-main);
+  font-variant-numeric: lining-nums;
+  text-anchor: middle;
+}
+
+.pf-axis {
+  fill: var(--ink-2);
+  font: 400 10px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.pf-dot {
+  fill: var(--spot);
+}
+
+.pf-halo {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1;
+}
+
+.pf-pole {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.pf-flag {
+  fill: var(--spot);
+}
+
+/* ---- Compact: the title on the page, the plate, then caption and legend ----------
+   Phones, tablets upright, phones on their side and any window under 6:5
+   (TRAIL_COMPACT_LAYOUT_QUERY in trailLayout.ts; ParallaxHero sets
+   data-layout and moves the copy above the shell and the checkpoints after
+   it). Pinned: the plate, its caption, and the profile with the runner
+   climbing it. */
+
+.mountain-legend-pinned {
+  order: 3;
+  flex: none;
+  margin-inline: calc(var(--gutter) - max(12px, var(--gutter) - 8px));
+  padding-top: var(--s2);
+  border-top: var(--line);
+}
+
+.mountain-legend-pinned .mountain-legend-cell {
+  max-width: 480px;
+  padding: 0;
+}
+
+/* The runner climbs the pinned profile every frame: a layer of its own, so
+   a frame repaints the profile and not the stage. */
+.mountain-legend-pinned .mountain-legend-profile {
+  will-change: transform;
+}
+
+.mountain-hero-head {
+  padding: var(--s4) var(--gutter);
+}
+
+.mountain-hero-head .hero-content {
+  display: grid;
+  justify-items: start;
+}
+
+.mountain-hero-head .hero-title {
+  margin-top: var(--s1);
+}
+
+.mountain-hero-head .hero-subtitle {
+  margin-top: var(--s2);
+}
+
+.mountain-hero-head .hero-cue {
+  margin-top: var(--s1);
+}
+
+.mountain-plate-notes {
+  padding: var(--s3) var(--gutter) 0;
+}
+
+.mountain-plate-notes .mountain-legend {
+  margin-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.mountain-plate-notes .mountain-legend-cell {
+  padding: var(--s3) 0 0;
+}
+
+.mountain-plate-notes .mountain-legend-list {
+  gap: var(--s2);
+  font-size: 16px;
+}
+
+.mountain-plate-notes .mountain-legend-list li {
+  grid-template-columns: var(--ring-size) minmax(0, 1fr) auto;
+  white-space: normal;
+}
+
+.mountain-plate-notes .mountain-legend-glyph {
+  width: var(--ring-size);
+  height: var(--ring-size);
+}
+
+.mountain-plate-notes .mountain-legend-list .readout {
+  margin-left: var(--s2);
+}
+
+/* The scale of the plate above (the hook sets the bar) and the contours. A
+   phone keeps the contours: the bar's 10px figures would sit small among
+   its 16px readouts. */
+.mountain-plate-notes .mountain-legend-foot {
+  margin-top: var(--s4);
+  padding-top: var(--s3);
+}
+
+@media (max-width: 760px) {
+  .mountain-plate-notes .mountain-scalebar {
+    display: none;
+  }
+
+  .mountain-plate-notes .mountain-legend-foot .readout {
+    margin-left: 0;
+  }
+}
+
+/* A tablet upright: the checkpoints in two columns. */
+@media (min-width: 761px) {
+  .mountain-plate-notes .mountain-legend-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--s6);
+  }
+}
+
+/* A phone on its side: the head stays short, and the caption and the
+   profile stand beside the plate. */
+@media (max-height: 520px) {
+  .mountain-hero-head .hero-title {
+    font-size: min(var(--fs-hero), max(40px, 13svh));
+  }
+
+  .mountain-camera-shell[data-layout="compact"] .mountain-camera-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--s5);
+  }
+
+  .mountain-camera-shell[data-layout="compact"] .mountain-plate {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .mountain-camera-shell[data-layout="compact"] .mountain-caption {
+    grid-row: 1;
+    grid-column: 2;
+    padding-block: var(--s2) var(--s3);
+    padding-inline: 0;
+  }
+
+  .mountain-camera-shell[data-layout="compact"] .mountain-legend-pinned {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    margin-inline: 0;
+  }
+}
+
+/* A phone, upright or on its side, marks the runner with its ring alone, as
+   the comp's phone plate does: on so small a map the readout would cover
+   the names around it. The profile pinned under the plate keeps the climb,
+   and the hook plans no readout that is not shown. */
+@media (max-width: 760px), (max-height: 520px) {
+  .mountain-camera-shell[data-layout="compact"] :is(.mountain-runner-leader, .mountain-runner-readout) {
+    display: none;
+  }
+}
+
+/* ---- Wide plates of moderate size ----------------------------------------------- */
+
+/* Under 1180px the legend keeps the profile and the checkpoints and sets
+   both a little narrower: tighter cells, the profile's figures drawn larger
+   so they still read at 10px, the contour interval under the scale bar. */
+@media (max-width: 1180px) {
+  .mountain-plate .mountain-legend-cell {
+    padding-inline: var(--s3);
+  }
+
+  .mountain-plate .mountain-legend-graph,
+  .mountain-plate .mountain-legend-key {
+    width: 280px;
+  }
+
+  .mountain-plate .pf-axis {
+    font-size: 11.5px;
+  }
+
+  .mountain-plate .mountain-legend-list .readout {
+    margin-left: var(--s3);
+  }
+}
+
+/* A small or short wide plate keeps the profile alone: with the checkpoints
+   beside it the legend would span the plate where the runner climbs out of
+   the valley. The map names the checkpoints and their heights. */
+@media (max-width: 1023px), (max-height: 640px), (max-width: 1180px) and (max-height: 720px) {
+  .mountain-plate .mountain-legend-key {
+    display: none;
+  }
+}
+
+/* ---- Reduced motion: the poster ---------------------------------------------------
+   The plate stands still, the runner past the lake at 07:29 (the hook paints
+   it): no travel, no cue, no fade. */
+
+@media (prefers-reduced-motion: reduce) {
+  .mountain-camera-shell,
+  .mountain-camera-shell[data-layout="compact"] {
+    --trail-travel: 0px;
+  }
+
+  .mountain-camera-shell[data-layout="compact"] {
+    --trail-stage-h: min(calc(100svh - var(--global-header-height)), 600px);
+  }
+
+  .mountain-camera-sticky {
+    position: relative;
+    top: auto;
+  }
+
+  .mountain-camera-stage .hero-cue,
+  .mountain-hero-head .hero-cue {
+    display: none;
+  }
+
+  /* With no cue to close it, the title block keeps the same margin under
+     the subtitle as over the kicker. */
+  .mountain-camera-stage .hero-content {
+    padding-bottom: var(--s5);
+  }
+
+  .mountain-camera[data-map-arrival="late"] > :is(.mountain-map, .mountain-shades) {
+    animation: none;
+  }
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- The site's mark: the M as two peaks, the signal dot on the second
+       summit. Flat, on the page colour of the light theme, so it holds on a
+       light or a dark tab bar and as an app icon. -->
+  <rect width="64" height="64" fill="#F6F5F1"/>
+  <path d="M8 48 22 22 32 38 42 22 56 48" fill="none" stroke="#111110" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="6"/>
+  <circle cx="42" cy="20" r="8" fill="#1F35D6"/>
+</svg>

@@ -1,0 +1,396 @@
+/* Home plate of the Space theme: the stage under the header, the three planes
+   of the celestial chart and their inks, what the reader's scroll moves, and
+   the copy of the page over the chart.
+
+   The drawing's inks are literal values (the variant's rule for scene inks):
+   the stars and the graticule are set as attributes in SpaceScene. Where the
+   plate uses a colour of the page (its paper, its inks, the pale gold of the
+   signal, which is also the colour of the course), it reads the token.
+
+   The camera (useRocketCamera) publishes:
+   - at layout, on the stage: --space-unit (scene units per pixel: what keeps
+     labels at their size whatever the frame) and --space-mark (how much the
+     ship, the rings and the course are enlarged in small frames), and the
+     attributes data-framing, data-plate and data-subject;
+   - on scroll, each value on the element it moves, and nothing any other
+     element inherits: the transform of the ship's layer, the opacity of the
+     legs of the flown course and of the waypoints' lit cores (only those
+     that change), and --hero-hint-opacity on the caption. A property set on
+     a plane or on the stage would restyle everything under it and repaint
+     the plane at every frame. Scroll changes only opacity and transform. */
+
+/* ------------------------------------------------------- 1. Shell and stage */
+
+/* The stage fills the window under the opaque header and sticks there while
+   the reader scrolls through the shell: about a window of scroll flies the
+   ship from the column line out of the frame, then the plate leaves with the
+   page. */
+
+.rocket-camera-shell {
+  --space-stage-h: calc(100svh - var(--global-header-height));
+  --space-run: clamp(600px, 110svh, 1100px);
+
+  position: relative;
+  height: calc(var(--space-stage-h) + var(--space-run));
+}
+
+.rocket-camera-sticky {
+  position: sticky;
+  top: var(--global-header-height);
+  height: var(--space-stage-h);
+}
+
+.rocket-camera-stage.parallax-container {
+  display: block;
+  height: 100%;
+  /* The foot of the plate, as on the masthead: a hairline, then the page
+     (the Logbook's band). */
+  border-bottom: var(--rule-w) solid var(--rule);
+  isolation: isolate;
+  /* Until the drawing's chunk is in: the chart's sky, so the planes land on
+     a ground that already looks like them. */
+  background: linear-gradient(138deg, #05070d 0%, #080c16 55%, #0c1322 100%);
+}
+
+/* ------------------------------------------------------------- 2. Planes */
+
+/* The three planes cover the stage and share one view box, which the camera
+   sets for each frame (the defaults are the comp's two frames). The sky is
+   drawn far past the comp's frame on every side, so no frame shows an edge.
+   The chart and the planet never move; the course is on a layer of its own,
+   so a leg that lights repaints only its own small rectangle of the course,
+   and the ship flies on a layer the size of the ship, which composites and
+   repaints nothing. Nothing in a plane is clipped or masked but the bands of
+   the planet's disc, which stand still. The planes and the ship stand in one
+   element (.space-scene), which fades in as one picture when the drawing
+   lands late. */
+
+.space-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rocket-layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rocket-layer-space {
+  z-index: 1;
+}
+
+.rocket-layer-planet {
+  z-index: 2;
+}
+
+.rocket-layer-course {
+  z-index: 3;
+  will-change: transform;
+}
+
+/* The camera measures what it has just placed, so nothing in a plane eases
+   into place: under reduced motion, base.css gives every change a transition
+   of a hundredth of a millisecond, and the legend would be measured where it
+   was before. */
+
+.rocket-layer * {
+  transition: none;
+}
+
+/* A drawing that arrives after the stage is on screen (its chunk was still
+   on the way) develops on the sky instead of appearing at once, as one
+   picture: the planes fading each on its own would show the stars through
+   the planet. No fill mode: with one, the Trail scene's flight ran at 33ms
+   frames for as long as the page stayed open, against 16.7ms without
+   (measured by the trail step). */
+
+.space-scene[data-arrival="late"] {
+  animation: space-plane-arrive 280ms ease-out;
+}
+
+@keyframes space-plane-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------- 3. Chart */
+
+.space-graticule-minor {
+  stroke-width: 0.7;
+  opacity: 0.075;
+}
+
+.space-graticule-index {
+  stroke-width: 0.8;
+  opacity: 0.12;
+}
+
+.space-ticks {
+  stroke-width: 0.8;
+  opacity: 0.3;
+}
+
+.space-asterism-lines {
+  stroke-width: 0.8;
+  opacity: 0.3;
+}
+
+.space-asterism-double {
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+
+/* What a frame leaves out keeps its box, so the camera can measure it. */
+
+.space-asterism[data-fit="out"],
+.space-chart-label[data-fit="out"],
+.space-legend[data-fit="out"],
+.space-label[data-fit="out"] {
+  visibility: hidden;
+}
+
+/* Right ascension along the top edge, declination in the margin: the chart's
+   furniture, at a constant size whatever the frame. */
+
+.space-chart-label {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: calc(var(--space-unit, 1) * var(--fs-scene-label));
+  letter-spacing: 0.02em;
+}
+
+.space-chart-label[data-declination] {
+  text-anchor: middle;
+}
+
+/* The legend is drawn in pixels (the camera scales it to the scene). */
+
+.space-legend-title {
+  fill: var(--ink-3);
+  font-family: var(--font-main);
+  font-size: var(--fs-scene-label);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.space-legend-number {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-scene-label);
+  text-anchor: middle;
+}
+
+/* ------------------------------------------------------------- 4. Course */
+
+/* Lines of the course are enlarged with the marks in small frames, so the
+   plotted line keeps its weight on a phone. */
+
+.space-course-plan {
+  stroke: var(--accent);
+  stroke-width: calc(1.3px * var(--space-mark, 1));
+  stroke-dasharray: calc(9px * var(--space-mark, 1)) calc(7px * var(--space-mark, 1));
+  opacity: 0.6;
+}
+
+.space-course-ticks {
+  stroke: var(--accent);
+  stroke-width: calc(1px * var(--space-mark, 1));
+  opacity: 0.55;
+}
+
+/* The flown leg: the camera lights a segment over its own length once the
+   ship has passed its end, so the lit line stays under the ship's plume and
+   never runs ahead of the nose. It writes the opacity of the segment the
+   ship crosses, and of no other. */
+
+.space-course-flown {
+  stroke: #f0deab;
+  stroke-width: calc(2.2px * var(--space-mark, 1));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.space-periapsis {
+  stroke: var(--ink);
+  stroke-width: calc(0.9px * var(--space-mark, 1));
+  stroke-dasharray: 2 4;
+  opacity: 0.6;
+}
+
+/* The waypoints: the ringed point of the atlas. The core lights when the
+   ship reaches it (the camera writes its opacity). */
+
+.space-waypoint-ring {
+  r: calc(8.5px * var(--space-mark, 1));
+  fill: var(--bg-color);
+  stroke: var(--accent);
+  stroke-width: calc(1.4px * var(--space-mark, 1));
+}
+
+.space-waypoint-core,
+.space-waypoint-lit {
+  r: calc(3px * var(--space-mark, 1));
+  fill: var(--accent);
+}
+
+.space-waypoint-core {
+  opacity: 0.45;
+}
+
+.space-waypoint-lit {
+  opacity: 0;
+}
+
+/* Labels at a constant size on screen whatever the frame, never under the
+   floor of labels set over a scene, cased in the sky so a line never
+   crosses their letters. */
+
+.space-label {
+  fill: var(--ink-2);
+  font-family: var(--font-main);
+  font-size: calc(var(--space-unit, 1) * var(--fs-scene-label));
+  font-weight: var(--fw-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  paint-order: stroke;
+  stroke: var(--bg-color);
+  stroke-width: calc(var(--space-unit, 1) * 4px);
+  stroke-linejoin: round;
+}
+
+.space-label-number {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.space-label-note {
+  fill: var(--ink);
+  font-size: calc(var(--space-unit, 1) * var(--fs-note));
+  font-style: italic;
+  font-weight: var(--fw-note);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* --------------------------------------------------------------- 5. Ship */
+
+/* The ship flies on a layer the size of its drawing, over the course: the
+   camera sizes it with the frame, and on scroll writes its transform alone,
+   which the compositor moves without painting. Off the frame until the
+   camera has placed it. */
+
+.rocket-ship-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  display: block;
+  width: 0;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  transform: translate3d(-9999px, 0, 0);
+  transition: none;
+  will-change: transform;
+}
+
+/* ------------------------------------------------------ 6. Copy and caption */
+
+/* The copy stands in the sky, from the page's column line, in the column the
+   drawing leaves free: the drawing keeps the right-hand 770 scene units, at
+   the scale that covers the stage, or less where the ship needs room to
+   start ahead of the first waypoint (1484 units from the column line to the
+   right edge). The name and the introduction size themselves on this width
+   (home.css); the camera then frames the drawing clear of the copy's words. */
+
+.rocket-camera-stage .hero-content {
+  --space-u: min(
+    max(100% / 1920, var(--space-stage-h) / 1080),
+    (100% - var(--inset)) / 1484
+  );
+
+  position: absolute;
+  z-index: 8;
+  top: clamp(20px, calc(var(--space-stage-h) * 0.062), 52px);
+  left: var(--inset);
+  width: min(
+    var(--container),
+    100% - var(--inset) - 770 * var(--space-u) - 28px
+  );
+}
+
+/* The invitation to scroll goes once the flight has started. */
+
+.rocket-camera-stage .hero-plate-cue {
+  opacity: var(--hero-hint-opacity, 1);
+}
+
+/* A stage too low for the copy, the drawing and the caption together gives
+   the caption's room to the drawing (the caption is a decoration, hidden
+   from assistive technology). It keeps its box, so the camera measures the
+   same stage the next time. A stage too small for any frame of the planet
+   and its course keeps the chart alone. */
+
+.rocket-camera-stage[data-plate="out"] > .hero-plate,
+.rocket-camera-stage[data-subject="out"]
+  :is(.rocket-layer-planet, .rocket-layer-course, .rocket-ship-layer) {
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------ 7. Compact */
+
+/* Same query as the compact framing in ParallaxHero: the copy runs the width
+   of the column, the drawing stands between it and the caption. */
+
+@media (max-width: 900px), (max-aspect-ratio: 4 / 5) {
+  .rocket-camera-shell {
+    --space-run: clamp(520px, 100svh, 900px);
+  }
+
+  .rocket-camera-stage .hero-content {
+    top: clamp(16px, calc(var(--space-stage-h) * 0.04), 32px);
+    width: calc(100% - 2 * var(--inset));
+  }
+}
+
+/* On a phone the caption and its invitation to scroll do not hold on one
+   line (in French they need 471px, in English 393px). The invitation then
+   takes a line of its own: when it fades, the caption above it is still
+   whole lines, with no "chemin." left alone on the last one. */
+
+@media (max-width: 600px) and (prefers-reduced-motion: no-preference) {
+  .rocket-camera-stage .hero-plate-cue {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------ 8. Reduced motion */
+
+/* One composed frame (the poster): no scroll flies it, so the shell is only
+   the stage. */
+
+@media (prefers-reduced-motion: reduce) {
+  .rocket-camera-shell {
+    height: auto;
+  }
+
+  .rocket-camera-sticky {
+    position: relative;
+    top: 0;
+  }
+
+  .space-scene[data-arrival="late"] {
+    animation: none;
+  }
+}

@@ -1,0 +1,997 @@
+/* Home hero of the Space theme: Chart II, the sky around Taurus and Orion
+   printed in white ink inside a ticked neatline, with a ringed planet
+   engraved on the ecliptic and the ship's flyby plotted in gold. The plate
+   is pinned under the header while a camera flies the course past the
+   Logbook's three fixes to periapsis.
+
+   The drawing is generated (scripts/generate-space-scene.mjs) and its inks
+   are set here by class. The choreography is useRocketCamera.ts and
+   spaceJourney.ts: the hook writes transforms and opacities inline, and
+   nothing else moves. Layout numbers are in NOTES.md (space). */
+
+/* ---- Shell, sticky stage ----------------------------------------------------
+   The stage sticks under the opaque header and is as tall as what the
+   header leaves of the window. The shell is that plus the scroll travel of
+   the flight; the flight ends where the stage lets go. */
+
+.rocket-camera-shell {
+  --space-stage-h: calc(100svh - var(--global-header-height));
+  --space-travel: clamp(1000px, 160svh, 1700px);
+  /* The neatline and the frames of the sheet. */
+  --space-neat: var(--ink-2);
+
+  position: relative;
+  height: calc(var(--space-stage-h) + var(--space-travel));
+}
+
+.rocket-camera-shell[data-layout="compact"] {
+  --space-travel: clamp(760px, 120svh, 1100px);
+}
+
+.rocket-camera-sticky {
+  position: sticky;
+  top: var(--global-header-height);
+  height: var(--space-stage-h);
+}
+
+.rocket-camera-stage.parallax-container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 100%;
+  padding: 0 var(--gutter);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.rocket-camera-shell[data-layout="compact"] .rocket-camera-stage {
+  padding: 0 max(12px, calc(var(--gutter) - 8px)) var(--s3);
+}
+
+/* ---- The plate ----------------------------------------------------------------
+   A printed sheet: a neatline ticked every 42px, a 4px margin, the chart's
+   window. The window clips the moving chart; it never moves itself. */
+
+.rocket-plate {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 4px;
+  border: 1px solid var(--space-neat);
+  background:
+    repeating-linear-gradient(90deg, var(--space-neat) 0 42px, transparent 42px 84px) 0 0 / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 42px, var(--space-neat) 42px 84px) 0 100% / 100% 3px no-repeat,
+    repeating-linear-gradient(0deg, var(--space-neat) 0 42px, transparent 42px 84px) 0 0 / 3px 100% no-repeat,
+    repeating-linear-gradient(0deg, transparent 0 42px, var(--space-neat) 42px 84px) 100% 0 / 3px 100% no-repeat,
+    var(--paper);
+
+  /* The constellations' names, dimmer than the stars' and still 4.9:1 on
+     the paper (--ink-3 is 4.1:1); scene only. */
+  --space-ink-constellation: #8287b2;
+}
+
+.rocket-plate-window {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  outline: 1px solid var(--space-neat);
+  background: var(--paper);
+  contain: layout paint;
+}
+
+/* The camera: one layer holding the chart and the course, laid out at its
+   closest zoom (the hook sets its size) and only ever scaled down, so it
+   stays sharp. */
+.rocket-camera {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1520 / 940;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.rocket-camera > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+
+/* The course changes (it lights up under the ship) while the sky does not:
+   on a layer of its own, so a frame repaints it and not the chart. */
+.rocket-course {
+  will-change: transform;
+}
+
+/* A chart that arrives after the plate was shown fades in under the course. */
+.rocket-camera[data-chart-arrival="late"] > .space-chart {
+  animation: space-chart-arrives var(--motion-slow) var(--motion-ease-standard) both;
+}
+
+@keyframes space-chart-arrives {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- The chart: printing inks ----------------------------------------------------
+   Sizes are chart units (the camera scales them; at rest on a 1440px window
+   one unit is about one pixel). White ink on indigo: the sky in ink at
+   graded opacities, the course and the fixes in the spot. */
+
+.space-chart .s-mw {
+  fill: var(--ink);
+  opacity: 0.022;
+}
+
+.space-chart .s-grid {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.5;
+  opacity: 0.15;
+}
+
+.space-chart .s-equator {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  opacity: 0.3;
+}
+
+.space-chart .s-ecliptic {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  stroke-dasharray: 10 5;
+  opacity: 0.62;
+}
+
+.space-chart .s-ecliptic-ticks {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  opacity: 0.62;
+}
+
+.space-chart .s-figure {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  opacity: 0.4;
+}
+
+/* Stars are dots drawn by round caps: the path's width is the dot's size. */
+.space-chart .s-star {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+}
+
+.space-chart .s-star.m5 {
+  opacity: 0.6;
+}
+
+.space-chart .s-star.m4 {
+  opacity: 0.8;
+}
+
+.space-chart .s-spikes {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  opacity: 0.85;
+}
+
+.space-chart .s-dso :is(circle, rect) {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 2;
+  opacity: 0.65;
+}
+
+/* Lettering. The comp's sizes, a little larger where they were 9px. The
+   names the title block cuts at rest come back as it goes, in the same fade. */
+.space-chart text {
+  font-family: var(--font-main);
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+}
+
+.space-chart .s-coord {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.space-chart .s-line-name {
+  fill: var(--ink-2);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+}
+
+.space-chart .s-const {
+  fill: var(--space-ink-constellation);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.46em;
+  text-transform: uppercase;
+}
+
+.space-chart .s-star-name {
+  fill: var(--ink);
+  font-size: 13.5px;
+  font-style: italic;
+}
+
+.space-chart .s-bayer {
+  fill: var(--ink-2);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.space-chart .s-dso-name {
+  fill: var(--ink-2);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+/* The planet: a paper globe, engraved bands and hatching, the rings in
+   front drawn twice (a paper halo, then the ink) so they cross the globe. */
+.space-chart .s-globe {
+  fill: var(--paper);
+}
+
+.space-chart .s-limb {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.15;
+}
+
+.space-chart .s-band {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.55;
+  opacity: 0.32;
+}
+
+.space-chart .s-band.belt {
+  stroke-width: 0.7;
+  opacity: 0.58;
+}
+
+.space-chart .s-hatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.55;
+  opacity: 0.5;
+}
+
+.space-chart .s-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.75;
+}
+
+.space-chart .s-ring.c {
+  opacity: 0.36;
+  stroke-dasharray: 1.5 2.5;
+}
+
+.space-chart .s-ring.b {
+  opacity: 0.92;
+}
+
+.space-chart .s-ring.a {
+  opacity: 0.62;
+}
+
+.space-chart .s-ring.edge {
+  opacity: 0.85;
+}
+
+.space-chart .s-ring.back {
+  stroke-width: 0.65;
+}
+
+.space-chart .s-ring.front-halo {
+  stroke: var(--paper);
+  stroke-width: 2.4;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+/* ---- The course ---------------------------------------------------------------------
+   Plotted in a hairline of the spot with an hour tick every hour of flight;
+   flown in a heavier line, lit piece by piece under the ship; the fixes are
+   the numbered rings of the notebook, filled as the ship passes them. */
+
+.rocket-course text {
+  font-family: var(--font-main);
+}
+
+.rocket-course .s-course-halo {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 6;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+
+.rocket-course .s-course-plan {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.35;
+}
+
+.rocket-course .s-course-ticks {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.1;
+}
+
+.rocket-course .s-course-done {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rocket-flown-piece {
+  opacity: 0;
+}
+
+.rocket-course .s-peri {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2.5;
+}
+
+.rocket-course .s-peri-ring {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.2;
+}
+
+.rocket-course .s-peri-dot {
+  fill: var(--spot);
+}
+
+.rocket-periapsis-lit {
+  opacity: 0;
+}
+
+.rocket-course .s-readout {
+  fill: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rocket-course .s-readout.fix {
+  fill: var(--spot);
+  text-anchor: middle;
+}
+
+.rocket-fix-ring,
+.rocket-fix-lit circle {
+  stroke: var(--spot);
+  stroke-width: 1.6;
+}
+
+.rocket-fix-ring {
+  fill: var(--paper);
+}
+
+.rocket-fix :is(.rocket-fix-number, .rocket-fix-lit text) {
+  fill: var(--spot);
+  font-size: 11.5px;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.rocket-fix-lit {
+  opacity: 0;
+}
+
+.rocket-fix-lit circle {
+  fill: var(--spot);
+}
+
+.rocket-fix .rocket-fix-lit text {
+  fill: var(--on-spot);
+}
+
+/* ---- The ship -------------------------------------------------------------------------
+   In the window's own pixels, at reading size whatever the zoom: the
+   engraved ship (1.25px a drawing unit), its nose along the course, and its
+   readout (flight time, distance from the planet in its radii) on a paper
+   chip, hung on a leader ahead of the ship, behind it or below it: the hook
+   cross-fades the three, near the window's edge slides the chip along its
+   rule (a transform) so that it stays inside, and fades it out as the ship
+   arrives, handing over to the periapsis mark. The leader's 24 by 26px
+   box and the readout's 35px rise are READOUT_REACH and READOUT_RISE in
+   spaceJourney.ts. */
+
+.rocket-ship {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* The drawing's origin (its centre of gravity) is 19 of 42 units across and
+   halfway down its box: the ship turns about it. */
+.rocket-ship > .rocket-ship-artwork {
+  position: absolute;
+  top: -16.25px;
+  left: -23.75px;
+  display: block;
+  width: 52.5px;
+  height: 32.5px;
+  transform-origin: 23.75px 16.25px;
+  will-change: transform;
+}
+
+.rocket-ship-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+
+.rocket-ship-label:not([data-side="ahead"]) {
+  opacity: 0;
+}
+
+.rocket-ship-leader {
+  position: absolute;
+  bottom: 9px;
+  left: 6px;
+  width: 18px;
+  height: 26px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1;
+}
+
+.rocket-ship-readout {
+  position: absolute;
+  bottom: 35px;
+  left: 24px;
+  padding: 1px var(--s1) 2px;
+  border-bottom: 1px solid var(--ink-2);
+  background: var(--paper);
+  color: var(--ink);
+  font: var(--type-readout);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-readout);
+  white-space: nowrap;
+}
+
+/* Behind the ship: the same, mirrored. */
+[data-side="behind"] > .rocket-ship-leader {
+  right: 6px;
+  left: auto;
+}
+
+[data-side="behind"] > .rocket-ship-readout {
+  right: 24px;
+  left: auto;
+}
+
+/* Below the ship, ahead: the rule runs over the figures. */
+[data-side="below"] > .rocket-ship-leader {
+  top: 9px;
+  bottom: auto;
+}
+
+[data-side="below"] > .rocket-ship-readout {
+  top: 35px;
+  bottom: auto;
+  padding: 2px var(--s1) 1px;
+  border-top: 1px solid var(--ink-2);
+  border-bottom: 0;
+}
+
+/* The ship's inks, wherever it is drawn (the reading device too). */
+.rocket-ship-drawing {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rocket-ship-hull,
+.rocket-ship-fin {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+}
+
+.rocket-ship-nozzle {
+  fill: var(--ink);
+}
+
+.rocket-ship-band {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 1.1;
+}
+
+.rocket-ship-port {
+  fill: var(--spot);
+}
+
+/* ---- Title block (wide) ------------------------------------------------------------
+   The hero copy is the chart's title block: a box of paper with the double
+   rule of the legend, top left, its text on the page column. Under an ink
+   rule, the signal (the one control of the scene, it opens the Logbook)
+   and the cue. It leaves with the page: the hook moves it up as far as the
+   page has scrolled and, the moment its double rule reaches the stage's top
+   edge (the header's), sets its opacity to 0 and data-shown="0"; it fades
+   here. Whole or gone wherever the scroll rests, never cut by the header,
+   and a block that has gone takes no pointer: no hand over an invisible
+   signal. It stays in the tab order: a reader who tabs to the signal is
+   taken back to the whole block (useRocketCamera). */
+
+.rocket-camera-stage .hero-content {
+  position: absolute;
+  z-index: 3;
+  top: 31px;
+  left: max(calc(var(--gutter) + 31px), calc((100% - var(--page)) / 2 - 36px));
+  justify-items: start;
+  gap: 0;
+  width: auto;
+  max-width: min(680px, 50%);
+  padding: var(--s5) 36px 0;
+  border: 1px solid var(--space-neat);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5px var(--space-neat);
+  text-align: left;
+  transition: opacity var(--motion-fast) var(--motion-ease-standard);
+  will-change: transform, opacity;
+}
+
+.rocket-camera-stage .hero-content[data-shown="0"] {
+  pointer-events: none;
+}
+
+.rocket-camera-stage .hero-title {
+  /* The title's line, in em: "Morgan’s Blog" is 6.2em long, "Le blog de
+     Morgan" 8.1em. */
+  --space-title-line: 6.3;
+  margin-top: var(--s3);
+  /* On a short window the title gives way to the chart; on a narrow one, or
+     in French, it keeps to one line in the block, which stays clear of the
+     chart's middle. */
+  font-size: min(
+    var(--fs-hero),
+    max(56px, calc(var(--space-stage-h) * 0.11)),
+    calc((min(680px, 50vw) - 72px) / var(--space-title-line))
+  );
+  text-wrap: balance;
+}
+
+.rocket-camera-stage .hero-title:lang(fr) {
+  --space-title-line: 8.2;
+}
+
+.rocket-camera-stage .hero-subtitle {
+  margin-top: var(--s4);
+}
+
+/* The signal first, the cue after it, both under the ink rule. */
+.rocket-camera-stage .hero-signal-slot {
+  order: 1;
+  justify-self: stretch;
+  margin-top: var(--s5);
+  border-top: var(--line-ink);
+}
+
+.rocket-camera-stage .hero-cue {
+  order: 2;
+  margin-top: calc(var(--s3) - var(--control-h) / 2 + 0.5lh);
+}
+
+/* Without a signal (no Logbook post), the cue closes the block alone. */
+.rocket-camera-stage .hero-content:not(:has(.hero-signal-slot)) .hero-cue {
+  justify-self: stretch;
+  margin-top: var(--s5);
+  border-top: var(--line-ink);
+}
+
+/* The signal: a readout on the paper of the block, underlined in the spot. */
+.rocket-camera-stage .hero-signal,
+.rocket-hero-head .hero-signal {
+  color: var(--ink);
+}
+
+.rocket-camera-stage .hero-signal:hover,
+.rocket-hero-head .hero-signal:hover {
+  color: var(--spot);
+}
+
+/* A narrow column breaks the signal after its slashes only. */
+.hero-signal-run {
+  white-space: nowrap;
+}
+
+/* ---- Caption and legend (wide) ------------------------------------------------- */
+
+.rocket-caption {
+  color: var(--ink-2);
+  font: var(--type-note);
+  text-wrap: pretty;
+}
+
+.rocket-caption b {
+  margin-right: 10px;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+/* Under the plate, centred in a 56px band (it grows if the caption wraps).
+   The plate takes the stage's width; the caption's text starts on the page
+   column (.container), under the brand and over the sections' margin
+   labels, as the comp's .plate-caption.wrap. */
+.rocket-camera-stage .rocket-caption {
+  order: 2;
+  flex: none;
+  padding-block: calc((56px - 1lh) / 2);
+  padding-inline: max(0px, (100% - var(--page)) / 2);
+}
+
+/* Compact, the stage keeps 12px from the window's edges; what stands under
+   the plate starts on the page column (the comp's 8px inset). */
+.rocket-camera-shell[data-layout="compact"] .rocket-caption {
+  padding-inline: calc(var(--gutter) - max(12px, var(--gutter) - 8px));
+}
+
+/* Wide: a marginal strip on the sheet, bottom right. */
+.rocket-plate .rocket-legend {
+  position: absolute;
+  z-index: 2;
+  right: 30px;
+  bottom: 30px;
+  display: flex;
+  border: 1px solid var(--space-neat);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 4px var(--paper),
+    0 0 0 5px var(--space-neat);
+}
+
+.rocket-legend-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px var(--s4);
+}
+
+.rocket-plate .rocket-legend-cell + .rocket-legend-cell {
+  border-left: var(--line-strong);
+}
+
+.rocket-legend-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s5);
+}
+
+.rocket-legend-head .label,
+.rocket-legend-head .readout {
+  color: var(--ink);
+}
+
+.rocket-legend-head .readout {
+  white-space: nowrap;
+}
+
+/* The stars' magnitudes, then the course's two lines. */
+.rocket-legend-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s2);
+}
+
+.rocket-legend-magnitudes {
+  flex: none;
+  width: 150px;
+  height: 28px;
+  overflow: visible;
+}
+
+.rocket-legend-magnitudes .k-star {
+  fill: var(--ink);
+}
+
+.rocket-legend-magnitudes .k-axis {
+  fill: var(--ink-2);
+  font: 400 10px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.rocket-legend-lines {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  color: var(--ink-2);
+  font: 400 10px / 1.3 var(--font-mono);
+  letter-spacing: 0.02em;
+  list-style: none;
+}
+
+.rocket-legend-lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.rocket-legend-line {
+  flex: none;
+  width: 28px;
+  height: 8px;
+  fill: none;
+  stroke: var(--spot);
+}
+
+.rocket-legend-line .k-flown {
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
+.rocket-legend-line .k-plotted {
+  stroke-width: 1.35;
+}
+
+/* The fixes: a ring and the post it stands for; the ring fills as the ship
+   passes the fix on the chart. */
+.rocket-legend-list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  font: 400 14.5px / 1.3 var(--font-main);
+  list-style: none;
+}
+
+.rocket-legend-list li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+}
+
+.rocket-legend-name {
+  text-wrap: balance;
+}
+
+.rocket-plate .rocket-legend-list .ring {
+  --ring-size: 18px;
+  --ring-border: 1.3px;
+
+  font-size: 10.5px;
+}
+
+.rocket-legend-ring {
+  position: relative;
+}
+
+.rocket-legend-ring-lit {
+  position: absolute;
+  inset: calc(-1 * var(--ring-border));
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--spot);
+  color: var(--on-spot);
+  opacity: 0;
+}
+
+/* ---- Compact: the title on the page, the plate, then the key ------------------------
+   Phones, tablets upright and phones on their side (the query of
+   ParallaxHero, which sets data-layout and moves the copy above the shell
+   and the legend's key after it). Pinned: the plate and its caption. */
+
+.rocket-hero-head {
+  padding: var(--s4) var(--gutter);
+  background: var(--paper);
+}
+
+.rocket-hero-head .hero-content {
+  display: grid;
+  justify-items: start;
+}
+
+.rocket-hero-head .hero-title {
+  margin-top: var(--s1);
+}
+
+.rocket-hero-head .hero-subtitle {
+  margin-top: var(--s2);
+}
+
+.rocket-hero-head .hero-cue {
+  margin-top: var(--s1);
+}
+
+/* On a phone the signal is a line of its own, 48px tall, before the cue. */
+.rocket-hero-head .hero-signal-slot {
+  order: 1;
+  justify-self: stretch;
+  margin-top: var(--s3);
+  border-top: var(--line-ink);
+}
+
+.rocket-hero-head .hero-signal {
+  text-wrap: balance;
+}
+
+.rocket-hero-head .hero-cue {
+  order: 2;
+}
+
+/* The chart's lettering, a little larger: the compact plate shows the
+   sheet smaller than the comp's 1:1. The hour figures and the periapsis
+   readout give way, as in the comp (the caption gives the periapsis). */
+.rocket-camera-shell[data-layout="compact"] .space-chart .s-star-name {
+  font-size: 16px;
+}
+
+.rocket-camera-shell[data-layout="compact"] .space-chart .s-const {
+  font-size: 13px;
+}
+
+.rocket-camera-shell[data-layout="compact"] .space-chart :is(.s-coord, .s-line-name) {
+  display: none;
+}
+
+.rocket-camera-shell[data-layout="compact"] .rocket-course .s-readout.fix {
+  font-size: 13px;
+}
+
+.rocket-camera-shell[data-layout="compact"] .rocket-periapsis-label {
+  display: none;
+}
+
+
+.rocket-plate-notes {
+  padding: var(--s3) var(--gutter) 0;
+}
+
+/* The key beside the plate is for a phone on its side only (below). */
+.rocket-legend-pinned {
+  display: none;
+}
+
+.rocket-plate-notes .rocket-legend {
+  margin-top: var(--s4);
+  border-top: var(--line-ink);
+}
+
+.rocket-plate-notes .rocket-legend-cell {
+  max-width: 480px;
+  padding: var(--s3) 0 0;
+}
+
+/* A phone on its side: the head stays short, and the caption and the key
+   stand beside the plate. */
+@media (max-height: 520px) {
+  .rocket-hero-head .hero-title {
+    font-size: min(var(--fs-hero), max(40px, 13svh));
+  }
+
+  .rocket-camera-shell[data-layout="compact"] .rocket-camera-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 32%);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--s5);
+  }
+
+  .rocket-camera-shell[data-layout="compact"] .rocket-plate {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+
+  .rocket-camera-shell[data-layout="compact"] .rocket-caption {
+    grid-row: 1;
+    grid-column: 2;
+    padding-block: var(--s2) var(--s3);
+    padding-inline: 0;
+  }
+
+  .rocket-camera-shell[data-layout="compact"] .rocket-legend-pinned {
+    display: block;
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    padding-top: var(--s2);
+    border-top: var(--line);
+  }
+
+  .rocket-legend-pinned .rocket-legend-cell {
+    padding: 0;
+  }
+
+  .rocket-plate-notes {
+    display: none;
+  }
+}
+
+/* ---- Wide plates of moderate size ----------------------------------------------- */
+
+/* Under 1180px the legend keeps its key alone, in a tighter cell: the
+   posts' titles would take two lines each and push the course up the
+   sheet, and the Logbook lists them right under the plate. */
+@media (max-width: 1180px) {
+  .rocket-plate .rocket-legend-cell {
+    padding-inline: var(--s3);
+  }
+
+  .rocket-plate .rocket-legend-fixes {
+    display: none;
+  }
+}
+
+/* ---- Reduced motion: the poster ---------------------------------------------------
+   The plate stands still with the whole course flown, the three fixes lit
+   and the ship at periapsis (the hook paints it): no travel, no cue, no
+   fade. */
+
+@media (prefers-reduced-motion: reduce) {
+  .rocket-camera-shell,
+  .rocket-camera-shell[data-layout="compact"] {
+    --space-travel: 0px;
+  }
+
+  .rocket-camera-shell[data-layout="compact"] {
+    --space-stage-h: min(calc(100svh - var(--global-header-height)), 600px);
+  }
+
+  .rocket-camera-sticky {
+    position: relative;
+    top: auto;
+  }
+
+  .rocket-camera-stage .hero-cue,
+  .rocket-hero-head .hero-cue {
+    display: none;
+  }
+
+  .rocket-camera[data-chart-arrival="late"] > .space-chart {
+    animation: none;
+  }
+}

@@ -1,0 +1,61 @@
+/* The Space reading band (devices step): an ascent to orbit, its readout in
+   mission time and altitude (RocketReadingProgress.tsx), and the ship of the
+   home plate (ShipMarker, .space-ship-* in scene-space.css). The band itself
+   is in reading.css. */
+
+.rocket-progress[data-orbiting="true"] .reading-band-end-label {
+  font-weight: 600;
+}
+
+/* Liftoff: when the reader leaves the start, one pair of rings goes out
+   from the pad and fades (transform and opacity, 0.9s, once per departure).
+   Not rendered under reduced motion; hidden here as well. */
+
+.rocket-progress-launch-effects {
+  position: absolute;
+  top: 34px; /* the plot's top (4px) plus the axis (30) */
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.rocket-progress-launch-ring {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--signal);
+  border-radius: var(--radius-round);
+  opacity: 0;
+  animation: reading-liftoff 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+.rocket-progress-launch-ring + .rocket-progress-launch-ring {
+  animation-delay: 0.16s;
+}
+
+@keyframes reading-liftoff {
+  from {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rocket-progress-launch-effects {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .rocket-progress-launch-ring {
+    border-color: Highlight;
+  }
+}
