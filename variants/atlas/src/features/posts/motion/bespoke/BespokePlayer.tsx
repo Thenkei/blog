@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { Player } from "@remotion/player";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { COMPACT, SCENE_FPS, WIDE } from "./primitives";
 import { beatMarks, SceneSteps, SceneTransport } from "./SceneRoute";
 import { activeBeatIndex, SceneShell } from "./SceneShell";

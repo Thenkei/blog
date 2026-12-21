@@ -21,7 +21,7 @@ import {
 } from "./content";
 import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { ParallaxHero } from "../../shared/components/ParallaxHero";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { formatPostDate } from "../../shared/formatPostDate";
 import { getPostEditorialArt } from "../../shared/components/PostEditorialArt";
 import { KeepPunctuation } from "../../shared/components/FrenchPunctuation";

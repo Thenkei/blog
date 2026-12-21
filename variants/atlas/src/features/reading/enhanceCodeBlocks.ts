@@ -36,7 +36,7 @@ const optionalLanguages: Record<string, OptionalLanguage> = {
     aliases: ["html", "svg"],
   },
   hcl: {
-    load: () => import("./hclLanguage"),
+    load: () => import("@core/reading/hclLanguage"),
     aliases: ["terraform", "tf"],
   },
 };

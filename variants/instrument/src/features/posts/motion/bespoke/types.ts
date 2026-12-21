@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 
 export type Localized<T = string> = Record<PostLocale, T>;
 

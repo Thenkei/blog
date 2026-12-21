@@ -7,7 +7,7 @@ import { PostRow } from "./PostEntry";
 import { groupPostsByYear } from "./postIndex";
 import { typesetDisplayText, typesetText } from "./typesetText";
 import { ArrowIcon } from "../../shared/components/ArrowIcon";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { useTheme } from "../../app/providers/ThemeProvider";
 
 type TopicPageProps = {

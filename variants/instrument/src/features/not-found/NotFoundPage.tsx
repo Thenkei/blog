@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { PostLocale } from "../posts/content";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { ArrowIcon } from "../../shared/components/ArrowIcon";
 import { StatusPage, toAddress } from "./StatusPage";
 

@@ -37,7 +37,7 @@ import { useTheme } from "../../app/providers/ThemeProvider";
 import { ArrowIcon } from "../../shared/components/ArrowIcon";
 import { PostHeader, type PostHeaderFact } from "../../shared/components/PostHeader";
 import { getPostEditorialArt } from "../../shared/components/PostEditorialArt";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { ReadingProgressBar } from "../reading/ReadingProgressBar";
 import { createReadingStore } from "../reading/readingStore";
 import { TableOfContents } from "../reading/TableOfContents";

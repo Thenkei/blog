@@ -4,7 +4,7 @@ import type { PostLocale } from "../posts/content";
 import { ArrowIcon } from "../../shared/components/ArrowIcon";
 import { OffCourseFigure } from "../../shared/components/OffCourseFigure";
 import { typesetText } from "../posts/typesetText";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 
 type NotFoundPageProps = {
   locale: PostLocale;

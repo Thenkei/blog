@@ -22,7 +22,7 @@ import {
   postMonthKey,
   splitLeadPost,
 } from "../../src/features/posts/postIndex";
-import { topics } from "../../src/features/posts/content/topics";
+import { topics } from "@core/posts/topics";
 
 const post = (slug: string, publishedAt: string, tags: string[] = []) => ({
   slug,

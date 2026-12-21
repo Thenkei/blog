@@ -2,8 +2,8 @@ import {
   topics,
   type PostCategorySlug,
   type TopicDefinition,
-} from "./topics";
-import type { PostLocale } from "./types";
+} from "@core/posts/topics";
+import type { PostLocale } from "@core/posts/types";
 
 type LocalizedText = Record<PostLocale, string>;
 

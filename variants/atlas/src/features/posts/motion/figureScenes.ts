@@ -1,4 +1,4 @@
-import type { PostDiagramVisualId, PostLocale } from "../content/types";
+import type { PostDiagramVisualId, PostLocale } from "@core/posts/types";
 import type { ArticleMediaId } from "../../../shared/components/ArticleMedia";
 import { getDiagramCopy } from "../../../shared/components/PostVisual";
 import { getArticleMediaCopy } from "../../../shared/components/ArticleMedia";

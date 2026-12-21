@@ -3,7 +3,7 @@ import {
   buildPageHead,
   renderPageHeadHtml,
   toAbsoluteUrl,
-} from "../../src/shared/seo/pageHead";
+} from "@core/seo/pageHead";
 import { renderRouteHtml } from "../../scripts/postbuild.mjs";
 
 const siteUrl = "https://example.test/blog";

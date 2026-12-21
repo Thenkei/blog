@@ -2,9 +2,9 @@ import { cleanup, render, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import { afterEach, describe, expect, it } from "vitest";
 import "../../src/i18n/config";
-import { PageMeta } from "../../src/shared/seo/PageMeta";
-import { buildPageHead, renderPageHeadHtml } from "../../src/shared/seo/pageHead";
-import { removeStaticPageTags } from "../../src/shared/seo/staticPageHead";
+import { PageMeta } from "@core/seo/PageMeta";
+import { buildPageHead, renderPageHeadHtml } from "@core/seo/pageHead";
+import { removeStaticPageTags } from "@core/seo/staticPageHead";
 
 const count = (selector: string) => document.head.querySelectorAll(selector).length;
 

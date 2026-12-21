@@ -1,6 +1,6 @@
-import { buildPostManifest } from "./manifest";
-import { isPublished as isPublishedOn, utcToday } from "./publication";
-import { getTopic } from "./topics";
+import { buildPostManifest } from "@core/posts/manifest";
+import { isPublished as isPublishedOn, utcToday } from "@core/posts/publication";
+import { getTopic } from "@core/posts/topics";
 import { canonicalPostTags, collectPostTags, matchesPostTag } from "./discovery";
 import type { ComponentType } from "react";
 import type {
@@ -12,7 +12,7 @@ import type {
   PostSummary,
   PostVisibility,
   SearchDocument,
-} from "./types";
+} from "@core/posts/types";
 
 type PostModule = {
   default: ComponentType;
@@ -316,7 +316,7 @@ export type {
   PostVisibility,
   PostVisualId,
   SearchDocument,
-} from "./types";
+} from "@core/posts/types";
 
 export {
   isPostDiagramVisualId,
@@ -324,11 +324,11 @@ export {
   postImageVisualIds,
   postVisibilities,
   postVisualIds,
-} from "./types";
+} from "@core/posts/types";
 
 export { buildPostManifest };
-export { postFrontmatterSchema } from "./schema";
-export { getTopic, topics } from "./topics";
+export { postFrontmatterSchema } from "@core/posts/schema";
+export { getTopic, topics } from "@core/posts/topics";
 export {
   canonicalPostTag,
   collectPostTags,
@@ -348,4 +348,4 @@ export type {
   PostDiscoveryFilters,
   PostSortOrder,
 } from "./discovery";
-export type { TopicDefinition } from "./topics";
+export type { TopicDefinition } from "@core/posts/topics";

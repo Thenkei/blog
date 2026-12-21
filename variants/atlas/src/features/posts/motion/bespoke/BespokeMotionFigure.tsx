@@ -1,7 +1,7 @@
 import { lazy, Suspense, use, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeLocale } from "../../../../shared/routing";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { FigureCaption } from "../FigureCaption";
 import { FigureErrorBoundary } from "../InlineMotionFigure";
 import { useMotionGate } from "../useMotionGate";

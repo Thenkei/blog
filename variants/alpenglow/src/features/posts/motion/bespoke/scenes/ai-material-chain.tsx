@@ -1,4 +1,4 @@
-import type { PostLocale } from "../../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { Boundary, Box, Camera, Comet, Counter, dim, during, ease, easeOut, enter, lerp, Meter, pop, Pulse, stagger, Tag, Text, TONE, tint, Wire } from "../primitives";
 import { defineScene, type Localized, type SceneStageProps } from "../types";
 

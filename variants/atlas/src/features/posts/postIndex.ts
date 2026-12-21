@@ -1,4 +1,4 @@
-import type { PostLocale } from "./content/types";
+import type { PostLocale } from "@core/posts/types";
 
 /**
  * Derived data of the post index: the numbers, groups and short dates the

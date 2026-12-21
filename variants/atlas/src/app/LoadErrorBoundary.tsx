@@ -5,7 +5,7 @@ import { ArrowIcon } from "../shared/components/ArrowIcon";
 import { OffCourseFigure } from "../shared/components/OffCourseFigure";
 import { typesetText } from "../features/posts/typesetText";
 import { normalizeLocale } from "../shared/routing";
-import { PageMeta } from "../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 
 type LoadErrorBoundaryProps = {
   children: ReactNode;

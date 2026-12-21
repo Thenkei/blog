@@ -20,10 +20,10 @@ import "./styles/reading-space.css";
 import "./styles/scene-trail.css";
 import "./styles/scene-space.css";
 import App from "./app/App";
-import { installPreloadErrorRecovery } from "./app/preloadErrorRecovery";
+import { installPreloadErrorRecovery } from "@core/app/preloadErrorRecovery";
 import { preloadHeroScene } from "./app/preloadHeroScene";
 import { preloadSpaceScene } from "./app/preloadSpaceScene";
-import { removeStaticPageTags } from "./shared/seo/staticPageHead";
+import { removeStaticPageTags } from "@core/seo/staticPageHead";
 
 installPreloadErrorRecovery();
 removeStaticPageTags();

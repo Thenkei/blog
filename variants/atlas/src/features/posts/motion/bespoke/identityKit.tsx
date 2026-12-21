@@ -1,4 +1,4 @@
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { along, Box, Checkpoint, ease, lerp, pop, Pulse, Text, TONE, tint, type Tone } from "./primitives";
 
 // Shared sequence-diagram language for the identity-federation series

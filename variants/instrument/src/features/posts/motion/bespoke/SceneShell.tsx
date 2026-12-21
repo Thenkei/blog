@@ -1,4 +1,4 @@
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { bindFrenchPunctuation } from "../../postIndex";
 import { Backdrop } from "./Backdrop";
 import { COMPACT, easeOut, StillFrame, WIDE } from "./primitives";

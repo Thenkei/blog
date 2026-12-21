@@ -2,7 +2,7 @@ import { isValidElement, lazy, Suspense, use, useCallback, useRef, useState, typ
 import type { PlayerRef } from "@remotion/player";
 import { useTranslation } from "react-i18next";
 import { normalizeLocale } from "../../../../shared/routing";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { FigureErrorBoundary } from "../InlineMotionFigure";
 import { SceneControls } from "../SceneControls";
 import { useMotionGate } from "../useMotionGate";

@@ -1,4 +1,4 @@
-import type { PostLocale } from "../features/posts/content/types";
+import type { PostLocale } from "@core/posts/types";
 
 const formatters: Record<PostLocale, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat("en-US", {

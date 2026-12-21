@@ -30,7 +30,7 @@ import { useTheme } from "../../app/providers/ThemeProvider";
 import { PostHeader } from "../../shared/components/PostHeader";
 import { useLocaleTranslation } from "../../shared/components/useLocaleTranslation";
 import { getPostEditorialArt } from "../../shared/components/PostEditorialArt";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { formatPostDate } from "../../shared/formatPostDate";
 import { ReadingProgressBar } from "../reading/ReadingProgressBar";
 import { TableOfContents } from "../reading/TableOfContents";

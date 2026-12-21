@@ -1,4 +1,4 @@
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { Backdrop } from "./Backdrop";
 import { COMPACT, COMPACT_TYPE_LIFT, easeOut, TypeLiftProvider, WIDE } from "./primitives";
 import type { BespokeScene } from "./types";

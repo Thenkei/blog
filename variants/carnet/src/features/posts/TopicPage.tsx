@@ -8,7 +8,7 @@ import {
   type PostLocale,
   type TopicDefinition,
 } from "./content";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { useTheme } from "../../app/providers/ThemeProvider";
 import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { PostIndexMonths } from "./PostIndexList";

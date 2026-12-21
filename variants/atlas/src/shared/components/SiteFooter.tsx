@@ -2,7 +2,7 @@ import { useId } from "react";
 import { Link } from "react-router-dom";
 // The topic definitions only: importing the content index here would pull the
 // whole post manifest into the first chunk.
-import { topics } from "../../features/posts/content/topics";
+import { topics } from "@core/posts/topics";
 import { BrandMark } from "./BrandMark";
 import { typesetText } from "../../features/posts/typesetText";
 import { useLocaleTranslation } from "./useLocaleTranslation";

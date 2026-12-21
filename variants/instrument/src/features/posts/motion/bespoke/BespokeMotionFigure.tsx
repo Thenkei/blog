@@ -1,7 +1,7 @@
 import { isValidElement, lazy, Suspense, use, useMemo, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeLocale } from "../../../../shared/routing";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { bindFrenchPunctuation } from "../../postIndex";
 import { FigureErrorBoundary } from "../InlineMotionFigure";
 import { useMotionGate } from "../useMotionGate";

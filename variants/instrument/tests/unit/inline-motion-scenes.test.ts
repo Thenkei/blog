@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { postDiagramVisualIds } from "../../src/features/posts/content/types";
+import { postDiagramVisualIds } from "@core/posts/types";
 import { articleMediaIds } from "../../src/shared/components/ArticleMedia";
 import { assetSceneIds, getAssetScene, getDiagramScene, getMediaScene } from "../../src/features/posts/motion/figureScenes";
 

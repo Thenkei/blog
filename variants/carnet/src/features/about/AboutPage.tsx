@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useTheme } from "../../app/providers/ThemeProvider";
 import { ShellIcon } from "../../shared/components/ShellIcon";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 
 const socialLinks = [
   { key: "github", href: "https://github.com/Thenkei" },

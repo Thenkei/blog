@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getTopic, getTopicPosts, topics, type PostLocale } from "./content";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { useTheme } from "../../app/providers/ThemeProvider";
 import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { TOPIC_CARD_COUNT, sortNewestFirst } from "./homeEntries";

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isPublished, utcToday } from "../../src/features/posts/content/publication";
+import { isPublished, utcToday } from "@core/posts/publication";
 import {
   getAvailableTags,
   getPost,

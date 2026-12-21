@@ -1,6 +1,6 @@
 import { Box, Camera, CodeBlock, Comet, Counter, ease, easeOut, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type CodeLine } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
-import type { PostLocale } from "../../../content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // Same request ("support MongoDB Atlas") under two designs.
 // Act 1: the Ember if/else template grows with every combination.

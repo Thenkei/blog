@@ -36,7 +36,7 @@ import {
 import { countPostsByCategory } from "./content/discovery";
 import { usePostKeyboardNavigation } from "./hooks/usePostKeyboardNavigation";
 import { ParallaxHero } from "../../shared/components/ParallaxHero";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { ChevronDownIcon, SearchIcon } from "./PostIcons";
 import { PostIndexEntry, PostIndexHead } from "./PostIndexEntry";
 import { PostLeadStory } from "./PostLeadStory";

@@ -1,4 +1,4 @@
-import type { PostLocale } from "../content/types";
+import type { PostLocale } from "@core/posts/types";
 
 export type MotionStory = {
   kind: "flow" | "choice" | "cycle" | "threshold";

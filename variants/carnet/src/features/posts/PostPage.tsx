@@ -34,7 +34,7 @@ import { useTheme } from "../../app/providers/ThemeProvider";
 import { PostHeader } from "../../shared/components/PostHeader";
 import { keepFrenchPunctuation } from "../../shared/components/FrenchPunctuation";
 import { getPostEditorialArt } from "../../shared/components/PostEditorialArt";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { formatPostDate } from "../../shared/formatPostDate";
 import { ReadingLine, ReadingRoute } from "../reading/ReadingProgressBar";
 import { useReadingProgress } from "../reading/useReadingProgress";

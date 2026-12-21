@@ -36,7 +36,7 @@ import {
   ParallaxHero,
   type HeroPlate,
 } from "../../shared/components/ParallaxHero";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { formatPostDate } from "../../shared/formatPostDate";
 import { RocketLogbook } from "./RocketLogbook";
 import { ThemeSwitchPlace } from "./ThemeSwitchPlace";

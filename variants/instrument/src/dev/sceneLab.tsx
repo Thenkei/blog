@@ -13,7 +13,7 @@ import BespokePlayer from "../features/posts/motion/bespoke/BespokePlayer";
 import { bespokeSceneIds, loadBespokeScene } from "../features/posts/motion/bespoke/registry";
 import { SceneShell } from "../features/posts/motion/bespoke/SceneShell";
 import { COMPACT, WIDE } from "../features/posts/motion/bespoke/primitives";
-import type { PostLocale } from "../features/posts/content/types";
+import type { PostLocale } from "@core/posts/types";
 
 const params = new URLSearchParams(location.search);
 const id = params.get("id");

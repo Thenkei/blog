@@ -21,9 +21,9 @@ import "./styles/scene-trail.css";
 import "./styles/scene-space.css";
 // Code is coloured from the theme tokens (article.css), not by a highlight.js theme.
 import App from "./app/App";
-import { installPreloadErrorRecovery } from "./app/preloadErrorRecovery";
+import { installPreloadErrorRecovery } from "@core/app/preloadErrorRecovery";
 import { preloadHeroScene, preloadSpaceScene } from "./app/preloadHeroScene";
-import { removeStaticPageTags } from "./shared/seo/staticPageHead";
+import { removeStaticPageTags } from "@core/seo/staticPageHead";
 
 installPreloadErrorRecovery();
 removeStaticPageTags();

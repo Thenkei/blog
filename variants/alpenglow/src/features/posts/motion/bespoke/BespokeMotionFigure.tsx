@@ -1,7 +1,7 @@
 import { isValidElement, lazy, Suspense, use, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { normalizeLocale } from "../../../../shared/routing";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { FigureErrorBoundary } from "../InlineMotionFigure";
 import { useMotionGate } from "../useMotionGate";
 import { COMPACT_SCENE_QUERY } from "./primitives";

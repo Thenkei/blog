@@ -34,7 +34,7 @@ import {
   hasPostEditorialArt,
 } from "../../shared/components/PostEditorialArt";
 import { LazyPostVisual as PostVisual } from "../../shared/components/LazyPostVisual";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { formatPostDate } from "../../shared/formatPostDate";
 import { typeset } from "../../shared/typeset";
 import { ReadingProgressBar } from "../reading/ReadingProgressBar";

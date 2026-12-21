@@ -1,4 +1,4 @@
-import type { PostLocale } from "../features/posts/content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // The day first in both languages, as the notebook writes it: "18 December
 // 2026", "18 décembre 2026".

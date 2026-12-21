@@ -9,7 +9,7 @@ import { ArticleLoadError, PageLoadError } from "../../src/app/LoadErrorBoundary
 import { ThemeProvider } from "../../src/app/providers/ThemeProvider";
 import { AboutPage } from "../../src/features/about/AboutPage";
 import { NotFoundPage } from "../../src/features/not-found/NotFoundPage";
-import { topics } from "../../src/features/posts/content/topics";
+import { topics } from "@core/posts/topics";
 import { GlobalHeader } from "../../src/shared/components/GlobalHeader";
 import { SiteFooter } from "../../src/shared/components/SiteFooter";
 import { typesetText } from "../../src/features/posts/typesetText";

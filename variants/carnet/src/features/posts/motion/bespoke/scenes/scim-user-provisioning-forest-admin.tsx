@@ -1,6 +1,6 @@
 import { Box, Camera, CodeBlock, Comet, ease, enter, lerp, pop, Pulse, stagger, Tag, Text, tint, TONE, type Tone } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
-import type { PostLocale } from "../../../content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // The same change ("promote the new hire to Admin") replayed from three IdPs.
 // Each run: payload → normalizer branch → canonical change → project → audit row.

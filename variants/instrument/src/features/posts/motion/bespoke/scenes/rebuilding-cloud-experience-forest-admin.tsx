@@ -1,6 +1,6 @@
 import { Box, Camera, Checkpoint, dim, ease, easeOut, enter, lerp, pop, stagger, Tag, Text, tint, TONE } from "../primitives";
 import { defineScene, type SceneStageProps } from "../types";
-import type { PostLocale } from "../../../content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // Three hosting options tested against the four requirements the intro lists.
 // Only the verdicts the article states are drawn: K8s and EC2 each fail on one

@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { PostDiagramVisualId } from "../content/types";
+import type { PostDiagramVisualId } from "@core/posts/types";
 import type { ArticleMediaId } from "../../../shared/components/ArticleMedia";
 import { normalizeLocale } from "../../../shared/routing";
 import { BespokeMotionFigure } from "./bespoke/BespokeMotionFigure";

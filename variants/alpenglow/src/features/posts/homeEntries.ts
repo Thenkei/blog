@@ -1,4 +1,4 @@
-import type { PostLocale } from "./content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // Small pure helpers behind the home page and the topic pages: which post
 // takes which form, and the figures printed next to the lists. Everything

@@ -1,5 +1,5 @@
 import { countPostTopics } from "./content/discovery";
-import type { PostLocale } from "./content/types";
+import type { PostLocale } from "@core/posts/types";
 
 // Pure helpers behind the home page's index: the figures of the masthead, the
 // parts of an entry's date and the span of years a list covers.

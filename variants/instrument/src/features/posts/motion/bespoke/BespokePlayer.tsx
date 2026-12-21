@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { SceneControls } from "../SceneControls";
 import { COMPACT, SCENE_FPS, WIDE } from "./primitives";
 import { useSceneLayout } from "./sceneLayout";

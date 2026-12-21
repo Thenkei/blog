@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import type { BespokeScene } from "./types";
 
 // The apparatus under a scene's drawing, shared by the still poster and the

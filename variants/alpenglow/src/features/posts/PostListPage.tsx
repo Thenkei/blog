@@ -30,7 +30,7 @@ import {
 import { LeadStory, PostCoverCard, PostIndexRow } from "./PostEntries";
 import { ParallaxHero } from "../../shared/components/ParallaxHero";
 import { typeset } from "../../shared/typeset";
-import { PageMeta } from "../../shared/seo/PageMeta";
+import { PageMeta } from "@core/seo/PageMeta";
 import { RocketLogbook } from "./RocketLogbook";
 
 type PostListPageProps = {

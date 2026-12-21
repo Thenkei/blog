@@ -13,7 +13,7 @@ import { bespokeSceneIds, loadBespokeScene } from "../features/posts/motion/besp
 import { SceneShell } from "../features/posts/motion/bespoke/SceneShell";
 import { COMPACT, COMPACT_TYPE_LIFT, WIDE } from "../features/posts/motion/bespoke/primitives";
 import type { BespokeScene } from "../features/posts/motion/bespoke/types";
-import type { PostLocale } from "../features/posts/content/types";
+import type { PostLocale } from "@core/posts/types";
 import { diffProbe, HELD_KINDS, isFault, probeTile, type ProbeFinding } from "./sceneProbe";
 
 const params = new URLSearchParams(location.search);

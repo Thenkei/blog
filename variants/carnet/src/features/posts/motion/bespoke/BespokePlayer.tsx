@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { Player, type PlayerRef } from "@remotion/player";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import type { PostLocale } from "../../content/types";
+import type { PostLocale } from "@core/posts/types";
 import { COMPACT, SCENE_FPS, WIDE } from "./primitives";
 import { SceneControls } from "../SceneControls";
 import { useMediaQuery } from "../../../reading/useMediaQuery";
