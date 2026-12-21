@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { recoverFromPreloadError } from "../../src/app/preloadErrorRecovery";
+import { recoverFromPreloadError } from "@core/app/preloadErrorRecovery";
 
 function preloadErrorEvent(message: string): VitePreloadErrorEvent {
   const event = new Event("vite:preloadError", {

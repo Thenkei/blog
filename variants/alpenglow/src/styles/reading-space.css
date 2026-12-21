@@ -1,0 +1,68 @@
+/* The flight: the Space theme's reading rail (RocketReadingProgress.tsx).
+   Placement and the shared rings are in reading.css. The inks are the home
+   scene's (SpaceScene.tsx, scene-space.css): the course a dotted ghost ahead
+   of the ship and its wake behind it, the moon's orbit dotted until the ship
+   arrives, then lit. The ship is the scene's own mark (SpaceShipMark). */
+
+.reading-flight {
+  --ring-ink: #f2d4a0;
+  --ring-ground: #0a0b1d;
+  --ring-halo: #f6ddb2;
+}
+
+.reading-flight-stars path {
+  fill: none;
+  stroke: #e9e9f6;
+  stroke-linecap: round;
+}
+
+.reading-flight-course {
+  fill: none;
+  stroke: #f2d4a0;
+  stroke-opacity: 0.6;
+  stroke-linecap: round;
+}
+
+/* The scene's pieces of wake, each lit from --flight-route, the share of the
+   course behind the ship (written once per frame on the drawing). */
+.reading-flight-wake path {
+  fill: none;
+  stroke: #f8e2ba;
+  stroke-linecap: round;
+  opacity: clamp(0, (var(--flight-route, 0) - var(--piece-at)) / var(--piece-share), 1);
+}
+
+.reading-flight-rings-back path,
+.reading-flight-rings-front path {
+  fill: none;
+  stroke: #dcdaf6;
+  stroke-width: 0.7;
+}
+
+.reading-flight-orbit {
+  fill: none;
+  stroke: #c9c7ee;
+  stroke-opacity: 0.45;
+  stroke-linecap: round;
+}
+
+.reading-flight-orbit-lit {
+  fill: none;
+  stroke: #f2d4a0;
+  opacity: 0;
+}
+
+.reading-flight[data-flight-state="orbit"] .reading-flight-orbit {
+  opacity: 0;
+}
+
+.reading-flight[data-flight-state="orbit"] .reading-flight-orbit-lit {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reading-flight-orbit,
+  .reading-flight-orbit-lit {
+    transition: opacity var(--motion-base) var(--motion-ease);
+  }
+}

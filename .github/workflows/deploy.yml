@@ -12,7 +12,16 @@ on:
   schedule:
     - cron: "5 0 * * *"
 
+  # A manual run can pin a design variant, to preview it live or to roll
+  # back a broken week. Scheduled and push runs ship the week's variant
+  # (variants/index.ts).
   workflow_dispatch:
+    inputs:
+      variant:
+        description: "Design variant to ship"
+        type: choice
+        default: current
+        options: [current, instrument, carnet, atlas, alpenglow]
 
 # Each job asks for what it needs.
 permissions: {}
@@ -42,6 +51,9 @@ jobs:
         run: npm ci
       - name: Validate and build
         run: npm run check
+        env:
+          # Empty on push and schedule runs, and for "current": the week's variant.
+          BLOG_VARIANT: ${{ inputs.variant != 'current' && inputs.variant || '' }}
       - name: Configure Pages
         uses: actions/configure-pages@v6
       # The run attempt keeps the name unique: "Re-run all jobs" otherwise

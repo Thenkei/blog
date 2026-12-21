@@ -1,0 +1,236 @@
+/* About page: it opens like an article (kicker, title across columns 1 to 7,
+   lede), then reads as a specification sheet: under an ink rule, one row per
+   subject, numbered, its name on columns 1 to 3 and its content in the text
+   column (4 to 9, the 604px measure). */
+
+.about-page {
+  /* The kicker lands where an article's does, below its back link. */
+  padding-top: 64px;
+  counter-reset: about-row;
+}
+
+.about-heading {
+  grid-column: 1 / span 7;
+}
+
+/* The paragraphs' margins and colours are written out: a bare p elsewhere
+   may have some. */
+
+.about-kicker {
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+
+.about-title {
+  font: var(--type-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.about-summary {
+  max-width: 30em;
+  margin: 20px 0 0;
+  color: var(--muted);
+  font: var(--type-subtitle);
+  text-wrap: pretty;
+}
+
+.about-sheet {
+  margin-top: var(--sp-7);
+  border-top: var(--line-strong);
+}
+
+.about-row {
+  align-items: start;
+  padding-block: var(--sp-5) var(--sp-7);
+  counter-increment: about-row;
+}
+
+.about-row + .about-row {
+  border-top: var(--line);
+}
+
+/* The page's own end (--page-end) separates the last row from the footer. */
+
+.about-row:last-child {
+  padding-bottom: 0;
+}
+
+/* The number, in the mono, then the name; the Space row adds its label
+   beside the number. */
+
+.about-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--sp-3);
+  grid-column: 1 / span 3;
+}
+
+.about-row-head::before {
+  content: counter(about-row, decimal-leading-zero);
+  content: counter(about-row, decimal-leading-zero) / "";
+  color: var(--muted);
+  font: var(--type-data-small);
+  font-variant-numeric: tabular-nums slashed-zero;
+  letter-spacing: 0;
+}
+
+.about-row-label {
+  margin: 0;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.about-row-head h2 {
+  flex-basis: 100%;
+  margin-top: var(--sp-2);
+  font: var(--type-h3);
+  letter-spacing: var(--tracking-h3);
+}
+
+/* The content starts on the line of the name, below the number. */
+
+.about-row-body,
+.about-projects,
+.about-links {
+  margin-top: 26px;
+}
+
+.about-row-body {
+  grid-column: 4 / span 6;
+}
+
+.about-text {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--body);
+  font: var(--type-body);
+  text-wrap: pretty;
+}
+
+/* The list margins are written out: a bare ul or li elsewhere may have
+   some. */
+
+.about-projects,
+.about-links {
+  margin-left: 0;
+  margin-bottom: 0;
+  list-style: none;
+}
+
+.about-projects > li,
+.about-links > li {
+  margin: 0;
+}
+
+.about-projects {
+  display: grid;
+  grid-column: 4 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-5) var(--gutter);
+}
+
+.about-project h3 {
+  color: var(--ink);
+  font: var(--type-body);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.about-project p {
+  margin: var(--sp-1) 0 0;
+  color: var(--body);
+  font: var(--type-summary);
+  text-wrap: pretty;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 4 / -1;
+  gap: 0 var(--sp-6);
+  /* The links' 44px boxes: their baseline is the name's. */
+  margin-top: 20px;
+}
+
+/* Call to action: ink, 600, the signal underline. */
+
+.about-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-min);
+  color: var(--ink);
+  font: var(--type-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.about-row-body .about-cta {
+  margin-top: var(--sp-3);
+}
+
+@media (max-width: 1100px) {
+  .about-heading {
+    grid-column: 1 / span 9;
+  }
+
+  .about-row-body {
+    grid-column: 4 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-projects {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .about-page {
+    padding-top: var(--sp-6);
+  }
+
+  .about-heading,
+  .about-row-head,
+  .about-row-body,
+  .about-projects,
+  .about-links {
+    grid-column: 1 / -1;
+  }
+
+  .about-kicker {
+    margin-bottom: 14px;
+  }
+
+  /* 14px, as under an article's title on a phone. */
+  .about-summary {
+    margin-top: 14px;
+  }
+
+  .about-sheet {
+    margin-top: var(--sp-6);
+  }
+
+  .about-row {
+    padding-block: var(--sp-5) var(--sp-6);
+  }
+
+  .about-row:last-child {
+    padding-bottom: 0;
+  }
+
+  .about-row-body,
+  .about-projects {
+    margin-top: var(--sp-3);
+  }
+
+  .about-links {
+    margin-top: var(--sp-1);
+  }
+}

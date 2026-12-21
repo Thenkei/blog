@@ -1,0 +1,1459 @@
+/* Home page: the light and dark hero, the hero text shared by the scenes, the discovery controls, the post list and its cards, the Logbook. */
+
+/* ---------- Scene stage ---------- */
+
+/* The box the two scenes are drawn in (Trail and Space). scene-trail.css and
+   scene-space.css load after this file: they size the stage, paint it and
+   place the hero copy over their drawing. Nothing here is drawn. */
+
+.parallax-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(420px, 68vh, 680px);
+  overflow: hidden;
+}
+
+.parallax-container .hero-content {
+  position: relative;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  gap: var(--sp-3);
+  width: min(980px, 100%);
+  padding: var(--sp-5);
+  text-align: center;
+}
+
+/* ---------- Hero copy, every theme ---------- */
+
+/* The nameplate: the site title set as large as its columns allow, on one
+   line. */
+
+.hero-title {
+  color: var(--ink);
+  font: var(--type-nameplate);
+  letter-spacing: var(--tracking-nameplate);
+  white-space: nowrap;
+}
+
+/* The tagline: "Engineering / Running / Evolution", the slashes lighter. */
+
+.hero-subtitle {
+  color: var(--ink);
+  font: var(--type-ui);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+/* 0.3em each side of the slash, as the comp sets it. The room before it
+   widens the space, which a line break drops: a wrapped line starts on the
+   slash, at the column's edge. */
+.hero-subtitle-gap {
+  word-spacing: 0.3em;
+}
+
+.hero-subtitle-separator {
+  padding-inline-end: 0.3em;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.hero-subtitle-part {
+  white-space: nowrap;
+}
+
+.hero-about {
+  color: var(--muted);
+  font: var(--type-ui);
+}
+
+/* ---------- Light and Dark masthead ---------- */
+
+.simple-theme-hero {
+  position: relative;
+  background: var(--bg-color);
+}
+
+/* The hero copy on the 12 columns of the page. A container, so the title can
+   be sized from the width of its columns (cqi). */
+
+.simple-theme-hero .hero-content {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  width: 100%;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 44px var(--margin) 0;
+}
+
+/* Columns 1 to 9, the figures take 10 to 12. The size is the type scale's,
+   capped so the whole title fits its columns: --hero-title-ems is its width
+   in em, written by ParallaxHero from its length. */
+
+.simple-theme-hero .hero-title {
+  --hero-title-span: calc(75cqi - 0.25 * var(--gutter));
+
+  grid-column: 1 / span 9;
+  grid-row: 1;
+  /* Same size as --type-nameplate, which only exists as a font shorthand. */
+  font-size: min(
+    clamp(56px, 10.6vw, 176px),
+    calc(var(--hero-title-span) / var(--hero-title-ems, 6))
+  );
+  /* The M's side bearing: the stem sits on the margin. */
+  margin-left: -0.055em;
+}
+
+/* Posts, topics, languages: numerals over their labels, bottom-aligned with
+   the nameplate. */
+
+.simple-theme-hero .hero-figures {
+  grid-column: 10 / span 3;
+  grid-row: 1;
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  column-gap: var(--gutter);
+  margin-bottom: -15px;
+}
+
+.hero-figure {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.hero-figure dt {
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hero-figure dd {
+  margin: 0 0 var(--sp-2) -0.045em;
+  color: var(--ink);
+  font: var(--type-numeral);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-numeral);
+}
+
+/* Tagline and the sentence about the author, under an ink rule. The tagline
+   takes three columns and the sentence starts on column 4, where the About
+   page sets its text. Where three columns cannot hold the tagline on one line
+   (up to 1235px in English, 1339px in French), it breaks before its last
+   slash ("/ Evolution") rather than push the sentence off the column. */
+
+.simple-theme-hero .hero-meta {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: calc(25% - 0.75 * var(--gutter)) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: start;
+  margin-top: 34px;
+  padding-top: 14px;
+  border-top: var(--line-strong);
+}
+
+.simple-theme-hero .hero-subtitle {
+  grid-column: 1;
+  /* Fill the first line, so the break comes before the last slash. */
+  text-wrap: wrap;
+}
+
+.simple-theme-hero .hero-about {
+  grid-column: 2;
+  max-width: 46ch;
+}
+
+/* ---------- Entries: what every post entry shares ---------- */
+
+/* An entry is a block whose title link is stretched over it. The overlay
+   sits above the cover (positioned by figures.css), so a click anywhere opens
+   the post. */
+
+.post-card {
+  position: relative;
+}
+
+.post-card-title-link {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.post-card-title-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.post-card:hover .post-card-title-link,
+.post-card:has(.post-card-title-link:focus-visible) .post-card-title-link {
+  text-decoration-color: var(--signal);
+}
+
+/* Keyboard focus (Tab, or j / k) outlines the whole entry, not the title. */
+
+.post-card:has(.post-card-title-link:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: var(--sp-1);
+}
+
+.post-card-title-link:focus-visible {
+  outline: none;
+}
+
+/* Covers: 16:9, cropped by figures.css, on the quiet tone while they load. */
+
+.post-entry-thumb .post-editorial-art-card,
+.post-lead-media .post-editorial-art-card,
+.rocket-logbook-cover .post-editorial-art-logbook {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-bottom: 0;
+  background: var(--tone);
+}
+
+.post-entry-thumb .post-system-visual-card,
+.post-lead-media .post-system-visual-card,
+.rocket-logbook-cover .post-system-visual-card {
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-bottom: 0;
+}
+
+/* A short inline list: "ci-cd, github-actions". Each tag stays whole. */
+
+.post-entry-tags,
+.post-lead-tags,
+.rocket-logbook-tags {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.6em;
+  list-style: none;
+}
+
+.post-entry-tags li,
+.post-lead-tags li,
+.rocket-logbook-tags li {
+  white-space: nowrap;
+}
+
+.post-entry-tags li:not(:last-child)::after,
+.post-lead-tags li:not(:last-child)::after,
+.rocket-logbook-tags li:not(:last-child)::after {
+  content: ",";
+}
+
+/* ---------- Home page ---------- */
+
+/* The first block below the hero sets its own distance from it. */
+
+.home-content {
+  padding-top: 0;
+}
+
+/* ---------- The lead story ---------- */
+
+/* After a scene (Trail) or after the Logbook (Space), a section's distance;
+   under the Light and Dark masthead, closer. */
+
+.post-lead {
+  padding-top: var(--sp-9);
+}
+
+.simple-theme-hero + .home-content .post-lead {
+  padding-top: 40px;
+}
+
+.post-lead-card {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: stretch;
+}
+
+.post-lead-text {
+  grid-column: 1 / span 5;
+  display: flex;
+  flex-direction: column;
+  margin-top: -4px;
+}
+
+.post-lead-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-4);
+  margin-bottom: 20px;
+}
+
+.post-lead-label {
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.post-lead-date {
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+}
+
+.post-lead-title {
+  color: var(--ink);
+  font: var(--type-feature);
+  letter-spacing: var(--tracking-feature);
+  text-wrap: balance;
+}
+
+.post-lead-deck {
+  max-width: 34ch;
+  margin: var(--sp-4) 0 28px;
+  color: var(--muted);
+  font: var(--type-deck);
+  text-wrap: balance;
+}
+
+/* Topic, reading time, tags: three labelled values under a hairline, pushed
+   to the bottom of the column so the text ends level with the cover. A value
+   never breaks: when the three do not fit on one line (a narrow window, the
+   French labels), the tags go to a second line. */
+
+.post-lead-spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 40px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: var(--line);
+}
+
+.post-lead-spec dt {
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.post-lead-spec dd {
+  color: var(--ink);
+  font: var(--type-small);
+}
+
+/* Reading time and tags in mono, at the size of the topic beside them. */
+
+.post-lead-spec .post-lead-data,
+.post-lead-spec .post-lead-tags {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Looks like the call to action of the comp; the stretched title link is what
+   the pointer and the keyboard reach (it is aria-hidden). */
+
+.post-lead-cta {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 10px;
+  min-height: var(--control-min);
+  margin: 20px 0 -9px;
+  color: var(--ink);
+  font: var(--type-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.post-lead-media {
+  grid-column: 6 / span 7;
+  align-self: start;
+}
+
+/* ---------- Latest posts: heading, readout, search ---------- */
+
+.post-index {
+  padding-top: var(--sp-9);
+  /* The list anchor (#posts): a tag link from an article lands the section
+     on the header's foot, as the Logbook link does; its top padding is the
+     air above the heading. */
+  scroll-margin-top: calc(var(--global-header-height) + var(--band-h) - var(--anchor-offset));
+}
+
+.post-index-heading {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: end;
+  padding-bottom: 20px;
+}
+
+.post-index-title {
+  grid-column: 1 / span 7;
+  grid-row: 1;
+  color: var(--ink);
+  font: var(--type-section);
+  letter-spacing: var(--tracking-section);
+}
+
+/* The count of matching posts and, when something narrows the list, the
+   reset. A fixed height: nothing below moves when the reset appears. */
+
+.post-readout {
+  grid-column: 1 / span 7;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  min-height: var(--control-min);
+}
+
+.post-result-count {
+  color: var(--ink);
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.post-reset-filters,
+.post-empty-reset {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: text-decoration-color var(--motion-fast) linear;
+}
+
+.post-reset-filters:hover,
+.post-empty-reset:hover {
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
+}
+
+/* The underlined field. Its focus is drawn on the whole field. */
+
+.post-search {
+  grid-column: 8 / span 5;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  height: var(--field-height);
+  border-bottom: var(--line-strong);
+  color: var(--ink);
+}
+
+.post-search-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.post-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-field);
+  outline: none;
+}
+
+.post-search-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* No browser clear button: the field is the magnifier, the text and the
+   rule. Escape still empties it, and "Reset filters" is on screen whenever
+   a search narrows the list. */
+
+.post-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.post-search:has(.post-search-input:focus-visible) {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- Latest posts: categories, tag and sort ---------- */
+
+/* Categories on the left, tag and sort at the right end. Where the window
+   (and the longer French labels) leave too little room for both on one line,
+   tag and sort take a line of their own under the categories, still at the
+   right end: each part carries its own hairline, so the bar's rules hold
+   either way. Which of the two it is depends on the window and the language
+   only: the category names keep the width of their 600 weight and the selects
+   the width of their longest option, so no choice moves anything. */
+
+.post-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  border-top: var(--line-strong);
+}
+
+.post-categories {
+  display: flex;
+  flex: 1 0 auto;
+  gap: 28px;
+  border-bottom: var(--line);
+}
+
+.post-category {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 52px;
+  padding: 16px 0 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: var(--type-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--motion-fast) linear;
+}
+
+.post-category:hover {
+  color: var(--ink);
+}
+
+/* Each name keeps the width it has in 600, so choosing a category never
+   shifts the ones after it: an invisible copy in 600 sets the width (its
+   alternative text is empty, so it is not read). */
+
+.post-category-name {
+  display: inline-grid;
+}
+
+.post-category-name::after {
+  content: attr(data-label);
+  content: attr(data-label) / "";
+  height: 0;
+  overflow: hidden;
+  font-weight: 600;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.post-category-count {
+  color: var(--muted);
+  font: var(--type-data-micro);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The selected category: ink, 600, and the signal line on the bar's rule. */
+
+.post-category[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.post-category[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--signal);
+}
+
+/* Forced colours would paint that line in Canvas, a gap in the rule: it
+   keeps its place in Highlight, as the selected theme does. */
+@media (forced-colors: active) {
+  .post-category[aria-pressed="true"]::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* The Filters button is the phone layout's (below). */
+
+.post-filter-toggle {
+  display: none;
+}
+
+.post-filter-options {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+  padding-left: var(--gutter);
+  border-bottom: var(--line);
+}
+
+/* A native select, closed: a muted label, the value in ink and a drawn
+   chevron. The open list is the system's. */
+
+.post-select {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--control-min);
+  color: var(--muted);
+  font: var(--type-small);
+  white-space: nowrap;
+}
+
+/* The box of the select is its sizer's: every option the select can hold,
+   set one per line and never seen. The select fills that box and gives it
+   nothing (a select would add the width of its own longest option, which
+   changes with the category). */
+
+.post-select-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-min);
+}
+
+.post-select select,
+.post-select-sizer {
+  padding: 0 18px 0 0;
+  font: var(--type-nav);
+}
+
+.post-select select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  appearance: none;
+}
+
+.post-select-sizer {
+  height: 0;
+  overflow: clip;
+  white-space: pre;
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.post-select-chevron {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+/* ---------- Latest posts: the index ---------- */
+
+/* The list is at least one window tall under the header, whatever it holds.
+   A search or a filter that shortens it then never leaves the page shorter
+   than the place the reader is at: the browser would pull the page down to
+   its new end, and the controls with it. */
+
+.post-index .post-list {
+  min-height: calc(100lvh - var(--global-header-height));
+}
+
+.post-index-head {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  padding: 10px 0 9px;
+  border-bottom: var(--line);
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.post-index-head-date {
+  grid-column: 1 / span 2;
+}
+
+.post-index-head-title {
+  grid-column: 3 / span 5;
+}
+
+.post-index-head-topic {
+  grid-column: 8 / span 2;
+}
+
+.post-index-head-time {
+  grid-column: 10;
+}
+
+.post-index-head-cover {
+  grid-column: 11 / span 2;
+  text-align: right;
+}
+
+/* A row: date, title and subtitle, topic and tags, reading time, cover. */
+
+.post-entry {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: start;
+  padding: 22px 0;
+  border-bottom: var(--line);
+}
+
+/* Date and reading time are one group in the markup; on the full grid each
+   takes its own column. */
+
+.post-entry-facts {
+  display: contents;
+}
+
+.post-entry-date {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+}
+
+.post-entry-date time {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.post-entry-day {
+  min-width: 1.25em;
+  color: var(--ink);
+  font: var(--type-day);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-day);
+}
+
+.post-entry-month {
+  color: var(--muted);
+  font: var(--type-data-small);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.post-entry-time {
+  grid-column: 10;
+  grid-row: 1;
+  padding-top: 10px;
+  color: var(--ink);
+  font: var(--type-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.post-entry-main {
+  grid-column: 3 / span 5;
+  grid-row: 1;
+  padding-top: 6px;
+}
+
+.post-entry-title {
+  color: var(--ink);
+  font: var(--type-entry);
+  letter-spacing: var(--tracking-entry);
+  text-wrap: balance;
+}
+
+/* Two lines at most. */
+
+.post-entry-summary {
+  display: -webkit-box;
+  max-width: 52ch;
+  margin-top: 6px;
+  overflow: hidden;
+  color: var(--muted);
+  font: var(--type-summary);
+  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.post-entry-topic {
+  grid-column: 8 / span 2;
+  grid-row: 1;
+  padding-top: 10px;
+  color: var(--ink);
+  font: var(--type-small);
+}
+
+.post-entry-tags {
+  margin-top: 2px;
+  color: var(--muted);
+  font: var(--type-data-small);
+}
+
+.post-entry-thumb {
+  grid-column: 11 / span 2;
+  grid-row: 1;
+  justify-self: end;
+  width: min(168px, 100%);
+}
+
+/* The line that closes the list: how many, over which years, in which
+   order. */
+
+.post-index-foot {
+  padding-top: 20px;
+  font: var(--type-data-small);
+}
+
+/* No match: the sentence and its reset, where the rows would be. */
+
+.post-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-5);
+  padding: var(--sp-6) 0;
+  border-bottom: var(--line);
+}
+
+.post-empty-text {
+  color: var(--ink);
+  font: var(--type-deck);
+}
+
+/* ---------- The Logbook (Space only) ---------- */
+
+.rocket-logbook {
+  padding-top: var(--sp-9);
+  /* The hero's link lands the section on the header's foot, not 24px under
+     it (--anchor-offset): the section's own top padding is the air, and no
+     sliver of the Space strip stays cut under the header. */
+  scroll-margin-top: calc(var(--global-header-height) + var(--band-h) - var(--anchor-offset));
+}
+
+.rocket-logbook-head {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  align-items: end;
+  padding-bottom: 28px;
+}
+
+.rocket-logbook-heading {
+  grid-column: 1 / span 4;
+}
+
+.rocket-logbook-eyebrow {
+  margin-bottom: 10px;
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+.rocket-logbook-heading h2 {
+  color: var(--ink);
+  font: var(--type-logbook);
+  letter-spacing: var(--tracking-logbook);
+}
+
+.rocket-logbook-intro {
+  grid-column: 5 / span 4;
+  max-width: 34ch;
+  color: var(--body);
+  font: var(--type-body);
+}
+
+.rocket-logbook-signal {
+  grid-column: 9 / span 4;
+  color: var(--muted);
+  font: var(--type-data-small);
+}
+
+/* "3 personal transmissions" stays on one line. */
+
+.rocket-logbook-signal-count {
+  color: var(--signal);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rocket-logbook-list {
+  display: grid;
+  grid-template-columns: var(--grid);
+  column-gap: var(--gutter);
+  border-top: var(--line-strong);
+}
+
+.rocket-logbook-entry {
+  grid-column: span 4;
+  padding-top: var(--sp-4);
+}
+
+.rocket-logbook-entry-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-1) var(--sp-3);
+  margin-bottom: 14px;
+}
+
+.rocket-logbook-numeral {
+  color: var(--ink);
+  font: var(--type-numeral);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-numeral);
+}
+
+.rocket-logbook-entry-label {
+  color: var(--muted);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.rocket-logbook-entry-label time {
+  font: var(--type-data-micro);
+  letter-spacing: 0;
+}
+
+.rocket-logbook-title {
+  margin-top: 18px;
+  color: var(--ink);
+  font: var(--type-entry-lg);
+  letter-spacing: var(--tracking-entry-lg);
+  text-wrap: balance;
+}
+
+.rocket-logbook-summary {
+  margin-top: var(--sp-2);
+  color: var(--muted);
+  font: var(--type-summary);
+  text-wrap: pretty;
+}
+
+/* "3 min · personal, space": one line of running text that wraps between two
+   tags, never after the dot (a narrow column used to leave "3 min ·" alone
+   on its line). */
+
+.rocket-logbook-meta {
+  margin-top: 14px;
+  color: var(--muted);
+  font: var(--type-data-small);
+}
+
+.rocket-logbook-time {
+  white-space: nowrap;
+}
+
+.rocket-logbook-time::after {
+  content: "\00a0\00b7\00a0";
+}
+
+.rocket-logbook-meta .rocket-logbook-tags,
+.rocket-logbook-meta .rocket-logbook-tags li {
+  display: inline;
+}
+
+.rocket-logbook-meta .rocket-logbook-tags li:not(:last-child)::after {
+  content: ", ";
+}
+
+/* ---------- Between the phone and the full grid ---------- */
+
+@media (max-width: 1100px) {
+  /* The title fills the whole width, as on a phone; the tagline, the sentence
+     and the figures follow it one under the other. */
+
+  .simple-theme-hero .hero-title {
+    --hero-title-span: 100cqi;
+
+    grid-column: 1 / -1;
+    font-size: min(176px, calc(var(--hero-title-span) / var(--hero-title-ems, 6)));
+  }
+
+  .simple-theme-hero .hero-meta {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--sp-2);
+  }
+
+  .simple-theme-hero .hero-subtitle,
+  .simple-theme-hero .hero-about {
+    grid-column: 1;
+  }
+
+  .simple-theme-hero .hero-figures {
+    grid-column: 1 / span 6;
+    grid-row: 3;
+    align-self: start;
+    margin-bottom: 0;
+    padding-top: 20px;
+  }
+
+  /* The lead story: the cover across the width, then the text under it, as
+     on a phone. Beside the column the title needs, the cover would shrink
+     to the size of a row's. The values keep the full grid's line, the tags
+     going under it when the three do not fit. */
+
+  .post-lead-card {
+    row-gap: var(--sp-5);
+  }
+
+  .post-lead-media {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .post-lead-text {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .post-lead-cta {
+    margin-bottom: 0;
+  }
+
+  /* The bar needs no rule of its own here: tag and sort go under the tabs
+     wherever both do not fit on one line (see the bar). */
+
+  /* Rows: date and reading time stacked on the left, topic under the
+     title, the cover on the right. */
+
+  .post-index-head-title {
+    grid-column: 3 / span 7;
+  }
+
+  .post-index-head-topic,
+  .post-index-head-time {
+    display: none;
+  }
+
+  .post-index-head-cover {
+    grid-column: 10 / span 3;
+  }
+
+  /* The second row takes what the cover adds to the height, so the topic
+     line stays right under the subtitle. */
+
+  .post-entry {
+    grid-template-rows: auto 1fr;
+    row-gap: var(--sp-2);
+  }
+
+  .post-entry-facts {
+    grid-column: 1 / span 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .post-entry-date time {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .post-entry-time {
+    padding-top: 0;
+    color: var(--muted);
+  }
+
+  .post-entry-main {
+    grid-column: 3 / span 7;
+    padding-top: 4px;
+  }
+
+  .post-entry-topic {
+    grid-column: 3 / span 7;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--sp-3);
+    padding-top: 0;
+  }
+
+  .post-entry-tags {
+    margin-top: 0;
+  }
+
+  .post-entry-thumb {
+    grid-column: 10 / span 3;
+    grid-row: 1 / span 2;
+    width: 100%;
+  }
+
+  /* The Logbook head on two columns. */
+
+  .rocket-logbook-heading {
+    grid-column: 1 / span 5;
+    grid-row: 1 / span 2;
+  }
+
+  .rocket-logbook-intro {
+    grid-column: 6 / span 7;
+  }
+
+  .rocket-logbook-signal {
+    grid-column: 6 / span 7;
+    margin-top: var(--sp-3);
+  }
+
+  .rocket-logbook-title {
+    font: var(--type-entry);
+    letter-spacing: var(--tracking-entry);
+  }
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 760px) {
+  .simple-theme-hero .hero-content {
+    padding-top: 28px;
+  }
+
+  /* --type-nameplate's phone size, still capped by the width. */
+
+  .simple-theme-hero .hero-title {
+    font-size: min(15.6vw, calc(var(--hero-title-span) / var(--hero-title-ems, 6)));
+  }
+
+  .simple-theme-hero .hero-figures {
+    grid-column: 1 / -1;
+    padding-top: 20px;
+  }
+
+  .simple-theme-hero .hero-meta {
+    margin-top: var(--sp-4);
+  }
+
+  .simple-theme-hero .hero-about {
+    max-width: none;
+  }
+
+  .post-lead {
+    padding-top: 56px;
+  }
+
+  .simple-theme-hero + .home-content .post-lead {
+    padding-top: var(--sp-6);
+  }
+
+  /* The cover first, then the text under it (as from 1100px down). The
+     values on two columns, the tags on a line of their own; on one column
+     where two would break a label. */
+
+  .post-lead-kicker {
+    margin-bottom: 14px;
+  }
+
+  .post-lead-deck {
+    margin: var(--sp-3) 0 0;
+  }
+
+  .post-lead-spec {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px var(--sp-3);
+    margin-top: 22px;
+  }
+
+  .post-lead-spec > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .post-index {
+    padding-top: var(--sp-8);
+  }
+
+  .post-index-heading {
+    row-gap: var(--sp-2);
+    padding-bottom: var(--sp-3);
+  }
+
+  .post-index-title,
+  .post-readout,
+  .post-search {
+    grid-column: 1 / -1;
+  }
+
+  .post-search {
+    grid-row: 3;
+  }
+
+  /* The categories scroll sideways from the screen's edge; the Filters
+     button stays at the end of their row and opens tag and sort below. */
+
+  .post-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    border-top: 0;
+    border-bottom: var(--line);
+  }
+
+  .post-categories {
+    gap: 18px;
+    margin-left: calc(-1 * var(--margin));
+    padding: 0 var(--sp-4) 0 var(--margin);
+    overflow-x: auto;
+    border-bottom: 0;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .post-categories::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 6px either side of the label, taken back by the margins (the row does
+     not move): room for the focus ring, which has to be drawn inside. */
+  .post-category {
+    min-width: calc(var(--control-min) + 12px);
+    min-height: 48px;
+    margin-inline: -6px;
+    padding: 13px 6px 0;
+  }
+
+  /* Inside a box that clips its overflow. */
+  .post-category:focus-visible {
+    outline-offset: var(--focus-inset);
+  }
+
+  .post-category[aria-pressed="true"]::after {
+    right: 6px;
+    bottom: 0;
+    left: 6px;
+  }
+
+  .post-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-height: 48px;
+    padding: 0 0 0 var(--sp-3);
+    border: 0;
+    border-left: var(--line);
+    background: none;
+    color: var(--ink);
+    font: var(--type-ui);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* One figure's room, kept while no filter is applied. */
+  .post-filter-count {
+    min-inline-size: 1ch;
+    color: var(--signal);
+    font: var(--type-data);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .post-filter-toggle-chevron {
+    width: 10px;
+    height: 10px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    transition: transform var(--motion-fast) linear;
+  }
+
+  .post-filter-toggle[aria-expanded="true"] .post-filter-toggle-chevron {
+    transform: rotate(180deg);
+  }
+
+  .post-filter-options {
+    display: none;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-left: 0;
+    border-top: var(--line);
+    border-bottom: 0;
+  }
+
+  .post-filter-options.open {
+    display: flex;
+  }
+
+  /* One row each, the label on the left and the value on the right: a long
+     tag or a French sort never pushes the other control aside. */
+
+  .post-select {
+    justify-content: space-between;
+    min-height: 48px;
+  }
+
+  .post-select + .post-select {
+    border-top: var(--line);
+  }
+
+  .post-select,
+  .post-select select {
+    font: var(--type-ui);
+  }
+
+  /* Each select has a row of its own: as wide as its value, the chevron
+     on the row's end. */
+  .post-select select {
+    position: static;
+    width: auto;
+    min-height: var(--control-min);
+    font-weight: 500;
+    field-sizing: content;
+  }
+
+  .post-select-sizer {
+    display: none;
+  }
+
+  .post-index-head {
+    display: none;
+  }
+
+  /* Rows: date and reading time above the title, the cover beside them,
+     then the subtitle and the topic across the width. */
+
+  .post-entry {
+    row-gap: 10px;
+    padding: 18px 0 20px;
+  }
+
+  .post-entry-facts {
+    grid-column: 1 / span 8;
+    grid-row: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--sp-3);
+  }
+
+  .post-entry-date time {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+
+  .post-entry-day {
+    min-width: 0;
+  }
+
+  /* As wide as the longest short month ("sept. 2026"), so the reading times
+     of the rows line up. */
+  .post-entry-month {
+    min-width: 10ch;
+  }
+
+  .post-entry-main {
+    display: contents;
+  }
+
+  .post-entry-title {
+    grid-column: 1 / span 8;
+    grid-row: 2;
+  }
+
+  .post-entry-summary {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    max-width: none;
+    margin-top: 0;
+  }
+
+  .post-entry-thumb {
+    grid-column: 9 / span 4;
+    grid-row: 1 / span 2;
+    padding-top: 5px;
+  }
+
+  .post-entry-topic {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    column-gap: 10px;
+    font: var(--type-ui);
+  }
+
+  .post-entry-tags {
+    font: var(--type-data);
+  }
+
+  .post-empty-text {
+    flex-basis: 100%;
+  }
+
+  /* The Logbook: one entry per row. */
+
+  .rocket-logbook {
+    padding-top: 56px;
+  }
+
+  .rocket-logbook-head {
+    row-gap: 14px;
+    padding-bottom: 20px;
+  }
+
+  .rocket-logbook-heading,
+  .rocket-logbook-intro,
+  .rocket-logbook-signal {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .rocket-logbook-signal {
+    margin-top: 0;
+  }
+
+  .rocket-logbook-entry {
+    grid-column: 1 / -1;
+    padding-bottom: 28px;
+  }
+
+  .rocket-logbook-entry + .rocket-logbook-entry {
+    border-top: var(--line);
+  }
+
+  .rocket-logbook-title {
+    font: var(--type-entry-lg);
+    letter-spacing: var(--tracking-entry-lg);
+  }
+}

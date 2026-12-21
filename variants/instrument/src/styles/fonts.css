@@ -1,0 +1,73 @@
+/*
+ * The two families of the design, self-hosted: no request leaves the site and
+ * the service worker can cache them. Only the Latin subsets are declared,
+ * which cover English and French (œ included). The "latin-ext" files are not:
+ * no page uses one of their characters, and the service worker caches every
+ * declared file on the first visit. A stray character takes the fallback
+ * stack of tokens.css, chosen close in width.
+ *
+ * Both files are variable. The declared weight range is the one the design
+ * uses (400 text, 500 labels and numerals, 600 titles): a heavier request
+ * resolves to 600 instead of drawing a weight the design does not have.
+ *
+ * `font-display: swap` shows the fallback stack first, so text is readable
+ * before a font arrives. The fallbacks in tokens.css are chosen to be close
+ * in width to limit the reflow when the swap happens, and index.html preloads
+ * the two files every page needs.
+ */
+
+/* Inter, with its optical-size axis (opsz 14 to 32, applied automatically by
+   `font-optical-sizing: auto`): everything set in words, from the nameplate
+   to the 11px labels. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Inter italic: emphasis in prose. Fetched only by a page that sets some. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("@fontsource-variable/inter/files/inter-latin-opsz-italic.woff2")
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Geist Mono: everything measured or machine-made (dates, read times, tags,
+   section numbers, counts, code). Its advance is exactly 0.6em at every
+   weight, which the diagram and scene layouts rely on. No italic exists. */
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
+    format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Box-drawing and block characters: the directory trees and ASCII diagrams
+   inside code blocks. Taken from the same family so that every cell keeps the
+   0.6em advance and the corners join; a fallback font breaks both. */
+@font-face {
+  font-family: "Geist Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 600;
+  src: url("@fontsource-variable/geist-mono/files/geist-mono-symbols2-wght-normal.woff2")
+    format("woff2");
+  unicode-range: U+2500-259F;
+}

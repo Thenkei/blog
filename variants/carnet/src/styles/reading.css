@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Reading progress, every theme (ReadingProgressBar.tsx)
+   The line under the header; the head of the route card ("Reading" and
+   the percentage over an ink rule); and what the Trail and Space devices
+   share: their box, the sections' stops, the readout. Each device's own
+   inks: reading-trail.css, reading-space.css. The route card itself (the
+   sticky aside) and the contents list are in article.css.
+   ========================================================================== */
+
+/* ---- The line ---------------------------------------------------------------
+   2px of spot hanging from the sticky header, along the page column (the
+   header's hairline runs the same width), as far along it as the reader is.
+   Light and dark show it always; Trail and Space wherever their device is
+   not drawn: the folded route card under 1181px, short windows. It is in
+   the page's stacking context: over the article's figures (a full-width
+   one has z-index 2), under the header. Under 360px the header scrolls
+   away and publishes 0px: the line then hangs from the top of the window. */
+
+.reading-line {
+  position: fixed;
+  z-index: 5;
+  top: var(--global-header-height);
+  right: 0;
+  left: 0;
+  height: 2px;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+
+.reading-line-bar {
+  display: block;
+  max-width: var(--page);
+  height: 100%;
+  margin-inline: auto;
+  background: var(--spot);
+  transform-origin: 0 50%;
+}
+
+/* ---- The head of the route card ----------------------------------------- */
+
+.reading-route {
+  flex: none;
+  margin-bottom: var(--s5);
+}
+
+.reading-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding-bottom: var(--s2);
+  border-bottom: var(--line-ink);
+}
+
+.reading-head-value {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- The devices --------------------------------------------------------------
+   One drawing, 200 units across (the aside's width, so one unit is one
+   pixel), its readout under it. Only transforms move: the runner or the
+   ship, and the clip that uncovers the walked line. */
+
+.reading-device {
+  margin-top: var(--s3);
+}
+
+.reading-device-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.reading-device-readout {
+  min-height: 1lh;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The walked line, revealed by its clip as the reader goes. */
+.device-walked {
+  fill: none;
+  stroke: var(--spot);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A section's stop: open ahead, filled once reached, and the current one
+   circled in ink as well, so that it reads without its colour. */
+.device-stop-ring {
+  fill: var(--paper);
+  stroke: var(--spot);
+  stroke-width: 1.3;
+}
+
+.device-stop-number {
+  fill: var(--spot);
+  font: 700 8.5px var(--font-main);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+
+.device-stop[data-digits] .device-stop-number {
+  font-size: 7.5px;
+  letter-spacing: -0.03em;
+}
+
+.device-stop[data-reached] .device-stop-ring {
+  fill: var(--spot);
+}
+
+.device-stop[data-reached] .device-stop-number {
+  fill: var(--on-spot);
+}
+
+.device-stop-halo {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+/* Forced colours: the drawing keeps its own inks, mapped to the system's. */
+@media (forced-colors: active) {
+  .reading-line-bar {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .reading-device-drawing {
+    forced-color-adjust: none;
+  }
+
+  .device-walked {
+    stroke: Highlight;
+  }
+
+  .device-stop-ring {
+    fill: Canvas;
+    stroke: Highlight;
+  }
+
+  .device-stop-number {
+    fill: CanvasText;
+  }
+
+  .device-stop-halo {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .device-stop[data-reached] .device-stop-ring {
+    fill: Highlight;
+  }
+
+  .device-stop[data-reached] .device-stop-number {
+    fill: HighlightText;
+  }
+}
+
+@media print {
+  .reading-line,
+  .reading-route {
+    display: none;
+  }
+}

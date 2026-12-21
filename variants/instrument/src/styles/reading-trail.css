@@ -1,0 +1,11 @@
+/* The Trail reading band (devices step): the elevation profile of the home
+   plate's route (MountainReadingProgress.tsx), its marker (the plate's dot
+   in a ring, .mountain-marker in scene-trail.css) and the pass at its end.
+   The band itself is in reading.css. */
+
+/* At the pass: the end of the route takes the weight of a reached section
+   and its tick stands as tall. */
+
+.mountain-progress[data-summit="true"] .reading-band-end-label {
+  font-weight: 600;
+}

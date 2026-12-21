@@ -1,0 +1,1726 @@
+/* ==========================================================================
+   Figures: everything an article embeds
+   System diagrams, editorial artwork, the animated scenes, the films and the
+   game share one figure language, the comp's:
+
+   - a figure opens on an ink rule and closes on a strong rule, 16px from
+     what it shows; the caption follows 8px under the closing rule, an
+     italic note led by its number ("FIG. 3");
+   - drawings (diagrams, scenes) sit on the page between the two rules;
+     pictures (a photograph, a film, the game) are tipped in as plates, on a
+     mat inside a thin frame, like the covers;
+   - in an article every figure reaches over the margin (.article-wide on
+     its root, article.css): its number hangs in the margin column and the
+     words of the caption keep the measure of the text. On phones the number
+     leads the caption.
+
+   The numbers are a CSS counter. Each figure root of .post-document counts
+   one, so a figure keeps its number while it loads, plays or falls back to
+   its still; a copy hidden for print counts nothing on screen.
+   ========================================================================== */
+
+.post-document > :is(.inline-motion-root, .article-video, .article-game) {
+  counter-increment: post-figure;
+}
+
+/* ---- The figure ------------------------------------------------------------ */
+
+/* No outer margin of its own: in an article the rhythm of the prose places
+   the root (32px, article.css). */
+:where(.post-visual) {
+  margin: 0;
+}
+
+.post-visual {
+  position: relative;
+  min-width: 0;
+  padding-top: var(--s4);
+  border-top: var(--line-ink);
+  color: var(--ink);
+}
+
+.post-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.post-visual > figcaption {
+  margin-top: var(--s4);
+  padding-top: var(--s2);
+  border-top: var(--line-strong);
+  color: var(--ink-2);
+  font: var(--type-note);
+  text-wrap: pretty;
+}
+
+/* A caption written in MDX arrives as a paragraph: it runs on from the
+   number like the others. */
+.post-visual > figcaption > p {
+  display: inline;
+  margin: 0;
+}
+
+.post-visual > figcaption > p + p::before {
+  content: " ";
+}
+
+.post-document .post-visual > figcaption::before {
+  margin-right: 10px;
+  color: var(--ink);
+  content: "Fig. " counter(post-figure);
+  content: "Fig. " counter(post-figure) / "";
+  font: var(--type-label);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+}
+
+/* Over the margin: the number in the margin column, the words on the
+   measure of the text. An inline block keeps the number on the baseline of
+   the caption's first line. */
+@media (min-width: 761px) {
+  .post-document > .article-wide figcaption {
+    padding-left: var(--article-reach-start);
+  }
+
+  .post-document > .article-wide figcaption::before {
+    display: inline-block;
+    width: var(--article-reach-start);
+    margin-right: 0;
+    margin-left: calc(-1 * var(--article-reach-start));
+  }
+}
+
+/* ---- Pictures: plates ------------------------------------------------------
+   A film or the game is tipped in like a cover: a mat inside a thin frame.
+   The films were rendered for the old dark look and keep it (they are
+   pixels); the mat gives them the same edge in every theme. */
+
+.article-video-plate,
+.article-game-stage {
+  padding: var(--plate-pad);
+  border: var(--line-plate);
+  background: var(--plate-mat);
+}
+
+.article-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  background: var(--paper-2);
+}
+
+/* What the film shows, for a reader who does not play it: after the
+   caption's sentence, on a line of its own. */
+.article-video-description {
+  display: block;
+  margin-top: var(--s1);
+}
+
+/* The game loads only when the reader asks for it. Until then the plate
+   shows its rule in hairlines (each shape inside the previous one) around
+   the play button; the frame then takes the whole mat. */
+.article-game-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(78vh, 640px);
+  overflow: hidden;
+}
+
+.article-game-stage iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: var(--paper-2);
+}
+
+.article-game-rings {
+  position: absolute;
+  inset: var(--plate-pad);
+  width: calc(100% - 2 * var(--plate-pad));
+  height: calc(100% - 2 * var(--plate-pad));
+  background: var(--paper-2);
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1;
+}
+
+.article-game-rings circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.article-game-rings circle:nth-child(n + 3) {
+  stroke: var(--rule);
+}
+
+.article-game-play {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  padding: var(--s2) var(--s3);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.article-game-play-ring {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border: var(--ring-border) solid var(--spot);
+  border-radius: var(--radius-round);
+  background: var(--plate-mat);
+  color: var(--spot);
+  transition: background-color var(--motion-fast) var(--motion-ease-standard);
+}
+
+.article-game-play-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linejoin: round;
+}
+
+.article-game-play:hover {
+  color: var(--spot);
+}
+
+.article-game-play:hover .article-game-play-ring {
+  background: var(--spot);
+  color: var(--on-spot);
+}
+
+/* ---- The controls of a scene (SceneControls.tsx) -----------------------------
+   Under the drawing, in place of the player's own overlay: play, pause or
+   replay in words, the step being told between its neighbours, full screen
+   where the browser offers it. Words in the label face, line icons, 44px
+   targets (48px on phones), the page's focus outline. */
+
+.scene-controls {
+  display: flex;
+  align-items: center;
+  column-gap: var(--s4);
+  min-height: var(--control-h);
+  margin-top: var(--s2);
+}
+
+.scene-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-width: var(--control-h);
+  min-height: var(--control-h);
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: var(--type-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.scene-control:hover {
+  color: var(--spot);
+}
+
+/* At the first or the last step: shown, focusable, inactive. */
+.scene-control[aria-disabled="true"] {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.scene-control-icon {
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The first and last words line up with the edges of the drawing. */
+.scene-control-play {
+  margin-left: calc(-1 * var(--s2));
+}
+
+.scene-steps {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.scene-steps:last-child {
+  margin-right: calc(-1 * var(--s2));
+}
+
+.scene-step-readout {
+  min-width: 6ch;
+  margin: 0;
+  color: var(--ink);
+  font: var(--type-readout);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.scene-step-total {
+  color: var(--ink-2);
+}
+
+.scene-control-fullscreen {
+  margin-right: calc(-1 * var(--s2));
+}
+
+@media (max-width: 760px) {
+  .scene-controls {
+    column-gap: var(--s2);
+  }
+
+  /* The icon says it; the name stays for assistive technology. */
+  .scene-control-fullscreen .scene-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Under 360px the row cannot hold a word ("Revoir"), the steps and full
+   screen at 48px each: the play control keeps its icon, and its name for
+   assistive technology, rather than spill out of its own target. */
+@media (max-width: 359px) {
+  .scene-control-play .scene-control-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---- The generic storyboard ----------------------------------------------------
+   FigureMotionComposition (played) and NativeScenePoster (its still, and the
+   stand-in while a bespoke scene loads): three stations on a drawing, told
+   one after the other. Cards on the mat with a hairline frame, a numbered
+   ring per station, the narration in the text face. Sizes are those of the
+   900 × 600 composition (390 × 590 compact), which the player scales. */
+
+.native-scene-composition {
+  overflow: hidden;
+  background: var(--visual-surface);
+  color: var(--visual-ink);
+  font-family: var(--font-main);
+}
+
+.native-scene-art {
+  position: relative;
+  height: 430px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--visual-surface);
+}
+
+.native-scene-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The article's own picture, as a faint print under the drawing. */
+.native-scene-art .native-scene-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.12;
+}
+
+.native-scene-kicker {
+  position: absolute;
+  top: 22px;
+  left: 24px;
+  max-width: calc(100% - 48px);
+  overflow: hidden;
+  color: var(--visual-muted);
+  font: 600 13px / 1.4 var(--font-main);
+  letter-spacing: 0.14em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.native-scene-node {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: center;
+  width: 200px;
+  min-height: 80px;
+  box-sizing: border-box;
+  padding: 14px 16px 14px 12px;
+  border: 1px solid var(--plate-edge);
+  border-top: 2px solid var(--plate-edge);
+  background: var(--visual-surface-strong);
+  color: var(--visual-ink);
+  font: 600 18px / 1.22 var(--font-main);
+  text-align: left;
+}
+
+.native-scene-node.is-active {
+  border-top-color: var(--visual-line);
+}
+
+.native-scene-node.is-complete {
+  border-top-color: var(--visual-muted);
+}
+
+.native-scene-node-index,
+.native-scene-step {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 1.5px solid var(--visual-line);
+  border-radius: var(--radius-round);
+  color: var(--visual-line);
+  font-weight: 700;
+  font-family: var(--font-main);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1;
+}
+
+.native-scene-node-index {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+}
+
+.native-scene-narrative {
+  position: absolute;
+  inset: 430px 0 0;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  box-sizing: border-box;
+  padding: 26px 36px 30px;
+  border-top: 1px solid var(--rule);
+  background: var(--visual-surface);
+}
+
+.native-scene-step {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: 16px;
+}
+
+.native-scene-stage-copy {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.native-scene-stage-copy strong {
+  color: var(--visual-ink);
+  font: 600 26px / 1.25 var(--font-main);
+  text-wrap: balance;
+}
+
+.native-scene-stage-copy > span {
+  color: var(--visual-muted);
+  font: italic 400 19px / 1.45 var(--font-main);
+  text-wrap: pretty;
+}
+
+.native-scene-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--rule);
+}
+
+.native-scene-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--visual-line);
+}
+
+/* Compact (390 × 590): the station being told, alone and larger. */
+.native-scene-compact {
+  height: 340px;
+}
+
+.native-scene-compact .native-scene-kicker {
+  top: 16px;
+  left: 18px;
+  max-width: calc(100% - 36px);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+
+.native-scene-compact .native-scene-node {
+  grid-template-columns: 30px minmax(0, 1fr);
+  width: 260px;
+  min-height: 96px;
+  font-size: 21px;
+}
+
+.native-scene-compact .native-scene-node-index {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+}
+
+.native-scene-narrative-compact {
+  inset-block-start: 340px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 22px 22px 28px;
+}
+
+.native-scene-narrative-compact .native-scene-stage-copy strong {
+  font-size: 25px;
+}
+
+.native-scene-narrative-compact .native-scene-stage-copy > span {
+  font-size: 19px;
+}
+
+/* The still: the drawing at the width of the figure, then the three
+   stations as a numbered list. Card sizes follow the figure's width. */
+.native-scene-poster {
+  container-type: inline-size;
+}
+
+.native-scene-poster .native-scene-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 430;
+}
+
+.native-scene-poster .native-scene-kicker {
+  top: 2.4cqw;
+  left: 2.6cqw;
+  font-size: max(11px, 1.45cqw);
+}
+
+.native-scene-poster .native-scene-node {
+  grid-template-columns: 2.9cqw minmax(0, 1fr);
+  column-gap: 1.1cqw;
+  width: 22.2cqw;
+  min-height: 0;
+  padding: 1.5cqw 1.7cqw 1.5cqw 1.3cqw;
+  font-size: max(11px, 2cqw);
+}
+
+.native-scene-poster .native-scene-node-index {
+  width: 2.9cqw;
+  height: 2.9cqw;
+  border-width: 1.5px;
+  font-size: 1.45cqw;
+}
+
+.native-scene-poster .native-scene-poster-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--s6);
+  margin: var(--s4) 0 0;
+  padding: var(--s4) 0 0;
+  border-top: var(--line);
+  list-style: none;
+}
+
+.native-scene-poster .native-scene-poster-steps li {
+  display: grid;
+  grid-template-columns: var(--ring-size) minmax(0, 1fr);
+  column-gap: var(--s3);
+  row-gap: var(--s1);
+  align-content: start;
+}
+
+.native-scene-poster-steps li > span {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  align-self: start;
+  box-sizing: border-box;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border: var(--ring-border) solid var(--spot);
+  border-radius: var(--radius-round);
+  color: var(--spot);
+  font: var(--type-ring);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.native-scene-poster-steps strong {
+  color: var(--ink);
+  font: 600 var(--fs-note) / var(--lh-note) var(--font-main);
+}
+
+.native-scene-poster-steps small {
+  color: var(--ink-2);
+  font: var(--type-note);
+}
+
+/* On a phone the drawing keeps its proportions and shows the stations as
+   numbered rings only; the list under it names them. */
+@media (max-width: 650px) {
+  .native-scene-poster .native-scene-kicker {
+    display: none;
+  }
+
+  .native-scene-poster .native-scene-node {
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .native-scene-poster .native-scene-node strong {
+    display: none;
+  }
+
+  .native-scene-poster .native-scene-node-index {
+    width: var(--ring-size);
+    height: var(--ring-size);
+    border-width: var(--ring-border);
+    background: var(--visual-surface);
+    font: var(--type-ring);
+  }
+
+  .native-scene-poster .native-scene-poster-steps {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--s4);
+  }
+}
+
+/* ---- Print: the still in place of the player ---------------------------------- */
+
+.inline-motion-print {
+  display: none;
+}
+
+@media print {
+  .inline-motion-figure {
+    display: none;
+  }
+
+  .inline-motion-print {
+    display: block;
+  }
+}
+
+/* ---- Covers ---------------------------------------------------------------------
+   The editorial artwork of a post, and the technical drawing that stands in
+   for it when a post has none. Their size and plate come from where they
+   are shown (home.css, article.css); here, only the picture. */
+
+.post-editorial-art {
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-2);
+}
+
+.post-editorial-art picture,
+.post-editorial-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.post-editorial-art img {
+  object-fit: cover;
+  object-position: var(--editorial-art-position, center);
+}
+
+.post-system-visual {
+  position: relative;
+  overflow: hidden;
+  background: var(--visual-surface);
+  color: var(--visual-ink);
+}
+
+.post-system-visual-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Square corners, as in the scenes: the drawing keeps its geometry. */
+.post-system-visual-svg rect {
+  rx: 0;
+  ry: 0;
+}
+
+/* The inline variant: no article renders it today (ArticleDiagram draws the
+   scene of the same id), only the tests do. */
+.post-system-visual-inline .post-system-visual-svg {
+  height: auto;
+  aspect-ratio: 15 / 8;
+}
+
+/* ---- The diagram language (PostVisual.tsx, EditorialPostVisual.tsx) ---------------
+   Lines in the spot colour, what moves in the "hot" ink, success and danger
+   in their own inks, structure in hairlines: every colour is a --visual-*
+   token (tokens.css, "Figures"). */
+
+.visual-grid-line {
+  fill: none;
+  stroke: var(--visual-grid);
+  stroke-width: 1;
+}
+
+.visual-boundary {
+  fill: color-mix(in srgb, var(--visual-line) 5%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 58%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 10 9;
+}
+
+.visual-node rect {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--rule));
+  stroke-width: 2;
+}
+
+.visual-node text,
+.visual-stop-node text {
+  fill: var(--visual-ink);
+  font: 700 17px var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.visual-node-hot rect {
+  fill: color-mix(in srgb, var(--visual-hot) 13%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+}
+
+.visual-node-success rect {
+  fill: color-mix(in srgb, var(--visual-ok) 13%, var(--visual-surface-strong));
+  stroke: var(--visual-ok);
+}
+
+.visual-symbol {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 72%, var(--rule));
+  stroke-width: 2;
+}
+
+.visual-symbol-success {
+  fill: color-mix(in srgb, var(--visual-ok) 13%, var(--visual-surface-strong));
+  stroke: var(--visual-ok);
+  stroke-width: 2;
+}
+
+.visual-flow-line {
+  fill: none;
+  stroke: var(--visual-line);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-arrow-head {
+  fill: var(--visual-line);
+}
+
+.visual-flow-hot {
+  stroke: var(--visual-hot);
+}
+
+.visual-flow-muted {
+  stroke: var(--visual-muted);
+  stroke-dasharray: 7 7;
+}
+
+.visual-kicker,
+.visual-note,
+.visual-micro-label,
+.visual-fallback-title {
+  fill: var(--visual-muted);
+  font-family: var(--font-mono);
+}
+
+.visual-kicker {
+  fill: var(--visual-line);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.visual-note {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.visual-note-hot {
+  fill: var(--visual-hot);
+}
+
+.visual-micro-label {
+  font-size: 12px;
+}
+
+.visual-fallback-title {
+  fill: var(--visual-ink);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.visual-stop-node rect {
+  fill: color-mix(in srgb, var(--visual-danger) 14%, var(--visual-surface-strong));
+  stroke: var(--visual-danger);
+  stroke-width: 2;
+}
+
+.visual-firewall {
+  fill: color-mix(in srgb, var(--visual-hot) 18%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+  stroke-width: 2;
+}
+
+.visual-checkpoint {
+  fill: var(--visual-hot);
+  stroke: color-mix(in srgb, var(--visual-ink) 88%, transparent);
+  stroke-width: 3;
+}
+
+.visual-elevation-fill {
+  fill: color-mix(in srgb, var(--visual-line) 15%, transparent);
+  stroke: none;
+}
+
+.visual-elevation-line,
+.visual-route {
+  fill: none;
+  stroke: var(--visual-line);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-axis {
+  stroke: color-mix(in srgb, var(--visual-muted) 44%, transparent);
+  stroke-width: 1.5;
+}
+
+.visual-contour {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 26%, transparent);
+  stroke-width: 2;
+}
+
+.visual-contour-1 {
+  stroke: color-mix(in srgb, var(--visual-ok) 22%, transparent);
+}
+
+.visual-contour-2 {
+  stroke: color-mix(in srgb, var(--visual-hot) 18%, transparent);
+}
+
+.visual-editorial-panel,
+.visual-editorial-layer-outer,
+.visual-editorial-layer-middle,
+.visual-editorial-panel-hot,
+.visual-editorial-success,
+.visual-editorial-radar,
+.visual-editorial-radar-inner {
+  vector-effect: non-scaling-stroke;
+}
+
+.visual-editorial-panel {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 94%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-fold,
+.visual-editorial-detail,
+.visual-editorial-clock {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 58%, var(--visual-muted));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-fold {
+  stroke: var(--visual-hot);
+}
+
+.visual-editorial-line,
+.visual-editorial-line-hot,
+.visual-editorial-line-muted,
+.visual-editorial-rejected {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-line {
+  stroke: var(--visual-line);
+  stroke-width: 5;
+}
+
+.visual-editorial-line-hot {
+  stroke: var(--visual-hot);
+  stroke-width: 5;
+}
+
+.visual-editorial-line-muted {
+  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--visual-muted));
+  stroke-width: 3;
+}
+
+.visual-editorial-rejected {
+  stroke: color-mix(in srgb, var(--visual-danger) 62%, transparent);
+  stroke-width: 3;
+  stroke-dasharray: 9 10;
+}
+
+.visual-editorial-checkpoint,
+.visual-editorial-source {
+  fill: var(--visual-hot);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 82%, var(--visual-ink));
+  stroke-width: 4;
+}
+
+.visual-editorial-source {
+  fill: color-mix(in srgb, var(--visual-line) 72%, var(--visual-surface-strong));
+}
+
+.visual-editorial-ring {
+  fill: color-mix(in srgb, var(--visual-hot) 9%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+  stroke-width: 4;
+}
+
+.visual-editorial-layer-outer {
+  fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 38%, var(--rule));
+  stroke-width: 3;
+}
+
+.visual-editorial-layer-middle {
+  fill: color-mix(in srgb, var(--visual-ok) 7%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-ok) 52%, var(--rule));
+  stroke-width: 3;
+}
+
+.visual-editorial-panel-hot {
+  fill: color-mix(in srgb, var(--visual-hot) 13%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+}
+
+.visual-editorial-success {
+  fill: color-mix(in srgb, var(--visual-ok) 14%, var(--visual-surface-strong));
+  stroke: var(--visual-ok);
+  stroke-width: 3;
+}
+
+.visual-editorial-check {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-check-small {
+  stroke-width: 4;
+}
+
+.visual-editorial-label {
+  fill: var(--visual-ink);
+  font: 700 30px var(--font-display);
+  letter-spacing: -0.012em;
+}
+
+.visual-editorial-label-compact {
+  font-size: 23px;
+  letter-spacing: -0.018em;
+}
+
+.visual-editorial-architecture-label {
+  fill: var(--visual-ink);
+  font: 600 20px var(--font-display);
+  letter-spacing: -0.012em;
+}
+
+.visual-editorial-architecture-label-muted {
+  fill: var(--visual-muted);
+  font: 600 16px var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+.visual-editorial-architecture-label-technical {
+  fill: var(--visual-ink);
+  font: 600 16px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.visual-editorial-label-hot {
+  fill: var(--visual-hot);
+}
+
+.visual-editorial-cross {
+  fill: none;
+  stroke: var(--visual-danger);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.visual-editorial-radar {
+  fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 54%, var(--rule));
+  stroke-width: 3;
+}
+
+.visual-editorial-radar-inner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 24%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 8 10;
+}
+
+.visual-editorial-sweep {
+  fill: color-mix(in srgb, var(--visual-line) 18%, transparent);
+  stroke: none;
+}
+
+.visual-editorial-radar-crosshair {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 18%, transparent);
+  stroke-width: 2;
+  stroke-dasharray: 4 9;
+}
+
+.visual-editorial-radar-sweep {
+  animation: visual-radar-sweep 5.4s linear infinite;
+}
+
+.visual-editorial-sweep-edge {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 72%, transparent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.visual-editorial-radar-target {
+  fill: var(--visual-hot);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 80%, var(--visual-ink));
+  stroke-width: 3;
+  opacity: 0.16;
+  animation: visual-radar-target 5.4s ease-in-out infinite;
+}
+
+.visual-editorial-radar-target-secondary {
+  animation-delay: -3.6s;
+}
+
+.visual-editorial-radar-target-tertiary {
+  animation-delay: -1.8s;
+}
+
+.visual-editorial-radar-ping {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: visual-radar-ping 5.4s ease-out infinite;
+}
+
+.visual-editorial-flow-trace {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--visual-muted));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12 9;
+  animation: visual-flow-trace 3.8s linear infinite;
+}
+
+.visual-editorial-sse-stream {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--visual-muted));
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 12 9;
+}
+
+.visual-editorial-matrix-cell {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 92%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--rule));
+  stroke-width: 2;
+}
+
+.visual-editorial-matrix-cell-hot {
+  fill: color-mix(in srgb, var(--visual-hot) 16%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+}
+
+.visual-editorial-cloud-boundary {
+  fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 42%, var(--rule));
+  stroke-width: 3;
+  stroke-dasharray: 12 10;
+}
+
+.visual-editorial-document-drift {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 34%, transparent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 11 13;
+}
+
+.visual-editorial-document-fragment {
+  fill: color-mix(in srgb, var(--visual-line) 28%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 38%, transparent);
+  stroke-width: 2;
+  animation: visual-node-breathe 4.8s ease-in-out infinite;
+}
+
+.visual-editorial-analytics-chart {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-client-boundary {
+  fill: color-mix(in srgb, var(--visual-ok) 5%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-ok) 48%, var(--rule));
+  stroke-width: 3;
+  stroke-dasharray: 5 11;
+}
+
+.visual-editorial-app-gateway rect,
+.visual-editorial-nat-gateway rect {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 3;
+}
+
+.visual-editorial-app-gateway rect {
+  fill: color-mix(in srgb, var(--visual-hot) 12%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+}
+
+.visual-editorial-nat-gateway rect {
+  fill: color-mix(in srgb, var(--visual-ok) 12%, var(--visual-surface-strong));
+  stroke: var(--visual-ok);
+}
+
+.visual-editorial-gateway-route {
+  fill: none;
+  stroke: var(--visual-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-compute {
+  animation: visual-node-breathe 4.8s ease-in-out infinite;
+}
+
+.visual-editorial-compute-2 {
+  animation-delay: -3.6s;
+}
+
+.visual-editorial-compute-3 {
+  animation-delay: -2.4s;
+}
+
+.visual-editorial-compute-4 {
+  animation-delay: -1.2s;
+}
+
+.visual-editorial-medallion-layer {
+  animation: visual-node-breathe 5.4s ease-in-out infinite;
+}
+
+.visual-editorial-pool {
+  fill: color-mix(in srgb, var(--visual-danger) 7%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-danger) 72%, var(--rule));
+  stroke-width: 3;
+}
+
+.visual-editorial-pool-slot,
+.visual-editorial-pool-slot-active {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 3;
+}
+
+.visual-editorial-pool-slot {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
+  stroke: color-mix(in srgb, var(--visual-danger) 58%, var(--rule));
+}
+
+.visual-editorial-pool-slot-active {
+  fill: color-mix(in srgb, var(--visual-danger) 72%, transparent);
+  stroke: color-mix(in srgb, var(--visual-danger) 82%, var(--visual-ink));
+}
+
+.visual-editorial-connection-pool .visual-editorial-pool-slot-active {
+  animation: visual-pool-pressure 4.8s ease-in-out infinite;
+}
+
+.visual-editorial-database ellipse,
+.visual-editorial-database path {
+  fill: color-mix(in srgb, var(--visual-ok) 10%, var(--visual-surface-strong));
+  stroke: var(--visual-ok);
+  stroke-width: 3;
+}
+
+.visual-editorial-ci-shard {
+  fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--rule));
+  stroke-width: 3;
+}
+
+.visual-editorial-book-page {
+  fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-book-page-current {
+  fill: color-mix(in srgb, var(--visual-hot) 9%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-hot) 72%, var(--rule));
+}
+
+.visual-editorial-book-spine {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.visual-editorial-data-packet {
+  fill: var(--visual-ok);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 76%, var(--visual-ink));
+  stroke-width: 2;
+  animation: visual-node-breathe 3.6s ease-in-out infinite;
+}
+
+.visual-editorial-buffer-slot,
+.visual-editorial-buffer-slot-full {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+}
+
+.visual-editorial-buffer-slot {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 88%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 34%, var(--rule));
+}
+
+.visual-editorial-buffer-slot-full {
+  fill: color-mix(in srgb, var(--visual-hot) 56%, transparent);
+  stroke: var(--visual-hot);
+}
+
+.visual-editorial-pressure-return {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-course-area {
+  fill: color-mix(in srgb, var(--visual-ok) 10%, var(--visual-surface-strong));
+  stroke: none;
+}
+
+.visual-editorial-course-profile {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-course-marker {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 7 8;
+}
+
+.visual-editorial-course-marker-danger {
+  stroke: var(--visual-danger);
+}
+
+.visual-editorial-selector {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: visual-selector-focus 5.6s ease-in-out infinite;
+}
+
+.visual-editorial-node-breathe,
+.visual-editorial-human-gate {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: visual-node-breathe 4.8s ease-in-out infinite;
+}
+
+.visual-editorial-firewall {
+  fill: color-mix(in srgb, var(--visual-hot) 10%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+  stroke-dasharray: 8 7;
+}
+
+.visual-editorial-pulse-dot {
+  fill: var(--visual-hot);
+  stroke: color-mix(in srgb, var(--visual-hot) 46%, var(--visual-surface-strong));
+  stroke-width: 3;
+  animation: visual-pulse-dot 3.8s ease-in-out infinite;
+}
+
+.visual-editorial-foundation {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-ok) 68%, var(--rule));
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-substrate,
+.visual-editorial-ai-substrate-edge,
+.visual-editorial-ai-platform,
+.visual-editorial-ai-module-front,
+.visual-editorial-ai-module-top,
+.visual-editorial-ai-module-side,
+.visual-editorial-ai-hologram rect,
+.visual-editorial-ai-engineer-body {
+  vector-effect: non-scaling-stroke;
+}
+
+.visual-editorial-ai-substrate {
+  fill: color-mix(in srgb, var(--visual-line) 11%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 78%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-substrate-edge {
+  fill: color-mix(in srgb, var(--visual-line) 8%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 48%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-substrate-edge-side {
+  fill: color-mix(in srgb, var(--visual-hot) 8%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-hot) 42%, var(--rule));
+}
+
+.visual-editorial-ai-circuit,
+.visual-editorial-ai-system-link,
+.visual-editorial-ai-lift {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-circuit {
+  stroke: color-mix(in srgb, var(--visual-line) 66%, transparent);
+  stroke-width: 3;
+}
+
+.visual-editorial-ai-junction {
+  fill: var(--visual-line);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 78%, var(--visual-ink));
+  stroke-width: 2;
+}
+
+.visual-editorial-ai-substrate-core-glow {
+  fill: color-mix(in srgb, var(--visual-hot) 20%, transparent);
+  animation: visual-node-breathe 4.8s ease-in-out infinite;
+}
+
+.visual-editorial-ai-substrate-core {
+  fill: color-mix(in srgb, var(--visual-hot) 24%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+}
+
+.visual-editorial-ai-substrate-core-ring {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 3;
+}
+
+.visual-editorial-ai-lift {
+  stroke: var(--visual-hot);
+  stroke-width: 3;
+  stroke-dasharray: 7 9;
+  animation: visual-flow-trace 3.8s linear infinite;
+}
+
+.visual-editorial-ai-platform {
+  fill: color-mix(in srgb, var(--visual-ok) 6%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-ok) 64%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-system-link {
+  stroke: color-mix(in srgb, var(--visual-ok) 54%, transparent);
+  stroke-width: 3;
+  stroke-dasharray: 6 8;
+}
+
+.visual-editorial-ai-module-front,
+.visual-editorial-ai-module-top,
+.visual-editorial-ai-module-side {
+  stroke: color-mix(in srgb, var(--visual-line) 68%, var(--rule));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-module-front {
+  fill: color-mix(in srgb, var(--visual-line) 9%, var(--visual-surface-strong));
+}
+
+.visual-editorial-ai-module-front-hot {
+  fill: color-mix(in srgb, var(--visual-hot) 15%, var(--visual-surface-strong));
+  stroke: var(--visual-hot);
+}
+
+.visual-editorial-ai-module-top {
+  fill: color-mix(in srgb, var(--visual-line) 15%, var(--visual-surface-strong));
+}
+
+.visual-editorial-ai-module-side {
+  fill: color-mix(in srgb, var(--visual-hot) 10%, var(--visual-surface-strong));
+}
+
+.visual-editorial-ai-module-detail {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.visual-editorial-ai-hologram rect {
+  fill: color-mix(in srgb, var(--visual-line) 5%, transparent);
+  stroke: color-mix(in srgb, var(--visual-line) 64%, var(--rule));
+  stroke-width: 2;
+}
+
+.visual-editorial-ai-hologram-detail {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-line) 78%, transparent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-hologram-node {
+  fill: var(--visual-ok);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 74%, var(--visual-ink));
+  stroke-width: 2;
+}
+
+.visual-editorial-ai-engineer-body {
+  fill: color-mix(in srgb, var(--visual-surface-strong) 84%, var(--visual-ink));
+  stroke: var(--visual-ink);
+  stroke-width: 3;
+}
+
+.visual-editorial-ai-engineer-limb {
+  fill: none;
+  stroke: var(--visual-ink);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visual-editorial-ai-engineer-hand {
+  fill: var(--visual-hot);
+  stroke: color-mix(in srgb, var(--visual-surface-strong) 72%, var(--visual-ink));
+  stroke-width: 2;
+}
+
+.visual-editorial-face {
+  fill: color-mix(in srgb, var(--visual-line) 5%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 66%, var(--rule));
+  stroke-width: 4;
+}
+
+.visual-editorial-scan-line {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: visual-scan-line 3.6s ease-in-out infinite;
+}
+
+.visual-editorial-mesh {
+  fill: color-mix(in srgb, var(--visual-line) 7%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 74%, var(--rule));
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 10 7;
+}
+
+.visual-editorial-null {
+  fill: var(--visual-surface-strong);
+  stroke: color-mix(in srgb, var(--visual-line) 62%, var(--rule));
+  stroke-width: 4;
+  stroke-dasharray: 5 5;
+}
+
+.visual-editorial-null-bridge {
+  fill: none;
+  stroke: var(--visual-hot);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 14 10;
+  animation: visual-flow-trace 3.8s linear infinite;
+}
+
+.visual-editorial-memory-tank {
+  fill: color-mix(in srgb, var(--visual-danger) 4%, var(--visual-surface-strong));
+  stroke: color-mix(in srgb, var(--visual-line) 52%, var(--rule));
+  stroke-width: 4;
+}
+
+.visual-editorial-memory-fill {
+  fill: color-mix(in srgb, var(--visual-danger) 64%, transparent);
+  stroke: color-mix(in srgb, var(--visual-danger) 84%, var(--rule));
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: visual-memory-pressure 5.2s ease-in-out infinite;
+}
+
+.visual-editorial-memory-limit {
+  fill: none;
+  stroke: var(--visual-danger);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 12 8;
+}
+
+.visual-editorial-audit-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--visual-ok) 72%, var(--rule));
+  stroke-width: 3;
+  stroke-dasharray: 5 8;
+}
+
+.visual-editorial-watch-ring {
+  fill: color-mix(in srgb, var(--visual-line) 4%, var(--visual-surface));
+  stroke: color-mix(in srgb, var(--visual-line) 70%, var(--rule));
+  stroke-width: 12;
+  stroke-dasharray: 620 180;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: visual-watch-charge 7s ease-in-out infinite;
+}
+
+.visual-editorial-battery-bars {
+  fill: none;
+  stroke: var(--visual-ok);
+  stroke-width: 18;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes visual-radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes visual-radar-target {
+  0%,
+  14%,
+  78%,
+  100% {
+    opacity: 0.12;
+  }
+
+  30%,
+  52% {
+    opacity: 1;
+  }
+}
+
+@keyframes visual-radar-ping {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+
+  30% {
+    opacity: 0.82;
+  }
+
+  54%,
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes visual-flow-trace {
+  to {
+    stroke-dashoffset: -42;
+  }
+}
+
+@keyframes visual-node-breathe {
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+
+  42%,
+  68% {
+    opacity: 1;
+  }
+}
+
+@keyframes visual-pool-pressure {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes visual-selector-focus {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  50% {
+    transform: rotate(3deg) scale(1.025);
+  }
+}
+
+@keyframes visual-pulse-dot {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: scale(0.72);
+  }
+
+  45%,
+  62% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes visual-scan-line {
+  0%,
+  100% {
+    transform: translateY(-48px);
+    opacity: 0.34;
+  }
+
+  50% {
+    transform: translateY(54px);
+    opacity: 1;
+  }
+}
+
+@keyframes visual-memory-pressure {
+  0%,
+  100% {
+    transform: scaleY(0.72);
+    opacity: 0.62;
+  }
+
+  68%,
+  82% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes visual-watch-charge {
+  0%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+
+  50% {
+    stroke-dashoffset: -34;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-editorial-radar-sweep,
+  .visual-editorial-radar-target,
+  .visual-editorial-radar-ping,
+  .visual-editorial-flow-trace,
+  .visual-editorial-compute,
+  .visual-editorial-selector,
+  .visual-editorial-node-breathe,
+  .visual-editorial-human-gate,
+  .visual-editorial-pulse-dot,
+  .visual-editorial-scan-line,
+  .visual-editorial-null-bridge,
+  .visual-editorial-memory-fill,
+  .visual-editorial-watch-ring {
+    animation: none;
+  }
+
+  .visual-editorial-radar-target-primary {
+    opacity: 1;
+  }
+
+  .visual-editorial-radar-target-secondary,
+  .visual-editorial-radar-target-tertiary {
+    opacity: 0.42;
+  }
+}

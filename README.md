@@ -1,6 +1,6 @@
 # Morgan's Blog
 
-A React + TypeScript blog focused on engineering content, with a theme-driven visual system and polished motion design.
+A React + TypeScript blog focused on engineering content. It has four complete designs and ships a different one every week (see [Design Variants](#design-variants)).
 
 ## Stack
 - React 19
@@ -23,6 +23,8 @@ npm run dev
 ```
 
 Vite prints the local URL after startup, normally `http://localhost:5173/blog/`.
+It serves the design of the current week; `BLOG_VARIANT=atlas npm run dev`
+serves another one.
 
 ## Publishing an Article
 
@@ -49,7 +51,7 @@ The MDX frontmatter drives whether the article is available in the application:
   schedule after 60 days without repository activity: run the workflow by
   hand when the hour matters. Set `PUBLISH_DATE=YYYY-MM-DD` when running
   `npm run generate:static` to preview the feeds for another day. The rule
-  lives in `src/features/posts/content/publication.ts`, shared by the app and
+  lives in `src/core/posts/publication.ts`, shared by the app and
   the generator. Like Rocket visibility, scheduling hides an article from
   discovery; it does not keep its content out of the shipped bundle.
 - A link to an article that is not published yet is safe to write: until that
@@ -59,10 +61,10 @@ The MDX frontmatter drives whether the article is available in the application:
   same embedded figures. `tests/unit/translation-parity.test.ts` fails on an
   abridged one, and on a `readTimeMinutes` no reader could meet.
 - Give every article at least one tag that belongs to a topic in
-  `src/features/posts/content/topics.ts`. The categories of the list filter
+  `src/core/posts/topics.ts`. The categories of the list filter
   are the sum of their topics, so they need no separate upkeep.
 - Add an English and French three-beat sequence in
-  `src/features/posts/motion/stories.ts`. The coverage test requires a sequence
+  `src/core/posts/stories.ts`. The coverage test requires a sequence
   for every slug. Each beat should state a concrete step in the article's
   argument, not repeat the section heading.
 
@@ -86,9 +88,9 @@ Each is the application shell with that page's own title, description,
 canonical link, `hreflang` alternates and Open Graph tags, the article cover as
 `og:image`. The page content itself is still rendered by the browser.
 
-- `src/shared/seo/pageHead.ts` builds those tags for both the script and
+- `src/core/seo/pageHead.ts` builds those tags for both the script and
   `PageMeta`, so the static file and the running app agree.
-- Tags written into the HTML carry `data-page-head`. `src/main.tsx` removes
+- Tags written into the HTML carry `data-page-head`. Each variant's `src/main.tsx` removes
   them before React renders its own, so a page never has two canonical links
   or two descriptions. Keep page-specific tags in `index.html` inside the
   `page-head` comment markers.
@@ -107,9 +109,12 @@ canonical link, `hreflang` alternates and Open Graph tags, the article cover as
 ```bash
 npm run lint
 npm run typecheck
-npm run test
-npm run build
+npm run test            # shared tests, then each variant's
+npm run build:variants  # builds all four designs, output discarded
+npm run build           # the week's design, into dist/
 ```
+
+`npm run check` runs all five, as the deploy workflow does.
 
 The article motion uses Remotion's client-side Player. It loads only when the
 figure enters the viewport, plays once, and offers replay and scrubbing. Narrow
@@ -117,293 +122,70 @@ screens use a vertical composition. Readers who request reduced motion see the
 same three beats as a static figure. A failed Player load also falls back to
 that figure, so the article text remains available.
 
-## Design System (2026 Redesign)
+## Design Variants
 
-The full art-direction reference is documented in [`ART_DIRECTION.md`](./ART_DIRECTION.md).
+The blog has four designs, drawn in pull requests #68 to #71. Each is a whole
+app; the site ships one of them per week.
 
-### Theme Model
-The app uses four explicit themes:
-- `light`
-- `dark`
-- `mountain`
-- `rocket`
+| Variant | Direction | Docs |
+|---|---|---|
+| `instrument` | Hairline grid and plotted scenes | [README](variants/instrument/README.md), [art direction](variants/instrument/ART_DIRECTION.md) |
+| `carnet` | A field notebook on four papers | [README](variants/carnet/README.md), [art direction](variants/carnet/ART_DIRECTION.md) |
+| `atlas` | An engraved field atlas in one serif | [README](variants/atlas/README.md), [art direction](variants/atlas/ART_DIRECTION.md) |
+| `alpenglow` | Tonal fields and one warm light | [README](variants/alpenglow/README.md), [art direction](variants/alpenglow/ART_DIRECTION.md) |
 
-Theme state is managed in `src/app/providers/ThemeProvider.tsx`.
+### Which design is live
 
-Behavior:
-- First visit derives initial theme from OS preference (`dark` or `light`)
-- Explicit user choice is persisted in `localStorage.themeMode`
-- When storage is unavailable (blocked site data, some private modes) the
-  theme still works for the visit; it is not remembered
-- Legacy values are migrated (`themeMode=system`, legacy `theme` key)
+`variants/index.ts` gives the variant for a date: whole UTC weeks (Monday
+00:00 to Sunday 23:59) counted from Monday 21 December 2026, in the order of
+the table. The build picks the variant of the day it runs, so the daily
+deploy at 00:05 UTC switches the site on Monday. If GitHub starts that run
+late or skips it, the previous design stays up until the next deploy.
 
-### Theme Tokens
-All visual tokens live in `src/styles/tokens.css`:
-- colors, surfaces, borders, shadows
-- typography tokens
-- motion tokens (durations/easing)
-- theme-specific hero/progress/switcher variables
+- `BLOG_VARIANT=<name>` pins a variant for `npm run dev` and `npm run build`.
+  A manual run of the deploy workflow offers the same choice. An unknown name
+  fails the build.
+- Every page records its variant in `<meta name="blog-variant">`: view the
+  source of the live site to see which one is up.
+- To roll back a broken week, run the deploy workflow by hand with another
+  variant; the next daily run goes back to the schedule. A failed build
+  leaves the previous deployment live.
 
-### Motion Architecture
-Animation primitives are centralized in `src/styles/animations.css`.
+### Layout
 
-Key points:
-- shared keyframes and timing via tokens
-- reduced motion support via `prefers-reduced-motion`
-- no duplicated motion primitives across component styles
-
-### Hero + Background System
-Hero layering is implemented in `src/shared/components/ParallaxHero.tsx` and `src/styles/base.css`.
-
-Design intent:
-- `light` / `dark`: clean atmospheric depth, restrained decoration
-- `mountain`: trail-focused environmental mood
-- `rocket`: space/engineering mood with stronger glow/star treatment
-
-### Mountain Multiplane Camera
-The mountain homepage hero is an alpine valley at first light, with one trail climbing from the foreground trailhead to a pass. Scrolling runs the trail and brings the sun up.
-
-Core architecture:
-- a `100svh` sticky stage inside a bounded long-scroll shell (`100svh + clamp(760px, 120svh, 1400px)` on desktop)
-- three inline-SVG depth planes in `src/shared/components/parallax/MountainScene.tsx`:
-  - sky (stars, dawn glow, sun, clouds)
-  - far (two hazy ranges, the main massif with lit faces and snow, valley mist)
-  - near (forested hill, the slope, the trail, the runner, foreground trees)
-- one coordinate system for all three planes: a `1920 × 1080` scene fitted to the stage height and anchored bottom-right. The trail and the runner are drawn inside the near plane, so they stay on the slope whatever the camera or the aspect ratio does. Artwork continues past the left and bottom edges of the viewBox, so ultra-wide screens and upward camera travel never uncover an edge
-- geometry (ridges, lit faces, snow, trees, trail) is generated by `scripts/generate-mountain-scene.mjs` from a few control points and committed as `mountainSceneGeometry.ts`; re-run the script to change the art
-- one normalized scroll driver in `src/shared/components/parallax/useCinematicScroll.ts`, shared by both cinematic themes
-
-Scene choreography (`useMultiplaneCamera.ts`):
-- continuous, eased camera depth with no hard reveal threshold
-- the runner follows the real trail path (`getPointAtLength`), faces the direction of travel on switchbacks and leans partly with the slope; the lit part of the route always ends at the runner
-- `--mountain-dawn` goes from first light to sunrise: stars fade, the sun rises behind the pass, summits and the slope pick up warm light, the runner's headlamp goes out
-- the title stays fully readable in open sky for the whole journey
-
-Framing and fallbacks:
-- compact and portrait layouts look at the right-hand part of the same scene under a taller sky; the run starts where the trail enters the frame
-- `prefers-reduced-motion: reduce`: a complete static poster, mid-climb, with the whole route and the pass visible
-
-### Rocket Multiplane Camera
-The rocket homepage hero presents a complete launch-to-arrival sequence with SVG layers and a viewport-relative trajectory.
-
-Core architecture:
-- the same bounded sticky-stage and normalized-scroll architecture as Mountain
-- layered SVG scene:
-  - `rocket_camera_space.svg` (nebula and multi-depth star field)
-  - `rocket_camera_planet.svg` (ringed planet with front/back occlusion)
-  - `rocket_camera_asteroids.svg` (three depth bands)
-  - `rocket_camera_ship.svg` (detailed ship and unclipped exhaust)
-- vector contrail and arrival marker overlays complete the trajectory
-
-Scene choreography:
-- the ship enters off-canvas, crosses the scene, boosts, and exits fully beyond the upper-right boundary at every supported width
-- continuous title, planet, asteroid, exhaust, arrival, and content-handoff phases avoid the previous late-scene stall
-- transform/opacity-driven motion keeps the full-screen layers compositor-friendly
-
-Fallbacks:
-- compact and portrait layouts use dedicated composition and trajectory values
-- `prefers-reduced-motion: reduce`: complete static poster with a visible route and arrival state
-
-### Editorial Cover Artwork
-
-The blog uses two complementary visual languages:
-
-- `PostEditorialArt` provides article-specific raster artwork for post-list cards,
-  article headers, and Rocket Logbook cards. The current set uses polished,
-  original editorial illustration, including manga-inspired, cartoon, pixel-art,
-  sports, and pop-culture-adjacent visual language.
-- `PostVisual` and `ArticleDiagram` remain the technical SVG system for figures
-  inside the article body: architecture, protocols, workflows, security,
-  reliability, and other concepts that require precise system relationships.
-
-The cover image establishes one memorable focal idea related to the article. It
-is not generic decoration and does not replace a technical explanation.
-Editorial influences must remain original: do not copy recognizable characters,
-logos, franchise assets, or legible text from an existing work.
-
-### Article Motion and Meme Figures
-
-`src/shared/components/ArticleMedia.tsx` provides localized, article-only SVG
-figures for moments where time, pressure, repetition, or a handoff is the idea:
-
-- SSE polling versus an open stream, plus reconnect storms;
-- Redis memory pressure and backpressure propagation;
-- debounce trigger storms;
-- CI artifact reconciliation and AI code-review meme panels;
-- the Product OS loop and document lifecycle.
-
-These figures do not appear in post cards or headers. They use the same visual
-tokens as the technical diagrams, include accessible `title`, `desc`, and
-captions, and stop time-based animation under `prefers-reduced-motion`. The
-meme-style figures are original compositions, not copied internet memes or
-franchise imagery. Use `<ArticleMedia mediaId="..." />` only when motion adds
-information or gives a dense section a deliberate pause.
-
-### Rendered Films
-
-`src/shared/components/ArticleVideo.tsx` embeds a rendered MP4 in an article:
-`<ArticleVideo id="...">caption</ArticleVideo>`. Each film has one export and
-one poster per locale under `src/assets/videos/posts/<article>/<name>.<locale>.mp4`
-and `.jpg`, because its on-screen copy is part of the picture. The component
-owns the id registry, the accessible title and a one-sentence description of
-what happens on screen, shown in the caption for readers who do not play it.
-
-The element uses `preload="none"`, so only the poster loads until the reader
-presses play; it never autoplays. Keep films short, silent or meaningful when
-muted, and small: the painted films are 540p, H.264 CRF 42 and HE-AAC 32 kb/s,
-about 15 KB per second, under 600 KB for 40 seconds (recipe in `docs/artwork/short-films-series.md`). A film without a `sound` entry in the registry is
-silent and marked muted. `sound: "music"` and `sound: "voice"` play with their
-sound on. A film with a voice also needs a `<name>.<locale>.vtt` caption file
-next to each MP4, offered as a captions track the reader turns on. They build into `assets/videos/`, which the service
-worker neither precaches nor serves from cache: the `assets/posts/` cache does
-not answer the range requests a video makes.
-
-`src/shared/components/PostEditorialArt.tsx` owns the slug-to-artwork mapping,
-localized alt text, responsive `<picture>` sources, and card/header behavior.
-Mapped artwork is used by the standard post list, the Rocket Logbook, and the
-article header. The mapping is deliberately separate from frontmatter so that
-the editorial cover can evolve without changing the article content contract.
-The current mapping covers all 29 post slugs; draft visibility rules still
-control whether a prepared cover appears publicly.
-
-For each mapped slug, the component expects these generated files in
-`src/assets/images/posts/editorial/`:
-
-- `<slug>-source-960.avif`
-- `<slug>-source-1600.avif`
-- `<slug>-source-960.webp`
-- `<slug>-source-1600.webp`
-- `<slug>-source-1600.jpg`
-
-Cards use lazy loading and a compact crop; article headers use eager loading and
-a wider crop. Every cover needs English and French alt text, and the same slug
-must resolve in both locales. A draft article may have artwork prepared while
-remaining absent from public discovery until its frontmatter is published.
-
-### Reading Progress Variants
-Implemented in `src/features/reading/ReadingProgressBar.tsx` and `src/styles/reading.css`.
-
-Variants:
-- `light` / `dark`: a thin line flush under the sticky header, with a small marker
-- `mountain`: a small mountain in the right margin with a switchback trail; the hero's runner climbs it as the article is read and reaches the summit flag at `100%`. Below `1100px` wide it becomes the same thin line under the header, so the article keeps its full width
-- `rocket`: the canonical cinematic ship launches linearly from the viewport bottom while boost power changes independently; lift-off emits expanding dust rings and particles, then at `100%` the ship enters a continuous orbit around the moon
-
-The header is sticky, so the top variants hang from its bottom edge. `GlobalHeader` publishes its measured height as `--global-header-height`; anything pinned below the header should use that token rather than a fixed offset.
-
-The Rocket variant uses a single `requestAnimationFrame`-coalesced scroll driver, preserves the article's direct progress-to-position mapping, and exposes semantic `progressbar` values. Engine power rises from a restrained lift-off to a late-flight peak before settling for approach. Launch particles replay only after the reader returns to the launch point; the completed orbit moves slowly across its upper arc and accelerates around the lower arc. Reduced-motion mode suppresses the burst and keeps the completed orbital composition without time-based motion.
-
-## UI Components Updated for Themes
-- `src/shared/components/ThemeSwitcher.tsx`
-  - accessible appearance button opening a 4-option radio menu
-- `src/shared/components/PostVisual.tsx`
-  - localized technical SVG system for card, header, and inline article diagrams
-- `src/shared/components/PostEditorialArt.tsx`
-  - localized responsive editorial covers for cards and article headers
-- `src/shared/components/ArticleMedia.tsx`
-  - localized motion figures for article-only mechanisms and deliberate meme-style pauses
-- `src/shared/components/PostHeader.tsx`
-- `src/shared/components/ParallaxHero.tsx`
-- `src/features/posts/PostListPage.tsx`
-- `src/features/posts/PostPage.tsx`
-
-## Navigation and Reading Behaviour
-
-- **Scroll position** is owned by `src/app/useScrollManagement.ts`. A new page
-  opens at the top; back, forward and reload return to where the reader was,
-  once the lazy route is tall enough; filter changes, in-page anchors and a
-  language switch keep the current position. Browser restoration is switched
-  off because it runs before lazy content exists.
-- **Unknown addresses** render `src/features/not-found/NotFoundPage.tsx`
-  (`noindex`). An address without a locale (`/about`, `/posts/<slug>`) is
-  redirected to the same page in the reader's language. A Rocket transmission
-  opened outside Rocket still goes back to the listing.
-- **Keyboard**: `j` / `k` move focus through the post cards and Enter opens the
-  focused one. Arrow keys are not intercepted. A skip link is the first tab
-  stop, and the table of contents is a button-driven disclosure (Escape and an
-  outside click close it; hovering opens it with a mouse).
-- **Links in articles** go through `src/app/mdxComponents.tsx`. Write links to
-  another post as `../posts/<slug>`: they are routed inside the app in the
-  active locale. A link to a scheduled article shows as text until it is
-  published. External links open in a new tab.
-- **Code blocks** are highlighted by `src/features/reading/enhanceCodeBlocks.ts`.
-  TypeScript, JavaScript (and JSX/TSX), SQL, JSON, Bash, YAML and Handlebars
-  are always available; Python, CSS, HTTP, HTML/XML and HCL/Terraform are
-  fetched when an article uses them. Add a grammar there before using a new
-  fence language: `tests/unit/code-highlighting.test.ts` fails otherwise.
-- **Failed loads**: when a page or article chunk cannot be fetched (offline,
-  or a tab left open across a deployment), `src/app/LoadErrorBoundary.tsx`
-  shows a message with a retry instead of a blank page.
-- **Embedded games** run in a sandboxed frame without `allow-same-origin`:
-  they are hosted on this site's origin and would otherwise share its storage.
-  Scores are only kept in the full game, opened from the link under the frame.
-- **Tables in articles** are wrapped in a scrollable region automatically, so a
-  wide table never widens the page on a phone.
-- **Article figures** (diagrams, motion scenes) are loaded on demand from
-  `mdxComponents.tsx`; the home, topic and about pages do not download them.
-
-## Typography
-
-`src/styles/fonts.css` self-hosts the three families of the art direction
-(Space Grotesk, Manrope, IBM Plex Mono) from the `@fontsource` packages, Latin
-subsets only. Nothing is requested from a third party, and the service worker
-precaches the files. The stacks in `tokens.css` list the system fallbacks shown
-while a font loads.
-
-## Internationalization
-Locale files:
-- `src/i18n/locales/en.json`
-- `src/i18n/locales/fr.json`
-
-Theme labels include `lightTheme`, `darkTheme`, `mountainTheme`, `rocketTheme`, and `themeSwitcher`.
-
-A first visit without a locale in the address follows the browser language,
-regional variants included (`fr-FR`, `fr-CA` open `/fr`); anything else opens
-`/en`. The choice is stored as `i18nextLng`.
-
-Dates are formatted in UTC: `publishedAt` is a calendar day, shown as that day
-in every timezone (`src/shared/formatPostDate.ts`).
-
-`<html lang>` follows the locale in the URL. The saved theme is applied by a
-small inline script in `index.html` before the first paint; keep its colour
-map in sync with `--bg-color` in `tokens.css` and `THEME_COLORS` in
-`ThemeProvider.tsx`.
-
-## Testing Coverage
-Relevant tests for the redesign:
-- `tests/integration/router-and-ux.test.tsx`
-  - verifies 4-theme selector and persistence across navigation
-- `tests/unit/theme-provider.test.tsx`
-  - theme initialization + migration behavior
-- `tests/unit/reading-progress-bar.test.tsx`
-  - variant rendering, theme isolation, semantic progress, launch, and orbit behavior
-- `tests/unit/reading-progress-state.test.ts`
-  - article mapping, linear Rocket travel, independent boost envelope, and completion threshold
-- `tests/unit/post-editorial-art.test.tsx`
-  - complete slug registration, localized alt text, responsive sources, loading behavior, and unknown-slug fallback
-- `tests/unit/scroll-management.test.tsx`
-  - top on a new page, restoration on back, untouched on filters and language switch
-- `tests/unit/post-keyboard-navigation.test.tsx`
-  - `j` / `k` focus movement, arrow keys and fields left alone
-- `tests/unit/article-links.test.ts`
-  - post links resolved to in-app routes, external links left to the browser
-- `tests/unit/post-links.test.ts`
-  - every link between articles names an existing one; unpublished targets are held back
-- `tests/unit/page-head.test.ts`, `tests/unit/static-artifacts.test.ts`
-  - per-page head tags, static route files, sitemap and both feeds
-- `tests/unit/translation-parity.test.ts`
-  - same sections, code and figures in both languages; plausible read times
-- `tests/unit/post-discovery.test.ts`
-  - every article in a topic and a category; a topic always inside its category
-- `tests/unit/load-error-boundary.test.tsx`, `tests/unit/language-detection.test.ts`,
-  `tests/unit/format-post-date.test.ts`, `tests/unit/code-highlighting.test.ts`
-  - failed chunk fallback, browser language, UTC dates, fence languages
-
-Run all tests:
-```bash
-npm run test
+```
+content/posts/        articles, shared
+src/assets/           images and films, shared
+src/core/             what every variant shares: post schema, manifest,
+                      publication rules, topics, motion stories, page head
+variants/index.ts     the variant list and the weekly schedule
+variants/vite-plugin.ts
+                      fills the {{ variant.* }} placeholders of index.html
+                      and scene-lab.html, serves the variant's favicon
+variants/<name>/
+  src/                the variant's app: entry, routes, components, styles,
+                      interface strings, bespoke article scenes
+  tests/              its tests, run against its own app
+  scripts/            generators of its hero scenes
+  favicon.svg
+  README.md, ART_DIRECTION.md
 ```
 
+Code that is the same in every variant and depends on no variant code lives
+in `src/core` and is imported as `@core/...`. Everything else is copied per
+variant, so it changes per variant:
+
+- Interface strings (`variants/<name>/src/i18n/locales/*.json`): a new key is
+  added four times. The static page heads read the strings of the variant
+  being built.
+- Cover alt text (`variants/<name>/src/shared/components/PostEditorialArt.tsx`)
+  is written in each variant.
+- Bespoke article scenes (`variants/<name>/src/features/posts/motion/bespoke/scenes/`)
+  are styled per variant: a new scene is written for each.
+- A bug fix in a component that exists in several variants is made in each.
+
 ## Post Image Workflow
+
 
 When adding editorial cover artwork, place the source image under
 `src/assets/images/posts/editorial/`, using a `-source.png` suffix. Generate
@@ -424,7 +206,7 @@ The optimizer generates:
 - `-1600.jpg` (fallback)
 
 `PostEditorialArt` consumes these files through Vite's eager asset glob. Add a
-localized alt-text entry for the slug in
+localized alt-text entry for the slug in each variant's
 `src/shared/components/PostEditorialArt.tsx`; do not wire the generated image
 directly into individual MDX files.
 

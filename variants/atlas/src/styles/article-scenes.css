@@ -1,0 +1,120 @@
+/*
+ * Bespoke animated scenes of the articles (src/features/posts/motion/bespoke).
+ *
+ * The drawing is an SVG stage in composition units: 960 x 420 (wide), or
+ * 540 x 520 (compact, at 650px and below). A scene takes every colour from the
+ * tokens below, through TONE / tint() of primitives.tsx, and every font from
+ * --font-*; the frame around it (rules, transport, steps, caption) is in
+ * figures.css.
+ *
+ *   1. Tokens
+ *   2. Theme flourishes
+ *   3. The drawing
+ */
+
+/* ------------------------------------------------------------------ 1. Tokens */
+
+/*
+ * A scene is drawn on the page's paper with the page's inks, as the figures of
+ * the comp are: structure in ink, the accent for what the reader must follow,
+ * green for a correct outcome, red for a refusal. The palette of each theme
+ * (tokens.css) gives the values, so the four themes need no block of their own.
+ * Contrast of each text ink on --scene-bg and on --scene-code-bg: NOTES.md,
+ * "figures".
+ */
+
+.bespoke-scene {
+  /* Paper under the drawing, and behind a label set on a line. */
+  --scene-bg: var(--bg-color);
+  /* A box is paper: it cuts the wires that pass behind it. */
+  --scene-card: var(--bg-color);
+
+  /* The six tones of primitives.tsx (TONE). */
+  --scene-ink: var(--ink);
+  /* "muted": secondary text, quiet strokes. Halfway between --ink-2 and --ink-3:
+     a scene's labels are set at 11 to 13 units and drawn at 0.67 to 0.96 of
+     that, often on a tinted box, where --ink-3 fell to 4.1:1 in Light. This
+     gives 6.6:1 on the page in Light (7.1 Dark, 7.6 Trail, 8.2 Space). */
+  --scene-ink-soft: color-mix(in srgb, var(--ink-2) 50%, var(--ink-3));
+  --scene-line: var(--visual-line); /* "line": structure, the default */
+  --scene-hot: var(--visual-hot); /* "hot": the accent */
+  --scene-ok: var(--visual-ok);
+  --scene-danger: var(--visual-danger);
+
+  /* Axes, separators, grids: a firm hairline. */
+  --scene-hairline: var(--rule-2);
+
+  /* Code: a listing inset on the second paper, coloured as the article's
+     listings are (keywords and numbers in the accent, strings in the second
+     ink, comments in the third). */
+  --scene-code-bg: var(--paper-2);
+  --scene-code-edge: var(--rule);
+  --scene-code-rule: var(--rule-strong);
+  --scene-code-ink: var(--ink);
+  --scene-code-muted: var(--ink-3);
+  --scene-code-kw: var(--accent);
+  --scene-code-num: var(--accent);
+  --scene-code-str: var(--ink-2);
+  --scene-code-com: var(--ink-3);
+
+  position: relative;
+  width: 100%;
+  color: var(--scene-ink);
+}
+
+/* ------------------------------------------------------- 2. Theme flourishes */
+
+/* A scene may add a flourish for one theme: <g className="scene-only-rocket">.
+   Decorative only; information never lives in a single theme. */
+
+.bespoke-scene .scene-only-light,
+.bespoke-scene .scene-only-dark,
+.bespoke-scene .scene-only-mountain,
+.bespoke-scene .scene-only-rocket {
+  display: none;
+}
+
+:root:not([data-theme]) .bespoke-scene .scene-only-light,
+[data-theme="light"] .bespoke-scene .scene-only-light,
+[data-theme="dark"] .bespoke-scene .scene-only-dark,
+[data-theme="mountain"] .bespoke-scene .scene-only-mountain,
+[data-theme="rocket"] .bespoke-scene .scene-only-rocket {
+  display: inline;
+}
+
+/* --------------------------------------------------------------- 3. The drawing */
+
+.bespoke-scene-composition {
+  background: transparent;
+  overflow: hidden;
+}
+
+.bespoke-scene-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 420;
+}
+
+.bespoke-scene-compact .bespoke-scene-stage {
+  aspect-ratio: 540 / 520;
+}
+
+/*
+ * Square corners, as everywhere in the variant: the rounded rectangles the
+ * scenes ask for (cards, chips, bars) are drawn square. `rx` and `ry` are
+ * geometry properties that CSS can set; a browser that does not take them
+ * from CSS keeps the rounded corners.
+ */
+
+.bespoke-scene-stage rect {
+  rx: 0;
+  ry: 0;
+}
+
+/* A surface drawn by a scene itself keeps a hairline edge and casts nothing. */
+
+.bespoke-scene .scene-card {
+  stroke: var(--scene-code-edge);
+  stroke-width: 1px;
+}

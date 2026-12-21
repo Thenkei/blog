@@ -1,0 +1,445 @@
+/*
+ * Design tokens of the four themes. Every theme is one cool tonal field and
+ * one warm light; the layout, the type and the line language are the same in
+ * all four.
+ *
+ *   1. Type       families, scale (size, leading, weight, tracking), roles
+ *   2. Space      spacing scale
+ *   3. Grid       page width, padding, gutter, columns, measures, header
+ *   4. Lines      hairline, radius, focus
+ *   5. Motion
+ *   6. Scene inks text set over the Trail and Space scenes
+ *   7. Palettes   light (default), dark, mountain, rocket
+ *   8. Derived    rules, focus outline and diagram tokens, from the palette
+ *   9. Narrow viewports
+ *  10. Surface tokens (each step adds its own block)
+ *
+ * A colour or a font family is never written outside this file, except the
+ * inks of a scene drawing, which live with the scene.
+ */
+
+:root {
+  /* 1. Type ─────────────────────────────────────────────────────────────────
+     Loaded in fonts.css. The rest of each stack is what shows while a font
+     loads, or if it never does. */
+  --font-display: "Fraunces", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-main: "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Sizes: few sizes, large differences. Desktop (1440) → phone (390) in px. */
+  --step-hero: clamp(3.25rem, 1.6rem + 7vw, 8rem);        /* 126 → 53 */
+  --step-h1: clamp(2.125rem, 1.3rem + 3.4vw, 3.75rem);    /* 60 → 34  */
+  --step-feature: clamp(2rem, 1.3rem + 2vw, 2.875rem);    /* 46 → 32  */
+  --step-h2: clamp(1.75rem, 1.5rem + 0.9vw, 2.25rem);     /* 36 → 28  */
+  --step-quote: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);    /* 30 → 24  */
+  --step-card: 1.75rem;                                   /* 28 → 26  */
+  --step-lead: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);  /* 26 → 20  */
+  --step-h3: 1.4375rem;                                   /* 23       */
+  --step-row: 1.375rem;                                   /* 22       */
+  --step-prose: 1.1875rem;                                /* 19 → 18  */
+  --step-body: 1.0625rem;                                 /* 17       */
+  --step-ui: 0.9375rem;                                   /* 15 → 16  */
+  --step-small: 0.8125rem;                                /* 13 → 16  */
+  --step-code: 0.875rem;                                  /* 14 → 16  */
+
+  /* Line heights. */
+  --leading-hero: 0.98;
+  --leading-h1: 1.06;
+  --leading-feature: 1.06;
+  --leading-h2: 1.14;
+  --leading-quote: 1.28;
+  --leading-card: 1.16;
+  --leading-lead: 1.3;
+  --leading-h3: 1.28;
+  --leading-row: 1.25;
+  --leading-prose: 1.7;
+  --leading-body: 1.6;
+  --leading-ui: 1.6;
+  --leading-label: 1.6;
+  --leading-code: 1.7;
+
+  /* Weights. Fraunces: 300 at display sizes, 350 for section titles, 400 to
+     450 under 30px. Hanken Grotesk: 400, 500 for navigation, text links and
+     controls, 600 for labels, 650 for bold in running text. */
+  --weight-hero: 300;
+  --weight-h1: 300;
+  --weight-feature: 300;
+  --weight-h2: 350;
+  --weight-quote: 300;
+  --weight-card: 400;
+  --weight-lead: 300;
+  --weight-h3: 450;
+  --weight-row: 400;
+  --weight-prose: 400;
+  --weight-body: 400;
+  --weight-ui: 400;
+  --weight-label: 600;
+  --weight-code: 400;
+  --weight-medium: 500;
+  --weight-strong: 650;
+
+  /* Tracking: tight on the large Fraunces sizes, close to zero under 24px,
+     open on the uppercase labels. */
+  --tracking-hero: -0.032em;
+  --tracking-h1: -0.026em;
+  --tracking-feature: -0.022em;
+  --tracking-h2: -0.018em;
+  --tracking-quote: -0.012em;
+  --tracking-card: -0.016em;
+  --tracking-lead: -0.005em;
+  --tracking-h3: -0.008em;
+  --tracking-row: -0.012em;
+  --tracking-prose: 0em;
+  --tracking-label: 0.14em;
+  --tracking-code: 0em;
+
+  /* Roles: one `font` shorthand per role, to be followed by its tracking:
+       font: var(--type-h2);
+       letter-spacing: var(--tracking-h2);
+     `font` resets font-style and every font-variant-*, so write it first in
+     a rule. These are computed here from the tokens above: to change a role
+     in one place, set its properties after the shorthand. */
+  --type-hero: var(--weight-hero) var(--step-hero) / var(--leading-hero) var(--font-display);
+  --type-h1: var(--weight-h1) var(--step-h1) / var(--leading-h1) var(--font-display);
+  --type-feature: var(--weight-feature) var(--step-feature) / var(--leading-feature) var(--font-display);
+  --type-h2: var(--weight-h2) var(--step-h2) / var(--leading-h2) var(--font-display);
+  --type-quote: italic var(--weight-quote) var(--step-quote) / var(--leading-quote) var(--font-display);
+  --type-card: var(--weight-card) var(--step-card) / var(--leading-card) var(--font-display);
+  --type-lead: italic var(--weight-lead) var(--step-lead) / var(--leading-lead) var(--font-display);
+  --type-h3: var(--weight-h3) var(--step-h3) / var(--leading-h3) var(--font-display);
+  --type-row: var(--weight-row) var(--step-row) / var(--leading-row) var(--font-display);
+  --type-prose: var(--weight-prose) var(--step-prose) / var(--leading-prose) var(--font-main);
+  --type-body: var(--weight-body) var(--step-body) / var(--leading-body) var(--font-main);
+  --type-ui: var(--weight-ui) var(--step-ui) / var(--leading-ui) var(--font-main);
+  --type-label: var(--weight-label) var(--step-small) / var(--leading-label) var(--font-main);
+  --type-code: var(--weight-code) var(--step-code) / var(--leading-code) var(--font-mono);
+
+  /* 2. Space ──────────────────────────────────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 10rem;
+
+  /* 3. Grid ─────────────────────────────────────────────────────────────────
+     Twelve columns in a 1200px page, 32px gutters. */
+  --page-max: 75rem;
+  --page-pad: clamp(1.25rem, 5vw, 4rem);
+  --gutter: 2rem;
+  --grid-columns: repeat(12, minmax(0, 1fr));
+  /* Distance from the edge of the window to the edge of the grid, for what is
+     positioned against the window and cannot sit in a .container. */
+  --page-edge: max(var(--page-pad), calc((100vw - var(--page-max)) / 2));
+  /* Running text: about 68 characters a line at the prose size. */
+  --measure: 39rem;
+  /* Eight columns: figures, code, tables, covers, the article column. */
+  --measure-wide: 49.3rem;
+
+  /* The height the header is designed at. GlobalHeader publishes the measured
+     height as --global-header-height at runtime; until it has, and wherever
+     it is not mounted, the designed height stands in. What sits under the
+     header in the flow (the home scenes) reads --global-header-height. */
+  --header-height: 4.75rem;
+  --global-header-height: var(--header-height);
+  /* The band the sticky header covers at the top of the window: its height,
+     or nothing on a short window, where it scrolls away (section 10). What
+     is pinned or scrolled to under the header reads this one. */
+  --header-pinned: var(--global-header-height);
+  /* scroll-margin-top of what is scrolled to under the sticky header. The
+     24px must stay under ACTIVE_HEADING_OFFSET_PX in TableOfContents.tsx. */
+  --scroll-offset: calc(var(--header-pinned) + 24px);
+
+  /* 4. Lines ────────────────────────────────────────────────────────────────
+     One line weight everywhere. Corners are almost square: 3px on prints
+     (covers, plates, menus), 2px on inline code and on the focus outline.
+     No pill, no rounded card. */
+  --hairline: 1px;
+  --radius: 3px;
+  --radius-small: 2px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* 5. Motion ───────────────────────────────────────────────────────────────
+     fast: colour changes. base: underlines, arrows, disclosures, the theme
+     cross-fade. zoom: the slow drift of a cover under the pointer. */
+  --motion-fast: 0.18s;
+  --motion-base: 0.32s;
+  --motion-zoom: 0.9s;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 6. Scene inks ───────────────────────────────────────────────────────────
+     Text and rules set over the Trail and Space scenes (hero copy, the header
+     while it floats over a scene). The same in both themes: the scenes are
+     dark where text sits. Each use must be checked against the pixels
+     actually behind it. */
+  --on-scene: #f6f1e8;
+  --on-scene-soft: rgba(246, 241, 232, 0.86);
+  --on-scene-muted: rgba(246, 241, 232, 0.82);
+  --on-scene-faint: rgba(246, 241, 232, 0.62);
+  --on-scene-rule: rgba(246, 241, 232, 0.34);
+}
+
+/* 7. Palettes ───────────────────────────────────────────────────────────────
+   --accent-primary is for lines and rules; text uses --accent-text.
+   --surface-1 is the plate (code, figures, cover placeholders); --surface-2
+   is one step further from the page. --ridge-1 to --ridge-4 are the tones of
+   the horizon ridges (light and dark masthead, the foot of every page) and
+   --horizon-light the warm light on that horizon. --code-* are the four inks
+   of a code block.
+   --surface-2 and --ridge-4 are read by nothing today: entries of the comp's
+   palette, kept with their measured contrasts (NOTES.md) for a surface one
+   step further from the page or a fourth range of the horizon, which draws
+   three (HorizonRidges). Nothing to hunt for. */
+
+/* light: fog white. Also the default when no theme is set. */
+:root,
+[data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
+  color-scheme: light;
+
+  --bg-color: #f4f4f1;
+  --surface-1: #ecedea;
+  --surface-2: #e2e5e3;
+  --text-primary: #18222b;
+  --text-secondary: #44515c;
+  --text-muted: #5c6973;
+  --accent-primary: #b4532a;
+  /* #b4532a is 4.5:1 on the page and 4.2:1 on the plates: fine for a rule,
+     short for text. This one is 5.9:1 and 5.5:1. */
+  --accent-text: #9c4319;
+  --accent-cool: #2c666e;
+  --divider: rgba(24, 34, 43, 0.14);
+  --divider-strong: rgba(24, 34, 43, 0.32);
+  --cover-edge: rgba(24, 34, 43, 0.1);
+  --selection: rgba(180, 83, 42, 0.2);
+  --focus-ring: #9c4319;
+
+  --ridge-1: #e3e7e7;
+  --ridge-2: #d7dee0;
+  --ridge-3: #c9d3d7;
+  --ridge-4: #bcc8cd;
+  --horizon-light: rgba(180, 83, 42, 0);
+
+  --code-ink: #18222b;
+  --code-muted: #5c6973;
+  --code-keyword: #9c4319;
+  --code-string: #2c666e;
+
+  /* Figures: what fails. Crimson, held apart from the burnt accent (6.1:1 on
+     the plate). */
+  --visual-danger: #a12a4a;
+}
+
+/* dark: blue hour. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-color: #0e1826;
+  --surface-1: #152132;
+  --surface-2: #1c2a3e;
+  --text-primary: #e9ecef;
+  --text-secondary: #b6c0cc;
+  --text-muted: #8a98a8;
+  --accent-primary: #f0b48c;
+  --accent-text: #f0b48c;
+  --accent-cool: #93bbd9;
+  --divider: rgba(233, 236, 239, 0.14);
+  --divider-strong: rgba(233, 236, 239, 0.34);
+  --cover-edge: rgba(233, 236, 239, 0.1);
+  --selection: rgba(240, 180, 140, 0.26);
+  --focus-ring: #f0b48c;
+
+  --ridge-1: #1f3048;
+  --ridge-2: #1a293f;
+  --ridge-3: #162336;
+  --ridge-4: #121d2e;
+  --horizon-light: rgba(240, 180, 140, 0.15);
+
+  --code-ink: #e9ecef;
+  --code-muted: #8a98a8;
+  --code-keyword: #f0b48c;
+  --code-string: #93bbd9;
+
+  /* Figures: a rose, held apart from the peach accent (6.9:1 on the plate). */
+  --visual-danger: #f28aa6;
+}
+
+/* mountain: dawn (the Trail theme). */
+[data-theme="mountain"] {
+  color-scheme: dark;
+
+  --bg-color: #0d2126;
+  --surface-1: #132c32;
+  --surface-2: #1a383f;
+  --text-primary: #eef1ec;
+  --text-secondary: #b7c7c5;
+  --text-muted: #8aa3a3;
+  --accent-primary: #f5b99a;
+  --accent-text: #f5b99a;
+  --accent-cool: #9ecfc5;
+  --divider: rgba(238, 241, 236, 0.14);
+  --divider-strong: rgba(238, 241, 236, 0.34);
+  --cover-edge: rgba(238, 241, 236, 0.1);
+  --selection: rgba(245, 185, 154, 0.26);
+  --focus-ring: #f5b99a;
+
+  --ridge-1: #2c4a53;
+  --ridge-2: #223d45;
+  --ridge-3: #19323a;
+  --ridge-4: #132a31;
+  --horizon-light: rgba(245, 185, 154, 0.28);
+
+  --code-ink: #eef1ec;
+  --code-muted: #8aa3a3;
+  --code-keyword: #f5b99a;
+  --code-string: #9ecfc5;
+
+  /* Figures: a rose; the first salmon was too close to the dawn accent
+     (6.6:1 on the plate). */
+  --visual-danger: #f591a8;
+}
+
+/* rocket: deep-space indigo (the Space theme). */
+[data-theme="rocket"] {
+  color-scheme: dark;
+
+  --bg-color: #0a0b1d;
+  --surface-1: #11132b;
+  --surface-2: #191b3b;
+  --text-primary: #eeeef6;
+  --text-secondary: #b9bbd4;
+  --text-muted: #8d90b3;
+  --accent-primary: #f2d4a0;
+  --accent-text: #f2d4a0;
+  --accent-cool: #adb7f1;
+  --divider: rgba(238, 238, 246, 0.14);
+  --divider-strong: rgba(238, 238, 246, 0.34);
+  --cover-edge: rgba(238, 238, 246, 0.1);
+  --selection: rgba(242, 212, 160, 0.26);
+  --focus-ring: #f2d4a0;
+
+  --ridge-1: #1c1d48;
+  --ridge-2: #17183c;
+  --ridge-3: #121331;
+  --ridge-4: #0e0f27;
+  --horizon-light: rgba(242, 212, 160, 0.22);
+
+  --code-ink: #eeeef6;
+  --code-muted: #8d90b3;
+  --code-keyword: #f2d4a0;
+  --code-string: #adb7f1;
+
+  --visual-danger: #f590a8;
+}
+
+/* 8. Derived ────────────────────────────────────────────────────────────────
+   Computed from the palette of the theme in force. Declared on every element
+   that sets a theme, so a theme set on a subtree would recompute them. */
+
+:root,
+[data-theme] {
+  /* Rules, as border shorthands: `border-top: var(--rule)`.
+     hairline: between rows and blocks. strong: under a section title, around
+     a column head. field: the line under a control whose edge has to be seen
+     (3:1 or more on every ground). The warm trace is its own element
+     (`.trail-line`, base.css). */
+  --rule: var(--hairline) solid var(--divider);
+  --rule-strong: var(--hairline) solid var(--divider-strong);
+  --rule-field: var(--hairline) solid var(--text-muted);
+
+  /* Keyboard focus: `outline: var(--focus-outline); outline-offset: var(--focus-offset)`. */
+  --focus-outline: var(--focus-width) solid var(--focus-ring);
+
+  /* Figures (figures step): diagrams, bespoke article scenes, storyboards.
+     The line language of the two home scenes. line: the warm trace, for
+     lines only. hot: what is active, in the accent's text ink, so it can
+     label as well as draw. line-secondary and ok: the cool line, what holds.
+     danger (section 7): what fails. ink and muted: text and structure.
+     surface: the plate. surface-strong: a node cut out of the plate. Every
+     ink but line reads 4.5:1 or more on the plate and on a node in each
+     theme; hot, ok and danger stay apart for colour-blind readers too
+     (NOTES.md, "figures"). The scenes' own tokens derive from these
+     (article-scenes.css). */
+  --visual-line: var(--accent-primary);
+  --visual-line-secondary: var(--accent-cool);
+  --visual-ink: var(--text-primary);
+  --visual-muted: var(--text-muted);
+  --visual-grid: var(--divider);
+  --visual-surface: var(--surface-1);
+  --visual-surface-strong: var(--bg-color);
+  --visual-hot: var(--accent-text);
+  --visual-ok: var(--accent-cool);
+}
+
+/* 9. Narrow viewports ───────────────────────────────────────────────────────
+   The two breakpoints of the token scale. The roles in section 1 follow. */
+
+@media (max-width: 960px) {
+  :root {
+    --gutter: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    /* Nothing under 16px on a phone. */
+    --step-prose: 1.125rem;
+    --step-ui: 1rem;
+    --step-small: 1rem;
+    --step-card: 1.625rem;
+    --step-code: 1rem;
+
+    --leading-h1: 1.08;
+    --leading-prose: 1.68;
+    --leading-code: 1.6;
+
+    --tracking-hero: -0.028em;
+    /* A label is 16px here: it needs less weight and less air. */
+    --tracking-label: 0.1em;
+    --weight-label: 500;
+
+    --space-9: 4.5rem;
+    --space-10: 5.5rem;
+    --space-11: 6.5rem;
+  }
+}
+
+/* 10. Surface tokens ────────────────────────────────────────────────────────
+   Each step adds the tokens of its surface here, under a comment naming the
+   surface. */
+
+/* Shell: the designed height of the header (shell.css). One row of 44px
+   controls from 768px wide (76px, section 3); under it two rows (100px), and
+   three under 360px (144px), with 6px above and below the rows. The header
+   is set to this height, so what GlobalHeader measures and publishes is the
+   same number. */
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 6.25rem;
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --header-height: 9rem;
+  }
+}
+
+/* Shell: on a short window (a phone on its side, a page zoomed to 400%) the
+   header is not pinned: it would cover a quarter to half of the window. It
+   scrolls away with the page (shell.css), and what is pinned or scrolled to
+   under it starts at the top of the window. The reading devices step aside
+   at the same height (COMPACT_READING_QUERY). */
+
+@media (max-height: 520px) {
+  :root {
+    --header-pinned: 0px;
+  }
+}

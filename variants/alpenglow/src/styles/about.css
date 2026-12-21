@@ -1,0 +1,150 @@
+/* About page. */
+/* The head is the shell's page head (shell.css): the article's first screen.
+   Below it, one row per section on a hairline, its title in the two margin
+   columns and its text in the eight after them, where the article's text
+   would be. Under 1180px, as the article, the title goes above the text. */
+
+.about-rows {
+  margin-top: var(--space-9);
+}
+
+.about-row {
+  display: grid;
+  grid-template-columns: var(--grid-columns);
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding-block: var(--space-6) var(--space-7);
+  border-top: var(--rule);
+}
+
+/* The footer's margin is the space after the last row. */
+.about-row:last-child {
+  padding-bottom: 0;
+}
+
+.about-row-head {
+  grid-column: 1 / span 2;
+  min-width: 0;
+}
+
+.about-row-title {
+  font: var(--type-row);
+  letter-spacing: var(--tracking-row);
+  text-wrap: balance;
+}
+
+.about-row-body {
+  grid-column: 3 / span 8;
+  min-width: 0;
+}
+
+/* Paragraph margins and inks are written out: the old article.css still sets
+   them on every `p`. */
+
+.about-prose {
+  max-width: var(--measure);
+  margin: 0;
+  color: var(--text-primary);
+  font: var(--type-prose);
+  letter-spacing: var(--tracking-prose);
+  text-wrap: pretty;
+}
+
+/* Space only: a personal note, marked by the warm label of the logbook. */
+
+.about-signal-label {
+  margin-bottom: var(--space-2);
+  color: var(--accent-text);
+}
+
+.about-signal-link {
+  margin-top: var(--space-4);
+}
+
+/* Projects: an index, one hairline between entries, title and line side by
+   side in the text column. */
+
+/* Margins set here too: the old article.css still indents every list. */
+.about-projects,
+.about-links {
+  margin: 0;
+  list-style: none;
+}
+
+.about-project,
+.about-links li {
+  margin: 0;
+}
+
+.about-project {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding-block: var(--space-5);
+  border-top: var(--rule);
+}
+
+.about-project:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.about-project:last-child {
+  padding-bottom: 0;
+}
+
+.about-project-title {
+  grid-column: 1 / span 3;
+  font: var(--type-row);
+  letter-spacing: var(--tracking-row);
+}
+
+.about-project-text {
+  grid-column: 4 / span 5;
+  margin: 0;
+  color: var(--text-secondary);
+  font: var(--type-body);
+  text-wrap: pretty;
+}
+
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+@media (max-width: 1179px) {
+  .about-row-head,
+  .about-row-body {
+    grid-column: 1 / -1;
+  }
+
+  .about-row-head {
+    margin-bottom: var(--space-4);
+  }
+
+  .about-row-body {
+    max-width: var(--measure-wide);
+  }
+}
+
+@media (max-width: 640px) {
+  .about-rows {
+    margin-top: var(--space-8);
+  }
+
+  .about-row {
+    padding-block: var(--space-5) var(--space-6);
+  }
+
+  .about-project {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+
+  .about-project-title,
+  .about-project-text {
+    grid-column: 1;
+  }
+}

@@ -1,0 +1,301 @@
+/* Bespoke animated scenes of the articles (src/features/posts/motion/bespoke).
+
+   Composition units: 960 x 540 wide (a stage of 420 over a narration strip of
+   120), 540 x 720 compact (520 over 200). The Remotion player scales the whole
+   composition to the figure's width, type included; the poster draws the same
+   stage in the page.
+
+   Every colour below is a scene token derived from the theme's palette
+   (tokens.css, sections 7 and 8). The scenes draw with TONE and tint()
+   (primitives.tsx), which read these tokens, so a theme restyles all 73
+   scenes at once. Each ink reads 4.5:1 or more on the plate and on a card in
+   all four themes (figures step, NOTES.md). */
+
+.bespoke-scene {
+  /* Ground. The plate of every figure; a card is cut out of it in the page
+     colour. */
+  --scene-plate: var(--visual-surface);
+  --scene-card: var(--visual-surface-strong);
+  --scene-strip: var(--scene-plate);
+
+  /* Inks. line is the neutral ink of structure; colour is kept for events:
+     hot (the warm trace, what is active), ok (the cool line, what holds),
+     danger (what fails). */
+  --scene-ink: var(--visual-ink);
+  --scene-ink-soft: var(--visual-muted);
+  --scene-line: var(--visual-ink);
+  --scene-hot: var(--visual-hot);
+  --scene-ok: var(--visual-ok);
+  --scene-danger: var(--visual-danger);
+  --scene-hairline: var(--divider-strong);
+
+  /* Code panels: the inks of the article's code blocks, on a card. */
+  --scene-code-bg: var(--visual-surface-strong);
+  --scene-code-edge: var(--divider-strong);
+  --scene-code-ink: var(--code-ink);
+  --scene-code-muted: var(--code-muted);
+  --scene-code-kw: var(--code-keyword);
+  --scene-code-str: var(--code-string);
+  --scene-code-num: var(--code-string);
+  --scene-code-com: var(--code-muted);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--scene-plate);
+  color: var(--scene-ink);
+}
+
+/* Theme flourishes a scene may add: <g className="scene-only-rocket">...</g>.
+   Decorative only; never put information in a single theme. */
+
+.bespoke-scene .scene-only-light,
+.bespoke-scene .scene-only-mountain,
+.bespoke-scene .scene-only-rocket {
+  display: none;
+}
+
+[data-theme="light"] .bespoke-scene .scene-only-light,
+[data-theme="mountain"] .bespoke-scene .scene-only-mountain,
+[data-theme="rocket"] .bespoke-scene .scene-only-rocket {
+  display: inline;
+}
+
+[data-theme="light"] .bespoke-scene .scene-only-dark,
+[data-theme="mountain"] .bespoke-scene .scene-only-dark,
+[data-theme="rocket"] .bespoke-scene .scene-only-dark {
+  display: none;
+}
+
+/* A card cut out of the plate keeps a hairline edge: the page colour alone is
+   too close to the plate to draw it. .scene-glow once lit live signals; the
+   variant draws no glow, so it no longer does anything. */
+
+.bespoke-scene .scene-card {
+  stroke: var(--divider);
+  stroke-width: 1px;
+}
+
+/* The variant's corners. Scenes drew some surfaces by hand with soft
+   corners; those round values come back to the shared 3 units (the
+   primitives already use it). A shape that must stay round opts out with
+   .scene-keep-radius. */
+
+.bespoke-scene-stage
+  rect:is(
+    [rx="6"], [rx="6.25"], [rx="7"], [rx="8"], [rx="9"], [rx="9.5"],
+    [rx="10"], [rx="11"], [rx="12"], [rx="13"], [rx="13.5"], [rx="14"],
+    [rx="15"], [rx="16"], [rx="18"], [rx="20"], [rx="22"]
+  ):not(.scene-keep-radius) {
+  rx: 3px;
+  ry: 3px;
+}
+
+.bespoke-scene-composition {
+  background: var(--visual-surface);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.bespoke-scene-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 960 / 420;
+}
+
+.bespoke-scene-compact .bespoke-scene-stage {
+  aspect-ratio: 540 / 520;
+}
+
+/* The scene's title, top left of the stage: a small-caps label after a
+   short warm trace, kept on one line inside the stage's side margins. (The
+   player's control is under the plate, figures.css.) */
+
+.bespoke-scene-kicker {
+  position: absolute;
+  top: 14px;
+  left: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 48px);
+  /* Room inside the clip box for accents on capitals (« ÉTALER »). */
+  padding-block: 4px;
+  color: var(--scene-ink-soft);
+  font: 600 13px/1.25 var(--font-main);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bespoke-scene-kicker i {
+  flex: none;
+  width: 16px;
+  height: 1.5px;
+  background: var(--accent-primary);
+}
+
+.bespoke-scene-compact .bespoke-scene-kicker {
+  top: 12px;
+  left: 20px;
+  max-width: calc(100% - 40px);
+  font-size: 15px;
+}
+
+/* Narration strip, under the stage. Its top edge is the progress: one
+   hairline per beat, drawn over by the warm trace as the beat plays. */
+
+.bespoke-scene-narration {
+  position: absolute;
+  inset: 420px 0 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 18px;
+  padding: 0 40px 18px;
+  box-sizing: border-box;
+  background: var(--scene-strip);
+}
+
+.bespoke-scene-compact .bespoke-scene-narration {
+  inset-block-start: 520px;
+  gap: 20px;
+  padding: 0 24px 22px;
+}
+
+.bespoke-scene-segments {
+  display: flex;
+  gap: 4px;
+  margin-inline: -40px;
+}
+
+.bespoke-scene-compact .bespoke-scene-segments {
+  margin-inline: -24px;
+}
+
+.bespoke-scene-segments span {
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  background: var(--divider-strong);
+}
+
+.bespoke-scene-segments i {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  transform-origin: left;
+}
+
+.bespoke-scene-caption {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.bespoke-scene-beat-index,
+.bespoke-scene-lines p {
+  font: 400 22px/1.32 var(--font-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.bespoke-scene-beat-index {
+  color: var(--accent-text);
+}
+
+.bespoke-scene-lines {
+  display: grid;
+  min-width: 0;
+}
+
+.bespoke-scene-lines p {
+  grid-area: 1 / 1;
+  margin: 0;
+  color: var(--scene-ink);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.bespoke-scene-compact .bespoke-scene-beat-index,
+.bespoke-scene-compact .bespoke-scene-lines p {
+  font-size: 24px;
+}
+
+/* Poster: the same stage in the page, without the strip. Its narration is
+   the ordered list under the plate (figures.css sets the list). */
+
+.bespoke-scene-poster .bespoke-scene {
+  height: auto;
+}
+
+/* The poster's title is set as the player sets it, in composition units
+   scaled with the plate (100cqw is the composition's width): the scenes
+   leave it a band at the top of the stage at the composition's scale, and
+   a title at a fixed size would run into the drawing once the plate is
+   narrower than the composition (697px at 1180, 691px at 768). Until the
+   player takes over (when motion is allowed: before the figure nears the
+   window, then while the player's code loads), the poster also takes the
+   player's shape: the stage at its first frame and, under it, the plate
+   where the narration will be (BespokeMotionFigure.tsx), so the title does
+   not move or change size when the player takes over. */
+
+.bespoke-scene-poster > .bespoke-scene {
+  container-type: inline-size;
+}
+
+.bespoke-scene-poster-loading > .bespoke-scene {
+  aspect-ratio: 960 / 540;
+}
+
+.bespoke-scene-poster-loading > .bespoke-scene-compact {
+  aspect-ratio: 540 / 720;
+}
+
+.bespoke-scene-poster .bespoke-scene-kicker {
+  top: calc(14 / 960 * 100cqw);
+  left: calc(24 / 960 * 100cqw);
+  gap: calc(10 / 960 * 100cqw);
+  max-width: calc(100% - 48 / 960 * 100cqw);
+  padding-block: calc(4 / 960 * 100cqw);
+  font-size: calc(13 / 960 * 100cqw);
+  letter-spacing: 0.14em;
+}
+
+.bespoke-scene-poster .bespoke-scene-kicker i {
+  width: calc(16 / 960 * 100cqw);
+  height: calc(1.5 / 960 * 100cqw);
+}
+
+.bespoke-scene-poster > .bespoke-scene-compact .bespoke-scene-kicker {
+  top: calc(12 / 540 * 100cqw);
+  left: calc(20 / 540 * 100cqw);
+  gap: calc(10 / 540 * 100cqw);
+  max-width: calc(100% - 40 / 540 * 100cqw);
+  padding-block: calc(4 / 540 * 100cqw);
+  font-size: calc(15 / 540 * 100cqw);
+}
+
+.bespoke-scene-poster > .bespoke-scene-compact .bespoke-scene-kicker i {
+  width: calc(16 / 540 * 100cqw);
+  height: calc(1.5 / 540 * 100cqw);
+}
+
+/* On a phone the still poster (reduced motion) sets its title as page type
+   instead, on the page's padding: at the composition's scale it would be
+   under 10px, and the compact scenes leave it the room. */
+@media (max-width: 640px) {
+  .bespoke-scene-poster:not(.bespoke-scene-poster-loading) .bespoke-scene-kicker {
+    top: 6px;
+    left: var(--page-pad);
+    max-width: calc(100% - 2 * var(--page-pad));
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  .bespoke-scene-poster:not(.bespoke-scene-poster-loading) .bespoke-scene-kicker i {
+    width: 12px;
+  }
+}

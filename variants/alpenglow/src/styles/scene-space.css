@@ -1,0 +1,382 @@
+/* Home hero of the rocket theme: the space scene and its scroll-driven camera. */
+
+/* 1. Shell and stage ─────────────────────────────────────────────────────────
+   The shell is the scroll the scene plays over. Its stage is pinned to the
+   top of the window, under the floating header, for the shell's extra height
+   (--rocket-scroll), then leaves with the page. useRocketCamera turns that
+   scroll into a transform on the two moving planes and two custom properties
+   on the flight plane (section 3), never on the stage: a custom property
+   changed here would reach every gradient of the sky and the planet, which
+   the browser would then paint again on every frame. The defaults below are
+   the first frame. The drawing ends in the page colour: the stage needs no
+   edge of its own. */
+
+.rocket-camera-shell {
+  --rocket-scroll: clamp(600px, 100svh, 1000px);
+  position: relative;
+  height: calc(100svh + var(--rocket-scroll));
+}
+
+.rocket-camera-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.rocket-camera-stage.parallax-container {
+  /* One scene unit on screen: the stage height over the framing's height. */
+  --rocket-unit: calc(100cqh / 1080);
+  /* The lit wake behind the ship: the comp's 250 units of the 1775-unit course. */
+  --rocket-wake-share: 0.1408;
+  /* The foot of the scene that fades into the page: the last 200 units. */
+  --rocket-foot: 18.52cqh;
+  /* Where the copy column starts: the page grid, measured on the stage. */
+  --rocket-edge: max(var(--page-pad), (100cqw - var(--page-max)) / 2);
+  /* Top of the hero copy: under the header, and never higher than 23% of
+     the stage, so it keeps its place in the sky whatever the window. */
+  --rocket-copy-top: max(calc(var(--global-header-height) + 2.5rem), 23cqh);
+  display: block;
+  height: 100%;
+  container-type: size;
+  isolation: isolate;
+  /* Until the scene has loaded: its sky, so the drawing fades in over it. */
+  background: linear-gradient(180deg, #05061c 0%, #070821 45%, #0d0e2c 72%, #0a0b1d 100%);
+}
+
+.rocket-camera-stage[data-framing="portrait"] {
+  --rocket-unit: calc(100cqh / 1550);
+  --rocket-foot: 12.9cqh;
+}
+
+.rocket-camera-stage[data-framing="low"] {
+  --rocket-unit: calc(100cqh / 1100);
+  --rocket-foot: 18.18cqh;
+  --rocket-copy-top: calc(var(--global-header-height) + var(--space-4));
+}
+
+/* 2. Planes ──────────────────────────────────────────────────────────────────
+   Each plane is an inline SVG fitted to the stage height and anchored
+   bottom-right; its drawing runs on past the left, the top and the bottom of
+   the viewBox, so no aspect ratio and no camera move uncovers an edge. The
+   stars do not move. The planet and the flight move together, by transform on
+   their own layers. Nothing in the scene has a filter, a mask or a clip path;
+   the only clipping box is the stars' wrapper, which never moves. */
+
+.rocket-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Backwards only: once the scene is in, the fade no longer holds the
+     stars on a layer of their own, which the compositor would draw again
+     on every frame of the scroll. */
+  animation: space-scene-arrive 0.6s var(--motion-ease) backwards;
+}
+
+.rocket-layer svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: block;
+  width: auto;
+  height: 100%;
+  overflow: visible;
+}
+
+.rocket-layer-stars {
+  z-index: 1;
+}
+
+/* The stars start under the header, so none is ever drawn behind its text;
+   their drawing keeps the stage's height, anchored to its bottom. */
+.rocket-stars {
+  position: absolute;
+  inset: calc(var(--global-header-height) + var(--space-2)) 0 0;
+  overflow: hidden;
+}
+
+.rocket-stars svg {
+  height: 100cqh;
+}
+
+/* One coordinate system on two layers: the course stays on the planet. The
+   camera writes the same transform on both, inline (formatPlaneTransform):
+   the slow sink of the flight, plus the drop of a frame that is short for
+   its header or its copy. */
+.rocket-layer-planet,
+.rocket-layer-flight {
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.rocket-layer-planet {
+  z-index: 2;
+}
+
+/* The lit limb: 1.6 units wide, and never under one pixel, or a small frame
+   would draw it as a string of beads. */
+.rocket-limb {
+  vector-effect: non-scaling-stroke;
+  stroke-width: max(1px, 1.6 * var(--rocket-unit));
+}
+
+/* The ship's place on the course and the arrival, 0 to 1, written inline by
+   the camera; the plane has no gradient, so nothing else is painted again. */
+.rocket-layer-flight {
+  --rocket-route: 0;
+  --rocket-arrival: 0;
+  z-index: 3;
+}
+
+/* The foot of the scene is the page itself: whatever the camera does, the
+   stage ends in the page colour, and the page goes on from it. */
+.rocket-camera-stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  height: var(--rocket-foot);
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bg-color) 22%, transparent) 30%,
+    color-mix(in srgb, var(--bg-color) 62%, transparent) 62%,
+    color-mix(in srgb, var(--bg-color) 90%, transparent) 86%,
+    var(--bg-color) 100%
+  );
+}
+
+/* 3. The flight ──────────────────────────────────────────────────────────────
+   The dotted course is the ghost of what lies ahead. Behind the ship, a
+   short warm wake made of pieces, each lit by its own opacity from the ship's
+   place on the course (--rocket-route): the piece the ship is crossing comes
+   up as it crosses, and the ones behind fade out over --rocket-wake-share. */
+
+.rocket-wake path {
+  opacity: clamp(
+    0,
+    min(
+      (var(--rocket-route) - var(--piece-at)) / var(--piece-share),
+      1 - (var(--rocket-route) - var(--piece-at) - var(--piece-share)) /
+        var(--rocket-wake-share)
+    ),
+    1
+  );
+}
+
+/* An open ring; it fills over a short stretch once the ship has passed. */
+.rocket-checkpoint-core {
+  opacity: clamp(
+    0,
+    (var(--rocket-route) - var(--checkpoint-at)) * 40,
+    1
+  );
+}
+
+/* The arrival: the moon's orbit turns warm as the ship reaches it. */
+.rocket-arrival {
+  opacity: calc(var(--rocket-arrival) * 0.85);
+}
+
+/* 4. Hero copy ───────────────────────────────────────────────────────────────
+   Title, tagline and signal link sit in the open sky at the top left of the
+   page grid, under the header, clear of the stars (the camera measures the
+   copy at layout and the scene draws no star around it) and of the moon,
+   the course and the planet (the camera lowers the planet and the flight
+   when a short frame would bring them together). The title keeps to one
+   line: below its hero size it follows the column and the stage height. The
+   copy does not move with the camera: it belongs to the sky. It leaves with
+   the stage at the end of the flight, going up under the header, which turns
+   solid and shows the brand. */
+
+.rocket-camera-stage .hero-content {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 8;
+  display: block;
+  place-items: normal;
+  width: min(100% - 2 * var(--page-pad), var(--page-max));
+  margin-inline: auto;
+  padding: var(--rocket-copy-top) 0 0;
+  text-align: left;
+  color: var(--on-scene);
+}
+
+.rocket-camera-stage .hero-title {
+  color: var(--on-scene);
+  font-size: min(
+    var(--step-hero),
+    (100cqw - 2 * var(--rocket-edge)) / 6,
+    14cqh
+  );
+  white-space: nowrap;
+}
+
+.rocket-camera-stage .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--rocket-edge)) / 8,
+    12cqh
+  );
+}
+
+.rocket-camera-stage .hero-subtitle {
+  margin-top: 0.7em;
+  color: var(--on-scene-soft);
+}
+
+/* The signal link: the only control of the scene. A quiet text link in the
+   warm accent (home.css draws it); here it only takes its place and ink. */
+.rocket-camera-stage .hero-signal-slot {
+  margin-top: var(--space-6);
+}
+
+.rocket-camera-stage .hero-signal {
+  color: var(--accent-text);
+}
+
+/* Portrait: the copy sits in the open sky above the moon. */
+.rocket-camera-stage[data-framing="portrait"] .hero-title {
+  font-size: min(var(--step-hero), (100cqw - 2 * var(--rocket-edge)) / 6);
+}
+
+.rocket-camera-stage[data-framing="portrait"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--rocket-edge)) / 8
+  );
+}
+
+/* Low: a landscape phone or a short browser window. The copy comes closer
+   to the header, and the longer French title takes less of the height. */
+.rocket-camera-stage[data-framing="low"] .hero-title-long {
+  font-size: min(
+    clamp(3rem, 1.4rem + 5.9vw, 6.75rem),
+    (100cqw - 2 * var(--rocket-edge)) / 8,
+    11cqh
+  );
+}
+
+.rocket-camera-stage[data-framing="low"] .hero-subtitle {
+  font-size: 1.125rem;
+}
+
+.rocket-camera-stage[data-framing="low"] .hero-signal-slot {
+  margin-top: var(--space-4);
+}
+
+@keyframes space-scene-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 5. Phones ─────────────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .rocket-camera-shell {
+    --rocket-scroll: clamp(480px, 85svh, 760px);
+  }
+
+  .rocket-camera-stage[data-framing="portrait"] {
+    --rocket-copy-top: max(
+      calc(var(--global-header-height) + 1.75rem),
+      clamp(6.5rem, 17cqh, 9.5rem)
+    );
+  }
+
+  /* The link runs on two lines here. It is set inline, so the arrow follows
+     its last word, and the slot hangs the ring in the margin, so both lines
+     of words share one left edge. Its padding makes each line a target of
+     44px or more without moving the text. */
+  .rocket-camera-stage .hero-signal-slot {
+    --signal-hang: calc(0.875rem + 0.7em);
+    margin-top: var(--space-5);
+    padding-left: var(--signal-hang);
+    font: var(--type-ui);
+    font-weight: var(--weight-medium);
+    line-height: 1.5;
+    text-indent: calc(-1 * var(--signal-hang));
+    text-wrap: balance;
+  }
+
+  /* An inline box is as tall as its font's ascent and descent, a little
+     more than 1em: from 1em, each line comes out at 44px or more. A little
+     more of it is under the words than over them, so the focus ring keeps
+     clear of the tagline. */
+  .rocket-camera-stage .hero-signal {
+    display: inline;
+    padding-block: calc((2.75rem - 1em) / 2 - 0.25rem) calc((2.75rem - 1em) / 2 + 0.25rem);
+  }
+
+  .rocket-camera-stage .hero-signal svg {
+    display: inline-block;
+    vertical-align: -0.1em;
+  }
+
+  .rocket-camera-stage .hero-signal-ring {
+    margin-right: 0.7em;
+  }
+
+  .rocket-camera-stage .hero-signal-arrow {
+    margin-left: 0.5em;
+  }
+
+  /* The second line is the count and its noun: the break comes after "//". */
+  .rocket-camera-stage .hero-signal-tail {
+    white-space: nowrap;
+  }
+}
+
+/* Under 360px the header takes three rows: the tagline keeps to one line. */
+@media (max-width: 359px) {
+  .rocket-camera-stage .hero-subtitle {
+    font-size: 1.125rem;
+  }
+}
+
+@media (max-height: 500px) {
+  .rocket-camera-shell {
+    --rocket-scroll: clamp(420px, 140svh, 600px);
+  }
+}
+
+/* 6. Reduced motion ────────────────────────────────────────────────────────────
+   No pinned scroll: the stage is one screen, a composed still (the camera
+   draws its poster frame), and the scene appears without a fade. */
+
+@media (prefers-reduced-motion: reduce) {
+  .rocket-camera-shell {
+    height: 100svh;
+  }
+
+  .rocket-camera-sticky {
+    position: relative;
+  }
+
+  .rocket-layer {
+    animation: none;
+  }
+}
+
+/* 7. Forced colours ───────────────────────────────────────────────────────────
+   The drawing keeps its own paints, where the forced inks of the header, the
+   hero copy and the signal link would not read: the decorative planes step
+   aside and the copy sits on Canvas, like a page with its background images
+   dropped. With the picture gone there is nothing to pin: the stage is one
+   screen that scrolls with the page, as under reduced motion (section 6). */
+
+@media (forced-colors: active) {
+  .rocket-camera-shell {
+    height: 100svh;
+  }
+
+  .rocket-camera-sticky {
+    position: relative;
+  }
+
+  .rocket-layer {
+    display: none;
+  }
+}

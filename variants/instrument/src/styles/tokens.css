@@ -1,0 +1,377 @@
+/*
+ * Design tokens. One grotesque and one mono, a 12-column grid, hairline rules,
+ * neutrals and exactly one signal colour per theme.
+ *
+ * Order of this file: system tokens (the same in every theme), the colours of
+ * the four themes, the diagram tokens, then the shell's (the footer's fine
+ * print, the phone header's height). Themes are applied on <html> only
+ * (data-theme), so a token defined from another one below resolves per theme.
+ */
+
+/* ---------- System ---------- */
+
+:root {
+  /* Families, loaded in fonts.css. The rest of each stack is what shows while
+     a font loads, or if it never does: the platform grotesque, and monospaced
+     faces whose advance is 0.6em or a little less, like Geist Mono's. */
+  --font-main: "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-main);
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono",
+    Menlo, "Cascadia Mono", Consolas, "Liberation Mono", "DejaVu Sans Mono",
+    monospace;
+
+  /* Type scale. One `font` shorthand per role (weight, size/line height,
+     family) and, where the role is tracked, a letter-spacing token of the
+     same name:
+       font: var(--type-title); letter-spacing: var(--tracking-title);
+     The shorthand resets font-style and font-variant: declare those after it.
+     Sizes are in rem (1rem = 16px in the design). Phone values are further
+     down, under the 760px query. */
+
+  /* Titles: 600. */
+  --type-nameplate: 600 clamp(56px, 10.6vw, 176px)/0.92 var(--font-display);
+  --tracking-nameplate: -0.052em;
+  --type-title: 600 3.375rem/1.04 var(--font-display); /* 54/56 article h1 */
+  --tracking-title: -0.038em;
+  --type-feature: 600 2.875rem/1.04 var(--font-display); /* 46/48 featured post */
+  --tracking-feature: -0.036em;
+  --type-section: 600 2.5rem/1.05 var(--font-display); /* 40/42 section heading */
+  --tracking-section: -0.032em;
+  --type-logbook: 600 4rem/0.95 var(--font-display); /* 64/61 Logbook heading */
+  --tracking-logbook: -0.045em;
+  --type-h2: 600 2rem/2.3125rem var(--font-display); /* 32/37 prose h2 */
+  --tracking-h2: -0.028em;
+  --type-h3: 600 1.375rem/1.75rem var(--font-display); /* 22/28 prose h3 */
+  --tracking-h3: -0.018em;
+  --type-entry: 600 1.375rem/1.75rem var(--font-display); /* 22/28 title in a list */
+  --tracking-entry: -0.02em;
+  --type-entry-lg: 600 1.5rem/1.17 var(--font-display); /* 24/28 Logbook entry */
+  --tracking-entry-lg: -0.022em;
+
+  /* Large numerals: 500, with font-variant-numeric: tabular-nums. */
+  --type-numeral: 500 2.75rem/1 var(--font-display); /* 44 masthead figures */
+  --tracking-numeral: -0.04em;
+  --type-day: 500 2.5rem/2.75rem var(--font-display); /* 40/44 day of an entry */
+  --tracking-day: -0.04em;
+
+  /* Text: 400. */
+  --type-body: 400 1.125rem/1.8125rem var(--font-main); /* 18/29 prose */
+  --type-lede: 400 1.375rem/2.0625rem var(--font-main); /* 22/33 */
+  --tracking-lede: -0.01em;
+  --type-quote: 500 1.75rem/2.25rem var(--font-main); /* 28/36 */
+  --tracking-quote: -0.022em;
+  --type-subtitle: 400 1.375rem/1.9375rem var(--font-main); /* 22/31 under an h1 */
+  --type-deck: 400 1.25rem/1.75rem var(--font-main); /* 20/28 under a featured title */
+  --type-summary: 400 1rem/1.5rem var(--font-main); /* 16/24 summary in a list */
+  --type-base: 400 1rem/1.5 var(--font-main); /* 16/24 document default */
+  --type-ui: 400 0.9375rem/1.375rem var(--font-main); /* 15/22 controls, notes, table text */
+  --type-field: 400 1rem/1.5rem var(--font-main); /* 16/24 text typed in a field, at every width */
+  --type-small: 400 0.875rem/1.375rem var(--font-main); /* 14/22 values, footer, contents */
+  --type-nav: 500 0.875rem/1.25rem var(--font-main); /* 14/20 navigation */
+  --type-caption: 400 0.875rem/1.3125rem var(--font-main); /* 14/21 */
+  /* Labels: 500, uppercase, in --muted. */
+  --type-label: 500 0.6875rem/1rem var(--font-main); /* 11/16 */
+  --tracking-label: 0.09em;
+
+  /* Measured or machine-made: Geist Mono 400, never tracked. */
+  --type-data: 400 0.8125rem/1.25rem var(--font-mono); /* 13/20 dates, read times, tags */
+  --type-data-small: 400 0.75rem/1.125rem var(--font-mono); /* 12/18 annotations, section numbers */
+  --type-data-micro: 400 0.6875rem/1rem var(--font-mono); /* 11/16 counts, line numbers */
+  --type-code: 400 0.84375rem/1.4375rem var(--font-mono); /* 13.5/23 code blocks */
+  --code-inline-size: 0.86em; /* code inside a sentence */
+
+  /* Spacing scale. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+
+  /* Page and grid. */
+  --page-max: 1440px;
+  --margin: 72px;
+  --gutter: 24px;
+  --columns: 12;
+  --grid: repeat(var(--columns), minmax(0, 1fr));
+  /* 604px: the paragraph measure, 63 to 74 characters of body text. */
+  --measure: 37.75rem;
+  /* 636px: six columns of the 1440px grid, for what shares the text column
+     without being a paragraph (headings, lists, figures at text width). */
+  --measure-wide: 39.75rem;
+  --section-gap: var(--sp-9); /* between two sections of a page */
+  --page-top: 28px; /* from the header to the first block of a page */
+  --page-end: var(--sp-10); /* from the last block to the footer */
+
+  /* Fallback only: GlobalHeader publishes the measured height at runtime. */
+  --global-header-height: 64px;
+  /* Height of the reading band pinned under the header. 0 unless a reading
+     device renders one and says so. */
+  --band-h: 0px;
+  /* Height of the profile strip under a home plate. */
+  --strip-h: 110px;
+  /* Where an anchor lands: below the header and the band, with some air.
+     base.css gives it to the document as scroll-padding-top. */
+  --anchor-offset: calc(var(--global-header-height) + var(--band-h) + var(--sp-5));
+
+  /* Rules. A hairline separates, a strong rule opens a block, the signal line
+     marks what is live. */
+  --line: 1px solid var(--rule);
+  --line-strong: 1px solid var(--rule-strong);
+  --line-signal: 2px solid var(--signal);
+
+  /* Radius policy: square. Only drawn marks (a ring, a dot) are round. */
+  --radius: 0;
+  --radius-round: 50%;
+
+  /* Controls. */
+  --control-min: 44px; /* smallest side of anything clickable */
+  --field-height: 48px; /* underlined text field */
+
+  /* Motion. State changes (colour, underline) take --motion-fast, linear. */
+  --motion-fast: 0.12s;
+  --motion-base: 0.2s;
+  --motion-slow: 0.4s;
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Keyboard focus: outline: var(--focus-outline); outline-offset:
+     var(--focus-offset), or --focus-inset where the box clips its overflow. */
+  --focus-outline: 2px solid var(--signal);
+  --focus-offset: 3px;
+  --focus-inset: -2px;
+
+  /* Text selection. */
+  --selection-bg: var(--signal);
+  --selection-ink: var(--on-signal);
+
+  /* The comp's name for the page colour. --bg-color is the one the theme
+     blocks define, and the one index.html and ThemeProvider mirror. */
+  --bg: var(--bg-color);
+}
+
+/* Between the phone and the full grid: the same 12 columns, tighter. */
+
+@media (max-width: 1100px) {
+  :root {
+    --margin: 40px;
+    --gutter: 20px;
+  }
+}
+
+/* Phones. Reading text and controls are 16px or more, labels 13px, mono
+   14px. */
+
+@media (max-width: 760px) {
+  :root {
+    --margin: 16px;
+    --gutter: 12px;
+    --section-gap: var(--sp-8);
+    --page-top: 12px;
+    --page-end: 80px;
+    --strip-h: 96px;
+
+    --type-nameplate: 600 15.6vw/0.92 var(--font-display);
+    --tracking-nameplate: -0.058em;
+    --type-title: 600 2.125rem/1.06 var(--font-display); /* 34/36 */
+    --tracking-title: -0.034em;
+    --type-feature: 600 2.125rem/1.06 var(--font-display); /* 34/36 */
+    --type-section: 600 2rem/1.05 var(--font-display); /* 32/34 */
+    --type-logbook: 600 3rem/0.95 var(--font-display); /* 48/46 */
+    --type-h2: 600 1.6875rem/2rem var(--font-display); /* 27/32 */
+    --type-h3: 600 1.3125rem/1.6875rem var(--font-display); /* 21/27 */
+    --type-entry: 600 1.25rem/1.5625rem var(--font-display); /* 20/25 */
+    --type-entry-lg: 600 1.375rem/1.17 var(--font-display); /* 22/26 */
+    --type-numeral: 500 2.25rem/1 var(--font-display); /* 36 */
+    --type-day: 500 1.75rem/1.875rem var(--font-display); /* 28/30 */
+
+    --type-body: 400 1.0625rem/1.75rem var(--font-main); /* 17/28 */
+    --type-lede: 400 1.25rem/1.875rem var(--font-main); /* 20/30 */
+    --type-quote: 500 1.4375rem/1.9375rem var(--font-main); /* 23/31 */
+    --type-subtitle: 400 1.1875rem/1.6875rem var(--font-main); /* 19/27 */
+    --type-deck: 400 1.125rem/1.625rem var(--font-main); /* 18/26 */
+    --type-summary: 400 1rem/1.4375rem var(--font-main); /* 16/23 */
+    --type-ui: 400 1rem/1.5rem var(--font-main); /* 16/24 */
+    --type-small: 400 1rem/1.5rem var(--font-main); /* 16/24 */
+    --type-nav: 500 1rem/1.5rem var(--font-main); /* 16/24 */
+    --type-caption: 400 1rem/1.5rem var(--font-main); /* 16/24 */
+    --type-label: 500 0.8125rem/1rem var(--font-main); /* 13/16 */
+    --tracking-label: 0.07em;
+
+    --type-data: 400 0.875rem/1.3125rem var(--font-mono); /* 14/21 */
+    --type-data-small: 400 0.875rem/1.3125rem var(--font-mono); /* 14/21 */
+    --type-data-micro: 400 0.875rem/1.3125rem var(--font-mono); /* 14/21 */
+    --type-code: 400 0.875rem/1.4375rem var(--font-mono); /* 14/23 */
+  }
+}
+
+/* ---------- Colours ---------- */
+
+/* Thirteen colours per theme.
+   --bg-color     the page
+   --ink          titles, strong text, numerals, strong rules
+   --body         running text
+   --muted        secondary text, labels, annotations
+   --rule         hairline between two things (a separator, never the only
+                  boundary of a control: it is 1.4:1 on the page)
+   --rule-strong  the rule that opens a block, the underline of a field
+   --tone         quiet surface: code, image placeholders, zones of a figure
+   --plate-tone   the one lit area of a plate (the dawn, the lit side of the planet)
+   --signal       what is live: the current theme, the selected tab, the trace,
+                  the reader's position, focus. Nothing else.
+   --on-signal    text on a signal fill
+   --plot-1..3    drawing inks, the ink colour at three strengths: contours,
+                  secondary lines, main lines */
+
+/* Light, and the default before a theme is applied. */
+
+:root,
+[data-theme="light"] {
+  /* Native controls (select menus, scrollbars, autofill) follow the theme. */
+  color-scheme: light;
+
+  --bg-color: #F6F5F1;
+  --ink: #111110;
+  --body: #1B1B1A;
+  --muted: #5A5955;
+  --rule: #D2D1CC;
+  --rule-strong: #111110;
+  --tone: #ECEAE4;
+  --plate-tone: #E4E1D8;
+  --signal: #1F35D6;
+  --on-signal: #FFFFFF;
+  --plot-1: rgba(17, 17, 16, 0.20);
+  --plot-2: rgba(17, 17, 16, 0.42);
+  --plot-3: rgba(17, 17, 16, 0.72);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-color: #101112;
+  --ink: #F2F1EC;
+  --body: #DEDDD7;
+  --muted: #A09F99;
+  --rule: #2E2F30;
+  --rule-strong: #F2F1EC;
+  --tone: #191A1C;
+  --plate-tone: #222325;
+  --signal: #9DA8FF;
+  --on-signal: #101112;
+  --plot-1: rgba(242, 241, 236, 0.20);
+  --plot-2: rgba(242, 241, 236, 0.42);
+  --plot-3: rgba(242, 241, 236, 0.72);
+}
+
+/* Trail: deep spruce, bone ink, trail-marker orange. */
+
+[data-theme="mountain"] {
+  color-scheme: dark;
+
+  --bg-color: #0F1A17;
+  --ink: #F1EDE2;
+  --body: #DDD9CD;
+  --muted: #9DA79E;
+  --rule: #2B3632;
+  --rule-strong: #F1EDE2;
+  --tone: #17251F;
+  --plate-tone: #33291D;
+  --signal: #FF7A3D;
+  --on-signal: #0F1A17;
+  --plot-1: rgba(241, 237, 226, 0.19);
+  --plot-2: rgba(241, 237, 226, 0.40);
+  --plot-3: rgba(241, 237, 226, 0.72);
+}
+
+/* Space: near black, cold white, one cyan. */
+
+[data-theme="rocket"] {
+  color-scheme: dark;
+
+  --bg-color: #070A12;
+  --ink: #EEF2F8;
+  --body: #D6DCE8;
+  --muted: #95A0B5;
+  --rule: #232937;
+  --rule-strong: #EEF2F8;
+  --tone: #0F1420;
+  --plate-tone: #161D2D;
+  --signal: #8FE3F2;
+  --on-signal: #070A12;
+  --plot-1: rgba(238, 242, 248, 0.19);
+  --plot-2: rgba(238, 242, 248, 0.40);
+  --plot-3: rgba(238, 242, 248, 0.72);
+}
+
+/* ---------- Diagrams ---------- */
+
+/* What the system diagrams, the editorial artwork and the article scenes draw
+   with (figures step): the signal for the live path, ink and the neutrals for
+   everything else. The three status hues (hot: a checkpoint, a boundary, a
+   human decision; danger: a failure; ok: a correct outcome) are the only
+   colours outside the palette. Each is at least 5:1 on --bg-color and on
+   --tone, and they were chosen apart from each other and from the signal,
+   also under deuteranopia and protanopia (OKLab distances in the figures
+   notes). A scene never tells them apart by colour alone. */
+
+:root {
+  --visual-line: var(--signal);
+  --visual-line-secondary: var(--ink);
+  --visual-ink: var(--ink);
+  --visual-muted: var(--muted);
+  --visual-grid: var(--plot-1);
+  --visual-surface: var(--bg-color);
+  --visual-surface-strong: var(--tone);
+}
+
+:root,
+[data-theme="light"] {
+  --visual-hot: #8A5100;
+  --visual-danger: #8E1F2C;
+  --visual-ok: #106F4C;
+}
+
+[data-theme="dark"] {
+  --visual-hot: #E8B030;
+  --visual-danger: #E8798A;
+  --visual-ok: #7FDCA4;
+}
+
+[data-theme="mountain"] {
+  --visual-hot: #F0C961;
+  --visual-danger: #F59AAA;
+  --visual-ok: #76B06F;
+}
+
+[data-theme="rocket"] {
+  --visual-hot: #FBCA39;
+  --visual-danger: #F69A9D;
+  --visual-ok: #7AB22C;
+}
+
+/* ---------- Shell (header, footer) ---------- */
+
+:root {
+  /* Fine print: the footer's copyright line. 12/18. */
+  --type-fine: 400 0.75rem/1.125rem var(--font-main);
+}
+
+/* The phone header has two rows (shell.css): 54 + 44 + 2 + the hairline.
+   Like the 64px above, only the value before GlobalHeader measures it. */
+
+@media (max-width: 760px) {
+  :root {
+    --global-header-height: 101px;
+    --type-fine: 400 0.875rem/1.375rem var(--font-main); /* 14/22 */
+  }
+}
+
+/* The legacy aliases of the previous design (--text-primary, --card-bg,
+   --gradient-start and 31 more) are gone: the integration step deleted each
+   one once nothing in src/ read it. Nothing maps old names any more. */

@@ -1,0 +1,56 @@
+import { useTranslation } from "react-i18next";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { normalizeLocale, withLocale } from "../routing";
+import type { PostLocale } from "../../features/posts/content";
+import type { ScrollNavigationState } from "../../app/useScrollManagement";
+
+// Each language is named in itself: that is the name its readers look for.
+const LANGUAGES: ReadonlyArray<{ locale: PostLocale; code: string; name: string }> = [
+  { locale: "en", code: "EN", name: "English" },
+  { locale: "fr", code: "FR", name: "Français" },
+];
+
+export function LanguageSwitcher() {
+  const { i18n, t } = useTranslation();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const params = useParams();
+  const currentLocale = normalizeLocale(params.locale);
+
+  const switchLocale = (locale: PostLocale) => {
+    if (locale === currentLocale) {
+      return;
+    }
+
+    void i18n.changeLanguage(locale);
+    const nextPath = withLocale(location.pathname, locale);
+    // Same page, other language: the reader keeps their place in it.
+    const state: ScrollNavigationState = { preserveScroll: true };
+    void navigate(
+      { pathname: nextPath, search: location.search, hash: location.hash },
+      { replace: true, state },
+    );
+  };
+
+  return (
+    <div className="lang-switcher" role="group" aria-label={t("ui.language")}>
+      {LANGUAGES.map((language) => (
+        <button
+          key={language.locale}
+          className="lang-btn"
+          onClick={() => switchLocale(language.locale)}
+          type="button"
+          lang={language.locale}
+          aria-pressed={currentLocale === language.locale}
+        >
+          {/* The button's name is the language's own name, as real content.
+              The code is what is shown: the name is only hidden visually. */}
+          <span className="lang-code" aria-hidden="true">
+            {language.code}
+          </span>
+          <span className="lang-name">{language.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}

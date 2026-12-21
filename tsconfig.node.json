@@ -5,5 +5,5 @@
     "moduleResolution": "Bundler",
     "allowSyntheticDefaultImports": true
   },
-  "include": ["vite.config.ts", "scripts/**/*.mjs"]
+  "include": ["vite.config.ts", "scripts/**/*.mjs", "variants/*/scripts/**/*.mjs"]
 }

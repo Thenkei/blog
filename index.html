@@ -3,7 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- Every "variant." placeholder belongs to the week's design
+         variant and is filled in at build time (variants/vite-plugin.ts),
+         which also adds the variant's favicon.
+         The font files every page sets its first screen in, fetched with the
+         document instead of after the stylesheet. -->
+    {{ variant.fontPreloads }}
+    <meta name="{{ variant.metaName }}" content="{{ variant.id }}" />
 
     <meta name="keywords" content="backend engineering, distributed systems, nodejs, postgresql, ai engineering, architecture" />
     <meta name="author" content="Morgan Perre" />
@@ -29,18 +35,13 @@
     <meta name="twitter:description" content="Engineering deep dives, architecture notes, and field-tested lessons from backend systems and AI-assisted development." data-page-head />
     <!-- page-head:end -->
 
-    <meta name="theme-color" content="#0b1221" />
+    <meta name="theme-color" content="{{ variant.lightColor }}" />
     <script>
       // Apply the saved theme before the first paint. Without this the page
       // renders with the default tokens until the app bundle has loaded, then
       // flips. Mirrors getInitialThemeMode in ThemeProvider.
       (function () {
-        var themeColors = {
-          light: "#f6f9ff",
-          dark: "#0b1221",
-          mountain: "#0b1c1a",
-          rocket: "#040710",
-        };
+        var themeColors = {{ variant.themeColorsJson }};
         var theme = null;
         try {
           theme = localStorage.getItem("themeMode") || localStorage.getItem("theme");
@@ -59,16 +60,14 @@
       })();
     </script>
     <style>
-      /* Matches --bg-color per theme, so the document is never white behind a
-         dark theme while the stylesheet loads. */
-      html { background: #0b1221; }
-      html[data-theme="light"] { background: #f6f9ff; }
-      html[data-theme="mountain"] { background: #0b1c1a; }
-      html[data-theme="rocket"] { background: #040710; }
+      /* Matches --bg-color per theme, so the document is never another colour
+         than its theme's while the stylesheet loads. Light is the default, as
+         in each variant's tokens.css. */
+      {{ variant.themeBackgrounds }}
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/variants/{{ variant.id }}/src/main.tsx"></script>
   </body>
 </html>

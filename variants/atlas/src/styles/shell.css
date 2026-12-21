@@ -1,0 +1,1019 @@
+/* The frame around every page: skip link, header, theme and language controls, footer, not-found page. */
+
+/* ------------------------------------------------------------------ Header */
+
+/*
+ * One opaque bar pinned to the top of the window: the brand, the navigation,
+ * the themes, the languages, and one hairline under them. Three layouts:
+ *
+ *   above 900px    one bar of 64px, with the sizes of the comp
+ *   820 to 900px   one bar of 56px, every target 44px
+ *   below 820px    two rows: brand and languages, then navigation and themes
+ *
+ * 820px is the frame's own breakpoint: the French header needs 793px to sit
+ * on one row with a word space between the brand and the navigation, and a
+ * little air on top of that. Each height includes the hairline and is the
+ * value of --header-h at that width (tokens.css), which is also what
+ * --global-header-height falls back to until GlobalHeader has measured the
+ * bar: the page does not move when it does.
+ */
+
+.global-header {
+  /* Every control is this tall; so is the second row of the narrow layout. */
+  --header-control: 44px;
+  --header-theme-w: 40px;
+  --header-lang-w: 36px;
+  --header-lang-size: 12.5px;
+  /* How far the last language is pulled out, so that its letters, not its
+     box, end on the column line. */
+  --header-lang-pull: 9px;
+  /* The space between two items of the bar, and the air of the two short
+     rules: each stands this far from the ink on both of its sides. The
+     glyphs (20px) and the codes are inset in their targets, so the targets
+     come that much closer to the rules than the ink does. The inset of a
+     code follows from the width of its letters: it is given, not computed. */
+  --header-gap: 26px;
+  --header-air: 26px;
+  --header-glyph-inset: calc((var(--header-theme-w) - 20px) / 2);
+  --header-code-inset: 8.5px;
+  /* The marks of the current page, theme and language sit on one line, this
+     far above the bottom of their control. */
+  --header-mark-bottom: 8px;
+
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: var(--hairline);
+  background: var(--bg-color);
+  color: var(--ink);
+}
+
+/* The controls are centred on the bar, hairline included: the pixel given
+   back at the top keeps them on whole pixels. */
+
+.global-header-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--header-gap);
+  min-height: calc(var(--header-h) - var(--rule-w));
+  padding-top: var(--rule-w);
+}
+
+/* The focus outline of a control is drawn inside its box: nothing crosses
+   the hairlines of the bar or leaves the window. */
+
+.global-header :where(a, button):focus-visible {
+  outline-offset: -3px;
+}
+
+/* The words of the bar stand on one baseline, whatever their size: each is
+   set in a line of the navigation's size, centred in its control, and takes
+   its own size inside that line. */
+
+.global-header-brand-line,
+.global-header-nav a,
+.lang-code,
+.skip-link {
+  font-size: var(--fs-ui);
+  line-height: var(--lh-ui);
+}
+
+/* Brand. Its box is 6px wider than its drawing on each side, for the focus
+   outline, and pulled back by as much: the mark sits on the column line. */
+
+.global-header-lead {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin-inline: -6px auto;
+}
+
+.global-header-brand {
+  --brand-gap: 12px;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap);
+  min-height: var(--header-control);
+  padding-inline: 6px;
+  white-space: nowrap;
+  text-decoration-line: none;
+}
+
+.global-header-brand-name {
+  font-size: var(--fs-brand);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  letter-spacing: var(--ls-brand);
+}
+
+/* The mark: the ornament's ring and dot on a line (BrandMark.tsx). */
+
+.brand-mark {
+  flex: none;
+  width: 30px;
+  height: 16px;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.brand-mark-line {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: var(--ring-w);
+}
+
+.brand-mark-ring {
+  fill: var(--bg-color);
+  stroke: currentcolor;
+  stroke-width: var(--ring-w);
+}
+
+.brand-mark-core {
+  fill: var(--accent);
+}
+
+/* Skip link: the first stop of the keyboard. It is drawn only while it has
+   the focus, and then it takes the place of the brand, box for box. */
+
+.skip-link {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 100%;
+  padding-inline: 6px;
+  background: var(--bg-color);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The skip link brings the content to the top of the window: the content
+   stops under the bar, not behind it. */
+
+#main-content {
+  scroll-margin-top: var(--global-header-height);
+}
+
+/* Navigation and themes: two items of the bar here, the second row of the
+   narrow layout below. */
+
+.global-header-menu {
+  display: contents;
+}
+
+.global-header-nav {
+  display: flex;
+  align-items: center;
+  margin-inline: -6px;
+}
+
+.global-header-nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--header-control);
+  padding-inline: 6px;
+  white-space: nowrap;
+  text-decoration-line: none;
+}
+
+/* 32px between the two words: the links' own padding, and this. */
+
+.global-header-nav-gap {
+  flex: 0 0 20px;
+}
+
+/* The current item of each control is marked by a line in the accent, never
+   by colour alone. The three lines are drawn the same way (a border: a
+   background would be dropped in forced colours) and on the same level. */
+
+.global-header-brand::after,
+.global-header-nav a::after,
+.theme-switcher-face::after,
+.lang-code::after {
+  position: absolute;
+  bottom: var(--header-mark-bottom);
+  border-top: 1.5px solid var(--accent);
+}
+
+.global-header-nav a:hover::after,
+.global-header-nav a[aria-current="page"]::after {
+  inset-inline: 6px;
+  border-top-width: var(--rule-w);
+  content: "";
+}
+
+/* Under the pointer the name of the blog takes the same line, as wide as
+   the name: the mark before it stays bare. */
+
+.global-header-brand:hover::after {
+  inset-inline: calc(36px + var(--brand-gap)) 6px;
+  border-top-width: var(--rule-w);
+  content: "";
+}
+
+/* Themes: four hairline glyphs on the native radio group. */
+
+.theme-switcher,
+.lang-switcher {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.theme-switcher {
+  margin-inline-start: calc(var(--header-air) - var(--header-gap));
+  padding-inline-start: calc(var(--header-air) - var(--header-glyph-inset));
+}
+
+/* The short rule between two groups of the bar, at the start of the second. */
+
+.theme-switcher::before,
+.lang-switcher::before {
+  position: absolute;
+  inset-inline-start: 0;
+  top: calc(50% - 9px);
+  height: 18px;
+  border-inline-start: var(--hairline-2);
+  content: "";
+}
+
+.theme-switcher-option {
+  position: relative;
+  flex: 0 1 auto;
+  width: var(--header-theme-w);
+  height: var(--header-control);
+  cursor: pointer;
+}
+
+/* The input covers its option. It takes the pointer and the keyboard focus;
+   the face under it shows the state. Never `display: none`: the radio has to
+   stay focusable and in the accessibility tree. */
+
+.theme-switcher-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.theme-switcher-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ink-3);
+  transition: color var(--motion-fast) var(--motion-ease-standard);
+}
+
+.theme-switcher-glyph {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The name of each theme stays in its label, for assistive technology (the
+   radio's name) and as the tooltip; the face shows the glyph alone. */
+
+.theme-switcher-label,
+.lang-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.theme-switcher-option:hover .theme-switcher-face,
+.theme-switcher-input:checked + .theme-switcher-face {
+  color: var(--ink);
+}
+
+.theme-switcher-input:checked + .theme-switcher-face::after {
+  inset-inline: calc(50% - 10px);
+  content: "";
+}
+
+.theme-switcher-input:focus-visible + .theme-switcher-face {
+  outline: var(--focus-outline);
+  outline-offset: -3px;
+  border-radius: 1px;
+  color: var(--ink);
+}
+
+/* Languages: two buttons that show the code and are named by the language. */
+
+.lang-switcher {
+  margin-inline: calc(var(--header-air) - var(--header-gap) - var(--header-glyph-inset))
+    calc(-1 * var(--header-lang-pull));
+  padding-inline-start: calc(var(--header-air) - var(--header-code-inset));
+}
+
+.lang-btn {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  min-width: var(--header-lang-w);
+  height: var(--header-control);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--motion-ease-standard);
+}
+
+.lang-btn:hover,
+.lang-btn[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* The code's line is centred in the button by its padding (a flex box would
+   give the letters a line of their own size, off the shared baseline). The
+   tracking adds space after the last letter too: taken back, so the code is
+   centred on its letters and its mark is as wide as they are. */
+
+.lang-code {
+  --lang-tracking: calc(0.12 * var(--header-lang-size));
+
+  position: relative;
+  margin-inline-end: calc(-1 * var(--lang-tracking));
+  padding-block: calc((var(--header-control) - var(--fs-ui) * var(--lh-ui)) / 2);
+}
+
+.lang-code-letters {
+  font-size: var(--header-lang-size);
+  font-weight: var(--fw-strong);
+  line-height: 1;
+  letter-spacing: var(--lang-tracking);
+}
+
+.lang-btn[aria-pressed="true"] .lang-code::after {
+  inset-inline: 0 var(--lang-tracking);
+  content: "";
+}
+
+/* A finger needs 44px in both directions. */
+
+@media (pointer: coarse) {
+  .global-header {
+    --header-theme-w: 44px;
+    --header-lang-w: 44px;
+    --header-lang-pull: 13px;
+    --header-code-inset: 12.5px;
+  }
+}
+
+/* 820 to 900px: the same bar, lower and tighter. */
+
+@media (max-width: 900px) {
+  .global-header {
+    --header-theme-w: 44px;
+    --header-lang-w: 44px;
+    --header-lang-size: 13px;
+    --header-lang-pull: 12.5px;
+    --header-gap: 12px;
+    --header-air: 20px;
+    --header-code-inset: 12px;
+  }
+
+  .global-header-brand {
+    --brand-gap: 10px;
+  }
+
+  /* 24px between the two words. */
+  .global-header-nav-gap {
+    flex-basis: 12px;
+  }
+}
+
+/* Below 820px: two rows, a hairline between them. The brand and the
+   languages keep the first; the navigation and the themes share the second,
+   one at each end of the column. */
+
+@media (max-width: 819px) {
+  .global-header {
+    --header-brand-row: calc(var(--header-h) - var(--header-control) - 2 * var(--rule-w));
+  }
+
+  .global-header::before {
+    position: absolute;
+    inset-inline: 0;
+    top: var(--header-brand-row);
+    border-top: var(--hairline);
+    content: "";
+  }
+
+  .global-header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--header-brand-row) var(--header-control);
+    gap: var(--rule-w) 12px;
+    min-height: 0;
+    padding-top: 0;
+  }
+
+  .global-header-lead {
+    grid-area: 1 / 1;
+    justify-self: start;
+    margin-inline-end: 0;
+  }
+
+  /* 18px, and a little less on the narrowest phones, where the French name
+     would meet the languages. */
+  .global-header-brand-name {
+    font-size: clamp(17px, 5vw, var(--fs-brand));
+  }
+
+  .lang-switcher {
+    grid-area: 1 / 2;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  .theme-switcher::before,
+  .lang-switcher::before {
+    content: none;
+  }
+
+  .global-header-menu {
+    grid-area: 2 / 1 / auto / -1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* The navigation takes what the themes leave. Of that room, the first 12px
+     widen the space between its two words (12 to 24px); the rest stays empty
+     after the second one. When the row runs short it is the themes that give
+     way, never the words. */
+  .global-header-nav {
+    flex: 1 1 auto;
+  }
+
+  .global-header-nav-gap {
+    flex: 1 0 0;
+    max-width: 12px;
+  }
+
+  .global-header-nav a:last-of-type {
+    margin-inline-end: auto;
+  }
+
+  /* The box of the themes is as wide as their drawing: from the first glyph,
+     12px after the last word at the nearest (the first target then starts
+     where the word ends, never over it), to the last glyph, which ends on
+     the column line. Four glyphs of 20px and three spaces of 24px make 152px:
+     the English row holds them from 324px, the French one from 363px. Below
+     that the spaces close up evenly. */
+  .theme-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) 20px;
+    flex: 0 1 152px;
+    min-width: 110px;
+    margin-inline-start: 12px;
+    padding-inline-start: 0;
+  }
+
+  /* The three tracks before the last glyph each measure the distance from
+     one glyph to the next. Every target is centred on its glyph: the first
+     three start half a space before their track, the fourth ends half a
+     space after the third. The first and the last overhang the box by half
+     a space; the last one runs into the page margin. A target is as wide as
+     a track and one pixel more, up to 44px: one that would miss 44px by less
+     than a pixel keeps them. Neighbours then overlap by a pixel at most. */
+  .theme-switcher-option {
+    grid-row: 1;
+    justify-self: start;
+    width: 100%;
+    min-width: min(var(--header-control), calc(100% + 1px));
+    transform: translateX(calc(10px - 50%));
+  }
+
+  .theme-switcher-option:nth-child(1) {
+    grid-column: 1;
+  }
+
+  .theme-switcher-option:nth-child(2) {
+    grid-column: 2;
+  }
+
+  .theme-switcher-option:nth-child(3) {
+    grid-column: 3;
+  }
+
+  .theme-switcher-option:nth-child(4) {
+    grid-column: 3;
+    justify-self: end;
+    transform: translateX(calc(10px + 50%));
+  }
+}
+
+/* --------------------------------------------------------- Shared pieces */
+
+/* The arrow of a link that leads on (ArrowIcon.tsx): the fonts have none. */
+
+.arrow-icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A link, or a button, that stands on its own line under a text: underlined
+   in the accent like any text link, tall enough for a finger, and followed
+   by the arrow when it leads to another page. */
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: var(--fs-ui);
+  font-style: normal;
+  font-weight: var(--fw-ui);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--ls-ui);
+  text-align: start;
+  text-decoration-line: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: var(--underline-offset);
+  cursor: pointer;
+}
+
+.text-action:hover {
+  text-decoration-thickness: var(--mark-w);
+}
+
+.text-action .arrow-icon {
+  color: var(--accent);
+  transition: transform var(--motion-fast) var(--motion-ease-standard);
+}
+
+.text-action:hover .arrow-icon {
+  transform: translateX(4px);
+}
+
+/* ------------------------------------------------------------------ Footer */
+
+/*
+ * The colophon of every page: who writes here, the topics as a second way
+ * into the archive, where else to find the author, how the page is set.
+ * On the twelve columns from 1280px; the notice above the three columns of
+ * links below that; two columns of links below 820px.
+ */
+
+.site-footer {
+  border-top: var(--hairline);
+  background: var(--bg-color);
+  color: var(--ink);
+}
+
+.site-footer-inner {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  padding-block: 56px 40px;
+}
+
+.site-footer-about {
+  grid-column: 1 / span 5;
+}
+
+.site-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-brand);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-brand);
+  line-height: 1.2;
+}
+
+.site-footer-summary {
+  max-width: 24em;
+  margin: 14px 0 0;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.site-footer-about-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+
+.site-footer-topics {
+  grid-column: 7 / span 4;
+}
+
+.site-footer-elsewhere {
+  grid-column: 11 / span 2;
+}
+
+.site-footer-label {
+  margin: 0 0 10px;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+.site-footer-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer-list li {
+  margin: 0;
+}
+
+/* The eight topics read down two columns, in the order of the topics page. */
+
+.site-footer-list-topics {
+  display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  column-gap: var(--gutter);
+}
+
+.site-footer-list a {
+  display: inline-block;
+  padding-block: 6px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration-line: none;
+}
+
+.site-footer-list a:hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--rule-w);
+  text-underline-offset: 5px;
+}
+
+.site-footer-colophon {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px var(--s4);
+  margin-top: var(--s6);
+  padding-top: var(--s3);
+  border-top: var(--hairline);
+  color: var(--ink-3);
+  font-size: var(--fs-note);
+  line-height: var(--lh-note);
+}
+
+.site-footer-colophon p {
+  margin: 0;
+  color: inherit;
+  text-wrap: pretty;
+}
+
+.site-footer-colophon-note {
+  font-style: italic;
+  text-align: end;
+}
+
+/* Below 1280px the notice takes the first row and the links the second, in
+   thirds: two for the topics, one for the rest. */
+
+@media (max-width: 1279px) {
+  .site-footer-about {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer-topics {
+    grid-column: 1 / span 8;
+    margin-top: 40px;
+  }
+
+  .site-footer-elsewhere {
+    grid-column: 9 / span 4;
+    margin-top: 40px;
+  }
+
+  .site-footer-colophon {
+    flex-direction: column;
+  }
+
+  .site-footer-colophon-note {
+    text-align: start;
+  }
+}
+
+/* Compact: every link is a 44px target. */
+
+@media (max-width: 900px) {
+  .site-footer-inner {
+    padding-block: 40px 28px;
+  }
+
+  .site-footer-about-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+  }
+
+  .site-footer-topics,
+  .site-footer-elsewhere {
+    margin-top: var(--s4);
+  }
+
+  .site-footer-label {
+    margin-bottom: 2px;
+  }
+
+  .site-footer-list a {
+    min-width: 44px;
+    padding-block: 13px;
+  }
+
+  .site-footer-colophon {
+    margin-top: var(--s4);
+  }
+}
+
+/* Below 820px: one column, and every list of links on the same two. */
+
+@media (max-width: 819px) {
+  .site-footer-inner {
+    display: block;
+  }
+
+  .site-footer-list {
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: var(--gutter);
+  }
+
+  .site-footer-list-topics {
+    grid-template-rows: repeat(4, auto);
+  }
+
+  .site-footer-list a {
+    white-space: normal;
+  }
+}
+
+/* ------------------------------------------- Not found, and failed to load */
+
+/*
+ * The pages that have nothing to show are set like the first screen of an
+ * article: label, title and a subtitle on columns 1 to 7, and where the cover
+ * would be, a small plate of the course gone wrong (OffCourseFigure.tsx).
+ */
+
+.notice-page {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: start;
+}
+
+.notice-body {
+  grid-column: 1 / span 7;
+}
+
+.notice-body h1 {
+  margin: 0 0 20px -0.03em;
+}
+
+.notice-text {
+  max-width: 24em;
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-subtitle);
+  font-style: italic;
+  font-weight: var(--fw-subtitle);
+  line-height: var(--lh-subtitle);
+  letter-spacing: var(--ls-subtitle);
+  text-wrap: pretty;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s6);
+  margin-top: var(--s4);
+}
+
+/* The plate stands on the last line of the text when the text is the taller
+   of the two. */
+
+.notice-page .off-course {
+  grid-column: 8 / -1;
+  align-self: end;
+}
+
+/* The plate, in the inks of the atlas maps: the hill as contour lines in
+   faint ink over a tint, every third one firmer; the plotted course dashed in
+   the accent on a casing of paper; checkpoints as rings; the flag in the
+   signal colour; and the brand's ring and dot for where the reader is. */
+
+.off-course {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+}
+
+.off-course-tint {
+  fill: var(--ink);
+  fill-opacity: 0.028;
+}
+
+.off-course-ground {
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  stroke-opacity: 0.25;
+}
+
+.off-course-index {
+  stroke-width: 1.05;
+  stroke-opacity: 0.42;
+}
+
+.off-course-case {
+  stroke: var(--bg-color);
+  stroke-width: 5;
+}
+
+.off-course-plan {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 5;
+}
+
+.off-course-stray {
+  stroke: var(--ink-2);
+  stroke-width: 1.1;
+  stroke-dasharray: 1.5 4.5;
+  stroke-linecap: round;
+}
+
+.off-course-break {
+  stroke: var(--ink-2);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+}
+
+.off-course-start,
+.off-course-checkpoint {
+  fill: var(--bg-color);
+  stroke: var(--accent);
+  stroke-width: var(--ring-w);
+}
+
+.off-course-start {
+  stroke-dasharray: 2 2;
+}
+
+.off-course-checkpoint-core {
+  fill: var(--accent);
+}
+
+.off-course-pole {
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+
+.off-course-flag {
+  fill: var(--signal);
+}
+
+.off-course-mark-ring {
+  fill: var(--bg-color);
+  stroke: var(--ink);
+  stroke-width: var(--ring-w);
+}
+
+.off-course-mark-core {
+  fill: var(--accent);
+}
+
+/* Below 1041px the plate goes under the text, as a cover does. */
+
+@media (max-width: 1040px) {
+  .notice-page {
+    display: block;
+  }
+
+  .notice-page .off-course {
+    max-width: 480px;
+    margin-top: var(--s6);
+  }
+}
+
+@media (max-width: 900px) {
+  .notice-body h1 {
+    margin: 0 0 14px -0.02em;
+  }
+
+  .notice-actions {
+    margin-top: var(--s3);
+  }
+
+  .notice-page .off-course {
+    margin-top: var(--s5);
+  }
+}
+
+/* ------------------------------------------------------------ Forced colours */
+
+/* The system palette replaces the theme: the inks of the drawings follow it,
+   and the marks of the current items take the highlight. */
+
+@media (forced-colors: active) {
+  .global-header-brand::after,
+  .global-header-nav a::after,
+  .theme-switcher-face::after,
+  .lang-code::after {
+    border-top-color: Highlight;
+  }
+
+  .theme-switcher-input:focus-visible + .theme-switcher-face {
+    outline-color: Highlight;
+  }
+
+  /* An SVG that sets its own colour keeps it in forced colours: these two
+     are named. */
+  .brand-mark-line {
+    stroke: CanvasText;
+  }
+
+  .text-action .arrow-icon {
+    stroke: LinkText;
+  }
+
+  .brand-mark-ring,
+  .off-course-start,
+  .off-course-checkpoint,
+  .off-course-mark-ring {
+    fill: Canvas;
+    stroke: CanvasText;
+  }
+
+  .brand-mark-core,
+  .off-course-checkpoint-core,
+  .off-course-flag,
+  .off-course-mark-core {
+    fill: Highlight;
+  }
+
+  .off-course-tint {
+    fill: none;
+  }
+
+  .off-course-case {
+    stroke: Canvas;
+  }
+
+  .off-course-ground,
+  .off-course-plan,
+  .off-course-stray,
+  .off-course-break,
+  .off-course-pole {
+    stroke: CanvasText;
+  }
+}
