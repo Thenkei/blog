@@ -1,0 +1,112 @@
+---
+title: "The versions of this blog"
+subtitle: "From the first rough drafts in January to four designs that take turns every week."
+summary: "I drew the first version of this blog myself, then reworked it with AI, but it still looked like a draft. Since December the blog has four designs, and it switches to the next one every Monday."
+visualId: "blog-design-variants"
+publishedAt: "2026-12-25"
+readTimeMinutes: 4
+tags:
+  - ai
+  - frontend
+  - design
+  - personal
+---
+
+export const shots = import.meta.glob("/src/assets/images/posts/blog-design-variants-*", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+export function Shot({ name, alt, height, children }) {
+  const src = (width, format) => shots[`/src/assets/images/posts/blog-design-variants-${name}-${width}.${format}`];
+  const sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1100px";
+  return (
+    <figure className="post-visual">
+      <picture>
+        <source type="image/avif" srcSet={`${src(960, "avif")} 960w, ${src(1600, "avif")} 1600w`} sizes={sizes} />
+        <source type="image/webp" srcSet={`${src(960, "webp")} 960w, ${src(1600, "webp")} 1600w`} sizes={sizes} />
+        <img src={src(1600, "jpg")} alt={alt} loading="lazy" decoding="async" width="1600" height={height} />
+      </picture>
+      <figcaption>{children}</figcaption>
+    </figure>
+  );
+}
+
+This blog has changed its look several times since January. As of this week it has four designs, and the site moves from one to the next every Monday. Here are the versions in order, with a screenshot of each.
+
+<ConceptMotionFigure assetId="blog-design-history">
+  Three stages: drafts by hand, reworks with AI, then four designs.
+</ConceptMotionFigure>
+
+## January: the first version
+
+I made the first commit on 14 January 2026, with a first article. The home page had a dark background crossed by printed circuit tracks, a mountain range, and the title in capitals in a blue-to-green gradient. The subtitle has not changed since: Engineering / Running / Evolution.
+
+On 20 January I added French, a first theme system, a reading progress bar and a footer.
+
+<Shot name="2026-01" height="1000" alt="The home page in January 2026: a dark grey background crossed by green printed circuit tracks, a range of grey mountains, and the title MORGAN'S BLOG in capitals in a blue-to-green gradient.">
+  14 January 2026: the home page of the first commit.
+</Shot>
+
+## February: Mountain and Rocket
+
+In February I added two themes next to light and dark. On 1 February, Rocket: a ringed planet, asteroids and a rocket. On 10 February, Mountain: layers of mountains in parallax, a moon and a path in the foreground.
+
+I drew them myself, and they were not pretty. But the two subjects of the home page were set: trail running on one side, space on the other. They have not changed since.
+
+<Shot name="2026-02" height="497" alt="Two screenshots from February 2026. On the left, the Mountain theme: flat blue and green mountains under a moon, and the title Morgan's Blog in a gradient. On the right, the Rocket theme: a blue planet with a purple ring, pentagon asteroids and a small rocket.">
+  23 February 2026: the Mountain and Rocket themes.
+</Shot>
+
+## Reworking it with AI
+
+From July on, I reworked the design with coding agents. In July, the list of articles and the reading layout. In August, a cartographic direction for the article visuals and a new reading progress bar for Rocket. At the end of September, animations inside the articles. On 13 November, the Mountain scene was redrawn: a runner, a switchback path, two checkpoints and a flag on the pass.
+
+Each pass improved one part, but the whole still looked like a draft. In December the title still had the February gradient, and the Rocket scene still had its February layout.
+
+<Shot name="2026-12" height="497" alt="Two screenshots from December 2026. On the left, the redrawn Mountain scene: a runner at the foot of a switchback path that climbs to a flag, in front of snowy mountains. On the right, the Rocket scene: the same ringed planet, cratered asteroids and a rocket at the bottom left.">
+  19 December 2026: the Mountain scene redrawn in November, and Rocket.
+</Shot>
+
+## December: four designs
+
+On 20 December I had a coding agent build four complete directions, each in its own PR ([#68](https://github.com/Thenkei/blog/pull/68) to [#71](https://github.com/Thenkei/blog/pull/71)). Each has its own typography, its own colours and its own art direction document. The result is much more solid and more professional than the earlier versions, and all four keep trail running and space.
+
+### Instrument
+
+A single typeface, Inter, on a strict grid, with hairlines instead of cards. The Trail scene is a plate of contour lines, with a dotted trace, two checkpoints and an elevation profile. The Space scene is a flyby of Saturn, with the rings to scale, hour marks and a speed profile.
+
+<Shot name="instrument" height="497" alt="The Instrument design on a black background. On the left, fine contour lines, an orange dotted trace up to a pass and an elevation profile at the bottom. On the right, Saturn drawn in line, the flyby trajectory and a speed profile.">
+  Instrument: the Trail and Space scenes.
+</Shot>
+
+### Carnet
+
+A field notebook printed on four papers, set in Literata. The Trail scene is a topographic map on buff paper. The route starts at Localhost, goes through Cache Hut and Data Lake, and ends at Release Pass. The Space scene is a star chart on indigo paper, with the stars of the d3-celestial catalogue. A numbered ring marks the checkpoints, the sections of the articles and the table of contents.
+
+<Shot name="carnet" height="497" alt="The Carnet design. On the left, a topographic map on buff paper with a red route, numbered rings and a profile. On the right, an indigo star chart with Orion, Taurus, Saturn and a trajectory marked with numbered rings.">
+  Carnet: the Trail map and the star chart.
+</Shot>
+
+### Atlas
+
+A field atlas, set in a single serif, Source Serif 4, on warm paper. The Trail scene is a lithograph of a 100 km course that climbs to a pass at sunrise. The Space scene is a celestial map with the trajectory of a flyby.
+
+<Shot name="atlas" height="497" alt="The Atlas design. On the left, layered green mountains, a runner at the bottom and a dotted trace with two checkpoints, at 30 and 62 km, up to the pass at 100 km. On the right, a ringed planet on a celestial map, with a trajectory and three transmission points.">
+  Atlas: the Trail and Space plates.
+</Shot>
+
+### Alpenglow
+
+Cold fields of colour and a single warm light, with Fraunces for the titles. The Trail scene is a mountain at first light, with a tiny runner and a flag on the pass. The Space scene is the edge of a planet coming into the frame, with a spacecraft reduced to a dot.
+
+<Shot name="alpenglow" height="497" alt="The Alpenglow design. On the left, layers of blue mountains under a pink sky, a lit summit, a pale path and a small runner. On the right, the edge of a large purple planet against a night sky, and a dotted trajectory.">
+  Alpenglow: the Trail and Space scenes.
+</Shot>
+
+## One design a week
+
+I like all four and I do not want to choose. So the site shows them in turn. It is rebuilt every night, and the build takes the design of the current week: Instrument, Carnet, Atlas, then Alpenglow, and round again. The switch happens on Monday.
+
+This week it is Instrument. On Monday 28 December it will be Carnet. How it works is described in [PR #72](https://github.com/Thenkei/blog/pull/72).

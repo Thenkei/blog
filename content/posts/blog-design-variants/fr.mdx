@@ -1,0 +1,112 @@
+---
+title: "Les versions de ce blog"
+subtitle: "Des premières ébauches de janvier aux quatre designs qui tournent chaque semaine."
+summary: "J’ai dessiné la première version de ce blog moi-même, puis je l’ai reprise avec l’IA, mais elle avait toujours l’air d’un brouillon. Depuis décembre, le blog a quatre designs, et il en change chaque lundi."
+visualId: "blog-design-variants"
+publishedAt: "2026-12-25"
+readTimeMinutes: 4
+tags:
+  - ia
+  - frontend
+  - design
+  - personnel
+---
+
+export const shots = import.meta.glob("/src/assets/images/posts/blog-design-variants-*", {
+  eager: true,
+  import: "default",
+  query: "?url",
+});
+
+export function Shot({ name, alt, height, children }) {
+  const src = (width, format) => shots[`/src/assets/images/posts/blog-design-variants-${name}-${width}.${format}`];
+  const sizes = "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1100px";
+  return (
+    <figure className="post-visual">
+      <picture>
+        <source type="image/avif" srcSet={`${src(960, "avif")} 960w, ${src(1600, "avif")} 1600w`} sizes={sizes} />
+        <source type="image/webp" srcSet={`${src(960, "webp")} 960w, ${src(1600, "webp")} 1600w`} sizes={sizes} />
+        <img src={src(1600, "jpg")} alt={alt} loading="lazy" decoding="async" width="1600" height={height} />
+      </picture>
+      <figcaption>{children}</figcaption>
+    </figure>
+  );
+}
+
+Ce blog a changé plusieurs fois d’apparence depuis janvier. Depuis cette semaine, il a quatre designs, et le site passe de l’un à l’autre chaque lundi. Voici les versions dans l’ordre, avec une capture de chacune.
+
+<ConceptMotionFigure assetId="blog-design-history">
+  Trois étapes : des ébauches à la main, des reprises avec l’IA, puis quatre designs.
+</ConceptMotionFigure>
+
+## Janvier : la première version
+
+J’ai fait le premier commit le 14 janvier 2026, avec un premier article. La page d’accueil avait un fond sombre traversé de pistes de circuit imprimé, une chaîne de montagnes, et le titre en capitales dans un dégradé de bleu à vert. Le sous-titre n’a pas changé depuis : Engineering / Running / Evolution.
+
+Le 20 janvier, j’ai ajouté le français, un premier système de thèmes, une barre de progression de lecture et un pied de page.
+
+<Shot name="2026-01" height="1000" alt="La page d’accueil de janvier 2026 : un fond gris foncé traversé de pistes de circuit imprimé vertes, une chaîne de montagnes grises, et le titre MORGAN'S BLOG en capitales dans un dégradé de bleu à vert.">
+  14 janvier 2026 : la page d’accueil du premier commit.
+</Shot>
+
+## Février : Montagne et Rocket
+
+En février, j’ai ajouté deux thèmes à côté du clair et du sombre. Le 1er février, Rocket : une planète à anneau, des astéroïdes et une fusée. Le 10 février, Montagne : des couches de montagnes en parallaxe, une lune et un chemin au premier plan.
+
+Je les ai dessinés moi-même, et ce n’était pas très beau. Mais les deux sujets de la page d’accueil étaient posés : le trail d’un côté, l’espace de l’autre. Ils n’ont plus changé.
+
+<Shot name="2026-02" height="497" alt="Deux captures de février 2026. À gauche, le thème Montagne : des montagnes en aplats bleus et verts sous une lune, et le titre Le blog de Morgan en dégradé. À droite, le thème Rocket : une planète bleue à anneau violet, des astéroïdes en pentagones et une petite fusée.">
+  23 février 2026 : les thèmes Montagne et Rocket.
+</Shot>
+
+## Les reprises avec l’IA
+
+À partir de juillet, j’ai repris le design avec des agents de code. En juillet, la liste des articles et la mise en page de lecture. En août, une direction cartographique pour les visuels des articles et une nouvelle barre de progression pour Rocket. Fin septembre, des animations dans les articles. Le 13 novembre, la scène Montagne a été redessinée : un coureur, un chemin en lacets, deux checkpoints et un fanion au col.
+
+Chaque reprise améliorait une partie, mais l’ensemble restait un brouillon. En décembre, le titre avait toujours le dégradé de février, et la scène Rocket gardait la composition de février.
+
+<Shot name="2026-12" height="497" alt="Deux captures de décembre 2026. À gauche, la scène Montagne redessinée : un coureur au pied d’un chemin en lacets qui monte vers un fanion, devant des montagnes enneigées. À droite, la scène Rocket : la même planète à anneau, des astéroïdes à cratères et une fusée en bas à gauche.">
+  19 décembre 2026 : la scène Montagne redessinée en novembre, et Rocket.
+</Shot>
+
+## Décembre : quatre designs
+
+Le 20 décembre, j’ai fait construire quatre directions complètes par un agent de code, chacune dans sa propre PR ([#68](https://github.com/Thenkei/blog/pull/68) à [#71](https://github.com/Thenkei/blog/pull/71)). Chacune a sa typographie, ses couleurs et son document de direction artistique. Le résultat est beaucoup plus solide et plus professionnel que les versions précédentes, et les quatre gardent le trail et l’espace.
+
+### Instrument
+
+Une seule police, Inter, sur une grille stricte, avec des filets fins à la place des cartes. La scène Trail est une planche de courbes de niveau, avec une trace en pointillés, deux checkpoints et un profil altimétrique. La scène Espace est un survol de Saturne, avec les anneaux à l’échelle, des graduations horaires et un profil de vitesse.
+
+<Shot name="instrument" height="497" alt="Le design Instrument sur fond noir. À gauche, des courbes de niveau fines, une trace orange en pointillés vers un col et un profil altimétrique en bas. À droite, Saturne dessinée au trait, la trajectoire du survol et un profil de vitesse.">
+  Instrument : les scènes Trail et Espace.
+</Shot>
+
+### Carnet
+
+Un carnet de terrain imprimé sur quatre papiers, en Literata. La scène Trail est une carte topographique sur un papier chamois. Le parcours part de Localhost, passe par Cache Hut et Data Lake, et arrive à Release Pass. La scène Espace est une carte du ciel sur un papier indigo, avec les étoiles du catalogue d3-celestial. Un anneau numéroté marque les checkpoints, les sections des articles et le sommaire.
+
+<Shot name="carnet" height="497" alt="Le design Carnet. À gauche, une carte topographique sur papier chamois avec un itinéraire rouge, des anneaux numérotés et un profil. À droite, une carte du ciel indigo avec Orion, le Taureau, Saturne et une trajectoire jalonnée d’anneaux numérotés.">
+  Carnet : la carte Trail et la carte du ciel.
+</Shot>
+
+### Atlas
+
+Un atlas de terrain, composé dans une seule serif, Source Serif 4, sur un papier chaud. La scène Trail est une lithographie d’un parcours de 100 km qui monte vers un col au lever du jour. La scène Espace est une carte céleste avec la trajectoire d’un survol.
+
+<Shot name="atlas" height="497" alt="Le design Atlas. À gauche, des montagnes en couches vertes, un coureur en bas et une trace en pointillés avec deux checkpoints, à 30 et 62 km, jusqu’au col à 100 km. À droite, une planète à anneaux sur une carte céleste, avec une trajectoire et trois points de transmission.">
+  Atlas : les planches Trail et Espace.
+</Shot>
+
+### Alpenglow
+
+Des champs de couleur froids et une seule lumière chaude, avec Fraunces pour les titres. La scène Trail est une montagne aux premières lueurs, avec un coureur minuscule et un fanion au col. La scène Espace est le bord d’une planète qui entre dans le cadre, avec un vaisseau réduit à un point.
+
+<Shot name="alpenglow" height="497" alt="Le design Alpenglow. À gauche, des montagnes en couches de bleu sous un ciel rose, un sommet éclairé, un chemin clair et un petit coureur. À droite, le bord d’une grande planète violette sur un ciel nocturne, et une trajectoire en pointillés.">
+  Alpenglow : les scènes Trail et Espace.
+</Shot>
+
+## Un design par semaine
+
+Je les aime toutes les quatre et je ne veux pas choisir. Le site les affiche donc à tour de rôle. Il est reconstruit chaque nuit, et le build prend le design de la semaine en cours : Instrument, Carnet, Atlas, puis Alpenglow, et on recommence. Le changement se fait le lundi.
+
+Cette semaine, c’est Instrument. Lundi 28 décembre, ce sera Carnet. Le fonctionnement est décrit dans [la PR #72](https://github.com/Thenkei/blog/pull/72).
