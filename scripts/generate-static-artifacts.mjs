@@ -12,6 +12,7 @@ import {
   scheduledEntries,
   siteUrl,
 } from "./lib/site.mjs";
+import { resolveVariant } from "../variants/index.ts";
 
 const FEED_FILES = { en: "rss.xml", fr: "rss.fr.xml" };
 const FEED_DESCRIPTIONS = {
@@ -69,7 +70,8 @@ function buildRobots() {
 async function main() {
   const today = publicationDay();
   const allEntries = await loadEntries();
-  const translations = await loadTranslations();
+  // Only the site title is read here, and it is the same in every variant.
+  const translations = await loadTranslations(resolveVariant(process.env));
 
   // Feeds are built once per deploy: scheduled posts join them on the first
   // build on or after their date (see the daily run in deploy.yml).

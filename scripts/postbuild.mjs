@@ -14,7 +14,8 @@ import {
   buildPageHead,
   renderPageHeadHtml,
   toAbsoluteUrl,
-} from "../src/shared/seo/pageHead.ts";
+} from "../src/core/seo/pageHead.ts";
+import { readBuiltVariant } from "../variants/index.ts";
 import {
   listStaticRoutes,
   loadEntries,
@@ -69,7 +70,9 @@ async function main() {
   const distDir = path.join(process.cwd(), "dist");
   const template = await fs.readFile(path.join(distDir, "index.html"), "utf8");
   const basePath = `${new URL(`${siteUrl}/`).pathname}`;
-  const translations = await loadTranslations();
+  // The variant the bundle was built with, not the week's: a build that
+  // straddles Monday midnight still gets heads that match its app.
+  const translations = await loadTranslations(readBuiltVariant(template));
   const entries = publishedEntries(await loadEntries(), publicationDay());
   const routes = listStaticRoutes(entries, translations);
   const covers = await findCoverImages(distDir, basePath);

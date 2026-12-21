@@ -5,8 +5,8 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import matter from "gray-matter";
 import { z } from "zod";
-import { isPublished, isScheduled, utcToday } from "../../src/features/posts/content/publication.ts";
-import { topics } from "../../src/features/posts/content/topics.ts";
+import { isPublished, isScheduled, utcToday } from "../../src/core/posts/publication.ts";
+import { topics } from "../../src/core/posts/topics.ts";
 
 export const LOCALES = ["en", "fr"];
 
@@ -87,10 +87,15 @@ export function scheduledEntries(entries, today) {
   return entries.filter((entry) => !entry.draft && entry.locale === "en" && isScheduled(entry, today));
 }
 
-export async function loadTranslations(root = process.cwd()) {
+/**
+ * The interface strings of one design variant. Page titles and descriptions
+ * come from them, so the static head of a route says what the variant's app
+ * renders there.
+ */
+export async function loadTranslations(variant, root = process.cwd()) {
   const translations = {};
   for (const locale of LOCALES) {
-    const file = path.join(root, "src", "i18n", "locales", `${locale}.json`);
+    const file = path.join(root, "variants", variant, "src", "i18n", "locales", `${locale}.json`);
     translations[locale] = JSON.parse(await fs.readFile(file, "utf8"));
   }
   return translations;

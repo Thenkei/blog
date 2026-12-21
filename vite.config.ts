@@ -6,6 +6,13 @@ import remarkMdxFrontmatter from "remark-mdx-frontmatter";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
 import { VitePWA } from "vite-plugin-pwa";
+import { fileURLToPath } from "node:url";
+import { resolveVariant, VARIANT_IDS, VARIANTS } from "./variants/index.ts";
+import { blogVariant } from "./variants/vite-plugin.ts";
+
+// The design this build ships: the week's, or BLOG_VARIANT (variants/index.ts).
+const variant = VARIANTS[resolveVariant(process.env)];
+const coreDir = fileURLToPath(new URL("./src/core/", import.meta.url));
 
 const postModulePattern = /\/content\/posts\/([^/]+)\/(en|fr)\.mdx$/;
 const postAssetPath = "src/assets/images/posts/";
@@ -17,7 +24,12 @@ const bespokeScenePattern = /\/motion\/bespoke\/scenes\/[^/]+\.tsx$/;
 
 export default defineConfig({
   base: "/blog/",
+  resolve: {
+    // The content model and page head every variant shares.
+    alias: [{ find: /^@core\//, replacement: coreDir }],
+  },
   plugins: [
+    ...blogVariant(variant.id),
     mdx({
       providerImportSource: "@mdx-js/react",
       remarkPlugins: [
@@ -34,7 +46,9 @@ export default defineConfig({
       manifest: {
         name: "Morgan's Blog",
         short_name: "Blog",
-        theme_color: "#ffffff",
+        // The variant's light page colour (--bg-color in its tokens.css).
+        theme_color: variant.themeColors.light,
+        background_color: variant.themeColors.light,
         icons: [
           {
             src: "favicon.svg",
@@ -90,15 +104,36 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "jsdom",
-    setupFiles: ["./tests/setup.ts"],
     // Agent worktrees are full checkouts inside the repo: without this their
     // tests run too, against a second copy of React.
     exclude: [...configDefaults.exclude, ".claude/**"],
-    testTimeout: 15000,
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
     },
+    // One project for what the variants share, one per variant: each
+    // variant's tests run against its own app, whichever variant is live.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "core",
+          environment: "jsdom",
+          setupFiles: ["./tests/setup.ts"],
+          include: ["tests/**/*.test.{ts,tsx}"],
+          testTimeout: 15000,
+        },
+      },
+      ...VARIANT_IDS.map((id) => ({
+        extends: true,
+        test: {
+          name: id,
+          environment: "jsdom",
+          setupFiles: ["./tests/setup.ts"],
+          include: [`variants/${id}/tests/**/*.test.{ts,tsx}`],
+          testTimeout: 15000,
+        },
+      })),
+    ],
   },
 });
