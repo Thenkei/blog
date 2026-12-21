@@ -1,4 +1,4 @@
-import type { PostLocale } from "@core/posts/types";
+import type { PostLocale } from "./types";
 
 export type MotionStory = {
   kind: "flow" | "choice" | "cycle" | "threshold";
@@ -20,7 +20,7 @@ export const MOTION_STORIES = {
   "accepting-being-a-nerd-2026": {
     kind: "flow",
     en: ["I read science, engineering and tech", "I watch channels like Veritasium", "I accept it: I am a nerd"],
-    fr: ["Je lis sciences, ingénierie et tech", "Je regarde des chaînes comme Veritasium", "Je l'accepte : je suis un nerd"],
+    fr: ["Je lis sciences, ingénierie et tech", "Je regarde des chaînes comme Veritasium", "Je l’accepte : je suis un nerd"],
   },
   "video-factory-remotion-agents": {
     kind: "flow",
@@ -35,12 +35,12 @@ export const MOTION_STORIES = {
   "software-factory-loops": {
     kind: "cycle",
     en: ["Specify, build, test, release, repeat", "Logs and customer feedback start other loops", "A human decides where it matters"],
-    fr: ["Spécifier, construire, tester, livrer", "Logs et retours clients ouvrent des boucles", "L'humain décide là où ça compte"],
+    fr: ["Spécifier, construire, tester, livrer", "Logs et retours clients ouvrent des boucles", "L’humain décide là où ça compte"],
   },
   "short-films-series": {
     kind: "flow",
     en: ["An older article from the blog", "Told in under a minute", "A short article links to the original"],
-    fr: ["Un ancien article du blog", "Raconté en moins d'une minute", "Un article court renvoie à l'original"],
+    fr: ["Un ancien article du blog", "Raconté en moins d’une minute", "Un article court renvoie à l’original"],
   },
   "short-film-redis-memory": {
     kind: "threshold",
@@ -55,7 +55,7 @@ export const MOTION_STORIES = {
   "short-film-ci-lunch-break": {
     kind: "flow",
     en: ["The CI outlasts the lunch break", "Split tests bring their own failures", "Split by execution time"],
-    fr: ["La CI dure plus que le déjeuner", "Le découpage apporte ses pannes", "Découper par temps d'exécution"],
+    fr: ["La CI dure plus que le déjeuner", "Le découpage apporte ses pannes", "Découper par temps d’exécution"],
   },
   "webkit-svg-filters-hero-performance": {
     kind: "flow",
@@ -65,17 +65,17 @@ export const MOTION_STORIES = {
   "locked-not-hidden-permissions": {
     kind: "choice",
     en: ["A hidden button looks like a missing one", "Keep it visible, disabled, with the reason", "Permissions are still checked server-side"],
-    fr: ["Un bouton caché a l'air absent", "Le garder visible, désactivé, avec la raison", "Les droits restent vérifiés côté serveur"],
+    fr: ["Un bouton caché a l’air absent", "Le garder visible, désactivé, avec la raison", "Les droits restent vérifiés côté serveur"],
   },
   "dbt-ci-affected-models": {
     kind: "flow",
     en: ["Changed files map to models", "dbt compares state at the merge base", "Unknown changes validate everything"],
-    fr: ["Fichiers modifiés, modèles déduits", "dbt compare l'état au merge base", "Changement inconnu : tout valider"],
+    fr: ["Fichiers modifiés, modèles déduits", "dbt compare l’état au merge base", "Changement inconnu : tout valider"],
   },
   "stacked-prs-29-to-11": {
     kind: "flow",
     en: ["29 PRs in the order the work was done", "10,330 diff lines undone by later PRs", "11 PRs where no file is added then removed"],
-    fr: ["29 PR dans l'ordre où le travail s'est fait", "10 330 lignes de diff défaites ensuite", "11 PR sans fichier créé puis supprimé"],
+    fr: ["29 PR dans l’ordre où le travail s’est fait", "10 330 lignes de diff défaites ensuite", "11 PR sans fichier créé puis supprimé"],
   },
   "weasyprint-latex-reasyprint-benchmarks": {
     kind: "cycle",
@@ -85,7 +85,7 @@ export const MOTION_STORIES = {
   "compacting-long-agent-conversations": {
     kind: "threshold",
     en: ["History passes the estimated budget", "Complete older exchanges become a note", "Question and last tool result stay as is"],
-    fr: ["L'historique dépasse le budget estimé", "Les anciens échanges complets sont résumés", "La question et le dernier outil restent"],
+    fr: ["L’historique dépasse le budget estimé", "Les anciens échanges complets sont résumés", "La question et le dernier outil restent"],
   },
   "nexus-in-two-days": {
     kind: "flow",

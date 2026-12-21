@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { getMotionStory, MOTION_STORIES } from "../../src/features/posts/motion/stories";
+import { getMotionStory, MOTION_STORIES } from "@core/posts/stories";
 
 describe("article motion coverage", () => {
   it("has a bilingual, readable three-beat sequence for every article", () => {

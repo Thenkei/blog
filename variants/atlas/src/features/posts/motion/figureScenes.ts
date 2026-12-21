@@ -2,7 +2,7 @@ import type { PostDiagramVisualId, PostLocale } from "@core/posts/types";
 import type { ArticleMediaId } from "../../../shared/components/ArticleMedia";
 import { getDiagramCopy } from "../../../shared/components/PostVisual";
 import { getArticleMediaCopy } from "../../../shared/components/ArticleMedia";
-import { getMotionStory, type MotionStory } from "./stories";
+import { getMotionStory, type MotionStory } from "@core/posts/stories";
 
 export type FigureStage = {
   heading: string;
