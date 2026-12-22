@@ -12,6 +12,11 @@ type LocalizedStory = Record<PostLocale, MotionStory["beats"]> & {
 // Each sequence is a compact explanation of the article's own argument.
 // Keep both locales in sync when adding or changing a published article.
 export const MOTION_STORIES = {
+  "blog-design-variants": {
+    kind: "flow",
+    en: ["January: drafts drawn by hand", "Reworked with AI, still a draft", "Four designs, one per week"],
+    fr: ["Janvier : des ébauches à la main", "Reprises avec l’IA, encore brouillon", "Quatre designs, un par semaine"],
+  },
   "a-week-of-browser-games": {
     kind: "flow",
     en: ["Stand on the pressure plate", "Rewind and let the clone hold it", "Walk through the open door"],

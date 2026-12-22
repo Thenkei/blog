@@ -16,10 +16,12 @@
 
    The numbers are a CSS counter. Each figure root of .post-document counts
    one, so a figure keeps its number while it loads, plays or falls back to
-   its still; a copy hidden for print counts nothing on screen.
+   its still; a copy hidden for print counts nothing on screen. A still
+   figure an article sets itself (a figure.post-visual written in the MDX)
+   counts too.
    ========================================================================== */
 
-.post-document > :is(.inline-motion-root, .article-video, .article-game) {
+.post-document > :is(.inline-motion-root, .article-video, .article-game, .post-visual) {
   counter-increment: post-figure;
 }
 

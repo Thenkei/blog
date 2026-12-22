@@ -31,6 +31,12 @@ const jpegAssets = import.meta.glob<string>(
 );
 
 const EDITORIAL_ART_COPY: Record<string, EditorialArtCopy> = {
+  "blog-design-variants": {
+    alt: {
+      en: "Four screenshots in a grid, one per design of the blog: contour lines on a black background, a topographic map on buff paper, layered green mountains with a dotted trail, and blue mountains under a pink sunrise sky.",
+      fr: "Quatre captures en grille, une par design du blog : des courbes de niveau sur fond noir, une carte topographique sur papier chamois, des montagnes vertes en couches avec un sentier en pointillés, et des montagnes bleues sous un ciel rose de lever du jour.",
+    },
+  },
   "a-week-of-browser-games": {
     alt: {
       en: "A pixel-art car drifts around a miniature track. Above it, two figures approach a lit doorway, a camera watches a house, and geometric outlines glow over the circuit.",
