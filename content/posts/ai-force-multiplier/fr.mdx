@@ -1,32 +1,39 @@
 ---
-title: "L'IA dans mon workflow de staff engineer"
-subtitle: "Préparer une première version, comparer les approches et vérifier ce que je garde."
-summary: "Comment j'utilise l'IA pour préparer des RFC et explorer des refactorings, et ce que je vérifie avant de garder une proposition."
+title: "L'IA dans mon workflow, en janvier"
+subtitle: "Un peu de peur au départ, des prompts complexes, et toujours un plan avant de commencer."
+summary: "Où j'en étais avec l'IA en janvier 2026 : préparer des RFC, comparer des approches, et vérifier ce que je gardais. Je laisse cet article en ligne, parce qu'il montre l'évolution."
 visualId: "ai-force-multiplier"
 publishedAt: "2026-01-10"
-readTimeMinutes: 2
+updatedAt: "2026-12-23"
+readTimeMinutes: 1
 tags:
   - ia
   - ingenierie
   - leadership
 ---
 
-J'utilise de plus en plus l'IA pour préparer une RFC, explorer une approche ou avancer sur un refactoring. Ça change la répartition de mon travail : je passe moins de temps à écrire une première version, davantage à la relire et à décider ce que je garde.
+Cet article date de janvier. J'en ai écrit [un autre en février](../posts/engineering-2026-ai-redefined-our-job), et j'aurais pu fusionner les deux. Je les garde séparés, parce que ça montre l'évolution.
 
-Pour un staff engineer, une bonne partie du travail consistait déjà à comprendre les contraintes et à prendre des décisions. Avec l'IA, je peux examiner davantage de propositions. Il faut encore comprendre pourquoi l'une convient et pourquoi les autres poseraient problème.
+Je l'ai juste raccourci. Il raconte toujours où j'en étais à ce moment-là.
 
-## Comparer plusieurs approches
+## Au départ, un peu de peur
+
+Au départ, il y avait un peu de peur. Puis de plus en plus d'usage.
+
+En janvier, je me servais de l'IA pour préparer une RFC, explorer une approche ou avancer sur un refactoring. Je passais moins de temps à écrire une première version, et plus de temps à la relire et à décider ce que je gardais.
+
+## Des prompts complexes, et toujours un plan
+
+Mes prompts étaient complexes, et je commençais toujours par de la planification.
+
+Sur une architecture événementielle, par exemple, je demandais plusieurs approches et je les comparais : où passe la transaction, comment gérer les retries, ce qui se passe quand un consommateur prend du retard.
 
 <ArticleDiagram visualId="ai-force-multiplier" />
 
-Quand j'explore une architecture événementielle, je peux demander plusieurs approches et comparer leurs implications : où passe la transaction, comment gérer les retries, ce qui se produit lorsqu'un consommateur prend du retard.
+## Ce que je vérifiais
 
-Les propositions me donnent un point de départ. Pour choisir, je dois revenir aux contraintes du système et vérifier les hypothèses sur lesquelles elles reposent. Un exemple qui fonctionne isolément peut laisser de côté les garanties de livraison ou les contraintes d'un service existant.
+Je voulais pouvoir expliquer le changement et savoir ce qui le validait. Je retournais donc au code, aux contrats et aux tests.
 
-## Ce que je vérifie avant de garder le code
+Et si je ne comprenais pas une ligne, je cherchais pourquoi elle était là avant d'y toucher.
 
-Je veux pouvoir expliquer le changement, comprendre ses effets de bord et savoir ce qui le valide. Demander au modèle de justifier un choix peut faire apparaître une hypothèse ; sa réponse ne suffit pas à la confirmer. Je retourne au code, aux contrats et aux tests concernés.
-
-Si je ne comprends pas une ligne, je cherche pourquoi elle est là avant de modifier le code. La supprimer au seul motif que je ne sais pas l'expliquer pourrait retirer un comportement nécessaire.
-
-La même exigence vaut pour un bug que l'agent semble avoir corrigé. Je dois pouvoir relier le symptôme à sa cause et vérifier que le changement traite cette cause. Sans cette vérification, je ne sais pas si le problème a été corrigé ou simplement déplacé.
+La suite : [L'ingénierie en 2026 : l'IA a bouleversé notre travail](../posts/engineering-2026-ai-redefined-our-job).

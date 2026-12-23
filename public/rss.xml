@@ -246,10 +246,10 @@
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Unknown Unknowns in Software Architecture</title>
+<title>Unknown unknowns: the tool warns, we decide</title>
 <link>https://thenkei.github.io/blog/en/posts/unknown-unknowns-software-architecture</link>
 <guid>https://thenkei.github.io/blog/en/posts/unknown-unknowns-software-architecture</guid>
-<description>How to challenge hidden assumptions, look beyond the nominal path, and design systems that can recover when our assumptions are wrong.</description>
+<description>Our find-blind-spots skill warns us all the time. The work is deciding: is it a real gap, or a risk we accept?</description>
 <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -270,14 +270,14 @@
 <title>Codex, Claude Code, Herdr: I use all of them</title>
 <link>https://thenkei.github.io/blog/en/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/en/posts/agent-battle-2026</guid>
-<description>What I open first, my attempt at getting Claude and Codex to work together, and the tools and models I keep following.</description>
+<description>What I open first, why I haven&apos;t picked one, my attempt at getting Claude and Codex to work together, and the tools and models I keep following.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Engineering in 2026: What AI Changed in Our Work</title>
+<title>Engineering in 2026: AI turned our work upside down</title>
 <link>https://thenkei.github.io/blog/en/posts/engineering-2026-ai-redefined-our-job</link>
 <guid>https://thenkei.github.io/blog/en/posts/engineering-2026-ai-redefined-our-job</guid>
-<description>RockFi&apos;s tech team moved to Claude Code: less code written by hand, tools for repetitive tasks, and more proposals to verify.</description>
+<description>In late 2025, RockFi&apos;s tech team moved to Claude Code. A year later, 99% of my tasks go through agents, with much simpler prompts.</description>
 <pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -309,10 +309,10 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>AI in My Staff Engineering Workflow</title>
+<title>AI in my workflow, back in January</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-force-multiplier</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-force-multiplier</guid>
-<description>How I use AI to draft RFCs and explore refactorings, and what I check before keeping a proposal.</description>
+<description>Where I was with AI in January 2026: drafting RFCs, comparing approaches, and checking what I kept. I&apos;m leaving this post online because it shows the evolution.</description>
 <pubDate>Sat, 10 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

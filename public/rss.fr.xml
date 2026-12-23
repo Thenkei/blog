@@ -246,10 +246,10 @@
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Architecture logicielle : apprivoiser les inconnus inconnus</title>
+<title>Inconnus inconnus : l&apos;outil prévient, nous, on tranche</title>
 <link>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</link>
 <guid>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</guid>
-<description>Comment mettre à l&apos;épreuve les hypothèses cachées, dépasser le chemin nominal et préparer le système à survivre lorsque nos hypothèses sont fausses.</description>
+<description>Notre skill find-blind-spots prévient tout le temps. Le travail, c&apos;est de trancher : est-ce un vrai trou, ou un risque qu&apos;on accepte ?</description>
 <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -270,14 +270,14 @@
 <title>Codex, Claude Code, Herdr : j&apos;utilise tout</title>
 <link>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</guid>
-<description>Ce que j&apos;ouvre en premier, mon essai de faire travailler Claude et Codex ensemble, et les outils et modèles que je continue à suivre.</description>
+<description>Ce que j&apos;ouvre en premier, pourquoi je n&apos;ai pas choisi, mon essai de faire travailler Claude et Codex ensemble, et les outils et modèles que je continue à suivre.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>L&apos;ingénierie en 2026 : ce que l&apos;IA a changé dans notre travail</title>
+<title>L&apos;ingénierie en 2026 : l&apos;IA a bouleversé notre travail</title>
 <link>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</link>
 <guid>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</guid>
-<description>Le passage de l&apos;équipe tech de RockFi à Claude Code : moins de code écrit à la main, des outils pour les tâches répétitives et davantage de propositions à vérifier.</description>
+<description>Fin 2025, l&apos;équipe tech de RockFi passait à Claude Code. Un an plus tard, 99 % de mes tâches passent par des agents, avec des prompts beaucoup plus simples.</description>
 <pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -309,10 +309,10 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>L&apos;IA dans mon workflow de staff engineer</title>
+<title>L&apos;IA dans mon workflow, en janvier</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</guid>
-<description>Comment j&apos;utilise l&apos;IA pour préparer des RFC et explorer des refactorings, et ce que je vérifie avant de garder une proposition.</description>
+<description>Où j&apos;en étais avec l&apos;IA en janvier 2026 : préparer des RFC, comparer des approches, et vérifier ce que je gardais. Je laisse cet article en ligne, parce qu&apos;il montre l&apos;évolution.</description>
 <pubDate>Sat, 10 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

@@ -104,8 +104,8 @@ export const MOTION_STORIES = {
   },
   "ai-force-multiplier": {
     kind: "flow",
-    en: ["State the constraints", "Compare AI proposals", "Check code and contracts"],
-    fr: ["Préciser les contraintes", "Comparer les propositions de l’IA", "Vérifier le code et les contrats"],
+    en: ["A complex prompt, always a plan", "Compare the approaches", "Check code, contracts and tests"],
+    fr: ["Un prompt complexe, toujours un plan", "Comparer les approches", "Vérifier code, contrats et tests"],
   },
   "ai-human-judgment-rockfi": {
     kind: "cycle",
@@ -173,9 +173,9 @@ export const MOTION_STORIES = {
     fr: ["Un rôle de staff engineer déjà transverse", "Data, BI, SRE-ish et design", "Vidéo factory et communication de release"],
   },
   "engineering-2026-ai-redefined-our-job": {
-    kind: "choice",
-    en: ["Production gets faster", "Review becomes the bottleneck", "Engineer the new controls"],
-    fr: ["La production accélère", "La revue devient le goulot", "Concevoir les nouveaux contrôles"],
+    kind: "flow",
+    en: ["From Cursor to Claude Code", "4 to 5 projects a day", "99% of tasks with agents"],
+    fr: ["De Cursor à Claude Code", "4 à 5 projets par jour", "99 % des tâches avec des agents"],
   },
   "engineering-documents-age-poorly": {
     kind: "cycle",
@@ -318,9 +318,9 @@ export const MOTION_STORIES = {
     fr: ["Partir trop vite", "S’adapter dans la partie difficile", "Terminer les 100 km"],
   },
   "unknown-unknowns-software-architecture": {
-    kind: "cycle",
-    en: ["Expose assumptions", "Watch for signals", "Recover within bounds"],
-    fr: ["Rendre les hypothèses visibles", "Surveiller les signaux", "Récupérer dans des limites"],
+    kind: "choice",
+    en: ["Assumptions nobody wrote down", "The skill warns, all the time", "A real gap, or an accepted risk?"],
+    fr: ["Des hypothèses que personne n’a écrites", "Le skill prévient, tout le temps", "Un vrai trou, ou un risque accepté ?"],
   },
 } as const satisfies Record<string, LocalizedStory>;
 

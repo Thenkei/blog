@@ -1,32 +1,39 @@
 ---
-title: "AI in My Staff Engineering Workflow"
-subtitle: "Drafting a first version, comparing approaches, and checking what I keep."
-summary: "How I use AI to draft RFCs and explore refactorings, and what I check before keeping a proposal."
+title: "AI in my workflow, back in January"
+subtitle: "A bit of fear at first, complex prompts, and always a plan before starting."
+summary: "Where I was with AI in January 2026: drafting RFCs, comparing approaches, and checking what I kept. I'm leaving this post online because it shows the evolution."
 visualId: "ai-force-multiplier"
 publishedAt: "2026-01-10"
-readTimeMinutes: 2
+updatedAt: "2026-12-23"
+readTimeMinutes: 1
 tags:
   - ai
   - engineering
   - leadership
 ---
 
-I increasingly use AI to draft RFCs, explore an approach, or work through a refactoring. It changes how I spend my time: less writing the first version, more reviewing it and deciding what to keep.
+This post dates from January. I wrote [another one in February](../posts/engineering-2026-ai-redefined-our-job), and I could have merged the two. I'm keeping them separate because it shows the evolution.
 
-Understanding constraints and making decisions were already a large part of staff engineering. With AI, I can examine more proposals. I still need to understand why one fits and where the others would cause problems.
+I only made it shorter. It still describes where I was at that point.
 
-## Comparing approaches
+## A bit of fear at first
+
+At first, there was a bit of fear. Then more and more usage.
+
+In January, I was using AI to draft an RFC, explore an approach, or move forward on a refactoring. I spent less time writing a first version, and more time reviewing it and deciding what I kept.
+
+## Complex prompts, and always a plan
+
+My prompts were complex, and I always started with planning.
+
+On an event-driven architecture, for example, I asked for several approaches and compared them: where the transaction boundary falls, how to handle retries, what happens when a consumer falls behind.
 
 <ArticleDiagram visualId="ai-force-multiplier" />
 
-When I explore an event-driven architecture, I can ask for several approaches and compare their implications: where the transaction boundary falls, how retries work, and what happens when a consumer falls behind.
+## What I checked
 
-The proposals give me a starting point. To choose, I have to return to the system's constraints and check the assumptions behind each approach. An example that works in isolation may leave out delivery guarantees or the constraints of an existing service.
+I wanted to be able to explain the change and know what validated it. So I went back to the code, the contracts, and the tests.
 
-## What I check before keeping the code
+And if I didn't understand a line, I looked for why it was there before touching it.
 
-I want to be able to explain the change, understand its side effects, and know what validates it. Asking the model to justify a choice can expose an assumption; its answer cannot confirm that assumption on its own. I go back to the relevant code, contracts, and tests.
-
-If I do not understand a line, I investigate why it is there before changing the code. Deleting it simply because I cannot explain it could remove necessary behaviour.
-
-The same applies to a bug the agent appears to have fixed. I need to connect the symptom to its cause and verify that the change addresses that cause. Without that check, I cannot tell whether the problem was fixed or moved elsewhere.
+What came next: [Engineering in 2026: AI turned our work upside down](../posts/engineering-2026-ai-redefined-our-job).
