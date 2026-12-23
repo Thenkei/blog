@@ -108,14 +108,14 @@ export const MOTION_STORIES = {
     fr: ["Un prompt complexe, toujours un plan", "Comparer les approches", "Vérifier code, contrats et tests"],
   },
   "ai-human-judgment-rockfi": {
-    kind: "cycle",
-    en: ["Challenges surface real practices", "Plugins carry context across handoffs", "Humans gate decisions and merge"],
-    fr: ["Les challenges révèlent les pratiques", "Les plugins portent le contexte", "Des humains valident décisions et merge"],
+    kind: "flow",
+    en: ["Ten challenges, twenty people", "Practices turned into plugins", "One internal machine"],
+    fr: ["Dix challenges, à vingt", "Des pratiques mises en plugins", "Une machine interne"],
   },
   "ai-is-not-immaterial": {
     kind: "threshold",
-    en: ["Compute needs materials", "Efficiency can increase demand", "Account for the whole system"],
-    fr: ["Le calcul exige des ressources", "L’efficacité peut accroître la demande", "Compter le système entier"],
+    en: ["I use it, and I enjoy it", "Behind it, mines and electricity", "Less per task, more in total"],
+    fr: ["Je m’en sers, et je m’amuse", "Derrière, des mines et de l’électricité", "Moins par tâche, plus au total"],
   },
   "architecture-sse-agent-communication": {
     kind: "flow",
@@ -188,9 +188,9 @@ export const MOTION_STORIES = {
     fr: ["Les journaux grossissent", "Déplacer la recherche vers un index", "Migrer sans perdre l’historique"],
   },
   "frontier-model-race-2026": {
-    kind: "choice",
-    en: ["No single leaderboard", "Compare different strengths", "Pick for the workflow"],
-    fr: ["Pas de classement unique", "Comparer des forces différentes", "Choisir selon le workflow"],
+    kind: "cycle",
+    en: ["One model takes the lead", "Two weeks, a month", "The competitor beats it"],
+    fr: ["Un modèle passe devant", "Deux semaines, un mois", "Le concurrent le dépasse"],
   },
   "heavencraft-first-systems": {
     kind: "cycle",

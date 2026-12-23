@@ -4,7 +4,8 @@ subtitle: "Data engineering, BI, SRE-ish, design et communication : des frontiè
 summary: "Je fais du data engineering, de la BI, de l'analyse, je prépare des designs et j'ai monté une vidéo factory pour promouvoir nos releases. Comment les agents élargissent ce que je peux prendre en charge depuis mon terminal."
 visualId: "bounded-ai-loop"
 publishedAt: "2026-09-28"
-readTimeMinutes: 5
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ia
   - developer-tools
@@ -16,56 +17,34 @@ J'ai monté une vidéo factory pour promouvoir nos releases, avec une vraie comm
 
 Staff engineer, option montage vidéo. Je n'avais pas prévu cette spécialisation.
 
-Je fais aussi du data engineering, de la BI, de l'analyse, un peu de SRE-ish et je prépare des designs. Ces activités ont déjà beaucoup de liens avec l'engineering. Avec les agents, je peux en prendre davantage en charge et lancer des initiatives qui dépassent le périmètre habituel de mon métier.
+Je fais aussi du data engineering, de la BI, de l'analyse, un peu de SRE-ish et je prépare des designs. Avec les agents, je peux en prendre davantage en charge, et lancer des choses qui dépassent le périmètre habituel de mon métier.
 
-Le terminal est devenu un endroit depuis lequel je prépare une bonne partie de ce travail, du pipeline data au storyboard. L'interface change peu ; les questions auxquelles je dois répondre changent beaucoup.
+Le terminal est devenu un endroit depuis lequel je prépare une bonne partie de ce travail, du pipeline data au storyboard.
 
-## Staff engineer, c'est déjà un rôle transverse
+## Un rôle déjà transverse
 
-Réduire mon rôle à relire des PR et vérifier un design ne décrit pas ce que je fais. Il y a aussi le cadrage du problème, les arbitrages, les dépendances entre équipes et le suivi jusqu'à la delivery. Le suivi de projet fait partie de ce scope. Je ne suis pas devenu chef de projet le jour où un agent a su générer un planning.
+Staff engineer, c'était déjà un rôle transverse. Il y a le cadrage du problème, les arbitrages, les dépendances entre équipes et le suivi jusqu'à la delivery. Je ne suis pas devenu chef de projet le jour où un agent a su générer un planning.
 
-La porosité était donc déjà forte dans le métier. Une décision technique demande de comprendre ce que l'on veut obtenir, qui utilisera le résultat et ce que les équipes peuvent maintenir. Les discussions dépassent depuis longtemps le code du service sur lequel on travaille.
+Ce qui change, c'est tout ce que je peux faire moi-même autour. Construire un pipeline, définir un indicateur, partir d'une question et voir ce que les données permettent de conclure. Ou préparer un design, pour discuter d'un parcours concret avec les personnes concernées.
 
-Ce qui change, c'est la quantité de travail que je peux entreprendre moi-même autour de ces décisions, et les domaines dans lesquels je peux essayer quelque chose.
-
-## Data engineering, BI, analyse : des travaux différents
-
-Je fais réellement ces activités. Les regrouper sous « sortir un chiffre du warehouse » efface une bonne partie du travail.
-
-En **data engineering**, il faut construire les pipelines et comprendre ce qu'ils transportent : le grain, les doublons, la fraîcheur, la reprise après un échec. Un pipeline qui tourne ne garantit pas que la donnée produite convient à son usage.
-
-En **BI**, le travail porte aussi sur la définition des indicateurs et sur la manière de les rendre utilisables. Quelle population est comptée ? À quelle date ? Quels filtres changent le résultat ? Un dashboard peut être propre et présenter un indicateur dont personne ne partage la définition.
-
-En **data analysis**, il faut partir d'une question, choisir ce que l'on compare, examiner les écarts et déterminer ce que les données permettent de conclure. Écrire la requête ne règle pas ces questions.
-
-Les agents peuvent aider à préparer le SQL, explorer le code d'un pipeline ou proposer une visualisation. Il faut encore comprendre la donnée et ses limites pour juger le résultat. Changer de domaine demande d'apprendre ce qui compte dans ce domaine.
-
-## SRE-ish et préparation de designs
-
-Je garde le « ish » : je ne vais pas m'attribuer toute une spécialité parce que j'ai ouvert un dashboard de prod. Mais la fiabilité, l'observabilité, le diagnostic et les conditions d'exploitation occupent une vraie place dans mon travail. La question dépasse « est-ce que le code marche ? » : comment saura-t-on qu'il ne marche plus, et comment pourra-t-on intervenir ?
-
-Côté **design**, je prépare des propositions. Il faut réfléchir au parcours, à l'information présentée et aux états de l'interface : chargement, absence de résultat, erreur, action disponible ou interdite.
-
-Pouvoir préparer un design rend aussi la discussion plus concrète. On peut examiner un parcours et ses choix avec les personnes concernées, puis le reprendre. Cela demande d'autres critères qu'une code review.
+Et pour le SRE-ish, je garde le « ish ». Je ne vais pas m'attribuer toute une spécialité parce que j'ai ouvert un dashboard de prod.
 
 ## La vidéo factory dépasse ce périmètre
 
-C'est l'exemple qui rend l'évolution la plus visible pour moi. J'ai mis en place un outil pour produire des vidéos et promouvoir les releases. Il y a de l'engineering dans sa construction, puis tout le travail de communication à préparer avec lui.
+C'est l'exemple le plus visible pour moi. J'ai mis en place un outil pour produire des vidéos et promouvoir les releases. Il organise le brief, le storyboard, les scènes, la narration et le son.
 
-La factory organise le brief, le storyboard, les scènes, la narration et le son. Elle permet de travailler ces éléments ensemble. Il faut choisir ce que l'on veut raconter, pour qui, ce qu'il faut montrer et ce qui mérite d'être gardé dans la vidéo.
+Le changelog ne suffit pas. Il faut choisir ce qu'on veut raconter, pour qui, et ce qui mérite de rester dans la vidéo.
 
-Le changelog fournit des informations utiles. Pour communiquer sur une release, il faut aussi expliquer ce qu'elle apporte aux personnes qui vont l'utiliser et préparer une présentation qui leur parle. C'est un travail éditorial, avec des choix de fond et de forme.
-
-Les agents rendent cette initiative plus accessible depuis mon environnement de travail habituel. Je peux préparer une narration, construire les scènes et itérer sur le résultat. Il reste à regarder la vidéo, écouter ce qu'elle raconte et décider si elle présente correctement ce que l'on a livré. Un export qui réussit ne répond pas à ces questions. Malheureusement, le bon goût n'a toujours pas de code de sortie.
+Et à la fin, il reste à la regarder et à décider si elle présente bien ce qu'on a livré. Un export qui réussit ne répond pas à cette question. Malheureusement, le bon goût n'a toujours pas de code de sortie.
 
 <ArticleMedia mediaId="hat-switching-tax" />
 
 ## Plus de possibilités, d'autres compétences à acquérir
 
-Le context switching reste un sujet. Passer d'une définition d'indicateur à un design, puis à une narration, demande de changer de critères. Le fait de rester dans le même terminal ne supprime pas cet effort.
+Le context switching reste un sujet. Passer d'un indicateur à un design, puis à une narration, ça demande un effort, même sans quitter le terminal.
 
-Mais je ne retiens pas seulement les changements de tâche. Je peux aussi entreprendre des choses que je n'aurais pas forcément lancées auparavant. La vidéo factory existe parce que j'ai pu travailler à la fois sur l'outil et sur ce que nous voulions en faire.
+Mais je peux aussi faire des choses que je n'aurais pas lancées avant. La vidéo factory existe parce que j'ai pu travailler à la fois sur l'outil et sur ce qu'on voulait en faire.
 
-Cette porosité me plaît. Elle me donne des raisons d'apprendre, de préparer des propositions et de travailler avec d'autres compétences que les miennes. Elle demande aussi de savoir quand faire appel à quelqu'un qui connaît mieux le sujet.
+Cette porosité me plaît. Elle me donne des raisons d'apprendre. Il faut juste savoir quand appeler quelqu'un qui connaît mieux le sujet.
 
 Mon intitulé de poste n'a pas changé. J'ai quand même ajouté une vidéo factory à mes projets. Il faudra prévoir une ligne un peu plus longue sur le CV.

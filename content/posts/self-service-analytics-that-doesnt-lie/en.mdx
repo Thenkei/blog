@@ -4,7 +4,8 @@ subtitle: "From everyone's own Metabase queries to metrics defined in dbt: what 
 summary: "How RockFi moved from Metabase queries written by whoever needed them to a dbt semantic layer on Snowflake, why the early chaos stayed manageable, and why a metric's date is the trickiest field in its contract."
 visualId: "self-service-analytics-that-doesnt-lie"
 publishedAt: "2026-08-17"
-readTimeMinutes: 7
+updatedAt: "2026-12-23"
+readTimeMinutes: 6
 tags:
   - data
   - analytics
@@ -90,9 +91,9 @@ We use both, depending on the metric. Each certified metric states which date it
 
 ## Explore, certify, publish
 
-The goal was never to kill self-service. An exploratory question does not need a passport: it needs bounded access to the models, temporary output, and visible assumptions. That is the spirit of the Metabase era, which we wanted to keep, with more reliable models.
+The goal was never to remove self-service. An exploratory question doesn't need a passport. That is the spirit of the Metabase era, and we wanted to keep it, with more reliable models.
 
-A shared metric, on the other hand, has a versioned definition, an owner, tests, and a freshness policy. And a number used to make a decision, or one that leaves the team, displays its provenance, respects access controls, and goes through a review suited to the decision it is meant to inform.
+A shared metric, on the other hand, has a versioned definition, an owner, and tests.
 
 <InlineArticleDiagram assetId="self-service-lanes">
   Self-service starts after modelling and controls, not at the raw-table layer.
@@ -100,16 +101,14 @@ A shared metric, on the other hand, has a versioned definition, an owner, tests,
 
 ## An agent plugged into raw tables
 
-The current temptation is to plug an AI assistant straight into the warehouse and ask it the question. On raw tables, it would make the same mistakes as the Metabase era, only faster: a plausible join, a date picked from whatever columns were there, a reversal counted twice. With one extra flaw: if nobody sees the query it improvised, we lose the one thing that worked in the Metabase era: being able to find the source of the error easily.
+The current temptation is to plug an AI assistant straight into the warehouse and ask it the question. On raw tables, it would make the same mistakes as the Metabase era, only faster. And if nobody sees the query it improvised, we lose the one thing that worked well back then: finding easily where the error comes from.
 
-So our assistants start from certified models, show the query and the sources they used, and flag when they leave that boundary. Before publication, someone must be able to reread the result the way we used to reread a Metabase question.
+So our assistants start from certified models, show the query and the sources they used, and flag when they leave that boundary.
 
-## What the semantic layer does not fix
+## What it doesn't fix
 
 A correct definition does not fix a wrong partner file. It computes a wrong number without raising any error. We still need reconciliations against the sources, and someone has to write them.
 
-Contracts also need maintenance. A partner that changes how it corrects its data silently invalidates an assumption in the model, and the metric stays labelled “certified” in the meantime. That certification is only worth the tests and the owner behind it.
-
-And not everything deserves this treatment. A one-off analysis can stay exploratory, and that is fine. An “Assets (copy)” question can still exist. It is just no longer the reference.
+And an “Assets (copy)” question can still exist. It is just no longer the reference.
 
 Next in the series: [I think about context less and less](../posts/context-engineering-beyond-prompt-engineering).

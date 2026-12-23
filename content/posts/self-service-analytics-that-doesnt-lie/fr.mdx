@@ -4,7 +4,8 @@ subtitle: "De chacun ses requêtes Metabase à des métriques définies dans dbt
 summary: "Comment RockFi est passé de requêtes Metabase écrites par chacun à une couche sémantique dbt sur Snowflake, pourquoi le premier chaos restait gérable, et pourquoi la date d'une métrique est le champ le plus piégeux de son contrat."
 visualId: "self-service-analytics-that-doesnt-lie"
 publishedAt: "2026-08-17"
-readTimeMinutes: 7
+updatedAt: "2026-12-23"
+readTimeMinutes: 6
 tags:
   - data
   - analytics
@@ -90,9 +91,9 @@ Nous utilisons les deux, selon la métrique. Chaque métrique certifiée indique
 
 ## Explorer, certifier, publier
 
-Le but n'était pas de supprimer le libre-service. Une question exploratoire n'a pas besoin de passeport : elle a besoin d'un accès borné aux modèles, de résultats temporaires et d'hypothèses visibles. C'est l'esprit de l'époque Metabase, qu'on voulait garder, avec des modèles plus fiables.
+Le but n'était pas de supprimer le libre-service. Une question exploratoire n'a pas besoin de passeport. C'est l'esprit de l'époque Metabase, et on voulait le garder, avec des modèles plus fiables.
 
-Une métrique partagée, en revanche, a une définition versionnée, un responsable, des tests et une politique de fraîcheur. Et un chiffre qui sert à décider ou qui quitte l'équipe affiche sa provenance, respecte les contrôles d'accès et passe une revue adaptée à la décision qu'il doit éclairer.
+Une métrique partagée, en revanche, a une définition versionnée, un responsable et des tests.
 
 <InlineArticleDiagram assetId="self-service-lanes">
   Le libre-service commence après la modélisation et les contrôles, pas au niveau des tables brutes.
@@ -100,16 +101,14 @@ Une métrique partagée, en revanche, a une définition versionnée, un responsa
 
 ## Un agent branché sur les tables brutes
 
-La tentation actuelle, c'est de brancher un assistant IA directement sur l'entrepôt et de lui poser la question. Sur les tables brutes, il referait les erreurs de l'époque Metabase, en plus rapide : une jointure plausible, une date prise au hasard des colonnes, une extourne comptée deux fois. Avec un défaut en plus : si personne ne voit la requête qu'il a improvisée, on perd la seule chose qui fonctionnait à l'époque Metabase : retrouver facilement la source de l'erreur.
+La tentation actuelle, c'est de brancher un assistant IA directement sur l'entrepôt et de lui poser la question. Sur les tables brutes, il referait les erreurs de l'époque Metabase, en plus rapide. Et si personne ne voit la requête qu'il a improvisée, on perd la seule chose qui marchait bien à l'époque : retrouver facilement d'où vient l'erreur.
 
-Nos assistants partent donc des modèles certifiés, montrent la requête et les sources utilisées, et signalent quand ils sortent de ce périmètre. Avant diffusion, quelqu'un doit pouvoir relire le résultat comme on relisait une question Metabase.
+Nos assistants partent donc des modèles certifiés, montrent la requête et les sources utilisées, et signalent quand ils sortent de ce périmètre.
 
-## Ce que la couche sémantique ne règle pas
+## Ce que ça ne règle pas
 
 Une définition correcte ne corrige pas un fichier partenaire erroné. Elle calcule un chiffre faux sans lever la moindre erreur. Il faut toujours des rapprochements avec les sources, et quelqu'un doit les écrire.
 
-Les contrats demandent aussi de l'entretien. Un partenaire qui change sa façon de corriger ses données invalide silencieusement une hypothèse du modèle, et la métrique reste étiquetée « certifiée » pendant ce temps. Cette certification ne vaut que par les tests et le responsable qui la soutiennent.
-
-Enfin, tout ne mérite pas ce traitement. Une analyse ponctuelle peut rester exploratoire, et c'est très bien. Une question « Encours (copie) » peut continuer d'exister. Elle n'est simplement plus la référence.
+Et une question « Encours (copie) » peut continuer d'exister. Elle n'est simplement plus la référence.
 
 Suite de la série : [Le contexte, j'y pense de moins en moins](../posts/context-engineering-beyond-prompt-engineering).

@@ -1,10 +1,11 @@
 ---
-title: "De Zero à Hero : construire le Product OS de RockFi"
-subtitle: "Vingt personnes, dix challenges Claude Code et des plugins pour ne pas perdre le contexte entre un workshop et une PR."
-summary: "Comment les Claude Code Challenges ont sorti les bons usages de l'IA des historiques de terminal, puis comment nous les avons encodés en plugins qui relient discovery, conception et delivery, sans jamais confier le merge à un agent."
+title: "Le Product OS de RockFi, notre machine interne"
+subtitle: "Vingt personnes, dix challenges Claude Code, puis des plugins pour que Product et Tech travaillent sur la même chose."
+summary: "Comment on est passés de bonnes pratiques coincées dans le terminal de chacun à une machine interne, qui sert au support opérationnel et à l'entente entre les équipes."
 visualId: "bounded-ai-loop"
 publishedAt: "2026-07-10"
-readTimeMinutes: 9
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ia
   - engineering
@@ -13,122 +14,42 @@ tags:
   - rockfi
 ---
 
-Chez RockFi, Claude Code avait déjà ses adeptes. Quelques personnes en tiraient des choses très solides, chacune avec sa méthode, ses prompts et ses petites superstitions. Le problème, c'est que rien de tout cela ne se transmettait. Les bonnes pratiques restaient dans le terminal de leur auteur. Les autres devaient les redécouvrir.
+La première version de cet article date de juillet, et elle était beaucoup plus longue. Je garde l'essentiel : d'où on est partis, ce qu'on a construit, et à quoi ça sert.
 
-Voici comment nous sommes passés de là à ce que nous appelons, avec une modestie toute relative, notre **Product OS** : des challenges internes pour apprendre ensemble, puis des plugins Claude Code qui relient discovery, conception et delivery.
+## Chacun dans son terminal
 
-## Écrire le code plus vite ne sert à rien si le contexte s'est perdu avant
+Chez RockFi, Claude Code avait déjà ses adeptes. Chacun avait sa méthode et ses prompts, et rien de tout ça ne se transmettait. Un bon prompt restait dans le terminal de son auteur.
 
-Nous savions déjà qu'un agent sait écrire du code. Notre problème se situait en amont. Entre une découverte produit et une PR, le contexte traverse plusieurs handoffs : workshop, document, issues, implémentation, review. À chaque passage, on peut égarer le problème initial, une décision, une limite ou la définition de « terminé ».
+Et entre un workshop et une PR, on perdait du contexte à chaque passage : le problème de départ, une décision, une limite.
 
-Nous retrouvions toujours les mêmes situations. Un prompt efficace restait dans un historique de terminal. Une convention importante n'était pas là au moment où elle aurait servi. Un document était propre, mais avait perdu l'intention du workshop. Une issue découpait le code sans préserver la valeur attendue. Et quelques semaines plus tard, l'explication du *pourquoi* était éparpillée entre des conversations et des pages.
+On a aussi eu notre période « méga-prompt ». Un bloc qui transportait tout d'un coup, avec les faits, les instructions et des décisions périmées. Il grossissait, et personne ne retrouvait les contradictions dedans.
 
-Écrire le code plus vite ne nous aidait pas beaucoup si nous devions ensuite retrouver le problème initial ou reprendre une décision mal transmise.
+## Dix challenges, à vingt
 
-## Ce qui n'a pas suffi
+On a donc lancé les **Claude Code Challenges: From Zero to Hero**. Dix challenges courts, de 60 à 90 minutes chacun, sur du vrai code. Toute l'équipe y a participé, vingt personnes, pas uniquement les développeurs.
 
-Les démos ponctuelles suscitaient de l'intérêt, mais ne suffisaient pas à changer les habitudes. Les guides existaient ; encore fallait-il retrouver la bonne instruction pendant le travail. Les workflows les plus efficaces restaient ceux de quelques personnes.
-
-Nous avons aussi eu notre période « méga-prompt » : un bloc qui transportait tout le contexte d'un coup, faits, instructions et décisions périmées mélangés. Le bloc grossissait, devenait pénible à maintenir, et personne ne retrouvait les contradictions qui s'y étaient accumulées.
-
-Puis nous avons essayé la ligne droite : PRD, conception, tâches, code. Elle tient jusqu'à la première hypothèse fausse découverte pendant l'implémentation. Sans retour vers la conception, l'agent poursuit l'implémentation sur une hypothèse que nous savons fausse.
-
-Ce que nous avons choisi de ne pas faire :
-
-- Acheter un outil et appeler ça une stratégie d'adoption.
-- Mesurer le progrès au volume de code ou de contenu généré.
-- Chercher le prompt universel, valable pour tous les rôles et tous les dépôts. Nous n'en avons pas trouvé.
-- Automatiser un workflow instable avant de savoir qui en est owner et où sont les gates.
-- Laisser un agent publier une décision produit ou merger une PR sur la seule base de tests qui passent.
-
-## Dix challenges, et partager ce qui rate
-
-Nous avons donc lancé les **Claude Code Challenges: From Zero to Hero**. Toute l'équipe y a participé : vingt personnes, pas uniquement les développeurs. C'était logique, puisque le contexte qui se perd entre un workshop et une PR ne se perd pas seulement dans le code.
-
-Le format est volontairement terre à terre : dix challenges courts, bonus compris, réalisés en asynchrone sur du vrai code. Comptez 60 à 90 minutes par challenge, avec un livrable concret à la sortie et une review.
-
-La progression suit le travail réel :
-
-- Établir une baseline fiable et apprendre à gérer le contexte.
-- Partir d'une spécification, reviewer le résultat et le livrer par le workflow normal.
-- Déboguer avec des preuves reproductibles et des hypothèses que l'on peut vérifier ou écarter.
-- Travailler avec des subagents et des worktrees parallèles, quand le parallélisme se justifie.
-- Construire des hooks et des skills, puis reverser les workflows utiles à l'équipe.
-
-Le choix qui a le plus pesé : le programme se déroule dans Slack, et on y partage d'abord ce qui rate. Un prompt qui a marché, une approche qui a échoué, une capture d'écran, ce qu'une session nous a appris sans qu'on s'y attende. Il n'y a pas de classement. Un leaderboard aurait récompensé la vitesse. Nous voulions voir comment chacun cadre la demande, inspecte la sortie, corrige la trajectoire et décide qu'un résultat est assez bon pour avancer.
-
-Cela compte bien plus que les recettes de prompts. Claude Code produit très vite une réponse plausible. Il ne peut pas savoir si elle préserve le bon invariant dans notre domaine, sauf si nous lui donnons le contexte et que nous vérifions derrière.
+Ça se passait dans Slack, et on y partageait d'abord ce qui ratait. On n'a pas fait de classement, parce qu'il aurait récompensé la vitesse.
 
 ## Des challenges aux plugins
 
-Les challenges nous ont montré comment l'équipe travaillait vraiment, avant que nous essayions d'encoder quoi que ce soit. Un échec partagé dans un thread devenait un cas limite à gérer. Un workflow que tout le monde refaisait à la main devenait un skill. Une règle qu'on ne voulait plus voir enfreinte devenait un hook.
+Les challenges nous ont montré comment l'équipe travaillait vraiment. Ensuite, on a mis ces pratiques dans des plugins Claude Code.
 
-Restait à choisir comment partager ces pratiques. Une bibliothèque de prompts serait difficile à maintenir. Une plateforme centralisée demanderait trop de travail avant le premier usage. Et laisser chaque équipe se débrouiller nous ramènerait au point de départ. Nous avons choisi des **plugins composables** : assez petits pour appartenir à un workflow précis, versionnés avec leurs templates et leurs garde-fous, installables par qui en a besoin, et reliés entre eux par des contrats explicites.
+Un workflow que tout le monde refaisait à la main est devenu un skill. Une règle qu'on ne voulait plus voir enfreinte est devenue un hook : par exemple, un commit ou un push depuis `main` est bloqué.
 
-Contrairement à un prompt partagé, un plugin embarque la procédure, les garde-fous, les templates et les cas limites qui rendent un workflow fiable dans notre manière de travailler. Notre marketplace interne contient aujourd'hui des plugins techniques et d'autres plus transverses, pour les tâches récurrentes de l'entreprise. C'est côté technique que le Product OS se voit le mieux. En voici deux.
-
-## `rockfi-engineering` : les règles du dépôt dans l'outil
-
-Le plugin `rockfi-engineering` amène le workflow quotidien d'ingénierie dans Claude Code, avec des règles explicites. Un workflow rapide qui contourne la discipline de review ne fait que produire plus vite un historique illisible.
-
-Son skill de création de PR analyse le changement, estime sa complexité, repère les scopes sans rapport et prévient quand la PR mériterait d'être découpée. Il rédige ensuite une description structurée autour des questions qu'un reviewer se pose : objectif, raison, implémentation, ressources.
-
-Le skill de commit, lui, valide nos règles de conventional commits. Et un hook strict, déclenché avant l'exécution des outils, bloque tout commit ou push depuis `main`. Il crée alors une feature branch correctement nommée et reprend le travail depuis cette branche.
-
-Nous ne demandons jamais à un agent de « livrer ». Nous encodons un chemin (feature branch, PR claire, review par les bonnes personnes avant tout merge) et l'IA prend en charge les étapes répétitives. La review, elle, reste à sa place.
-
-## `rockfi-ve` : garder le « pourquoi » attaché à la PR
-
-Créer une PR propre est assez facile. Il est plus difficile de la garder reliée à la décision qui la justifie.
-
-Le plugin `rockfi-ve` accompagne notre processus de Value Engineering, de la facilitation d'un workshop jusqu'au document de conception final, le **DiveIn**, en s'appuyant sur les templates Notion officiels. Il a deux modes :
-
-- **Facilitation** : quand la réflexion reste à faire, il guide un workshop ou un DiveIn section par section. L'équipe explore le problème, compare les solutions, documente la décision et définit le résultat attendu.
-- **Distillation** : quand la discussion a déjà eu lieu et qu'il faut surtout la retrouver, il organise le contenu existant selon le template, fait remonter ce qui manque, signale les hypothèses et prépare un brouillon à confirmer avant publication.
-
-La structure du DiveIn rend le handoff concret : contexte, definition of done, solution fonctionnelle, solution technique, slicing et ressources. Le résultat sert de contrat entre produit et tech : quel problème on résout, ce que « terminé » veut dire, ce qui est volontairement hors périmètre, et comment découper le travail en étapes utiles et livrables séparément.
-
-Le plugin prépare aussi les étapes suivantes. Un workshop mène à un DiveIn, un DiveIn à des slices, un plan QA, un plan de rollout et des issues. D'autres capacités prennent alors le relais : la delivery transforme la definition of done et les slices en tâches reviewables, et le reste couvre la discovery, le plan QA, le rollout ou la chasse aux angles morts.
-
-## Pouvoir revenir sur une décision
-
-Nous appelons cet ensemble « Product OS ». Chaque étape doit laisser à la suivante un contexte qu'elle peut utiliser et vérifier.
-
-```text
-Découverte du problème
-        ↓
-PRD et résultats attendus
-        ↓
-Workshop Value Engineering
-        ↓
-DiveIn : décision, limites, definition of done
-        ↓
-Slices et tâches pour la planification automatisée
-        ↓
-Implémentation, tests et PR
-        ↓
-Review humaine, release et apprentissage
-        └───────────────────────↺
-```
+Aujourd'hui, ça va de la découverte produit jusqu'à la PR, en passant par les workshops, les DiveIn (nos documents de conception), les tickets, la QA et le rollout.
 
 <ArticleMedia mediaId="product-os-loop" />
 
-Les plugins récupèrent le contexte et préparent les documents nécessaires à l'étape suivante. Le produit reste responsable du problème et du résultat attendu ; l'engineering, du design et de l'implémentation. La PR passe ensuite par une review.
+## À quoi ça sert
 
-Si l'implémentation révèle une hypothèse fausse, nous devons pouvoir revenir sur le design et mettre à jour le DiveIn avant de poursuivre.
+C'est la machine interne qu'on construit. Elle permet le support opérationnel et l'entente entre Product et Tech, mais aussi plus généralement entre les équipes.
 
-## Là où l'agent s'arrête et attend quelqu'un
+Et de tout ce qu'on a construit, on n'a rien jeté 😃
 
-<ArticleDiagram visualId="bounded-ai-loop" />
+## Ce qui reste chez nous
 
-Nous restons prudents avec le mot « automatisation ». Le système accélère la préparation et rend le processus plus cohérent, mais des gates humaines restent posées sur les décisions produit, les choix d'architecture, les changements sensibles et le merge. Un agent peut préparer le dossier d'une décision VE ou une definition of done ; la décision reste à confirmer par les personnes responsables. Et une PR attend un reviewer capable de challenger le design et le code, pas seulement de constater que la CI est verte.
+Un agent peut préparer une décision, un document ou une PR. Les décisions produit, les choix d'architecture et le merge restent humains.
 
-Ce que nous cherchons à économiser, c'est le temps passé à reconstruire du contexte à chaque handoff, pour le consacrer aux décisions qui demandent de connaître le produit, les clients et le système. Produire davantage de documents ne suffit pas à réduire ce travail. Et cela fonctionne : nous reconstruisons nettement moins de contexte entre le workshop, le DiveIn et la PR.
+Et tout ne passe pas par la chaîne complète. Une correction de typo n'a pas besoin d'un workshop et d'un DiveIn.
 
-## Les workflows restent à maintenir
-
-Un plugin peut aussi propager une mauvaise pratique. Chaque workflow a donc besoin d'un owner, d'une évaluation et de conditions d'arrêt lorsque le contexte ne suffit pas.
-
-Le Product OS ne remplace ni une stratégie produit, ni l'expertise métier, ni la review technique. Il ajoute même des éléments à maintenir : permissions, templates, connecteurs, compatibilité des outils, observabilité.
-
-Enfin, tout ne doit pas traverser la chaîne complète. Une correction de typo n'a pas besoin d'un workshop VE et d'un DiveIn. Un petit changement réversible mérite un chemin court.
+Pour voir ce que ça change au quotidien : [Le contexte, j'y pense de moins en moins](../posts/context-engineering-beyond-prompt-engineering).

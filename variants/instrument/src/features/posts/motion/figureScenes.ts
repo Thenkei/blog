@@ -144,6 +144,7 @@ export const assetSceneIds = [
   "one-link-context", "on-duty-handback",
   "planned-and-implemented", "tools-i-keep-open",
   "prompts-got-simpler", "blind-spots-decision",
+  "model-race-weeks",
 ] as const;
 
 export type AssetSceneId = (typeof assetSceneIds)[number];
@@ -176,6 +177,7 @@ const ASSET_PLANS: Record<AssetSceneId, LocalizedAssetPlan> = {
   "tools-i-keep-open": { kind: "flow", motif: "network", points: [[.18,.50],[.50,.47],[.82,.51]], en: [["Codex", "In the ChatGPT app, for its UI"],["Herdr", "For the Claude Code and Codex CLIs"],["On my radar", "Orca, Gemini, Muse, Mistral"]], fr: [["Codex", "Dans l’app ChatGPT, pour son UI"],["Herdr", "Pour les CLI Claude Code et Codex"],["La veille", "Orca, Gemini, Muse, Mistral"]] },
   "prompts-got-simpler": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["At first", "Complex prompts, always a plan"],["Our systems", "Internal tools and specifications"],["Today", "Simple prompts, 99% with agents"]], fr: [["Au départ", "Des prompts complexes, toujours un plan"],["Nos systèmes", "Outils internes et spécifications"],["Aujourd’hui", "Des prompts simples, 99 % avec des agents"]] },
   "blind-spots-decision": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["The design", "Assumptions nobody wrote down"],["The skill", "Warns us, all the time"],["We decide", "A real gap, or an accepted risk"]], fr: [["La conception", "Des hypothèses que personne n’a écrites"],["Le skill", "Prévient, tout le temps"],["On tranche", "Un vrai trou, ou un risque accepté"]] },
+  "model-race-weeks": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["A release", "One model takes the lead"],["Two weeks, a month", "The lead lasts that long"],["The competitor", "Releases its own and beats it"]], fr: [["Une sortie", "Un modèle passe devant"],["Deux semaines, un mois", "L’avance dure ce temps-là"],["Le concurrent", "Sort le sien et le dépasse"]] },
 };
 
 export function getAssetScene(id: AssetSceneId, locale: PostLocale): FigureScene {

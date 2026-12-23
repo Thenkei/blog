@@ -242,7 +242,7 @@
 <title>AI Is Not Immaterial</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-is-not-immaterial</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-is-not-immaterial</guid>
-<description>I believe AI can transform what we build. I am less convinced by promises of universal access that forget energy, resources, infrastructure, and who controls them.</description>
+<description>I&apos;m having more fun than ever with AI, and I feel like a whole team on my own. Behind it there are mines, data centres, and electricity, and I know that has an impact.</description>
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -260,10 +260,10 @@
 <pubDate>Sat, 08 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>From Zero to Hero: Building RockFi&apos;s Product OS</title>
+<title>RockFi&apos;s Product OS, our internal machine</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-human-judgment-rockfi</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-human-judgment-rockfi</guid>
-<description>How the Claude Code Challenges got good AI practices out of terminal histories, and how we then encoded them as plugins connecting discovery, design, and delivery, without ever handing the merge to an agent.</description>
+<description>How we went from good practices stuck in everyone&apos;s own terminal to an internal machine that serves operational support and helps teams understand each other.</description>
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -302,10 +302,10 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>The Frontier Model Race: There Was Never One Best LLM</title>
+<title>Which LLM is the best? Depends on the month</title>
 <link>https://thenkei.github.io/blog/en/posts/frontier-model-race-2026</link>
 <guid>https://thenkei.github.io/blog/en/posts/frontier-model-race-2026</guid>
-<description>A January snapshot of the labs, models, and products competing to define the frontier, and why the winner depends on which frontier we mean.</description>
+<description>In January, I compared nine players in a big table. In December, the answer is simpler: the best model changes almost every month.</description>
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

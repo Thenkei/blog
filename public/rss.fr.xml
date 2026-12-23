@@ -242,7 +242,7 @@
 <title>L&apos;IA n&apos;est pas immatérielle</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</guid>
-<description>Je crois au pouvoir de transformation de l&apos;IA. Je crois moins aux promesses d&apos;accès universel qui oublient l&apos;énergie, les ressources, les infrastructures et ceux qui les contrôlent.</description>
+<description>Je m&apos;amuse comme jamais avec l&apos;IA, et j&apos;ai l&apos;impression d&apos;être une équipe à moi tout seul. Derrière, il y a des mines, des centres de données et de l&apos;électricité, et je sais que ça a un impact.</description>
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -260,10 +260,10 @@
 <pubDate>Sat, 08 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>De Zero à Hero : construire le Product OS de RockFi</title>
+<title>Le Product OS de RockFi, notre machine interne</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</guid>
-<description>Comment les Claude Code Challenges ont sorti les bons usages de l&apos;IA des historiques de terminal, puis comment nous les avons encodés en plugins qui relient discovery, conception et delivery, sans jamais confier le merge à un agent.</description>
+<description>Comment on est passés de bonnes pratiques coincées dans le terminal de chacun à une machine interne, qui sert au support opérationnel et à l&apos;entente entre les équipes.</description>
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -302,10 +302,10 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>La course aux modèles frontier : il n’y a jamais eu un seul meilleur LLM</title>
+<title>Quel est le meilleur LLM ? Ça dépend du mois</title>
 <link>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</link>
 <guid>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</guid>
-<description>Un état des lieux des laboratoires, modèles et produits en janvier 2026 : le meilleur choix dépend de ce qu&apos;on leur demande.</description>
+<description>En janvier, je comparais neuf acteurs dans un grand tableau. En décembre, la réponse est plus simple : le meilleur modèle change presque tous les mois.</description>
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

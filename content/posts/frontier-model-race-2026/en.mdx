@@ -1,156 +1,51 @@
 ---
-title: "The Frontier Model Race: There Was Never One Best LLM"
-subtitle: "At the start of 2026, model quality was only one of the things being fought over, alongside reasoning, cost, context, distribution, and control."
-summary: "A January snapshot of the labs, models, and products competing to define the frontier, and why the winner depends on which frontier we mean."
+title: "Which LLM is the best? Depends on the month"
+subtitle: "Six release dates in six weeks, and a lead that rarely lasts more than a month."
+summary: "In January, I compared nine players in a big table. In December, the answer is simpler: the best model changes almost every month."
 visualId: "frontier-model-race-2026"
 publishedAt: "2026-01-14"
-readTimeMinutes: 9
+updatedAt: "2026-12-23"
+readTimeMinutes: 1
 tags:
   - ai
   - llm
   - frontier-models
   - developer-tools
-  - strategy
 ---
 
-At the start of 2026, the AI conversation looked like a race with too many finish lines. Every week brought a new model, a new benchmark result, a new interface, or a new claim that one laboratory had finally taken the lead. As a trail runner, I find this unsettling: I like my races with one finish line, clearly marked, ideally with soup waiting behind it.
+In January, I compared nine players here, from OpenAI to Cursor, with a big table. I rewrote it in December, because the answer is simpler than that: the best one changes almost every month.
 
-I kept hearing the same question: **which LLM is the best?**
+## What I remember from the year
 
-After following these products and using them for engineering work, I have stopped trying to answer it as asked. The list of things being compared is much longer than “chatbots”: research organisations, model families, agent runtimes, editors, clouds, distribution channels, and the cost of turning intelligence into a service you can depend on.
+At Anthropic: Fable, from 5 to 5.2, Opus 5.5 then 5.6, and Mythos.
 
-This is my January 14 snapshot of that race, and I am keeping it a snapshot on purpose. Anything released later does not get to testify about what the frontier looked like at the beginning of the year.
+At OpenAI: GPT-6.2 Sol and GPT-6.3 Astra. And also Terra and Luna, for the cost.
 
-## One frontier, seven leaderboards
+Then there is Mistral 5, Muse Ember at Meta, Gemini 4 Neon at Google...
 
-<ConceptMotionFigure assetId="frontier-dimensions">
-  Compare the model, operating constraints, and the product workflow before naming a leader.
-</ConceptMotionFigure>
+In short, a lot of things this year!
 
-“Frontier model” sounds like a single category. In practice, the frontier moves along several axes at once, and rarely at the same speed.
+## In just six weeks
 
-One model may be strongest at long-context reasoning. Another may be better at multimodal understanding. A third may solve coding tasks with fewer tokens, run more cheaply, or fit inside an organisation that cannot send its data to a hosted API. A fourth may be less impressive in a benchmark but already be available in the product where millions of people work.
+<div className="article-table-scroll" role="region" aria-label="Model releases between 9 November and 21 December 2026" tabIndex={0}>
 
-The useful comparison therefore needs at least seven dimensions:
-
-- reasoning quality and reliability;
-- coding and tool use over long tasks;
-- context length and information handling;
-- latency, token efficiency, and inference cost;
-- multimodal capability;
-- openness, customisation, and deployment control;
-- distribution, integrations, and operational governance.
-
-Winning one axis settles nothing about the others. A technical lead can sit next to a commercial lag, and an open, inexpensive model may ask for more engineering before it runs reliably. A good product can even make someone else’s model look noticeably smarter, just by choosing context, tools, and interaction design well.
-
-That last point is the one people tend to skip, because the names we compare do not all live at the same level.
-
-## The contenders were not playing the same game
-
-<div className="article-table-scroll" role="region" aria-label="Frontier race comparison" tabIndex={0}>
-
-| Actor | Layer | Frontier wager | What it made difficult to compare |
-| --- | --- | --- | --- |
-| OpenAI | Foundation models and products | General reasoning, professional work, and agentic coding | Model capability is bundled with ChatGPT, Codex, APIs, and deployment controls |
-| Anthropic | Foundation models and products | Reliable reasoning, coding, and careful agent behaviour | Claude and Claude Code are different product surfaces around related intelligence |
-| Google DeepMind | Research, models, and distribution | Multimodality, long context, agents, and full-stack integration | Gemini can move directly into Search, Android, Cloud, and developer tooling |
-| xAI | Foundation model and social distribution | Real-time information, scale, and a rapidly expanding compute base | Grok's product context is inseparable from the X platform and its data |
-| Meta | Open-weight models and ecosystem | Make capable models available for customisation and broad deployment | “Open” changes the economics and control model rather than simply ranking capability |
-| DeepSeek | Open models and efficient inference | Strong reasoning and tool use with a lower compute burden | Cost and openness can matter more than a small benchmark gap |
-| Mistral | Open and commercial model portfolio | Efficient, deployable models with European positioning | The relevant comparison includes sovereignty, hosting, and licensing |
-| Qwen | Open-weight model family and Alibaba ecosystem | Hybrid reasoning, breadth, and developer reach | A family of sizes and licences serves very different deployment targets |
-| Cursor | Application and model harness | Make several frontier models useful inside an engineering workflow | Cursor is not a foundation model; its advantage is context, tools, and feedback loops |
+| Date | Release |
+| --- | --- |
+| 9 November | [Fable 5.2](https://9to5mac.com/2026/11/09/anthropic-upgrades-claude-with-new-fable-5-2-model-details-here/) and [Muse Ember](https://techcrunch.com/2026/11/09/meta-releases-muse-ember-a-new-lightweight-model-for-agent-execution/) |
+| 17 November | [GPT-6.2 Sol](https://forklog.com/en/openai-launches-gpt-6-2-astra-and-sol/) |
+| 18 November | [Gemini 4 Neon](https://9to5google.com/2026/11/18/gemini-4-neon-announcement/) |
+| 11 December | [GPT-6.3 Astra](https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/) |
+| 17 December | [Mistral 5, as Nano and Flash](https://siliconangle.com/2026/12/17/mistral-announces-nano-and-flash-the-first-two-mistral-5-ai-family-models/) |
+| 21 December | [Opus 5.6](https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6) |
 
 </div>
 
-This is why the usual line-up of “Claude, Gemini, Grok, and Cursor” can mislead. Claude, Gemini, and Grok name model families and the products built around them. Cursor is primarily a development environment that selects and orchestrates models. Codex and Claude Code sit in between: products whose value depends on both a model and an agent runtime. Putting all four on the same podium is a bit like ranking engines and cars in the same table.
+A model's advantage lasts two weeks, a month. Then the competitor releases its own and beats it. Sometimes the difference is marginal, and sometimes the impact is huge.
 
-So the race has at least two tracks: training the smartest model, and owning the most valuable layer around it. The second one is less photogenic, and possibly more lucrative.
+<ConceptMotionFigure assetId="model-race-weeks">
+  One model takes the lead, then the competitor releases its own.
+</ConceptMotionFigure>
 
-## OpenAI and Anthropic: intelligence became a working surface
+## So I don't pick one
 
-OpenAI entered January with GPT-5.2 and GPT-5.2-Codex, both released in December. Beyond the expected bump in benchmark scores, the releases framed the model as infrastructure for professional work: long-context reasoning, tool use, project-scale coding. Codex made the same argument from the engineering side. The pitch was about sustaining a task over time, which is a much harder promise than answering a prompt well.
-
-Anthropic was making a similar move with Claude and Claude Code. The model was part of the story, and so were the habits around it: exploring a repository, editing carefully, calling tools, reviewing, keeping a long task coherent. The January announcement of Labs made that direction explicit. Claude was turning into a family of agentic surfaces, with the chat window as one entry point among several.
-
-I would not read this as proof that anyone had solved reliable autonomy. What had changed was the unit of competition. A frontier model that cannot be directed, inspected, stopped, or plugged into a real workflow is impressive the way an engine on a test bench is impressive: loud, powerful, and going nowhere.
-
-## Google and xAI: distribution is part of intelligence
-
-Google’s Gemini 3 arrived before the new year with an unusually strong combination of multimodal reasoning, agentic development, and access through Google’s existing products. Training models is only part of Google’s structural advantage. The company can wire research, specialised hardware, Cloud, Search, Android, and developer tools into a single distribution system.
-
-That makes “is Gemini the best model?” a less useful question than “where can Gemini become the default reasoning layer?” A model already sitting inside the tools people use every day has a kind of power an isolated API lacks, even when the model-to-model comparison is close.
-
-xAI was playing yet another game. Grok was attached to a real-time social platform, while xAI was raising the capital to build a much larger compute base. Model quality mattered, but the bet was on a tight loop: live information, a large existing audience, and enough infrastructure to keep training and serving the model.
-
-Benchmark tables struggle with these strategies because distribution changes the feedback loop. Usage produces data, integrations create habit, habit creates more usage, and infrastructure decides how much of that loop a company can afford.
-
-## Meta, DeepSeek, Mistral, and Qwen: the open frontier
-
-The closed-model race got most of the attention. Meanwhile, the open-weight frontier was rewriting the terms of the competition.
-
-Meta’s Llama strategy treated the model as an ecosystem substrate. Developers could customise it, run it in different environments, and build tools around it without accepting the degree of vendor dependence that comes with a hosted model. Openness adds control, deployment, and experimentation to the value proposition; whether the model is actually better is a separate question.
-
-DeepSeek showed why inference economics belongs in the definition of the frontier. Its V3.2 release paired reasoning and tool-use claims with an explicit focus on open models and efficiency. Calling it “a cheaper model” undersells the challenge to the larger laboratories. The real question was whether architectural and post-training choices could reduce the compute needed to reach a useful level of capability.
-
-Mistral’s December release placed a similar emphasis on deployable open models, including Mistral Large 3 and smaller models. Reading it as European branding would miss the point. Hosting location, licensing, customisation, and control over sensitive workloads can be decisive for companies that cannot treat model access as a neutral SaaS purchase. In a compliance meeting, “where does the data live?” tends to outrank the benchmark chart.
-
-Qwen took another route: a broad open family with several sizes and hybrid reasoning modes. That range matters operationally. A single flagship can top a benchmark, and more deployments may still go to the family that fits on a server, an edge device, and a specialised workflow.
-
-Open weights suggest a different scoreboard altogether: the winner could be whichever model ends up as the most useful component in thousands of systems its original laboratory does not control.
-
-## Cursor and the application layer
-
-Cursor belongs in this story, just not on a foundation-model leaderboard.
-
-Its January posts on dynamic context discovery and agent best practices made the distinction visible. Cursor’s agent harness supplies instructions, tools, context selection, and workflow conventions around the models it supports, and that surrounding system can materially change what a model accomplishes in an editor.
-
-This is the layer where many users actually meet the frontier. Nobody on a Tuesday afternoon calls a raw model to admire its isolated output. They open a repository, ask for an investigation, accept or reject edits, run tests, and decide whether the result deserves a pull request. The quality of that loop depends on the model, and also on retrieval, permissions, terminal access, latency, diff presentation, checkpointing, and review ergonomics.
-
-Codex and Claude Code follow the same logic. A coding model is one part of an agent product. The runtime decides what the model can see and do, the interface how a person steers it, and the workflow how its output becomes a change someone trusts.
-
-The application layer may therefore capture more value than the model layer. It holds the relationship with the user, the accumulated context, the task history, and the moment where intelligence meets an actual decision.
-
-## What the benchmarks miss
-
-Benchmarks are useful signals. I just would not let them pick my tools.
-
-The first problem is provenance: many results are reported by the laboratories that built the models. Task selection, prompting, tool configuration, reasoning budget, and scoring choices all matter, and a score stripped of its evaluation setup does not travel well.
-
-Benchmarks also reward different behaviours. A model that shines on a static academic test may struggle once it has to inspect an unfamiliar repository, recover from a failed tool call, preserve an invariant, or explain its uncertainty.
-
-And models change faster than our mental rankings. A name like “Claude” or “Gemini” hides a moving family of snapshots, modes, and product integrations. A comparison can go stale while still sounding very precise.
-
-For engineering work, I would measure time to reliable evidence rather than tokens generated. Can the system find the right context? Can it make a bounded change and show what it did? Can a human review the result without replaying the entire session? And can the organisation afford the latency, the data path, and the supervision?
-
-Benchmarks survive this just fine, as long as they are read for what they are: evidence about one capability under one setup.
-
-## The January answer
-
-So, which LLM was the best at the start of 2026?
-
-The honest answer starts with a sigh, followed by a question: “best at what?”
-
-OpenAI and Anthropic were pushing model capability toward long-running professional and coding work. Google had the strongest full-stack distribution story, xAI a live platform backed by aggressive infrastructure ambitions. Meta, DeepSeek, Mistral, and Qwen were showing that openness, efficiency, customisation, and deployment control could define a frontier of their own. And Cursor was a reminder that how you use a model can matter as much as what the model can do in isolation.
-
-Several finish lines, then, and someone celebrating at each of them.
-
-As an engineer, I find that oddly freeing. I do not have to defend a champion in every lunch-table debate. I have to pick the system whose capabilities, controls, cost, and failure modes fit the work in front of me, and most of the time that is the one that gets a team to a reliable decision with the least total friction.
-
-## Limits
-
-This article is a historical snapshot as of January 14, 2026. It deliberately excludes later launches, revised model families, and new product positioning.
-
-The comparison also relies partly on company-published claims. Those sources are valuable for understanding what each organisation was trying to build, but they are not independent proof that every claim generalises to every workflow. The frontier is moving too quickly for a static table to remain authoritative for long.
-
-## Sources
-
-- OpenAI: [GPT-5.2](https://openai.com/index/introducing-gpt-5-2/) and [GPT-5.2-Codex](https://openai.com/index/introducing-gpt-5-2-codex/).
-- Anthropic: [Introducing Anthropic Labs](https://www.anthropic.com/news/introducing-anthropic-labs).
-- Google DeepMind: [Gemini 3](https://blog.google/products-and-platforms/products/gemini/gemini-3/).
-- xAI: [Series E](https://x.ai/news/series-e).
-- Cursor: [Dynamic context discovery](https://cursor.com/blog/dynamic-context-discovery) and [best practices for coding with agents](https://cursor.com/blog/agent-best-practices).
-- DeepSeek: [DeepSeek-V3.2](https://www.deepseek.com/en/news/deepseek-v3-2).
-- Mistral AI: [Mistral 3](https://mistral.ai/fr/news/mistral-3/).
-- Alibaba: [Qwen3](https://home.alibabagroup.com/en-US/document-1853940226976645120).
-- Meta: [The Llama 4 herd](https://ai.meta.com/blog/llama-4-multimodal-intelligence/).
+I benefit from the advantages of each, even if they don't last. I explain how in [Codex, Claude Code, Herdr: I use all of them](../posts/agent-battle-2026).
