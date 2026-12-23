@@ -1,72 +1,66 @@
 ---
-title: "Ingénierie du contexte : au-delà du prompt"
-subtitle: "Un prompt bien formulé ne suffit pas. L'agent doit aussi savoir ce qui est vrai aujourd'hui et ce qu'il a le droit de faire."
-summary: "Ce qu'il faut à un agent en plus du prompt : des sources avec un responsable et une durée de validité, des permissions, un ordre de priorité et des tests."
+title: "Le contexte, j'y pense de moins en moins"
+subtitle: "En août, j'expliquais ici comment organiser le contexte d'un agent en cinq couches. Aujourd'hui, le plus souvent, je donne un lien."
+summary: "Avant l'été, j'allais chercher moi-même les morceaux de contexte à donner aux agents. Aujourd'hui, la plupart du temps, je donne le lien d'une milestone. Voici ce qui a changé chez RockFi entre les deux."
 visualId: "context-engineering-beyond-prompt-engineering"
 publishedAt: "2026-08-24"
-readTimeMinutes: 5
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ai
   - engineering
-  - architecture
-  - security
   - developer-tools
+  - rockfi
 seriesId: "engineering-ideas-that-survive-reality"
 seriesOrder: 3
 ---
 
-## Le prompt tient sur un Post-it
+La première version de cet article date d'août. J'y expliquais qu'un bon prompt ne suffisait pas, que trop d'informations pouvaient masquer la seule contrainte qui compte, et qu'il fallait organiser le contexte d'un agent en cinq couches.
 
-Le prompt engineering travaille la formulation d'une instruction. L'ingénierie du contexte choisit ce que l'agent doit voir pour l'interpréter : état du dépôt, décisions produit, conventions, permissions et historique utile.
+Quatre mois plus tard, elle a de moins en moins de sens. Je l'ai donc réécrite.
 
-« Mettre à jour le tunnel de paiement » ne dit pas quelle branche fait foi, quel invariant financier protéger ni si l'agent doit proposer un patch ou le déployer.
+## Avant l'été
 
-Quand l'agent accède à plusieurs systèmes, ce contexte doit être spécifié comme une interface : d'où vient chaque élément, qui peut y accéder, combien de temps il reste valide et que faire quand une information manque.
+Jusqu'en juin ou juillet, il y avait une vraie ingénierie du contexte à avoir. Les agents n'étaient pas assez puissants, et les harness pas assez développés.
 
-<ArticleDiagram visualId="context-engineering-beyond-prompt-engineering" />
+Je réfléchissais réellement au contexte que je donnais. J'allais moi-même chercher les morceaux pour le construire.
 
-## Une réponse cohérente peut quand même être fausse
+Aujourd'hui, si je sais qu'une pièce a beaucoup d'importance, je l'ajoute au moment du prompt. Mais la plupart du temps, je donne juste le lien d'une milestone ou d'une macro-tâche. Toutes les informations sont déjà dedans, et ce sont des agents qui les ont mises là en amont. Je n'ai plus besoin de penser à ça.
 
-Un agent peut prendre une ancienne proposition pour une décision actuelle, ou une permission de lecture pour une autorisation d'agir. Si une information manque, il devine ; si elle est périmée, il répond pour l'ancienne version du système. Trop d'informations peuvent aussi masquer la seule contrainte qui compte.
+## Le code, et le reste dans Notion
 
-J'en ai vu deux au travail : un agent qui prenait une proposition dépassée pour la décision actuelle, et un agent qui comblait une information manquante par une supposition plausible.
+Les modèles ont beaucoup progressé. Et chez RockFi, on a construit beaucoup de choses autour : des skills, des agents, de l'outillage. C'est ce qu'on appelle le [Product OS](../posts/ai-human-judgment-rockfi).
 
-Ajouter « sois rigoureux » dans le prompt ne corrige aucun de ces problèmes.
+Notre contexte est à deux endroits.
 
-## Trop de contexte
+La plus grosse partie, c'est le code. C'est la vérité, c'est ce qui est en production.
 
-Charger tout le dépôt « au cas où » rend les priorités moins visibles. Dans un fichier d'instructions monolithique, les règles actuelles côtoient les anciennes. Une recherche par similarité peut retrouver un document périmé et manquer une décision récente formulée autrement.
+Le reste est dans Notion, notre knowledge base. Avec le MCP ou la CLI Notion, tout est connecté. Et comme tout est rangé d'une certaine façon, c'est devenu extrêmement simple d'avoir le bon contexte pour une tâche donnée.
 
-C'est pareil pour les outils. Donner tous les accès dès le départ aggrave les conséquences possibles d'une erreur. Avoir techniquement accès à un système ne veut pas dire avoir le droit d'y agir.
+## Des documents pour nous, des tickets pour les agents
 
-## Choisir le contexte selon la tâche
+Dans le Product OS, on a des documents high level. Ils sont créés pour nous, les humains, pour prendre les bonnes décisions. On peut aussi le faire avec des artefacts Claude, et ça marche hyper bien dernièrement.
 
-Le contexte peut être **fourni** au démarrage, **récupéré** au besoin ou **produit** par une étape précédente. Le premier consomme de la place, le deuxième dépend de la recherche, le troisième peut propager une erreur.
+À côté de ça, il y a des tickets. Nous, on ne travaille pas forcément avec. Ils sont mangés par les agents. Un ticket a tout le contexte de la tâche, les liens vers les documents qui donnent le contexte global, et la QA à effectuer.
 
-Une revue de PR demande le diff et les conventions de revue ; un incident demande une chronologie, des logs et l'état du déploiement. Donner exactement le même contexte aux deux ne suffit pas.
+## Un projet récent
 
-## Le contexte a besoin d'un ordre
+J'ai construit assez récemment tout un projet métier chez RockFi. Je laisse les détails de côté.
 
-Nous essayons d'organiser le contexte de travail comme une pile. Aujourd'hui, ce n'est en place qu'en partie : certaines couches sont explicites, d'autres restent implicites ou absentes. La cible ressemble à ceci :
+<ConceptMotionFigure assetId="one-link-context">
+  Je valide la vision avec l'équipe, puis les agents avancent presque tout seuls.
+</ConceptMotionFigure>
 
-1. **Autorité** : objectif utilisateur et frontières d'action.
-2. **État courant** : branche, diff, schéma ou document réellement en vigueur.
-3. **Contrats** : invariants métier, conventions et critères de fin.
-4. **Historique pertinent** : décisions et échecs qui expliquent l'état courant.
-5. **Preuves** : tests, métriques, logs et sources permettant de vérifier la sortie.
+J'ai fait mon plan, très high level. J'ai partagé cette vision à mes camarades et on l'a validée. Ensuite, j'ai laissé les agents faire presque tout seuls.
 
-<InlineArticleDiagram assetId="context-stack">
-  Pour chaque élément : pourquoi il est là, quelle autorité il a et combien de temps il reste valide.
-</InlineArticleDiagram>
+Ils sont revenus vers moi avec une QA déjà effectuée, et les retours de cette QA. On en est là.
 
-Chaque source indique son responsable, sa provenance, son périmètre et sa durée de validité. Les instructions critiques ont une priorité explicite ; l'accès aux outils est autorisé quand ils deviennent nécessaires. Si deux sources faisant autorité se contredisent, l'agent doit signaler le conflit.
+Dans certains cas, un agent a besoin de revenir plus tôt, avec une question sur une brique assez bas niveau. Ce n'est pas très souvent.
 
-## Tester aussi avec un mauvais contexte
+## Alors, l'ingénierie du contexte ?
 
-Il faut aussi tester l'agent avec un mauvais contexte : une règle périmée, deux sources contradictoires ou un document qu'il n'a pas le droit d'utiliser. Il doit signaler le problème. Il ne doit pas le transformer discrètement en réponse plausible.
+Ce que je viens de décrire, c'est comment on fonctionne pour avoir un bon contexte. Donc on en fait encore.
 
-## Parfois, un fichier suffit
-
-Cette discipline ne corrige ni une source fausse ni un objectif mal défini, et son infrastructure doit être maintenue. Une petite modification réversible peut se contenter d'un prompt et d'un fichier. Le travail supplémentaire se justifie quand le workflow se répète, traverse plusieurs systèmes ou peut déclencher une action dont les conséquences sont importantes.
+Mais ça me semble de plus en plus naturel. Il y a la puissance des modèles. Et peut-être aussi qu'on a beaucoup progressé en interne : les agents ont maintenant les bons outils et le bon contexte à disposition.
 
 Suite de la série : [Vos documents d'ingénierie ont une date de péremption](../posts/engineering-documents-age-poorly).

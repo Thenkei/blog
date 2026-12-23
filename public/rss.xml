@@ -5,8 +5,15 @@
 <link>https://thenkei.github.io/blog/en</link>
 <description>Engineering deep dives, architecture notes, and backend lessons.</description>
 <language>en</language>
-<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
 <atom:link href="https://thenkei.github.io/blog/rss.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>Short film: a CI longer than lunch</title>
+<link>https://thenkei.github.io/blog/en/posts/short-film-ci-lunch-break</link>
+<guid>https://thenkei.github.io/blog/en/posts/short-film-ci-lunch-break</guid>
+<description>Third episode of the short films: 45 minutes of tests on a single runner, the split across ten jobs, its failures, and the rules that made it hold.</description>
+<pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+</item>
 <item>
 <title>Short film: the doorman who can&apos;t tell NULLs apart</title>
 <link>https://thenkei.github.io/blog/en/posts/short-film-postgresql-nulls</link>
@@ -211,17 +218,17 @@
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Context Engineering: Beyond Prompt Engineering</title>
+<title>I think about context less and less</title>
 <link>https://thenkei.github.io/blog/en/posts/context-engineering-beyond-prompt-engineering</link>
 <guid>https://thenkei.github.io/blog/en/posts/context-engineering-beyond-prompt-engineering</guid>
-<description>What an agent needs besides the prompt: sources with an owner and a validity period, permissions, an order of priority, and tests.</description>
+<description>Before the summer, I went looking for the pieces of context to give to agents myself. Today, most of the time, I share the link to a milestone. Here is what changed at RockFi in between.</description>
 <pubDate>Mon, 24 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>What Our Agents Need to Pass On During an Investigation</title>
+<title>When an agent hands back to us</title>
 <link>https://thenkei.github.io/blog/en/posts/better-handoffs-ai-engineering</link>
 <guid>https://thenkei.github.io/blog/en/posts/better-handoffs-ai-engineering</guid>
-<description>Our on-duty workflow, the investigation state agents need to pass on, and the decisions that still need review.</description>
+<description>How on-duty works at RockFi: agents take the alerts, repair what they can, and hand the rest back to us with the context. And the time the failed handoff was between us.</description>
 <pubDate>Sat, 22 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

@@ -1,10 +1,11 @@
 ---
-title: "Ce que nos agents doivent transmettre pendant une investigation"
-subtitle: "Hypothèses, logs, vérifications restantes : préparer un handoff que la personne on-duty peut reprendre."
-summary: "Notre workflow on-duty, le contexte que les agents doivent transmettre et les décisions qui demandent encore une review."
+title: "Quand un agent nous repasse la main"
+subtitle: "Pendant l'on-duty, des agents réparent ce qu'ils peuvent. Pour le reste, ils nous expliquent pourquoi ils n'y arrivent pas."
+summary: "Comment ça se passe pendant l'on-duty chez RockFi : des agents prennent les alertes, réparent ce qu'ils peuvent et nous repassent le reste avec le contexte. Et la fois où le handoff raté était entre nous."
 visualId: "better-handoffs-ai-engineering"
 publishedAt: "2026-08-22"
-readTimeMinutes: 7
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ia
   - ingenierie
@@ -13,101 +14,44 @@ tags:
   - developer-tools
 ---
 
-Quand on parle d'agents IA, on demande souvent jusqu'où ils peuvent agir seuls. Notre expérience de l'on-duty m'a amené à poser une autre question : que transmettent-ils lorsqu'ils s'arrêtent ?
+La première version de cet article date d'août. Elle listait six choses à mettre dans un handoff, avec un exemple que j'avais inventé. Je l'ai réécrite à partir de ce qu'on fait aujourd'hui.
 
-Un agent qui enquête, puis laisse derrière lui un tas de logs et une décision inexpliquée, oblige la personne suivante à tout recommencer. La qualité du handoff compte autant que celle de l'investigation.
+Sans le jargon, un handoff, c'est assez simple. Les agents travaillent, ils collectent de la donnée, ils font des analyses, et ils nous rapportent. Ensuite, on prend une décision, ou on redonne à des agents.
 
-## Tout a commencé pendant l'on-duty
+## Pendant l'on-duty
 
-Pendant l'on-duty, il faut trouver les données utiles, comprendre ce qui a changé, consulter le repo et le runbook, puis décider de la suite. Le contexte est dispersé entre dashboards, tickets et investigations précédentes, et on a peu de temps.
+Chez RockFi, des collecteurs viennent apporter toute la data des alertes, et il y a un premier traitement. Ensuite, on a des agents capables de réparer.
 
-Les questions changent peu d'une alerte à l'autre. S'agit-il d'un incident réel ou d'un signal bruité ? Quel système est réellement responsable ? Qu'est-ce qui a changé récemment ? Quelle preuve permettrait de départager les causes possibles ? Et l'étape la plus sûre est-elle un rollback, un patch, une modification de configuration, ou simplement d'observer encore un peu ?
+S'ils n'en sont pas capables, ils nous font un handoff. Et si le problème ne se répare pas dans le code, on a aussi un handoff, avec parfois une pré-analyse déjà faite.
 
-Les premières étapes se répètent aussi : comparer l'état actuel à l'état attendu, chercher les changements récents, lancer les diagnostics connus. Ce sont ces corvées que nous avons confiées à de petits agents spécialisés.
+<ConceptMotionFigure assetId="on-duty-handback">
+  Les agents essaient d'abord. On ne reçoit que ce qu'ils n'ont pas pu réparer.
+</ConceptMotionFigure>
 
-## Des agents pour chaque étape de l'enquête
+De mon côté, j'ai un cockpit, que j'ai partagé. Il remonte les alertes qui n'ont pas été traitées par les agents. Tout ça continue à se construire, et on est encore tous un peu en train d'en faire certaines parties.
 
-Un agent collecte les preuves, un autre connaît le repo concerné, un troisième vérifie une hypothèse ou prépare un patch. La personne on-duty passe ainsi moins de temps à rassembler le contexte et plus de temps à interpréter les résultats.
+## Ce que l'agent nous donne
 
-Nous avons automatisé l'investigation. La décision reste à la personne on-duty : quel agent appeler, dans quel ordre, et quand les preuves suffisent. Les agents inspectent, comparent et proposent. Leur sortie n'autorise pas à elle seule une modification risquée.
+Quand il nous repasse la main, l'agent nous donne le maximum de contexte pour comprendre la problématique, pourquoi il a échoué, et en quoi c'est une décision humaine.
 
-<MotionScene id="better-handoffs-relay" />
+Et c'est tout. En août, j'ajoutais un niveau de confiance, la provenance de chaque preuve et le coût d'une erreur. Les agents sont devenus tellement puissants que le handoff peut se faire sur des notions high level, assez simples.
 
-## Que se passe-t-il lorsque les agents s'appellent entre eux ?
+## Sommés de répondre
 
-Une fois ces agents en place, il est tentant de les enchaîner : collecte des données, lecture du dépôt, préparation du patch, validation. Mais l'humain au milieu faisait bien plus qu'appuyer sur « suivant ».
+Il y a une vraie variété de use cases.
 
-Il évaluait les preuves, repérait les contradictions, abandonnait les hypothèses réfutées et décidait quand demander un autre avis. Si les agents s'appellent entre eux, cette orchestration doit devenir explicite.
+Pour le monitoring, on a une stack automatisée qui tourne, avec des Claude Tag avec lesquels on peut discuter dans Slack.
 
-L'orchestrateur peut poursuivre une tâche bien étayée et peu risquée, ou demander une review. Pour choisir, il lui faut l'état de l'investigation, et la dernière réponse ne suffit pas : l'objectif, les pistes déjà écartées, ce qui a été tenté, les preuves derrière l'hypothèse actuelle et ce qui manque encore, le niveau de confiance, et ce que risquent les prochaines actions.
+Pour d'autres, ça tourne encore chez la personne on-duty. Ça pourrait tourner dans un cloud. Cette personne ne fait rien, elle est juste sommée de répondre quand un agent a besoin d'un humain.
 
-Sans cela, la chaîne continue d'avancer et perd le fil.
+Les agents s'occupent aussi de tout bien mettre à jour sur Slack. On garde un historique propre, et les gens qui sont en dehors de l'on-duty comprennent ce qui se passe.
 
-## Un handoff qui n'en dit pas assez
+## Le handoff qu'on a raté
 
-Retrouver les bons documents et donner accès aux bons outils ne suffit pas. Il faut aussi transmettre le raisonnement construit à partir d'eux.
+Celui-là n'était pas entre un agent et un humain. Il était entre nous.
 
-Prenons une vraie alerte, anonymisée ici. Ce handoff a l'air utile :
+Au changement de semaine, l'on-duty passe d'une personne à une autre. Une fois, la boucle de la semaine précédente a continué de tourner à côté de la nouvelle. Chacune créait ses tickets sans voir ceux de l'autre. On s'est retrouvés avec des doublons, et avec des tickets différents qui portaient le même numéro.
 
-```text
-Le taux d'erreur a augmenté à 14 h 03.
-```
+Notre système savait gérer une passation, mais pas deux boucles en même temps.
 
-Exact, précis, et presque inutile tel quel : la personne qui le lit doit refaire l'enquête pour savoir ce qu'il signifie. Voici ce qu'on peut lui transmettre pour qu'elle puisse reprendre :
-
-```text
-Investigation : taux d'erreur élevé sur le service de checkout
-
-Évaluation actuelle : régression probable dans le chemin de retry du paiement
-Confiance : moyenne
-
-Éléments de preuve :
-- Les erreurs ont commencé peu après le dernier déploiement du checkout.
-- L'augmentation se concentre sur les requêtes liées aux retries.
-- Le fournisseur de paiement ne montre pas d'augmentation correspondante.
-
-Hypothèses écartées :
-- Une panne générale du fournisseur
-- Une saturation de la base de données
-
-Vérification manquante :
-- La nouvelle configuration des retries est-elle active dans chaque région ?
-
-Prochaines actions recommandées :
-1. Comparer la configuration active entre les régions.
-2. Si elle est incohérente, suspendre le rollout et préparer un rollback.
-3. Demander une validation avant toute modification de la configuration de production.
-```
-
-L'hypothèse, ses preuves, les pistes écartées et l'incertitude restante sont toutes là. L'agent suivant, ou l'humain, peut reprendre sans repartir de zéro.
-
-## Un endroit où reprendre la main
-
-C'est ce que nous utilisons aujourd'hui pendant l'on-duty : l'orchestrateur dépose un handoff structuré dans un thread Slack. La personne on-duty y trouve les preuves, les hypothèses, la confiance et les actions possibles au moment où elle doit décider.
-
-Le même format peut vivre dans un ticket, une pull request ou une timeline d'incident. Entre agents aussi, cet état compact vaut mieux qu'une transcription brute que chacun doit réinterpréter.
-
-## Définir le contenu du handoff
-
-Un handoff doit rendre explicites six choses :
-
-1. **L'objectif initial**, pour éviter que la chaîne ne dérive.
-2. **L'hypothèse actuelle** et le niveau de confiance.
-3. **Les preuves et leur provenance**, afin de pouvoir les vérifier.
-4. **Les pistes écartées**, pour éviter de les reprendre.
-5. **La prochaine étape** : investiguer, demander une review, approuver ou escalader.
-6. **Le coût d'une erreur**, qui détermine si une validation humaine est nécessaire.
-
-La confiance ne tranche pas tout. Une étape de diagnostic peu risquée peut être lancée automatiquement, tandis qu'une modification de production exige parfois une review même si l'hypothèse paraît solide.
-
-Demander une validation à chaque micro-étape recrée le goulot d'étranglement, et supprimer tout point de contrôle rend les erreurs coûteuses. Nous visons l'entre-deux : le système avance seul sur les diagnostics bornés, puis s'arrête avant une action ambiguë ou à fort impact. À ce moment-là, l'humain reçoit assez de contexte pour contester le raisonnement, choisir une option et apporter ce que les agents ignorent.
-
-<MotionScene id="better-handoffs-checkpoints" />
-
-## Évaluer aussi le handoff
-
-La fiabilité d'un workflow d'agents dépend aussi de ce que comprend le participant suivant. Peut-il distinguer une observation d'une hypothèse, vérifier une preuve et savoir si la recommandation doit être exécutée ou seulement étudiée ?
-
-L'évaluation doit donc regarder le handoff, et pas uniquement la réponse de chaque agent. Une investigation inachevée reste utile si elle réduit les pistes possibles et dit clairement ce qui demeure incertain.
-
-Notre workflow on-duty nous a appris qu'un agent doit savoir quand avancer et quand demander un avis humain, et qu'il doit garder le fil de l'enquête au moment de passer la main. Le test que j'applique désormais tient en une phrase : lorsque l'agent s'arrête, la personne suivante sait-elle quoi vérifier et quelle décision prendre ?
+La règle à mettre en place est simple : une seule boucle a le droit d'écrire. Celle qui n'a plus la main s'arrête, sans demander.
