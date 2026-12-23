@@ -1,10 +1,11 @@
 ---
-title: "From Zero to Hero: Building RockFi's Product OS"
-subtitle: "Twenty people, ten Claude Code challenges, and plugins so that context is not lost between a workshop and a PR."
-summary: "How the Claude Code Challenges got good AI practices out of terminal histories, and how we then encoded them as plugins connecting discovery, design, and delivery, without ever handing the merge to an agent."
+title: "RockFi's Product OS, our internal machine"
+subtitle: "Twenty people, ten Claude Code challenges, then plugins so that Product and Tech work on the same thing."
+summary: "How we went from good practices stuck in everyone's own terminal to an internal machine that serves operational support and helps teams understand each other."
 visualId: "bounded-ai-loop"
 publishedAt: "2026-07-10"
-readTimeMinutes: 9
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ai
   - engineering
@@ -13,122 +14,42 @@ tags:
   - rockfi
 ---
 
-At RockFi, Claude Code already had its fans. A few people were getting very solid results from it, each with their own method, their own prompts, and their own small superstitions. The problem was that none of it travelled. Good practices stayed in their author's terminal. Everyone else had to rediscover them.
+The first version of this post dates from July, and it was much longer. I'm keeping the essentials: where we started, what we built, and what it's for.
 
-This is how we got from there to what we call, with only relative modesty, our **Product OS**: internal challenges to learn together, then Claude Code plugins that connect discovery, design, and delivery.
+## Everyone in their own terminal
 
-## Writing code faster is pointless if the context was lost upstream
+At RockFi, Claude Code already had its fans. Each had their own method and prompts, and none of it was passed on. A good prompt stayed in its author's terminal.
 
-We already knew an agent could write code. Our problem was further upstream. Between product discovery and a PR, context crosses several handoffs: workshop, document, issues, implementation, review. At every crossing, you can drop the original problem, a decision, a boundary, or the definition of “done”.
+And between a workshop and a PR, we lost context at every step: the original problem, a decision, a limit.
 
-We kept seeing the same things. A prompt that worked stayed in a terminal history. An important convention was not there when it was needed. A document was clean but had lost the intent of the workshop. An issue split the code without keeping the expected value. And a few weeks later, the explanation of *why* was scattered across conversations and pages.
+We also had our “mega-prompt” period. One block that carried everything at once, with facts, instructions, and outdated decisions. It kept growing, and nobody could find the contradictions in it.
 
-Writing code faster did little for us if we then had to recover the original problem or revisit a decision that had been poorly communicated.
+## Ten challenges, twenty people
 
-## What was not enough
+So we launched the **Claude Code Challenges: From Zero to Hero**. Ten short challenges, 60 to 90 minutes each, on real code. The whole team took part, twenty people, not just the developers.
 
-One-off demos generated interest, but did not do enough to change habits. Guides existed; people still had to find the right instruction while working. The most effective workflows stayed with a few people.
+It took place in Slack, and we shared what went wrong first. We didn't make a ranking, because it would have rewarded speed.
 
-We also had our “mega-prompt” phase: one block carrying all the context at once, with facts, instructions, and stale decisions mixed together. The block grew, became difficult to maintain, and accumulated contradictions nobody could find.
+## From challenges to plugins
 
-Then we tried the straight line: PRD, design, tasks, code. It holds until the first false assumption discovered during implementation. Without a return to design, the agent keeps implementing an assumption we now know is false.
+The challenges showed us how the team really worked. Then we put those practices into Claude Code plugins.
 
-What we chose not to do:
+A workflow that everyone was redoing by hand became a skill. A rule we didn't want to see broken again became a hook: for example, a commit or a push from `main` is blocked.
 
-- Buy a tool and call it an adoption strategy.
-- Measure progress by the volume of generated code or content.
-- Look for a universal prompt that works for every role and repository. We did not find one.
-- Automate an unstable workflow before knowing who owns it and where the gates are.
-- Let an agent publish a product decision or merge a PR solely because the tests pass.
-
-## Ten challenges, and sharing what went wrong
-
-So we launched **Claude Code Challenges: From Zero to Hero**. The whole team took part: twenty people, not just the developers. That made sense, since the context lost between a workshop and a PR is not only lost in the code.
-
-The format is deliberately down to earth: ten short challenges, bonus ones included, completed asynchronously on real code. Allow 60 to 90 minutes per challenge, with a concrete deliverable and a review at the end.
-
-The sequence follows real work:
-
-- Establish a reliable baseline and learn to manage context.
-- Build from a specification, review the result, and deliver it through the normal workflow.
-- Debug with reproducible evidence and hypotheses that can be checked or ruled out.
-- Work with subagents and parallel worktrees where parallelism is justified.
-- Build hooks and skills, then contribute useful workflows back to the team.
-
-The choice that mattered most: the programme runs in Slack, and people share what went wrong first. A prompt that worked, an approach that failed, a screenshot, something unexpected learned during a session. There is no ranking. A leaderboard would have rewarded speed. We wanted to see how people frame the request, inspect the output, correct course, and decide that a result is good enough to move on.
-
-That matters far more than prompt recipes. Claude Code produces a plausible answer very quickly. It cannot know whether that answer preserves the right invariant in our domain unless we give it the context and check afterwards.
-
-## From the challenges to plugins
-
-The challenges showed us how the team really worked before we tried to encode anything. A failure shared in a thread became an edge case to handle. A workflow everyone kept redoing by hand became a skill. A rule we did not want to see broken again became a hook.
-
-We still had to choose how to share those practices. A prompt library would be difficult to maintain. A central platform would require too much work before its first use. Leaving each team to figure it out would take us back to where we started. We chose **composable plugins**: small enough to belong to one precise workflow, versioned with their templates and guardrails, installable by whoever needs them, and connected to each other through explicit contracts.
-
-Unlike a shared prompt, a plugin carries the procedure, the guardrails, the templates, and the edge cases that make a workflow reliable in the way we work. Our internal marketplace now holds technical plugins as well as broader ones for the company's recurring tasks. The technical side is where the Product OS is most visible. Here are two of them.
-
-## `rockfi-engineering`: repository rules in the tool
-
-The `rockfi-engineering` plugin brings the everyday engineering workflow into Claude Code, with explicit rules. A fast workflow that bypasses review discipline only produces an unreadable history faster.
-
-Its PR creation skill analyses the change, scores its complexity, spots unrelated scopes, and warns when the PR should be split. It then writes a structured description around the questions a reviewer asks: objective, rationale, implementation, resources.
-
-The commit skill validates our conventional-commit rules. And a strict pre-tool hook blocks any commit or push from `main`. It creates an appropriately named feature branch and resumes work from that branch.
-
-We never ask an agent to “ship it”. We encode a path (feature branch, clear PR, review by the right people before anything is merged) and AI takes care of the repetitive steps. The review stays where it is.
-
-## `rockfi-ve`: keeping the “why” attached to the PR
-
-Creating a clean PR is fairly easy. It is harder to keep it connected to the decision that justified it.
-
-The `rockfi-ve` plugin supports our Value Engineering process, from facilitating a workshop through to the final design document, the **DiveIn**, grounded in the official Notion templates. It has two modes:
-
-- **Facilitation:** when the thinking still needs to happen, it guides a workshop or a DiveIn section by section. The team explores the problem, compares solutions, documents the decision, and defines the expected outcome.
-- **Distillation:** when the discussion already happened and the main job is finding it again, it organises the existing content according to the template, surfaces what is missing, flags assumptions, and prepares a draft for confirmation before publication.
-
-The DiveIn structure makes the handoff concrete: context, definition of done, functional solution, technical solution, slicing, and resources. The result works as a contract between product and tech: which problem we are solving, what “done” means, what is deliberately out of scope, and how to split the work into useful steps that can be delivered separately.
-
-The plugin also prepares the next steps. A workshop leads to a DiveIn; a DiveIn leads to slices, a QA plan, a rollout plan, and issues. Other capabilities then take over: delivery turns the definition of done and the slices into reviewable tasks, and the rest covers discovery, QA planning, rollout, and hunting for blind spots.
-
-## Being able to revisit a decision
-
-We call this set of workflows “Product OS”. Each step must leave the next one with context it can use and verify.
-
-```text
-Problem discovery
-        ↓
-PRD and expected outcomes
-        ↓
-Value Engineering workshop
-        ↓
-DiveIn: decision, boundaries, definition of done
-        ↓
-Slices and tasks for automated planning
-        ↓
-Implementation, tests, and PR
-        ↓
-Human review, release, and learning
-        └───────────────────────↺
-```
+Today, it goes from product discovery to the PR, through workshops, DiveIns (our design documents), tickets, QA, and rollout.
 
 <ArticleMedia mediaId="product-os-loop" />
 
-Plugins retrieve context and prepare the documents needed for the next step. Product remains responsible for the problem and intended outcome; engineering, for design and implementation. The PR then goes through review.
+## What it's for
 
-If implementation reveals a false assumption, we need to revisit the design and update the DiveIn before continuing.
+It's the internal machine we are building. It enables operational support and a shared understanding between Product and Tech, and more generally between teams.
 
-## Where the agent stops and waits for someone
+And of everything we built, we haven't thrown anything away 😃
 
-<ArticleDiagram visualId="bounded-ai-loop" />
+## What stays with us
 
-We stay cautious with the word “automation”. The system speeds up preparation and makes the process more consistent, but human gates remain on product decisions, architecture choices, sensitive changes, and merge. An agent can prepare the material for a VE decision or a definition of done; the responsible people still need to confirm the decision. And a PR waits for a reviewer who can challenge the design and the code, not merely observe that CI is green.
+An agent can prepare a decision, a document, or a PR. Product decisions, architecture choices, and the merge stay human.
 
-What we want to save is the time spent rebuilding context at every handoff, so we can spend it on the decisions that require knowing the product, the customers, and the system. Producing more documents is not enough to reduce that work. And it works: we rebuild noticeably less context between the workshop, the DiveIn, and the PR.
+And not everything goes through the full chain. Fixing a typo doesn't need a workshop and a DiveIn.
 
-## The workflows still need maintenance
-
-A plugin can propagate a bad practice too. Every workflow therefore needs an owner, an evaluation, and stop conditions when the context is not enough.
-
-The Product OS replaces neither product strategy, nor domain expertise, nor technical review. It even adds things to maintain: permissions, templates, connectors, tool compatibility, observability.
-
-Finally, not everything should cross the whole chain. A typo fix does not need a VE workshop and a DiveIn. A small, reversible change deserves a short path.
+To see what it changes day to day: [I think about context less and less](../posts/context-engineering-beyond-prompt-engineering).

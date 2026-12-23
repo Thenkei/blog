@@ -1,89 +1,47 @@
 ---
-title: "Vos documents d'ingénierie ont une date de péremption"
-subtitle: "Une page périmée devient un problème quand rien n'indique au lecteur qu'elle l'est."
-summary: "Responsable identifié, preuves, déclencheurs de révision et expiration : les informations nécessaires pour savoir si une documentation est encore fiable."
+title: "Pour savoir ce qui est vrai, je demande au code"
+subtitle: "Nos documents disent ce qu'on avait prévu, et pourquoi. Le code dit ce qui est en production."
+summary: "En août, je proposais six champs pour savoir si une page était encore fiable. Aujourd'hui, je pose la question au code, et un skill montre dans nos DiveIn ce qui était prévu et ce qui a été implémenté."
 visualId: "engineering-documents-age-poorly"
 publishedAt: "2026-08-31"
-readTimeMinutes: 5
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - engineering
   - documentation
-  - architecture
   - knowledge-management
   - ai
+  - rockfi
 seriesId: "engineering-ideas-that-survive-reality"
 seriesOrder: 4
 ---
 
-Un document d'ingénierie peut devenir faux sans qu'un seul de ses mots change.
+La première version de cet article date d'août. J'y proposais six champs à remplir pour savoir si on pouvait encore se fier à une page : statut, responsable, preuve, déclencheur, expiration, successeur. J'écrivais aussi que la plupart de nos pages ne les avaient pas.
 
-Une décision d'architecture ou un runbook peut être exact le jour de sa publication. Puis le code change, un fournisseur modifie son contrat ou la production révèle une exception. La page, elle, continue de faire autorité.
+Aujourd'hui, on fait plus simple. Je l'ai donc réécrite.
 
-Un assistant IA peut même retrouver cette page, la traiter comme un contexte fiable et en tirer un plan ou du code.
+## La seule vérité, c'est le code
 
-<ArticleDiagram visualId="engineering-documents-age-poorly" />
+Je le disais dans [l'article précédent](../posts/context-engineering-beyond-prompt-engineering) : la vérité, c'est le code. Et les modèles sont devenus extrêmement bons pour rassembler de la donnée et la présenter.
 
-## La page périmée qui fait encore autorité
+Donc quand je veux savoir ce qui est vrai, je pose ma question au code. C'est aussi simple que ça.
 
-La plupart des wikis savent qui a créé une page et quand elle a été modifiée. Ils disent rarement quelle preuve la soutient, quel changement impose sa révision ou ce qui l'a remplacée.
+## Ce qui était prévu, ce qui a été fait
 
-Quand une page manque, on le voit. Une page périmée ressemble encore à une référence active, même quand ses hypothèses ne sont plus vraies.
+Un DiveIn, c'est notre document de conception. On l'écrit avant l'implémentation, et ce qu'on livre peut s'en éloigner.
 
-Cela nous est arrivé avec trois types de pages : un runbook qui ne correspondait plus à ce qui tournait, une décision d'architecture remplacée sans que la page le dise, et un DiveIn dont le comportement livré s'était éloigné.
+J'ai créé un skill pour ça : `what-changed`. On le lance dès qu'une milestone de delivery est terminée, ou une seule fois à la fin du projet. Chaque DiveIn concerné montre alors ce que l'équipe avait prévu et ce qu'elle a implémenté.
 
-La mention « mis à jour mardi » n'aide pas beaucoup. Elle dit que quelqu'un a modifié la page mardi. Elle ne dit pas que quelqu'un a vérifié ce que la page décrit.
+<ConceptMotionFigure assetId="planned-and-implemented">
+  Le plan et ce qui a été implémenté se retrouvent dans le même document.
+</ConceptMotionFigure>
 
-## Ce qui ne suffit pas
+## Quand on cherche la source d'un choix
 
-- Revoir chaque page tous les trimestres, sans lien avec les changements réels.
-- Générer la documentation depuis le code et supposer qu'elle décrit aussi correctement les décisions métier.
-- Garder les archives parmi les références actives.
-- Confondre « dernière mise à jour » avec « dernière vérification ».
-- Confier la documentation à tout le monde sans nommer de responsable par page.
+Parfois, on a encore besoin de savoir d'où vient un choix. Là, on retourne dans Notion, notre knowledge base, et on regarde notre documentation.
 
-Un grand ménage aide un moment, puis les commits, migrations et incidents rendent de nouveau certaines pages fausses. L'IA accélère la rédaction des pages, mais pas leur vérification, et elle peut lisser des sources contradictoires. Il faut relier les révisions aux changements qui touchent ce que la page décrit.
+Et quand ça ne colle pas, on demande au collègue qui en est owner. 😅
 
-## Tous les documents ne vieillissent pas de la même façon
+C'est basique, mais efficace !
 
-Rien n'oblige à maintenir chaque catégorie de la même manière :
-
-- une **ADR** est immuable ; une nouvelle ADR la remplace ;
-- un **runbook** doit être testé contre l'exploitation réelle ;
-- une **référence d'API** peut être générée depuis un contrat exécutable ;
-- un **DiveIn** conserve la décision d'origine et pointe vers ses amendements ;
-- une **note d'exploration** peut expirer sans jamais être mise à jour.
-
-Chaque type de document a ainsi sa propre règle de révision ou d'expiration.
-
-## Six questions avant de se fier à une page
-
-Avant qu'on s'y fie, un document actif devrait répondre à six questions :
-
-| Champ | Rôle |
-| --- | --- |
-| Statut | Brouillon, actif, remplacé ou archivé |
-| Responsable | Personne ou équipe qui répond de sa validité |
-| Preuve | Code, schéma, test, métrique ou décision qui le soutient |
-| Déclencheur | Événement qui impose une révision |
-| Expiration | Date ou condition après laquelle il ne fait plus autorité |
-| Successeur | Document qui remplace cette version |
-
-Ces champs permettent de savoir quand il faut revérifier la page avant de s'y fier.
-
-<ArticleMedia mediaId="document-lifecycle-motion" />
-
-## Réviser la page quand quelque chose change
-
-Une pull request qui modifie un contrat peut lister les documents concernés. Une migration peut invalider un runbook ; un incident, corriger une procédure. On révise alors la page pendant que les preuves sont encore disponibles.
-
-L'IA peut retrouver les pages concernées et préparer un diff. Le responsable vérifie le sens avant publication.
-
-## Il faut encore quelqu'un pour faire la révision
-
-Nous n'avons pas ces champs partout. Aujourd'hui, seuls certains types de documents les portent, et la plupart des pages n'en ont pas.
-
-Ces champs ne garantissent pas qu'une révision aura lieu : certaines dépendances entre code et prose restent difficiles à repérer. Je consacrerais cet effort aux pages qui guident des décisions ou des actions répétées. Une note historique peut rester telle quelle si son statut est clair.
-
-Une vieille page ne doit plus pouvoir être prise pour la référence du moment.
-
-Début de la série : [Architecture logicielle : apprivoiser les inconnus inconnus](../posts/unknown-unknowns-software-architecture).
+Début de la série : [Inconnus inconnus : l'outil prévient, nous, on tranche](../posts/unknown-unknowns-software-architecture).

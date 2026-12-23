@@ -211,10 +211,10 @@
 <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Vos documents d&apos;ingénierie ont une date de péremption</title>
+<title>Pour savoir ce qui est vrai, je demande au code</title>
 <link>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</link>
 <guid>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</guid>
-<description>Responsable identifié, preuves, déclencheurs de révision et expiration : les informations nécessaires pour savoir si une documentation est encore fiable.</description>
+<description>En août, je proposais six champs pour savoir si une page était encore fiable. Aujourd&apos;hui, je pose la question au code, et un skill montre dans nos DiveIn ce qui était prévu et ce qui a été implémenté.</description>
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -242,14 +242,14 @@
 <title>L&apos;IA n&apos;est pas immatérielle</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-is-not-immaterial</guid>
-<description>Je crois au pouvoir de transformation de l&apos;IA. Je crois moins aux promesses d&apos;accès universel qui oublient l&apos;énergie, les ressources, les infrastructures et ceux qui les contrôlent.</description>
+<description>Je m&apos;amuse comme jamais avec l&apos;IA, et j&apos;ai l&apos;impression d&apos;être une équipe à moi tout seul. Derrière, il y a des mines, des centres de données et de l&apos;électricité, et je sais que ça a un impact.</description>
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Architecture logicielle : apprivoiser les inconnus inconnus</title>
+<title>Inconnus inconnus : l&apos;outil prévient, nous, on tranche</title>
 <link>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</link>
 <guid>https://thenkei.github.io/blog/fr/posts/unknown-unknowns-software-architecture</guid>
-<description>Comment mettre à l&apos;épreuve les hypothèses cachées, dépasser le chemin nominal et préparer le système à survivre lorsque nos hypothèses sont fausses.</description>
+<description>Notre skill find-blind-spots prévient tout le temps. Le travail, c&apos;est de trancher : est-ce un vrai trou, ou un risque qu&apos;on accepte ?</description>
 <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -260,24 +260,24 @@
 <pubDate>Sat, 08 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>De Zero à Hero : construire le Product OS de RockFi</title>
+<title>Le Product OS de RockFi, notre machine interne</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-human-judgment-rockfi</guid>
-<description>Comment les Claude Code Challenges ont sorti les bons usages de l&apos;IA des historiques de terminal, puis comment nous les avons encodés en plugins qui relient discovery, conception et delivery, sans jamais confier le merge à un agent.</description>
+<description>Comment on est passés de bonnes pratiques coincées dans le terminal de chacun à une machine interne, qui sert au support opérationnel et à l&apos;entente entre les équipes.</description>
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Codex, Claude Code et Herd : trouver la bonne place pour chaque outil</title>
+<title>Codex, Claude Code, Herdr : j&apos;utilise tout</title>
 <link>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</guid>
-<description>Comment nous choisissons entre agent interactif, tâche déléguée et orchestration parallèle, et ce que chacun nous coûte en supervision et en review.</description>
+<description>Ce que j&apos;ouvre en premier, pourquoi je n&apos;ai pas choisi, mon essai de faire travailler Claude et Codex ensemble, et les outils et modèles que je continue à suivre.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>L&apos;ingénierie en 2026 : ce que l&apos;IA a changé dans notre travail</title>
+<title>L&apos;ingénierie en 2026 : l&apos;IA a bouleversé notre travail</title>
 <link>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</link>
 <guid>https://thenkei.github.io/blog/fr/posts/engineering-2026-ai-redefined-our-job</guid>
-<description>Le passage de l&apos;équipe tech de RockFi à Claude Code : moins de code écrit à la main, des outils pour les tâches répétitives et davantage de propositions à vérifier.</description>
+<description>Fin 2025, l&apos;équipe tech de RockFi passait à Claude Code. Un an plus tard, 99 % de mes tâches passent par des agents, avec des prompts beaucoup plus simples.</description>
 <pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -302,17 +302,17 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>La course aux modèles frontier : il n’y a jamais eu un seul meilleur LLM</title>
+<title>Quel est le meilleur LLM ? Ça dépend du mois</title>
 <link>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</link>
 <guid>https://thenkei.github.io/blog/fr/posts/frontier-model-race-2026</guid>
-<description>Un état des lieux des laboratoires, modèles et produits en janvier 2026 : le meilleur choix dépend de ce qu&apos;on leur demande.</description>
+<description>En janvier, je comparais neuf acteurs dans un grand tableau. En décembre, la réponse est plus simple : le meilleur modèle change presque tous les mois.</description>
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>L&apos;IA dans mon workflow de staff engineer</title>
+<title>L&apos;IA dans mon workflow, en janvier</title>
 <link>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</link>
 <guid>https://thenkei.github.io/blog/fr/posts/ai-force-multiplier</guid>
-<description>Comment j&apos;utilise l&apos;IA pour préparer des RFC et explorer des refactorings, et ce que je vérifie avant de garder une proposition.</description>
+<description>Où j&apos;en étais avec l&apos;IA en janvier 2026 : préparer des RFC, comparer des approches, et vérifier ce que je gardais. Je laisse cet article en ligne, parce qu&apos;il montre l&apos;évolution.</description>
 <pubDate>Sat, 10 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

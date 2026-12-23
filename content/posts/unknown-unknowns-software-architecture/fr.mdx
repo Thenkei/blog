@@ -1,80 +1,54 @@
 ---
-title: "Architecture logicielle : apprivoiser les inconnus inconnus"
-subtitle: "Une revue d'architecture ne nommera jamais toutes les surprises. Elle peut éviter qu'elles deviennent des catastrophes."
-summary: "Comment mettre à l'épreuve les hypothèses cachées, dépasser le chemin nominal et préparer le système à survivre lorsque nos hypothèses sont fausses."
+title: "Inconnus inconnus : l'outil prévient, nous, on tranche"
+subtitle: "Trouver des angles morts n'est plus le problème. Il faut décider lesquels sont de vrais trous."
+summary: "Notre skill find-blind-spots prévient tout le temps. Le travail, c'est de trancher : est-ce un vrai trou, ou un risque qu'on accepte ?"
 visualId: "unknown-unknowns-software-architecture"
 publishedAt: "2026-08-10"
-readTimeMinutes: 6
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - architecture
   - reliability
   - engineering
-  - distributed-systems
-  - reflection
+  - ai
+  - rockfi
 seriesId: "engineering-ideas-that-survive-reality"
 seriesOrder: 1
 ---
 
-## Ce qu'une revue d'architecture ne voit pas
+La première version de cet article date d'août. Elle donnait des listes de questions à poser et de protections à mettre en place. Je l'ai réécrite pour parler de ce qui compte aujourd'hui : trancher.
 
-Une revue d'architecture traite bien les risques connus : charge, disponibilité, migrations, retries. Elle peut couvrir ces quatre sujets et passer à côté de l'hypothèse la plus importante, parce que personne ne l'a écrite.
+## Ce que personne n'avait écrit
 
-Ce sont les **inconnus inconnus** : une hypothèse restée implicite, ou un mode de panne absent du diagramme. Ils ne sont jamais entrés dans la liste des risques.
+Les **inconnus inconnus**, ce sont les hypothèses que personne n'a écrites. Thariq Shihipar en parle dans [A Field Guide to Fable: Finding Your Unknowns](https://x.com/trq212/article/2073100352921215386?lang=fr), à propos de l'écart entre ce qu'on décrit à un agent et la réalité du système.
 
-Dans [A Field Guide to Fable: Finding Your Unknowns](https://x.com/trq212/article/2073100352921215386?lang=fr), Thariq Shihipar décrit l'écart entre la description fournie à un agent et la réalité du système. En logiciel aussi, aucun document ne représente complètement les opérateurs, les données historiques et les usages de production.
+On en a eu plusieurs :
+
+- une requête rejouée alors que la première tentative était encore en cours ;
+- un événement arrivé après la suppression de sa cible ;
+- un système qui avait changé entre la spec et l'implémentation ;
+- des règles métier que personne n'avait spécifiées, découvertes après la mise en production.
 
 <ArticleDiagram visualId="unknown-unknowns-software-architecture" />
 
-## Ce que les tests ne couvrent pas
+## L'outil prévient tout le temps
 
-Une conception peut réussir tous les scénarios écrits et échouer lorsqu'une requête est rejouée pendant que la première tentative est encore en cours, ou qu'un événement arrive après la suppression de sa cible.
+On a un skill pour ça, `find-blind-spots`. Il relit nos documents de conception et cherche les angles morts.
 
-Les deux nous sont arrivés. Il y en a eu d'autres : un système qui avait changé entre la spec et l'implémentation, des latences dans un système distribué auxquelles personne n'avait pensé, et des règles métier que personne n'avait spécifiées, découvertes après la mise en production.
+Et il prévient tout le temps !
 
-Les tests ne sont pas faux. Ils répondent aux questions que nous avons pensé à poser. « Tous les tests passent » ne veut pas dire « nous avons tout modélisé ».
+## Trancher
 
-## Ce qui ne suffit pas
+C'est donc juste une question de trancher. Est-ce que c'est un vrai trou, ou est-ce qu'on accepte le risque ?
 
-Le premier réflexe est d'enrichir le diagramme. Mais ajouter des boîtes représente mal le temps, la concurrence et les opérations manuelles. Une checklist enregistre les risques déjà connus : elle ne peut pas contenir une hypothèse à laquelle personne n'a pensé.
+Des fois, ce qu'il remonte est déjà couvert ailleurs. On n'a alors rien de plus à mettre en place.
 
-Un agent ne règle pas le problème non plus. Il peut inspecter plus de sources que nous, mais il ne trouve que ce qui y a laissé une trace. Aucun de ces outils ne certifie qu'une revue est complète.
+<ConceptMotionFigure assetId="blind-spots-decision">
+  Le skill prévient. La décision reste chez nous.
+</ConceptMotionFigure>
 
-## Des questions qui demandent une preuve
+## Ce qui lui manque
 
-Une revue qui suit le chemin nominal décrit les composants. Elle ne dit pas ce qui se passe quand un appel est dupliqué, réordonné ou rejoué par un opérateur.
-
-« Est-ce scalable ? » appelle une réponse générique. « Quelle hypothèse de cardinalité casse ce composant en premier ? » pousse à chercher une preuve.
-
-Avant une décision importante, notre outil interne combine des **gates** sur les invariants connus, une passe **find blind spots** sur les hypothèses non prouvées et des **adversarial reviews** côté exploitation, sécurité, données et déploiement.
-
-C'est déjà arrivé plusieurs fois : la passe find blind spots a fait remonter une hypothèse que personne n'avait écrite et que la revue habituelle n'avait pas vue.
-
-L'outil relie chaque question à une preuve, ou montre que la preuve manque :
-
-- Quel invariant financier ou métier pourrait être violé silencieusement ?
-- Quelle dépendance serait aussi touchée par notre panne ?
-- Quelle opération manuelle contourne le chemin nominal ?
-- Quel signal montrerait le problème avant qu'un client ne le fasse ?
-- Quelle action reste possible lorsque l'hypothèse est fausse ?
-
-La décision reste humaine. Pour accepter un risque, il faut d'abord l'avoir identifié.
-
-## Préparer le retour arrière avant l'incident
-
-On ne prédira pas chaque panne. On peut rendre la surprise visible, limiter son impact et revenir à un état sûr.
-
-Ça commence par réduire le nombre d'hypothèses implicites, avec des contrats explicites et des invariants exécutables. Isoler les composants et les permissions limite ensuite le blast radius. Pour détecter les divergences, on s'appuie sur les métriques, les traces, les rapprochements et les alertes métier. Reste le chemin du retour : idempotence, replay contrôlé, kill switch, rollback ou compensation. Tout cela doit être en place avant l'incident.
-
-<InlineArticleDiagram assetId="unknowns-review">
-  Une revue utile transforme une hypothèse en preuve, en signal ou en risque explicitement accepté.
-</InlineArticleDiagram>
-
-Pour chaque hypothèse qui reste, nous demandons : si elle devient fausse demain, saurons-nous le voir et réagir ?
-
-## Les limites de la méthode
-
-Cette méthode peut produire du bruit et ralentir des décisions faciles à annuler. L'effort doit suivre les conséquences possibles : plus de preuves pour un calcul financier ou une migration irréversible que pour une expérience isolée.
-
-Les revues héritent aussi des angles morts de leurs sources. Les incidents, les opérateurs et les données de production restent irremplaçables. Nous cherchons à savoir ce qui reste incertain et comment nous le surveillerons.
+Il manque peut-être au skill une ouverture transverse. Il pourrait regarder ce qui se passe dans les autres équipes, pour anticiper les points de friction.
 
 Suite de la série : [Des analyses en libre-service, des chiffres fiables](../posts/self-service-analytics-that-doesnt-lie).

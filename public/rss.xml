@@ -211,10 +211,10 @@
 <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Your Engineering Documents Have an Expiry Date</title>
+<title>To know what&apos;s true, I ask the code</title>
 <link>https://thenkei.github.io/blog/en/posts/engineering-documents-age-poorly</link>
 <guid>https://thenkei.github.io/blog/en/posts/engineering-documents-age-poorly</guid>
-<description>A named owner, evidence, review triggers, and expiry: the information you need to know whether a document can still be trusted.</description>
+<description>In August, I suggested six fields to tell whether a page could still be trusted. Today, I ask the code, and a skill shows in our DiveIns what was planned and what was implemented.</description>
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -242,14 +242,14 @@
 <title>AI Is Not Immaterial</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-is-not-immaterial</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-is-not-immaterial</guid>
-<description>I believe AI can transform what we build. I am less convinced by promises of universal access that forget energy, resources, infrastructure, and who controls them.</description>
+<description>I&apos;m having more fun than ever with AI, and I feel like a whole team on my own. Behind it there are mines, data centres, and electricity, and I know that has an impact.</description>
 <pubDate>Wed, 12 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Unknown Unknowns in Software Architecture</title>
+<title>Unknown unknowns: the tool warns, we decide</title>
 <link>https://thenkei.github.io/blog/en/posts/unknown-unknowns-software-architecture</link>
 <guid>https://thenkei.github.io/blog/en/posts/unknown-unknowns-software-architecture</guid>
-<description>How to challenge hidden assumptions, look beyond the nominal path, and design systems that can recover when our assumptions are wrong.</description>
+<description>Our find-blind-spots skill warns us all the time. The work is deciding: is it a real gap, or a risk we accept?</description>
 <pubDate>Mon, 10 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -260,24 +260,24 @@
 <pubDate>Sat, 08 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>From Zero to Hero: Building RockFi&apos;s Product OS</title>
+<title>RockFi&apos;s Product OS, our internal machine</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-human-judgment-rockfi</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-human-judgment-rockfi</guid>
-<description>How the Claude Code Challenges got good AI practices out of terminal histories, and how we then encoded them as plugins connecting discovery, design, and delivery, without ever handing the merge to an agent.</description>
+<description>How we went from good practices stuck in everyone&apos;s own terminal to an internal machine that serves operational support and helps teams understand each other.</description>
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Codex, Claude Code, and Herd: Finding the Right Place for Each Tool</title>
+<title>Codex, Claude Code, Herdr: I use all of them</title>
 <link>https://thenkei.github.io/blog/en/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/en/posts/agent-battle-2026</guid>
-<description>How we choose between an interactive agent, a delegated task, and parallel orchestration, and what each one costs us in supervision and review.</description>
+<description>What I open first, why I haven&apos;t picked one, my attempt at getting Claude and Codex to work together, and the tools and models I keep following.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Engineering in 2026: What AI Changed in Our Work</title>
+<title>Engineering in 2026: AI turned our work upside down</title>
 <link>https://thenkei.github.io/blog/en/posts/engineering-2026-ai-redefined-our-job</link>
 <guid>https://thenkei.github.io/blog/en/posts/engineering-2026-ai-redefined-our-job</guid>
-<description>RockFi&apos;s tech team moved to Claude Code: less code written by hand, tools for repetitive tasks, and more proposals to verify.</description>
+<description>In late 2025, RockFi&apos;s tech team moved to Claude Code. A year later, 99% of my tasks go through agents, with much simpler prompts.</description>
 <pubDate>Fri, 27 Feb 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -302,17 +302,17 @@
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>The Frontier Model Race: There Was Never One Best LLM</title>
+<title>Which LLM is the best? Depends on the month</title>
 <link>https://thenkei.github.io/blog/en/posts/frontier-model-race-2026</link>
 <guid>https://thenkei.github.io/blog/en/posts/frontier-model-race-2026</guid>
-<description>A January snapshot of the labs, models, and products competing to define the frontier, and why the winner depends on which frontier we mean.</description>
+<description>In January, I compared nine players in a big table. In December, the answer is simpler: the best model changes almost every month.</description>
 <pubDate>Wed, 14 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>AI in My Staff Engineering Workflow</title>
+<title>AI in my workflow, back in January</title>
 <link>https://thenkei.github.io/blog/en/posts/ai-force-multiplier</link>
 <guid>https://thenkei.github.io/blog/en/posts/ai-force-multiplier</guid>
-<description>How I use AI to draft RFCs and explore refactorings, and what I check before keeping a proposal.</description>
+<description>Where I was with AI in January 2026: drafting RFCs, comparing approaches, and checking what I kept. I&apos;m leaving this post online because it shows the evolution.</description>
 <pubDate>Sat, 10 Jan 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

@@ -1,65 +1,52 @@
 ---
-title: "Codex, Claude Code et Herd : trouver la bonne place pour chaque outil"
-subtitle: "Comment nous choisissons un agent selon la tâche, les contrôles nécessaires et le temps passé à le superviser."
-summary: "Comment nous choisissons entre agent interactif, tâche déléguée et orchestration parallèle, et ce que chacun nous coûte en supervision et en review."
+title: "Codex, Claude Code, Herdr : j'utilise tout"
+subtitle: "En juin, j'avais une grille pour choisir le bon outil. Aujourd'hui, l'idée est surtout de garder l'œil ouvert."
+summary: "Ce que j'ouvre en premier, pourquoi je n'ai pas choisi, mon essai de faire travailler Claude et Codex ensemble, et les outils et modèles que je continue à suivre."
 visualId: "agent-battle-2026"
 publishedAt: "2026-06-19"
-readTimeMinutes: 7
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ia
   - developer-tools
   - engineering
-  - strategie
+  - personnel
 ---
 
-En quelques mois, nous sommes passés d'un assistant dans l'éditeur à plusieurs agents capables d'explorer un dépôt, modifier des fichiers, lancer des tests et préparer une PR. Nous utilisons notamment **Claude Code** et **Codex**, et nous expérimentons **Herd** pour piloter plusieurs agents natifs depuis une même interface.
+La première version de cet article date de juin. Je ne m'en souvenais même pas !
 
-La question évidente, « lequel est le meilleur ? », ne nous a menés nulle part. Un benchmark ou une démo isolée ne dit presque rien du ticket qui nous attend ce matin. Et imposer un outil unique à tous les workflows de l'équipe aurait clos le débat sans y répondre. Ce qui compte, c'est le type de tâche : une investigation interactive, une tâche bien spécifiée que l'on peut déléguer, ou plusieurs unités indépendantes à coordonner.
+J'y proposais une grille pour choisir le bon agent, avec trois modes de travail, cinq étapes et cinq critères. Je préfère maintenant un angle plus ouvert. J'utilise tout ça au quotidien !
 
-<ArticleDiagram visualId="agent-battle-2026" />
+## Ce que j'ouvre en premier
 
-## Ce qu'un agent nous coûte
+Codex. Son app s'appelle maintenant ChatGPT, et je trouve l'UI vraiment très bonne.
 
-Un agent écrit du code vite. Le coût vient après : préparation du contexte, surveillance, résolution des conflits et review. Nous l'avons fait, avec plus de cinq agents sur une conception encore incertaine. Nous avons obtenu autant d'interprétations à réconcilier, et des diffs que personne ne savait intégrer.
+Et Herdr, un multiplexeur de terminal pensé pour les agents. C'est là que je lance mes CLI, surtout Claude Code et Codex.
 
-C'est aussi pour cela que nous avons arrêté de compter les gains en lignes de code. Ce que nous mesurons, c'est le temps nécessaire pour obtenir une modification fiable et relue.
+<ConceptMotionFigure assetId="tools-i-keep-open">
+  Deux outils ouverts tous les jours, et une veille qui ne s'arrête pas.
+</ConceptMotionFigure>
 
-Le choix d'outil détermine aussi où tourne le code, quels secrets sont disponibles, comment une action est approuvée, où restent les logs et qui peut interrompre la tâche. Un agent d'exploration et un agent de delivery n'ont pas besoin des mêmes permissions. Leur donner les mêmes est un raccourci qu'on ne remarque qu'après coup.
+## Pourquoi je n'en ai pas choisi un
 
-## Ce que nous avons raté au début
+Je n'ai pas vraiment de raison de donner une tâche à l'un ou à l'autre. À certains moments, un modèle est juste meilleur.
 
-Au début, nous passions sans cesse d'un outil à l'autre. Nous y perdions du contexte : chaque transfert exigeait un nouveau résumé et réintroduisait des hypothèses.
+GPT-6.3 Astra est vraiment très bon sur les vidéos, donc je l'ai utilisé pour ça. À l'inverse, Fable 5.2 excelle sur certaines parties de conception, donc je l'utilise là.
 
-Nous avons aussi parallélisé des tâches couplées. Cela nous a valu des collisions de fichiers et des décisions incompatibles. Deux tâches que l'on peut lancer en parallèle sur un board ne sont pas forcément indépendantes dans le dépôt. Un orchestrateur rend ces collisions visibles, ce qui aide, mais il ne les fait pas disparaître.
+Ces avantages sont souvent de courte durée. Deux semaines, un mois après la sortie d'un modèle, le concurrent arrive avec un nouveau qui le dépasse. Des fois c'est marginal, et des fois l'impact est énorme, en analyse de données par exemple, ou sur certaines tâches de software engineering.
 
-Les tâches longues sans checkpoints produisaient des diffs impressionnants, mais pénibles à relire. L'agent avait atteint sa condition de fin, mais rien ne l'obligeait à produire un changement que nous pouvions comprendre. Avec plus de sessions que l'équipe ne peut en relire sérieusement, nous finissons par survoler.
+Mes environnements sont équivalents des deux côtés, en skills comme en MCP. Je garde donc une certaine cohérence dans mes usages, et je profite de ce que chacun fait de mieux.
 
-## Choisir le mode avant l'outil
+Si je n'ai pas choisi, c'est surtout pour continuer à m'ouvrir sur le monde.
 
-Nous distinguons désormais trois modes :
+## Faire parler Claude avec Codex
 
-| Mode | Bon cas d'usage | Contrôle principal |
-| --- | --- | --- |
-| Pairing interactif | Problème ambigu, exploration, debug | Direction humaine fréquente |
-| Délégation bornée | Issue claire, critères testables, diff isolée | Sandbox, budget et preuve de fin |
-| Orchestration | Tâches réellement indépendantes | Isolation des worktrees et intégration explicite |
+J'ai aussi essayé de les faire travailler ensemble. Un agent Claude parlait avec un agent Codex, et la communication passait par tmux.
 
-Claude Code et Codex peuvent chacun couvrir plusieurs modes selon leur environnement. Herd ajoute une couche de supervision multi-agent. Il devient utile une fois le découpage solide, quand une personne doit suivre plusieurs flux. Tant que nous découvrons encore le problème, il ajoute surtout des fenêtres à surveiller.
+Ce n'était pas si génial. La plupart du temps, c'était du gaspillage.
 
-## Comment nous choisissons aujourd'hui
+## Garder l'œil ouvert
 
-Nous choisissons le mode à partir du risque et de l'incertitude :
+Je reste hyper en veille. Sur les outils : Herdr, Orca, et les autres.
 
-1. **Comprendre avant de paralléliser.** Une personne et un agent explorent le problème jusqu'à obtenir des frontières nettes.
-2. **Définir un contrat de tâche.** Périmètre, fichiers ou systèmes autorisés, critères de fin, tests attendus et condition d'arrêt.
-3. **Déléguer la plus petite tâche utile dont on peut relire le résultat.**
-4. **Paralléliser seulement les unités indépendantes.** Chaque agent travaille dans un environnement isolé.
-5. **Intégrer sous responsabilité humaine.** La review porte sur les invariants autant que sur le diff et les tests.
-
-Nous comparons cinq choses : le temps avant un premier résultat vérifiable, la gestion du contexte, le contrôle des actions, l'effort de review et l'attention nécessaire pour suivre les agents. Le meilleur outil est celui qui nous demande le moins d'effort pour obtenir un résultat fiable. Un agent qui écrit vite mais demande deux heures de relecture ne nous fait pas gagner grand-chose.
-
-## Les limites de cette grille
-
-Cette grille dépend de notre organisation, de nos dépôts et de nos contraintes de sécurité. Les produits évoluent vite et un avantage d'interface ou de modèle peut disparaître en quelques semaines. Nous réévaluons donc sur des workflows réels plutôt que de défendre un ancien classement. C'est aussi pour cela que je ne désigne pas de gagnant ici. L'outil que j'ouvre en premier change régulièrement, à quelques semaines d'intervalle, au fil des sorties.
-
-L'orchestration multi-agent ajoute en outre un système distribué au travail d'ingénierie : files d'attente, états partiels, conflits et reprises. Pour une tâche courte ou fortement couplée, elle augmente souvent le temps total. Pour ces tâches, je préfère rester avec un seul agent.
+Et sur les modèles. OpenAI et Anthropic, c'est sûr. Mais aussi Gemini, Muse chez Meta, et Mistral, qui est open weight et français !

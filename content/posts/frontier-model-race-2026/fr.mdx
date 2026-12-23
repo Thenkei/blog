@@ -1,156 +1,51 @@
 ---
-title: "La course aux modèles frontier : il n’y a jamais eu un seul meilleur LLM"
-subtitle: "Au début de 2026, la qualité du modèle n'était qu'un des terrains de la compétition, aux côtés du raisonnement, du coût, du contexte, de la distribution et du contrôle."
-summary: "Un état des lieux des laboratoires, modèles et produits en janvier 2026 : le meilleur choix dépend de ce qu'on leur demande."
+title: "Quel est le meilleur LLM ? Ça dépend du mois"
+subtitle: "Six dates de sortie en six semaines, et une avance qui dure rarement plus d'un mois."
+summary: "En janvier, je comparais neuf acteurs dans un grand tableau. En décembre, la réponse est plus simple : le meilleur modèle change presque tous les mois."
 visualId: "frontier-model-race-2026"
 publishedAt: "2026-01-14"
-readTimeMinutes: 9
+updatedAt: "2026-12-23"
+readTimeMinutes: 1
 tags:
   - ia
   - llm
   - modeles-frontier
   - outils-developpement
-  - strategie
 ---
 
-Au début de 2026, la conversation sur l'IA ressemblait à une course avec trop de lignes d'arrivée. Chaque semaine apportait un nouveau modèle, un nouveau résultat de benchmark, une nouvelle interface ou l'affirmation qu'un laboratoire venait enfin de prendre la tête. En tant que traileur, ça me perturbe : j'aime les courses avec une seule arche d'arrivée, bien balisée, et si possible une soupe chaude derrière.
+En janvier, je comparais ici neuf acteurs, d'OpenAI à Cursor, avec un grand tableau. Je l'ai réécrit en décembre, parce que la réponse est plus simple que ça : le meilleur change presque tous les mois.
 
-J'entendais toujours la même question : **quel est le meilleur LLM ?**
+## Ce que je retiens de l'année
 
-Après avoir suivi ces produits et les avoir utilisés pour des tâches d'ingénierie, j'ai renoncé à y répondre telle quelle. La liste de ce que l'on compare dépasse de loin les « chatbots » : des organisations de recherche, des familles de modèles, des runtimes agentiques, des éditeurs, des clouds, des canaux de distribution, et le coût pour en faire un service fiable.
+Chez Anthropic : Fable, de la 5 à la 5.2, Opus 5.5 puis 5.6, et Mythos.
 
-Je m'arrête ici au 14 janvier 2026. Les sorties suivantes changeraient la comparaison : elles n'entrent donc pas dans cet article.
+Chez OpenAI : GPT-6.2 Sol et GPT-6.3 Astra. Et aussi Terra et Luna, pour le coût.
 
-## Une frontière, sept classements
+Après, il y a Mistral 5, Muse Ember chez Meta, Gemini 4 Neon chez Google...
 
-<ConceptMotionFigure assetId="frontier-dimensions">
-  Comparer le modèle, les contraintes d’exploitation et le workflow produit avant de désigner un leader.
-</ConceptMotionFigure>
+Bref, beaucoup de choses cette année !
 
-« Modèle frontier » semble désigner une catégorie unique. En pratique, la frontière avance sur plusieurs axes à la fois, et rarement à la même vitesse.
+## Rien que sur six semaines
 
-Un modèle peut être le meilleur pour raisonner sur un long contexte. Un autre peut être plus performant en compréhension multimodale. Un troisième peut résoudre des tâches de code avec moins de tokens, fonctionner à moindre coût ou rester déployable dans une organisation qui ne peut pas envoyer ses données vers une API hébergée. Un quatrième peut être moins impressionnant dans un benchmark, mais déjà disponible dans le produit où travaillent des millions de personnes.
+<div className="article-table-scroll" role="region" aria-label="Sorties de modèles entre le 9 novembre et le 21 décembre 2026" tabIndex={0}>
 
-Une comparaison utile doit donc couvrir au moins sept dimensions :
-
-- la qualité et la fiabilité du raisonnement ;
-- le code et l'utilisation d'outils sur des tâches longues ;
-- la taille du contexte et la gestion de l'information ;
-- la latence, l'efficacité en tokens et le coût d'inférence ;
-- les capacités multimodales ;
-- l'ouverture, la personnalisation et le contrôle du déploiement ;
-- la distribution, les intégrations et la gouvernance opérationnelle.
-
-Arriver en tête sur un critère ne suffit pas à gagner sur les autres. Une avance technique peut cohabiter avec un retard commercial, et un modèle ouvert et bon marché peut demander davantage d'ingénierie avant de tourner de façon fiable. Un produit peut même obtenir de meilleurs résultats avec le modèle d'un autre laboratoire, simplement en lui donnant le bon contexte, les bons outils et une interface adaptée.
-
-On oublie souvent ce dernier point : les noms que nous comparons ne désignent pas tous le même type d'outil.
-
-## Les concurrents ne jouaient pas exactement le même jeu
-
-<div className="article-table-scroll" role="region" aria-label="Comparaison de la course aux modèles frontier" tabIndex={0}>
-
-| Acteur | Couche | Pari frontier | Ce qui rend la comparaison difficile |
-| --- | --- | --- | --- |
-| OpenAI | Modèles de fondation et produits | Raisonnement général, travail professionnel et code agentique | Les capacités sont liées à ChatGPT, Codex, aux API et aux contrôles de déploiement |
-| Anthropic | Modèles de fondation et produits | Raisonnement fiable, code et comportement agentique prudent | Claude et Claude Code sont deux produits distincts reposant sur des modèles apparentés |
-| Google DeepMind | Recherche, modèles et distribution | Multimodalité, long contexte, agents et intégration full-stack | Gemini peut entrer directement dans Search, Android, Cloud et les outils développeur |
-| xAI | Modèle de fondation et distribution sociale | Information temps réel, échelle et infrastructure de calcul en forte expansion | Le contexte produit de Grok est indissociable de X et de ses données |
-| Meta | Modèles à poids ouverts et écosystème | Permettre de personnaliser et de déployer largement des modèles performants | « Ouvert » modifie l'économie et le contrôle, au-delà du classement des performances |
-| DeepSeek | Modèles ouverts et inférence efficace | Raisonnement et outils avec une charge de calcul plus faible | Le coût et l'ouverture peuvent compter davantage qu'un petit écart de benchmark |
-| Mistral | Portefeuille ouvert et commercial | Modèles efficaces et déployables, avec une position européenne | La comparaison inclut souveraineté, hébergement et licences |
-| Qwen | Famille ouverte et écosystème Alibaba | Raisonnement hybride, diversité de la gamme et adoption par les développeurs | Les différentes tailles et licences répondent à des besoins de déploiement très différents |
-| Cursor | Application et orchestration de modèles | Rendre plusieurs modèles frontier utiles dans le workflow d'ingénierie | Cursor n'est pas un modèle de fondation ; son avantage vient du contexte, des outils et des boucles de feedback |
+| Date | Sortie |
+| --- | --- |
+| 9 novembre | [Fable 5.2](https://9to5mac.com/2026/11/09/anthropic-upgrades-claude-with-new-fable-5-2-model-details-here/) et [Muse Ember](https://techcrunch.com/2026/11/09/meta-releases-muse-ember-a-new-lightweight-model-for-agent-execution/) |
+| 17 novembre | [GPT-6.2 Sol](https://forklog.com/en/openai-launches-gpt-6-2-astra-and-sol/) |
+| 18 novembre | [Gemini 4 Neon](https://9to5google.com/2026/11/18/gemini-4-neon-announcement/) |
+| 11 décembre | [GPT-6.3 Astra](https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/) |
+| 17 décembre | [Mistral 5, en Nano et Flash](https://siliconangle.com/2026/12/17/mistral-announces-nano-and-flash-the-first-two-mistral-5-ai-family-models/) |
+| 21 décembre | [Opus 5.6](https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6) |
 
 </div>
 
-Voilà pourquoi l'éternel match « Claude, Gemini, Grok et Cursor » peut induire en erreur. Claude, Gemini et Grok désignent des familles de modèles et les produits construits autour d'elles. Cursor est d'abord un environnement de développement qui sélectionne et orchestre des modèles. Codex et Claude Code se situent entre les deux : des produits dont la valeur dépend à la fois d'un modèle et d'un runtime agentique. Les mettre tous les quatre sur le même podium, c'est un peu comme classer des moteurs et des voitures dans le même tableau.
+L'avantage d'un modèle dure deux semaines, un mois. Puis le concurrent sort le sien et le dépasse. Des fois c'est marginal, et des fois l'impact est énorme.
 
-La course a donc au moins deux pistes : entraîner le modèle le plus intelligent, et posséder la couche la plus utile autour de lui. La seconde attire moins l'attention, mais peut rapporter davantage.
+<ConceptMotionFigure assetId="model-race-weeks">
+  Un modèle passe devant, puis le concurrent sort le sien.
+</ConceptMotionFigure>
 
-## OpenAI et Anthropic : du modèle à l'outil de travail
+## Du coup, je n'en choisis pas un
 
-OpenAI entrait en janvier avec GPT-5.2 et GPT-5.2-Codex, sortis en décembre. Au-delà de la progression attendue sur les benchmarks, ces sorties présentaient le modèle comme une infrastructure pour le travail professionnel : raisonnement sur de longs contextes, utilisation d'outils, code à l'échelle d'un projet. Codex portait le même argument côté ingénierie. La promesse consistait à tenir une tâche dans la durée, ce qui est bien plus exigeant que de bien répondre à un prompt.
-
-Anthropic avançait dans une direction proche avec Claude et Claude Code. Le modèle comptait, mais la manière de travailler avec lui aussi : explorer un dépôt, modifier avec prudence, appeler des outils, relire, garder le fil d'une tâche longue. L'annonce de Labs en janvier rendait cette orientation explicite. Claude se déclinait en plusieurs outils pour travailler avec des agents, dont la fenêtre de chat n'était plus qu'une porte d'entrée parmi d'autres.
-
-Je n'y vois pas la preuve qu'une entreprise a résolu l'autonomie fiable. La compétition portait désormais sur l'ensemble de l'outil. Un modèle frontier qu'on ne peut ni diriger, ni inspecter, ni interrompre, ni brancher dans un vrai workflow impressionne comme un moteur sur un banc d'essai : bruyant, puissant, et immobile.
-
-## Google et xAI : la distribution fait partie de l'intelligence
-
-Gemini 3 de Google était arrivé avant la nouvelle année avec une combinaison particulièrement forte de raisonnement multimodal, de développement avec des agents et d'accès via les produits Google existants. Entraîner des modèles n'est qu'une partie de l'avantage structurel de Google. L'entreprise peut s'appuyer sur sa recherche, son matériel spécialisé, Cloud, Search, Android et ses outils développeur pour diffuser ses modèles.
-
-« Gemini est-il le meilleur modèle ? » devient alors une question moins utile que « où Gemini peut-il devenir la couche de raisonnement par défaut ? ». Un modèle déjà installé dans les outils que les gens utilisent tous les jours dispose d'un pouvoir qu'une API isolée n'a pas, même quand la comparaison de modèle à modèle est serrée.
-
-xAI jouait encore une autre partie. Grok était attaché à une plateforme sociale en temps réel, tandis que xAI levait le capital nécessaire à une infrastructure de calcul beaucoup plus importante. La qualité du modèle comptait, mais le pari portait sur une boucle courte : information en temps réel, large audience existante, et assez d'infrastructure pour continuer à entraîner et servir le modèle.
-
-Les tableaux de benchmarks peinent à saisir ces stratégies, car la distribution modifie la boucle de feedback. L'usage produit des données, les intégrations créent une habitude, l'habitude crée davantage d'usage, et l'infrastructure décide de la taille de la boucle qu'une entreprise peut se payer.
-
-## Meta, DeepSeek, Mistral et Qwen : la frontière ouverte
-
-La course aux modèles fermés captait l'essentiel de l'attention. Pendant ce temps, les modèles à poids ouverts réécrivaient les règles de la compétition.
-
-Avec Llama, Meta misait sur un modèle autour duquel d'autres pourraient construire leurs propres outils. Les développeurs pouvaient le personnaliser, l'exécuter dans différents environnements et construire des outils autour de lui sans accepter le niveau de dépendance à un fournisseur qu'impose un modèle hébergé. L'ouverture ajoute le contrôle, le déploiement et l'expérimentation à la proposition de valeur ; savoir si le modèle est meilleur est une autre affaire.
-
-DeepSeek montrait pourquoi le coût de l'inférence compte aussi dans la comparaison. Sa sortie V3.2 associait des annonces de raisonnement et d'utilisation d'outils à un accent explicite sur les modèles ouverts et l'efficacité. Parler d'un « modèle moins cher » sous-estime le défi lancé aux grands laboratoires. La vraie question était de savoir si des choix d'architecture et de post-training pouvaient réduire le calcul nécessaire pour atteindre un niveau de capacité utile.
-
-La sortie de décembre de Mistral insistait de manière comparable sur des modèles ouverts et déployables, notamment Mistral Large 3 et des modèles plus petits. Y voir une simple affaire de marque européenne passerait à côté du sujet. Le lieu d'hébergement, la licence, la personnalisation et le contrôle des traitements sensibles peuvent être déterminants pour une entreprise qui ne peut pas considérer l'accès à un modèle comme un achat SaaS neutre. En comité conformité, « où sont stockées les données ? » passe généralement avant le graphique de benchmark.
-
-Qwen empruntait une autre voie : une large famille ouverte, avec plusieurs tailles et des modes de raisonnement hybrides. Cette gamme a une importance opérationnelle. Un modèle phare peut dominer un benchmark, et les déploiements peuvent malgré tout revenir à la famille qui tient sur un serveur, sur l'edge et dans un workflow spécialisé.
-
-Avec les poids ouverts, le succès peut se mesurer autrement : combien de systèmes utilisent le modèle, sans que son laboratoire d'origine ait à les contrôler ?
-
-## Cursor et la couche applicative
-
-Cursor a sa place dans cette histoire, simplement pas dans un leaderboard de modèles de fondation.
-
-Ses publications de janvier sur la récupération dynamique du contexte et les bonnes pratiques de programmation avec des agents illustraient bien cette distinction. L'environnement d'exécution des agents de Cursor fournit des instructions, des outils, une sélection de contexte et des conventions de workflow autour des modèles qu'il prend en charge, et cet environnement peut changer concrètement ce qu'un modèle accomplit dans un éditeur.
-
-Pour beaucoup d'utilisateurs, c'est dans ces outils que les progrès des modèles deviennent concrets. Quand je travaille, je ne cherche pas à admirer la réponse d'un modèle isolé. On ouvre un dépôt, on demande une investigation, on accepte ou refuse des modifications, on lance des tests et on décide si le résultat mérite une pull request. La qualité de cette boucle dépend du modèle, et aussi de la récupération du contexte, des permissions, de l'accès au terminal, de la latence, de la présentation du diff, des checkpoints et de l'ergonomie de la review.
-
-Codex et Claude Code suivent la même logique. Un modèle de code n'est qu'une pièce du produit agentique. Le runtime décide de ce que le modèle peut voir et faire, l'interface de la façon dont une personne le pilote, et le workflow de la manière dont sa sortie devient une modification digne de confiance.
-
-La couche applicative pourrait donc capter davantage de valeur que la couche modèle. C'est elle qui garde la relation avec l'utilisateur, le contexte et l'historique des tâches. C'est aussi dans cette interface que l'utilisateur décide quoi faire du résultat.
-
-## Ce que les benchmarks ne disent pas
-
-Les benchmarks sont des signaux utiles. Je ne les laisserais simplement pas choisir mes outils.
-
-Le premier problème tient à la provenance : de nombreux résultats sont publiés par les laboratoires qui ont construit les modèles. La sélection des tâches, le prompt, la configuration des outils, le budget de raisonnement et les choix de scoring comptent tous, et un score sans son protocole d'évaluation ne permet pas une comparaison sérieuse.
-
-Les benchmarks récompensent aussi des comportements différents. Un modèle brillant sur un test académique statique peut peiner dès qu'il doit inspecter un dépôt inconnu, reprendre après l'échec d'un appel d'outil, préserver un invariant ou expliquer son incertitude.
-
-Et les modèles évoluent plus vite que nos classements mentaux. Un nom comme « Claude » ou « Gemini » masque une famille mouvante de snapshots, de modes et d'intégrations produit. Une comparaison peut devenir obsolète même si ses scores donnent encore une impression de précision.
-
-Pour le travail d'ingénierie, je mesurerais plutôt le temps nécessaire pour obtenir un résultat vérifiable que le nombre de tokens générés. Le système trouve-t-il le bon contexte ? Peut-il effectuer une modification bornée et montrer ce qu'il a fait ? Une personne peut-elle reviewer le résultat sans rejouer toute la session ? Et l'organisation peut-elle assumer la latence, le chemin des données et la supervision ?
-
-Les benchmarks restent utiles, à condition de les lire pour ce qu'ils mesurent : une capacité donnée, dans une configuration donnée.
-
-## La réponse de janvier
-
-Alors, quel LLM était le meilleur au début de 2026 ?
-
-La réponse honnête commence par un soupir, suivi d'une question : « le meilleur pour quoi ? »
-
-OpenAI et Anthropic poussaient les capacités des modèles vers le travail professionnel et le code au long cours. Google avait l'avantage de pouvoir distribuer ses modèles dans toute sa gamme de produits, xAI une plateforme en temps réel adossée à de fortes ambitions d'infrastructure. Meta, DeepSeek, Mistral et Qwen montraient que l'ouverture, l'efficacité, la personnalisation et le contrôle du déploiement pouvaient définir leur propre frontière. Et Cursor rappelait que la façon d'utiliser un modèle peut compter autant que ce qu'il sait faire isolément.
-
-Plusieurs lignes d'arrivée, donc. Chacun peut annoncer qu'il a gagné la sienne.
-
-Comme ingénieur, je trouve ça plutôt libérant. Je n'ai pas à défendre un champion à chaque débat de machine à café. Je dois choisir le système dont les capacités, les contrôles, le coût et les modes d'échec correspondent au travail à réaliser, et c'est le plus souvent celui qui permet à une équipe d'atteindre une décision fiable en passant le moins de temps à gérer l'outil lui-même.
-
-## Les limites
-
-Cet article est une photographie historique arrêtée au 14 janvier 2026. Il exclut volontairement les sorties ultérieures, les nouvelles familles de modèles et les repositionnements produit apparus après cette date.
-
-La comparaison repose aussi en partie sur des affirmations publiées par les entreprises. Ces sources sont utiles pour comprendre ce que chaque organisation cherchait à construire, mais elles ne prouvent pas indépendamment que chaque affirmation se généralise à tous les workflows. La frontière avance trop vite pour qu'un tableau statique reste longtemps une autorité.
-
-## Sources
-
-- OpenAI : [GPT-5.2](https://openai.com/index/introducing-gpt-5-2/) et [GPT-5.2-Codex](https://openai.com/index/introducing-gpt-5-2-codex/).
-- Anthropic : [Introducing Anthropic Labs](https://www.anthropic.com/news/introducing-anthropic-labs).
-- Google DeepMind : [Gemini 3](https://blog.google/products-and-platforms/products/gemini/gemini-3/).
-- xAI : [Series E](https://x.ai/news/series-e).
-- Cursor : [Dynamic context discovery](https://cursor.com/blog/dynamic-context-discovery) et [best practices for coding with agents](https://cursor.com/blog/agent-best-practices).
-- DeepSeek : [DeepSeek-V3.2](https://www.deepseek.com/en/news/deepseek-v3-2).
-- Mistral AI : [Mistral 3](https://mistral.ai/fr/news/mistral-3/).
-- Alibaba : [Qwen3](https://home.alibabagroup.com/en-US/document-1853940226976645120).
-- Meta : [The Llama 4 herd](https://ai.meta.com/blog/llama-4-multimodal-intelligence/).
+Je profite des avantages de chacun, même s'ils durent peu. J'explique comment dans [Codex, Claude Code, Herdr : j'utilise tout](../posts/agent-battle-2026).
