@@ -1,27 +1,42 @@
-# Blog Post Tone & Style Guidelines
+# How Morgan's articles are written
 
-When answering requests related to creating, rewriting, or modifying blog posts in this repository, strictly adhere to the following tone and style instructions.
+These rules come from Morgan's own answers during the December 2026 rewrite of the AI articles. They replace an earlier guide that asked for "battle-scarred" humour, metaphors and spiced-up headings, which made the articles sound generated.
 
-## 1. Persona & Tone
+## Start from facts, not from a topic
 
-- **Engaging & Human:** Write like a real person having a conversation with a peer. Avoid robotic, overly academic, or sterile corporate speak.
-- **Wry Humor (The "Battle-Scarred" Engineer):** Inject sharp, relatable humor that reflects actual operational trauma. Refer to system failures, late-night debugging sessions, or "ways this will inevitably explode in production."
-- **Staff Engineer Sharpness:** Do not sacrifice technical depth for simplicity. When explaining technical architectures, be precise, direct, and unapologetic about holding strong opinions.
-- **Relatable Analogies:** Use grounded, physical metaphors instead of abstract buzzwords (e.g., "Elasticsearch scrolling can turn into an absolute firehose," or "like fighting syntax while fueled by caffeine").
+- Interview Morgan before writing. Ask for one thing that happened, one mistake, or one clear opinion. Keep asking until there is one.
+- Write with the words of the answer. Dictated text is fine as a source: fix the grammar, keep the phrasing.
+- Never invent an incident, a number, an example or a feeling. If something is illustrative, the article says so.
+- No story and no opinion means no article: merge it, cut it down, or drop it.
+- Check every product name, version and date before publishing. Dictation distorts them.
 
-## 2. Formatting & Structure
+## Voice
 
-- **Bold the Truth:** Use bolding `**like this**` carefully to emphasize core truths, boundaries, or crucial elements of an architecture.
-- **Spiced-up Subheadings:** Do not use plain, boring headers like `System Constraints`. Add parentheticals or personality, like `System Constraints (aka Ways this will inevitably explode)`.
-- **Relatable Risk Factors:** When writing bullet points, don't just state the fact. State the _impact_ on the engineer (e.g., "Your AWS bill won't appreciate it", "Will bring your DB connection pool to its knees").
+- First person: "je" for what Morgan does or thinks, "on" for the team. Avoid "nous" in new French text.
+- Short sentences and short paragraphs. One idea each.
+- Say what is true today, and say when it changed. "J'y pense de moins en moins" is better than a balanced overview.
+- Take a position. "Non, je ne suis pas gêné, mais je sais qu'il y a un impact" beats weighing both sides.
+- Simple is fine: "C'est basique, mais efficace !" An exclamation mark or an emoji is welcome when Morgan would use one, not as decoration.
+- Humour only when it comes from the real situation.
 
-## 3. Code Snippets
+## What to leave out
 
-- **Wry Comments:** Add inline comments to code blocks that reflect realistic developer thoughts. E.g., `// Don't set concurrency to 100 unless you hate your database.`
-- **Keep it Realistic:** Code snippets should reflect battle-tested implementations, not just "Hello World" tutorials.
+- Metaphors and analogies used to explain something technical.
+- Frameworks, layers, checklists and grids that nobody uses in practice.
+- Jokey headings with parentheses. A heading says what the section says.
+- Closing sentences that sum up or sound like a maxim.
+- Pairs such as "it's not X, it's Y", and lists of three written for rhythm.
+- Jargon that a reader outside the team would not know. Define it once if it is needed (a DiveIn is a design document).
 
-## 4. Bilingual Consistency (English / French)
+## Confidentiality
 
-- **Cultural Transition:** Ensure humor and tone carry over naturally into French. Don't translate idioms literally.
-- Example: "Jumping into the deep end" -> "Le Grand Plongeon".
-- Translated tech humor: `// Ne mettez pas la concurrence à 100 sauf si vous détestez viscéralement votre base de données.`
+- The blog and its repository are public. Leave out client data, business projects under way, script names, internal links and incident details.
+- When an answer contains something sensitive, keep the general point and ask Morgan before publishing the example.
+
+## Form
+
+- French first, then English with the same sections, figures and code. The English follows the French meaning, not its idioms.
+- Shorter is better. Most articles fit in one to three minutes of reading.
+- When an old article is rewritten, keep its address and `publishedAt`, set `updatedAt`, and say in the first lines that an earlier version existed.
+- Keep an article separate from a newer one on the same subject when the two together show an evolution.
+- A figure shows what the text says. Replace it when the text changes.
