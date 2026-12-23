@@ -1,89 +1,47 @@
 ---
-title: "Your Engineering Documents Have an Expiry Date"
-subtitle: "An outdated page becomes a problem when nothing tells the reader it is outdated."
-summary: "A named owner, evidence, review triggers, and expiry: the information you need to know whether a document can still be trusted."
+title: "To know what's true, I ask the code"
+subtitle: "Our documents say what we had planned, and why. The code says what is in production."
+summary: "In August, I suggested six fields to tell whether a page could still be trusted. Today, I ask the code, and a skill shows in our DiveIns what was planned and what was implemented."
 visualId: "engineering-documents-age-poorly"
 publishedAt: "2026-08-31"
-readTimeMinutes: 5
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - engineering
   - documentation
-  - architecture
   - knowledge-management
   - ai
+  - rockfi
 seriesId: "engineering-ideas-that-survive-reality"
 seriesOrder: 4
 ---
 
-An engineering document can become wrong without changing a single word.
+The first version of this post dates from August. In it, I suggested six fields to fill in to tell whether a page could still be trusted: status, owner, evidence, trigger, expiry, successor. I also wrote that most of our pages didn't have them.
 
-An architecture decision or runbook may be accurate when published. Then the code changes, a provider updates its contract, or production reveals an exception. The page still looks authoritative.
+Today, we do something simpler. So I rewrote it.
 
-An AI assistant may even retrieve it, treat it as reliable context, and turn it into a plan or code.
+## The only truth is the code
 
-<ArticleDiagram visualId="engineering-documents-age-poorly" />
+I said it in [the previous post](../posts/context-engineering-beyond-prompt-engineering): the truth is the code. And models have become extremely good at gathering and presenting data.
 
-## The outdated page that still looks authoritative
+So when I want to know what's true, I ask the code. It's as simple as that.
 
-Most wikis know who created a page and when it was edited. Few say what evidence supports it, which change should trigger a review, or what replaced it.
+## What was planned, what was done
 
-When a page is missing, you notice. An outdated page still looks like an active reference, even when the assumptions behind it are no longer true.
+A DiveIn is our design document. We write it before the implementation, and what we ship can drift away from it.
 
-It has happened to us with three kinds of pages: a runbook that no longer matched what was running, a design decision that had been replaced without the page saying so, and a DiveIn that the delivered behaviour had moved away from.
+I created a skill for that: `what-changed`. We run it as soon as a delivery milestone is complete, or once at project wrap-up. Each relevant DiveIn then shows what the team planned and what it implemented.
 
-“Last updated Tuesday” does not help much. It says that someone edited the page on Tuesday. It does not say that anyone checked what the page describes.
+<ConceptMotionFigure assetId="planned-and-implemented">
+  The plan and what was implemented end up in the same document.
+</ConceptMotionFigure>
 
-## What is not enough
+## When we need the source of a choice
 
-- Review every page quarterly, regardless of what changed.
-- Generate documentation from code and assume it also captures domain decisions.
-- Keep archives among active references.
-- Confuse “last updated” with “last verified”.
-- Assign documentation to everyone without naming an owner for each page.
+Sometimes we still need to know where a choice came from. Then we go back to Notion, our knowledge base, and look at our documentation.
 
-A big clean-up helps for a while. Then commits, migrations, and incidents make some pages wrong again. AI makes pages faster to write, but it does not make them faster to check, and it can smooth over sources that contradict each other. Reviews have to be tied to the changes that affect what the page describes.
+And when it doesn't fit, we ask the colleague who owns it. 😅
 
-## Not all documents age the same way
-
-There is no reason to maintain every category in the same way:
-
-- an **ADR** is immutable; a new ADR supersedes it;
-- a **runbook** has to be exercised against real operations;
-- an **API reference** can be generated from an executable contract;
-- a **DiveIn** preserves the original decision and links to amendments;
-- an **exploration note** may expire without ever being updated.
-
-Each kind of document needs its own rule for review or expiry.
-
-## Six questions before trusting a page
-
-Before anyone relies on an active document, it should answer six questions:
-
-| Field | Purpose |
-| --- | --- |
-| Status | Draft, active, superseded, or archived |
-| Owner | Person or team accountable for validity |
-| Evidence | Code, schema, test, metric, or decision supporting it |
-| Trigger | Event requiring review |
-| Expiry | Date or condition after which it is no longer authoritative |
-| Successor | Document replacing this version |
-
-These fields tell the reader when the page needs to be checked again before relying on it.
-
-<ArticleMedia mediaId="document-lifecycle-motion" />
-
-## Review the page when something changes
-
-A pull request that changes a contract can list the affected documents. A migration may invalidate a runbook; an incident may correct a procedure. The page is then reviewed while the evidence is still available.
-
-AI can find affected pages and prepare a diff. The owner checks the meaning before publishing.
-
-## Someone still has to do the review
-
-We do not have these fields everywhere. Today only some kinds of documents carry them, and most pages do not.
-
-These fields do not guarantee that a review happens: some dependencies between code and prose remain hard to detect. I would spend this effort on the pages that guide decisions or repeated actions. A historical note can stay as it is when its status is clear.
-
-An old page should no longer be mistaken for the current reference.
+It's basic, but efficient!
 
 Start of the series: [Unknown Unknowns in Software Architecture](../posts/unknown-unknowns-software-architecture).

@@ -211,10 +211,10 @@
 <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Your Engineering Documents Have an Expiry Date</title>
+<title>To know what&apos;s true, I ask the code</title>
 <link>https://thenkei.github.io/blog/en/posts/engineering-documents-age-poorly</link>
 <guid>https://thenkei.github.io/blog/en/posts/engineering-documents-age-poorly</guid>
-<description>A named owner, evidence, review triggers, and expiry: the information you need to know whether a document can still be trusted.</description>
+<description>In August, I suggested six fields to tell whether a page could still be trusted. Today, I ask the code, and a skill shows in our DiveIns what was planned and what was implemented.</description>
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -267,10 +267,10 @@
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Codex, Claude Code, and Herd: Finding the Right Place for Each Tool</title>
+<title>Codex, Claude Code, Herdr: I use all of them</title>
 <link>https://thenkei.github.io/blog/en/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/en/posts/agent-battle-2026</guid>
-<description>How we choose between an interactive agent, a delegated task, and parallel orchestration, and what each one costs us in supervision and review.</description>
+<description>What I open first, my attempt at getting Claude and Codex to work together, and the tools and models I keep following.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

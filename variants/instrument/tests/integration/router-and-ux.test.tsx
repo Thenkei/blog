@@ -650,17 +650,17 @@ describe("routing and UX", () => {
   });
 
   it("renders accessible article media figures", async () => {
-    renderApp("/en/posts/engineering-documents-age-poorly");
+    renderApp("/en/posts/redis-memory-exhaustion-post-mortem");
 
     await screen.findByRole("heading", {
       level: 1,
-      name: "Your Engineering Documents Have an Expiry Date",
+      name: "Post-Mortem: The Day Redis Reached its Limits",
     });
 
     expect(
       await screen.findByRole("figure", {
         // The bespoke scene replaces the generic storyboard once its chunk loads.
-        name: /review when something changes/i,
+        name: /one pool, four outages/i,
       }),
     ).toBeInTheDocument();
   });

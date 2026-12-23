@@ -142,6 +142,7 @@ export const assetSceneIds = [
   "identity-federation", "oidc-code-flow", "agent-token-validation", "saml-token-bridge",
   "frontier-dimensions", "saint-jacques-race", "nerd-reading-habits", "blog-design-history",
   "one-link-context", "on-duty-handback",
+  "planned-and-implemented", "tools-i-keep-open",
 ] as const;
 
 export type AssetSceneId = (typeof assetSceneIds)[number];
@@ -170,6 +171,8 @@ const ASSET_PLANS: Record<AssetSceneId, LocalizedAssetPlan> = {
   "blog-design-history": { kind: "flow", motif: "route", points: [[.18,.62],[.50,.50],[.82,.32]], en: [["By hand", "First drafts in January and February"],["With AI", "Reworked from July, still a draft"],["Four designs", "One a week since December"]], fr: [["À la main", "Premières ébauches en janvier et février"],["Avec l’IA", "Reprises à partir de juillet, encore brouillon"],["Quatre designs", "Un par semaine depuis décembre"]] },
   "one-link-context": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["My plan", "A high-level vision we agreed on"],["The tickets", "All the context, prepared by agents"],["Back to me", "The QA is done, with its feedback"]], fr: [["Mon plan", "Une vision high level, validée ensemble"],["Les tickets", "Tout le contexte, préparé par des agents"],["Retour vers moi", "La QA est faite, avec ses retours"]] },
   "on-duty-handback": { kind: "flow", motif: "branch", points: [[.18,.50],[.50,.47],[.82,.51]], en: [["The alerts", "Collectors bring in the data"],["The agents", "They repair what they can"],["The person on duty", "Gets the rest, with the reason"]], fr: [["Les alertes", "Des collecteurs apportent la data"],["Les agents", "Ils réparent ce qu’ils peuvent"],["La personne on-duty", "Elle reçoit le reste, avec la raison"]] },
+  "planned-and-implemented": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["The DiveIn", "What the team planned"],["The code", "What it implemented"],["what-changed", "Shows both in the DiveIn"]], fr: [["Le DiveIn", "Ce que l’équipe avait prévu"],["Le code", "Ce qu’elle a implémenté"],["what-changed", "Montre les deux dans le DiveIn"]] },
+  "tools-i-keep-open": { kind: "flow", motif: "network", points: [[.18,.50],[.50,.47],[.82,.51]], en: [["Codex", "In the ChatGPT app, for its UI"],["Herdr", "For the Claude Code and Codex CLIs"],["On my radar", "Orca, Gemini, Muse, Mistral"]], fr: [["Codex", "Dans l’app ChatGPT, pour son UI"],["Herdr", "Pour les CLI Claude Code et Codex"],["La veille", "Orca, Gemini, Muse, Mistral"]] },
 };
 
 export function getAssetScene(id: AssetSceneId, locale: PostLocale): FigureScene {

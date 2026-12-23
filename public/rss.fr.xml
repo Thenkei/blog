@@ -211,10 +211,10 @@
 <pubDate>Mon, 28 Sep 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Vos documents d&apos;ingénierie ont une date de péremption</title>
+<title>Pour savoir ce qui est vrai, je demande au code</title>
 <link>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</link>
 <guid>https://thenkei.github.io/blog/fr/posts/engineering-documents-age-poorly</guid>
-<description>Responsable identifié, preuves, déclencheurs de révision et expiration : les informations nécessaires pour savoir si une documentation est encore fiable.</description>
+<description>En août, je proposais six champs pour savoir si une page était encore fiable. Aujourd&apos;hui, je pose la question au code, et un skill montre dans nos DiveIn ce qui était prévu et ce qui a été implémenté.</description>
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
@@ -267,10 +267,10 @@
 <pubDate>Fri, 10 Jul 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Codex, Claude Code et Herd : trouver la bonne place pour chaque outil</title>
+<title>Codex, Claude Code, Herdr : j&apos;utilise tout</title>
 <link>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</link>
 <guid>https://thenkei.github.io/blog/fr/posts/agent-battle-2026</guid>
-<description>Comment nous choisissons entre agent interactif, tâche déléguée et orchestration parallèle, et ce que chacun nous coûte en supervision et en review.</description>
+<description>Ce que j&apos;ouvre en premier, mon essai de faire travailler Claude et Codex ensemble, et les outils et modèles que je continue à suivre.</description>
 <pubDate>Fri, 19 Jun 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

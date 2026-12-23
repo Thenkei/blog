@@ -99,8 +99,8 @@ export const MOTION_STORIES = {
   },
   "agent-battle-2026": {
     kind: "choice",
-    en: ["Start with the task", "Match context and controls", "Choose the right agent"],
-    fr: ["Partir de la tâche", "Adapter contexte et contrôles", "Choisir le bon agent"],
+    en: ["Codex, for its UI", "Herdr, to launch the CLIs", "Keep an open eye on the rest"],
+    fr: ["Codex, pour son UI", "Herdr, pour lancer les CLI", "Garder l’œil ouvert sur le reste"],
   },
   "ai-force-multiplier": {
     kind: "flow",
@@ -179,8 +179,8 @@ export const MOTION_STORIES = {
   },
   "engineering-documents-age-poorly": {
     kind: "cycle",
-    en: ["Record a decision", "Change triggers review", "Renew or archive the page"],
-    fr: ["Consigner une décision", "Le changement déclenche une revue", "Réviser ou archiver la page"],
+    en: ["The DiveIn says what was planned", "The code says what was implemented", "what-changed shows both"],
+    fr: ["Le DiveIn dit ce qui était prévu", "Le code dit ce qui a été implémenté", "what-changed montre les deux"],
   },
   "forest-admin-activity-logs-elasticsearch": {
     kind: "flow",
