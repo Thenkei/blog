@@ -326,7 +326,7 @@ describe("routing and UX", () => {
   it("counts the results and resets every filter at once", async () => {
     renderApp("/en?q=zzzz-no-match&category=ai&sort=oldest");
 
-    expect(await screen.findByRole("status")).toHaveTextContent("0 posts");
+    expect(await screen.findByRole("status")).toHaveTextContent(/^0 posts/);
     expect(screen.getByText("No post matches your current filters.")).toBeInTheDocument();
     // An applied sort opens the mobile filter panel so it is never hidden.
     expect(screen.getByRole("button", { name: /Filters/ })).toHaveAttribute("aria-expanded", "true");
@@ -340,7 +340,7 @@ describe("routing and UX", () => {
     expect(screen.getByRole("button", { name: "All posts", pressed: true })).toBeInTheDocument();
     expect(screen.getByRole("searchbox")).toHaveValue("");
     expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
-    expect(screen.getByRole("status")).not.toHaveTextContent("0 posts");
+    expect(screen.getByRole("status")).not.toHaveTextContent(/^0 posts/);
     // Reset clears what narrows the list; the chosen order is kept.
     expect(screen.getByDisplayValue("Oldest first")).toBeInTheDocument();
     // The button the reader pressed is gone: the focus goes to "All posts",
