@@ -129,13 +129,13 @@ export const MOTION_STORIES = {
   },
   "better-handoffs-ai-engineering": {
     kind: "flow",
-    en: ["Small agents investigate", "Evidence crosses the hand-off", "An engineer takes over"],
-    fr: ["De petits agents enquêtent", "Le handoff transmet les preuves", "Un ingénieur reprend la main"],
+    en: ["Agents take the alerts", "They repair what they can", "They hand the rest back, explained"],
+    fr: ["Les agents prennent les alertes", "Ils réparent ce qu’ils peuvent", "Ils nous repassent le reste, expliqué"],
   },
   "context-engineering-beyond-prompt-engineering": {
     kind: "flow",
-    en: ["Select current context", "Check access and provenance", "Validate before action"],
-    fr: ["Choisir le contexte à jour", "Vérifier accès et provenance", "Valider avant d’agir"],
+    en: ["Before: gather every piece myself", "Today: share one link", "Agents come back with the QA done"],
+    fr: ["Avant : chercher les morceaux moi-même", "Aujourd’hui : donner un lien", "Les agents reviennent avec la QA faite"],
   },
   "coros-apex-4": {
     kind: "threshold",

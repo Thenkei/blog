@@ -5,8 +5,15 @@
 <link>https://thenkei.github.io/blog/fr</link>
 <description>Analyses techniques, notes d&apos;architecture et retours d&apos;expérience backend.</description>
 <language>fr</language>
-<lastBuildDate>Fri, 18 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 21 Dec 2026 00:00:00 GMT</lastBuildDate>
 <atom:link href="https://thenkei.github.io/blog/rss.fr.xml" rel="self" type="application/rss+xml" />
+<item>
+<title>Petit film : une CI plus longue que la pause déjeuner</title>
+<link>https://thenkei.github.io/blog/fr/posts/short-film-ci-lunch-break</link>
+<guid>https://thenkei.github.io/blog/fr/posts/short-film-ci-lunch-break</guid>
+<description>Troisième épisode des petits films : 45 minutes de tests sur un seul runner, le découpage sur dix jobs, ses pannes, et les règles qui l&apos;ont fait tenir.</description>
+<pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate>
+</item>
 <item>
 <title>Petit film : le portier qui ne reconnaît pas les NULL</title>
 <link>https://thenkei.github.io/blog/fr/posts/short-film-postgresql-nulls</link>
@@ -211,17 +218,17 @@
 <pubDate>Mon, 31 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Ingénierie du contexte : au-delà du prompt</title>
+<title>Le contexte, j&apos;y pense de moins en moins</title>
 <link>https://thenkei.github.io/blog/fr/posts/context-engineering-beyond-prompt-engineering</link>
 <guid>https://thenkei.github.io/blog/fr/posts/context-engineering-beyond-prompt-engineering</guid>
-<description>Ce qu&apos;il faut à un agent en plus du prompt : des sources avec un responsable et une durée de validité, des permissions, un ordre de priorité et des tests.</description>
+<description>Avant l&apos;été, j&apos;allais chercher moi-même les morceaux de contexte à donner aux agents. Aujourd&apos;hui, la plupart du temps, je donne le lien d&apos;une milestone. Voici ce qui a changé chez RockFi entre les deux.</description>
 <pubDate>Mon, 24 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
-<title>Ce que nos agents doivent transmettre pendant une investigation</title>
+<title>Quand un agent nous repasse la main</title>
 <link>https://thenkei.github.io/blog/fr/posts/better-handoffs-ai-engineering</link>
 <guid>https://thenkei.github.io/blog/fr/posts/better-handoffs-ai-engineering</guid>
-<description>Notre workflow on-duty, le contexte que les agents doivent transmettre et les décisions qui demandent encore une review.</description>
+<description>Comment ça se passe pendant l&apos;on-duty chez RockFi : des agents prennent les alertes, réparent ce qu&apos;ils peuvent et nous repassent le reste avec le contexte. Et la fois où le handoff raté était entre nous.</description>
 <pubDate>Sat, 22 Aug 2026 00:00:00 GMT</pubDate>
 </item>
 <item>

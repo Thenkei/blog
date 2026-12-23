@@ -141,6 +141,7 @@ export const assetSceneIds = [
   "ai-material-chain", "polymagine-pipeline",
   "identity-federation", "oidc-code-flow", "agent-token-validation", "saml-token-bridge",
   "frontier-dimensions", "saint-jacques-race", "nerd-reading-habits", "blog-design-history",
+  "one-link-context", "on-duty-handback",
 ] as const;
 
 export type AssetSceneId = (typeof assetSceneIds)[number];
@@ -167,6 +168,8 @@ const ASSET_PLANS: Record<AssetSceneId, LocalizedAssetPlan> = {
   "saint-jacques-race": { kind: "threshold", motif: "route", points: [[.18,.55],[.50,.67],[.82,.30]], en: [["A fast start", "35–40 minutes ahead at the first aid station"],["The hard middle", "Water runs out before the longest hot climb"],["Recover and finish", "Support at Lac du Bouchet resets the race"]], fr: [["Départ rapide", "35 à 40 minutes d’avance au premier ravito"],["Le milieu difficile", "L’eau manque avant la longue montée sous le soleil"],["Repartir et finir", "Le soutien au lac du Bouchet relance la course"]] },
   "nerd-reading-habits": { kind: "flow", motif: "stack", points: [[.20,.50],[.50,.48],[.80,.50]], en: [["What I read", "Science, engineering and technology"],["What I watch", "Channels like Veritasium"],["What I accept", "I am a nerd and engineering is my passion"]], fr: [["Ce que je lis", "Sciences, ingénierie et technologies"],["Ce que je regarde", "Des chaînes comme Veritasium"],["Ce que j’accepte", "Je suis un nerd et ma passion est l’ingénierie"]] },
   "blog-design-history": { kind: "flow", motif: "route", points: [[.18,.62],[.50,.50],[.82,.32]], en: [["By hand", "First drafts in January and February"],["With AI", "Reworked from July, still a draft"],["Four designs", "One a week since December"]], fr: [["À la main", "Premières ébauches en janvier et février"],["Avec l’IA", "Reprises à partir de juillet, encore brouillon"],["Quatre designs", "Un par semaine depuis décembre"]] },
+  "one-link-context": { kind: "flow", motif: "pipeline", points: [[.18,.50],[.50,.48],[.82,.50]], en: [["My plan", "A high-level vision we agreed on"],["The tickets", "All the context, prepared by agents"],["Back to me", "The QA is done, with its feedback"]], fr: [["Mon plan", "Une vision high level, validée ensemble"],["Les tickets", "Tout le contexte, préparé par des agents"],["Retour vers moi", "La QA est faite, avec ses retours"]] },
+  "on-duty-handback": { kind: "flow", motif: "branch", points: [[.18,.50],[.50,.47],[.82,.51]], en: [["The alerts", "Collectors bring in the data"],["The agents", "They repair what they can"],["The person on duty", "Gets the rest, with the reason"]], fr: [["Les alertes", "Des collecteurs apportent la data"],["Les agents", "Ils réparent ce qu’ils peuvent"],["La personne on-duty", "Elle reçoit le reste, avec la raison"]] },
 };
 
 export function getAssetScene(id: AssetSceneId, locale: PostLocale): FigureScene {

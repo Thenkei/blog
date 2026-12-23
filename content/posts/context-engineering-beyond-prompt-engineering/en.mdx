@@ -1,72 +1,66 @@
 ---
-title: "Context Engineering: Beyond Prompt Engineering"
-subtitle: "A well-worded prompt is not enough. The agent also needs to know what is true today and what it is allowed to do."
-summary: "What an agent needs besides the prompt: sources with an owner and a validity period, permissions, an order of priority, and tests."
+title: "I think about context less and less"
+subtitle: "In August, I explained here how to organize an agent's context in five layers. Today, most of the time, I share a link."
+summary: "Before the summer, I went looking for the pieces of context to give to agents myself. Today, most of the time, I share the link to a milestone. Here is what changed at RockFi in between."
 visualId: "context-engineering-beyond-prompt-engineering"
 publishedAt: "2026-08-24"
-readTimeMinutes: 5
+updatedAt: "2026-12-23"
+readTimeMinutes: 2
 tags:
   - ai
   - engineering
-  - architecture
-  - security
   - developer-tools
+  - rockfi
 seriesId: "engineering-ideas-that-survive-reality"
 seriesOrder: 3
 ---
 
-## The prompt fits on a Post-it
+The first version of this post dates from August. In it, I explained that a good prompt was not enough, that too much information could hide the one constraint that matters, and that an agent's context had to be organized in five layers.
 
-Prompt engineering works on the wording of an instruction. Context engineering selects what the agent needs to interpret it: repository state, product decisions, conventions, permissions, and relevant history.
+Four months later, it makes less and less sense. So I rewrote it.
 
-“Update the checkout flow” does not say which branch is current, which payment invariant matters, or whether the agent should propose a patch or deploy it.
+## Before the summer
 
-When an agent has access to several systems, this context has to be specified like an interface: where each piece comes from, who can access it, how long it stays valid, and what to do when information is missing.
+Until June or July, there was real context engineering to do. The agents weren't powerful enough, and the harnesses weren't developed enough.
 
-<ArticleDiagram visualId="context-engineering-beyond-prompt-engineering" />
+I really thought about the context I was giving. I went and found the pieces myself to build it.
 
-## A coherent answer can still be wrong
+Today, if I know that one piece matters a lot, I add it when I write the prompt. But most of the time, I just share the link to a milestone or a macro task. All the information is already in there, and agents put it there upstream. I no longer need to think about it.
 
-An agent may treat an old proposal as a current decision, or read access as permission to act. If information is missing, it guesses. If it is stale, it answers for an older version of the system. Too much information can also hide the one constraint that matters.
+## The code, and the rest in Notion
 
-I have seen two of these at work: an agent treating an outdated proposal as the current decision, and an agent filling in missing information with a plausible guess.
+The models have improved a lot. And at RockFi, we have built a lot around them: skills, agents, tooling. It's what we call the [Product OS](../posts/ai-human-judgment-rockfi).
 
-Adding “be rigorous” to the prompt fixes none of these problems.
+Our context lives in two places.
 
-## Too much context
+The biggest part is the code. It's the truth, it's what is in production.
 
-Loading the whole repository “just in case” makes priorities harder to see. In a monolithic instruction file, current rules sit next to old ones. A similarity search can return an obsolete document and miss a recent decision that is worded differently.
+The rest is in Notion, our knowledge base. With the Notion MCP or CLI, everything is connected. And because everything is filed in a certain way, getting the right context for a given task has become extremely simple.
 
-The same goes for tools. Giving the agent every tool from the start makes the consequences of a mistake larger. Having technical access to a system does not mean being authorised to act on it.
+## Documents for us, tickets for the agents
 
-## Choose the context for the task
+In the Product OS, we have high-level documents. They are created for us, the humans, so we can make the right decisions. We can also do that with Claude artifacts, and it has been working really well lately.
 
-Context can be **provided** at startup, **retrieved** when needed, or **produced** by an earlier step. The first takes up space, the second depends on search quality, and the third can carry errors forward.
+Alongside them, there are tickets. We humans don't necessarily work with those. The agents eat them. A ticket has all the context for the task, the links to the documents that give the wider context, and the QA to run.
 
-A PR review needs the diff and review conventions; an incident needs a timeline, logs, and deployment state. Giving both exactly the same context does not work.
+## A recent project
 
-## Context needs an order
+Fairly recently, I built a whole business project at RockFi. I'll leave the details out.
 
-We try to organise the working context as a stack. Today this is only partly in place: some layers are explicit, others are still implicit or missing. The target looks like this:
+<ConceptMotionFigure assetId="one-link-context">
+  I agree on the vision with the team, then the agents do almost all of it on their own.
+</ConceptMotionFigure>
 
-1. **Authority**: user intent and action boundaries.
-2. **Current state**: the branch, diff, schema, or document actually in force.
-3. **Contracts**: domain invariants, conventions, and completion criteria.
-4. **Relevant history**: decisions and failures that explain the current state.
-5. **Evidence**: tests, metrics, logs, and sources used to verify the output.
+I made my plan, at a very high level. I shared that vision with my teammates and we agreed on it. Then I let the agents do almost all of it on their own.
 
-<InlineArticleDiagram assetId="context-stack">
-  For each item: why it is there, what authority it has, and how long it stays valid.
-</InlineArticleDiagram>
+They came back to me with the QA already done, and the feedback from that QA. That's where we are.
 
-Each source records its owner, provenance, scope, and validity period. Critical instructions have an explicit priority; access to a tool is granted when it becomes necessary. If two authoritative sources contradict each other, the agent should report the conflict.
+In some cases, an agent needs to come back earlier, with a question about a fairly low-level piece. It doesn't happen very often.
 
-## Test with bad context too
+## So, what about context engineering?
 
-The agent should also be tested with bad context: a stale rule, two sources that contradict each other, or a document it is not allowed to use. It should report the problem. It should not quietly turn it into a plausible answer.
+What I have just described is how we work to get good context. So we still do it.
 
-## Sometimes one file is enough
-
-This discipline does not fix a wrong source or a badly defined goal, and its infrastructure has to be maintained. For a small, reversible change, a prompt and a file can be enough. The extra work is justified when the workflow repeats, spans several systems, or can trigger an action with serious consequences.
+But it feels more and more natural to me. There is the power of the models. And maybe we have also improved a lot internally: the agents now have the right tools and the right context available.
 
 Next in the series: [Your Engineering Documents Have an Expiry Date](../posts/engineering-documents-age-poorly).
