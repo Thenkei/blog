@@ -31,6 +31,12 @@ const jpegAssets = import.meta.glob<string>(
 );
 
 const EDITORIAL_ART_COPY: Record<string, EditorialArtCopy> = {
+  "monads-typed-errors-rockfi": {
+    alt: {
+      en: "A model railway on a wooden desk at night. A small steam train follows the main line towards a lit station, and three side tracks each end at a buffer stop with its own lamp: red, amber and teal.",
+      fr: "Un train miniature sur un bureau en bois, la nuit. Une petite locomotive à vapeur suit la voie principale vers une gare éclairée, et trois voies de garage finissent chacune sur un butoir avec sa propre lampe : rouge, ambre et turquoise.",
+    },
+  },
   "blog-design-variants": {
     alt: {
       en: "Four screenshots in a grid, one per design of the blog: contour lines on a black background, a topographic map on buff paper, layered green mountains with a dotted trail, and blue mountains under a pink sunrise sky.",

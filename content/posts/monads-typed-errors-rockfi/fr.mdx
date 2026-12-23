@@ -1,0 +1,133 @@
+---
+title: "Les monades ne m'avaient pas convaincu"
+subtitle: "À Forest, on levait des erreurs typées. Chez RockFi, j'ai trouvé une librairie de monades que j'ai hésité à remplacer. On a fini par la tirer vers le haut."
+summary: "D'où je venais, ce qui manquait à la première version de notre librairie interne, ce qu'on a changé, et pourquoi on n'utilise pas Effect."
+visualId: "monads-typed-errors-rockfi"
+publishedAt: "2026-12-29"
+readTimeMinutes: 4
+tags:
+  - typescript
+  - architecture
+  - backend
+  - rockfi
+---
+
+Quand je suis arrivé chez RockFi, il y avait déjà un petit bout de monades dans le code. Je dois l'avouer : je n'ai vraiment pas été convaincu.
+
+Deux ans plus tard, cette librairie est en place dans nos backends TypeScript, et on en est très contents.
+
+## Ce que je faisais à Forest
+
+Je venais d'une autre philosophie, que j'avais mise en place chez Forest Admin pendant ce qu'on appelait le temps d'innovation. En pratique, c'était plutôt un temps où on réparait le legacy.
+
+Le modèle était assez simple. On avait des archétypes d'erreur : `NotFoundError`, `ForbiddenError`, `ValidationError`, et quelques autres. Le code métier levait une erreur qui héritait de l'un d'eux.
+
+```typescript
+class OrderNotFoundError extends NotFoundError {
+  constructor(orderId: string) {
+    super("Order not found", { orderId });
+  }
+}
+
+throw new OrderNotFoundError(orderId);
+```
+
+La conversion en HTTP se faisait à un seul endroit. Une `NotFoundError` devenait une 404, avec ses métadonnées. Une erreur inconnue devenait une 500 avec un message générique, pour ne rien exposer de sensible.
+
+Ça fonctionnait aussi bien pour nos routes REST que pour nos API GraphQL. On retrouve le même principe dans [l'agent open source de Forest](https://github.com/ForestAdmin/agent-nodejs/blob/main/packages/agent/src/routes/system/error-handling.ts).
+
+## Ce que j'ai trouvé chez RockFi
+
+Chez RockFi, une fonction qui peut échouer ne lève pas d'erreur. Elle renvoie un `Result` : soit un `Success` avec la valeur, soit un `Failure` avec un nom. `bind` enchaîne les étapes et s'arrête au premier échec. C'est ça, notre monade.
+
+```typescript
+// Première version de la librairie, exemple simplifié.
+const result = await bind(() => findOrder(id))
+  .bind((order) =>
+    order.total > order.limit
+      ? new Failure("limit_exceeded", { message: "Order is over the limit" })
+      : new Success(order),
+  )
+  .bind((order) => charge(order))
+  .resolve();
+```
+
+La promesse, c'est que le type d'une fonction dise tout ce qui peut échouer. Dans cette version, il ne le disait pas. Le nom de l'échec était un simple `string`, absent du type `Result`.
+
+TypeScript ne pouvait donc pas nous dire quels échecs il restait à traiter. Presque partout, on traitait tous les échecs d'un bloc, sans regarder leur nom, et la réponse finissait en général en 500.
+
+Le code était plus lourd et plus dur à lire. En contrepartie, on n'avait pas franchement les vertus des monades.
+
+L'entreprise était jeune et personne n'avait eu le temps d'investir plus dans la librairie. Et moi, je comprenais encore mal le sujet.
+
+## J'ai hésité longtemps
+
+J'ai passé un long moment de ma première année avec cette question. Est-ce que c'était vraiment une bonne voie ? Est-ce qu'on devait plutôt mettre en place ce que j'avais fait à Forest ?
+
+Certains collègues, eux, étaient vraiment épris des monades. De mon côté, j'ai regardé quelques librairies, mais c'était trop complexe. J'ai des souvenirs de `Left`, de `Right` et d'autres écritures qui m'ont semblé trop compliquées. On voulait quelque chose de simple et efficace !
+
+À force de tergiverser, j'ai pris le parti d'améliorer la nôtre. En juin 2025, la version 2 a mis le nom de chaque échec dans le type. Pour moi, c'est le début de la vraie valeur apportée par les monades.
+
+<ConceptMotionFigure assetId="failures-in-the-type">
+  De Forest à la version 2 de la librairie : où se trouve l'erreur.
+</ConceptMotionFigure>
+
+Le reste est venu petit à petit : rattraper un échec précis, garder la stack trace et la cause, traiter des listes. Et en août 2026, une écriture avec des générateurs. On s'y est mis à plusieurs, et on a réussi à tirer la librairie vers le haut. C'est ce que je retiens en premier.
+
+## À quoi ça ressemble aujourd'hui
+
+```typescript
+const payOrder = (id: string) =>
+  Result.gen(async function* () {
+    const order = yield* await findOrder(id);
+
+    if (order.total > order.limit) {
+      return yield* new Failure("limit_exceeded", "Order is over the limit");
+    }
+
+    return yield* await charge(order);
+  });
+
+// Promise<Result<Receipt, "order_not_found" | "limit_exceeded" | "payment_refused">>
+```
+
+Chaque `yield*` récupère la valeur, ou arrête la fonction au premier échec. Le type en commentaire, personne ne l'écrit : TypeScript le déduit.
+
+La conversion en HTTP se fait dans le contrôleur, avec [ts-pattern](https://github.com/gvergnaud/ts-pattern) :
+
+```typescript
+return match(await payOrder(id))
+  .with({ name: "order_not_found" }, ({ name }) => {
+    throw new NotFoundException(name);
+  })
+  .with({ name: "limit_exceeded" }, ({ name }) => {
+    throw new UnprocessableEntityException(name);
+  })
+  .with({ name: "payment_refused" }, ({ name }) => {
+    throw new UnprocessableEntityException(name);
+  })
+  .with({ value: P._ }, ({ value }) => value)
+  .exhaustive();
+```
+
+Si j'oublie `payment_refused`, ça ne compile pas. À Forest, une fonction pouvait lever une nouvelle erreur sans que TypeScript prévienne le code qui l'appelait.
+
+## La logique métier se voit
+
+Le type montre vite ce qu'un service doit traiter, même pour un cas d'usage complexe. Commande introuvable, plafond dépassé, paiement refusé : tout est écrit au même endroit.
+
+Ça met en lumière la logique métier, et ça c'est hyper important ! Surtout chez nous, où on fait du DDD (Domain-Driven Design) : le code suit le métier et reprend ses mots.
+
+## Pourquoi pas Effect ?
+
+Globalement, notre librairie, c'est [Effect](https://effect.website/) à notre sauce. `Result.gen` et `yield*` ressemblent d'ailleurs beaucoup à son `Effect.gen`. Effect va plus loin : il suit aussi les dépendances dans les types. La nôtre s'occupe seulement des erreurs.
+
+Alors pourquoi ne pas l'avoir utilisé dès le départ ? J'ai posé la question en interne. La réponse est toute simple : les premiers ingénieurs de l'entreprise ne connaissaient pas cette solution.
+
+Et moi, de souvenir, je l'avais regardée, mais sans trop la creuser. Je n'avais pas vu la partie avec les générateurs. Sinon, j'aurais été convaincu et j'aurais poussé cette solution chez nous !
+
+## Avec les agents
+
+Je pense même que le gain est encore plus gros avec le code généré par les agents.
+
+Des oublis, j'en ai vu plein : des endpoints qui ne convertissaient pas les échecs, ou des échecs pas traités du tout. Avec un `match` exhaustif, un échec oublié ne compile pas.

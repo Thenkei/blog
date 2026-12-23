@@ -7,6 +7,7 @@ export type PostVisibility = (typeof postVisibilities)[number];
 export type PostAccessScope = PostVisibility;
 
 export const postVisualIds = [
+  "monads-typed-errors-rockfi",
   "blog-design-variants",
   "a-week-of-browser-games",
   "accepting-being-a-nerd-2026",
@@ -51,6 +52,7 @@ export type PostVisualId = (typeof postVisualIds)[number];
 // Some article visuals are raster editorial artwork rather than SVG diagrams
 // rendered by PostVisual; they have no diagram fallback of their own.
 export const postImageVisualIds = [
+  "monads-typed-errors-rockfi",
   "blog-design-variants",
   "a-week-of-browser-games",
   "accepting-being-a-nerd-2026",

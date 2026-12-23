@@ -12,6 +12,11 @@ type LocalizedStory = Record<PostLocale, MotionStory["beats"]> & {
 // Each sequence is a compact explanation of the article's own argument.
 // Keep both locales in sync when adding or changing a published article.
 export const MOTION_STORIES = {
+  "monads-typed-errors-rockfi": {
+    kind: "flow",
+    en: ["Forest: we throw typed errors", "Version 1: the failure is not in the type", "Version 2: every failure is in the type"],
+    fr: ["Forest : on lève des erreurs typées", "Version 1 : l’échec n’est pas dans le type", "Version 2 : chaque échec est dans le type"],
+  },
   "blog-design-variants": {
     kind: "flow",
     en: ["January: drafts drawn by hand", "Reworked with AI, still a draft", "Four designs, one per week"],
