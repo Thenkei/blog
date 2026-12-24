@@ -38,7 +38,7 @@ La conversion en HTTP se faisait à un seul endroit. Une `NotFoundError` devenai
 
 ## Ce que j'ai trouvé chez RockFi
 
-Chez RockFi, une fonction qui peut échouer ne lève pas d'erreur. Elle renvoie un `Result` : soit un `Success` avec la valeur, soit un `Failure` avec un nom. `bind` enchaîne les étapes et s'arrête au premier échec. C'est ça, notre monade.
+Chez RockFi, on utilise un `Result` pour les cas d'échec qu'on a prévus. La fonction renvoie soit un `Success` avec la valeur, soit une `Failure` avec un nom. `bind` enchaîne les étapes et s'arrête au premier échec. C'est ça, notre monade.
 
 ```typescript
 // Première version de la librairie, exemple simplifié.
@@ -52,13 +52,23 @@ const result = await bind(() => findOrder(id))
   .resolve();
 ```
 
-La promesse, c'est que le type d'une fonction dise tout ce qui peut échouer. Dans cette version, il ne le disait pas. Le nom de l'échec était un simple `string`, absent du type `Result`.
+La promesse, c'est que le type d'une fonction me dise quelles `Failure` elle peut renvoyer. Dans cette version, le nom de l'échec était un simple `string`, absent du type `Result`.
 
 TypeScript ne pouvait donc pas nous dire quels échecs il restait à traiter. Presque partout, on traitait tous les échecs d'un bloc, sans regarder leur nom, et la réponse finissait en général en 500.
 
 Le code était plus lourd et plus dur à lire. En contrepartie, on n'avait pas franchement les vertus des monades.
 
 L'entreprise était jeune et personne n'avait eu le temps d'investir plus dans la librairie. Et moi, je comprenais encore mal le sujet.
+
+## On convertissait tout en `Failure`
+
+C'est aussi ce qui m'a fait « détester » les monades au début. On allait jusqu'à attraper des erreurs irrécupérables pour en faire des `Failure`. Ça n'avait aucun sens !
+
+Je reprends l'exemple du paiement. Si la banque le refuse, je veux que `charge` me renvoie une `Failure` nommée `payment_refused`. Je peux proposer au client d'essayer une autre carte.
+
+Mais si j'ai fait une bêtise dans `charge` et que je lis une propriété sur `undefined`, qu'est-ce que ça va changer que le client essaie une autre carte ? Je laisse remonter le `TypeError`.
+
+On peut toujours faire un `throw new Error(...)` quand on utilise des monades ! Justement, à chaque fois, je dois me demander si c'est une `Failure` ou une exception.
 
 ## J'ai hésité longtemps
 
