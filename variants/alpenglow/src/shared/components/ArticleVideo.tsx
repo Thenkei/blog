@@ -129,6 +129,18 @@ const ARTICLE_VIDEOS = {
     },
     sound: "voice",
   },
+  "short-film-monads": {
+    path: "short-films/monads/film",
+    title: {
+      en: "The Monad Factory",
+      fr: "La fabrique des monades",
+    },
+    description: {
+      en: "The factory prints a receipt for A17 (€42). B18 (€56) exceeds the €50 limit, so the payment press stays idle. Then a gear breaks. 45 seconds, with narration and optional captions.",
+      fr: "La machine imprime un reçu pour A17 (42 €). B18 (56 €) dépasse le plafond de 50 €, donc le paiement ne se déclenche pas. Puis un engrenage casse. 45 secondes, avec voix off et sous-titres disponibles.",
+    },
+    sound: "voice",
+  },
   "short-film-ci": {
     path: "short-films/ci/film",
     title: {

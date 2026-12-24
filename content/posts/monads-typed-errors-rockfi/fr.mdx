@@ -38,19 +38,24 @@ La conversion en HTTP se faisait à un seul endroit. Une `NotFoundError` devenai
 
 ## Ce que j'ai trouvé chez RockFi
 
-Chez RockFi, un `Result` peut être un `Success` avec une valeur ou une `Failure` avec le nom d'un échec prévu. `bind` transmet la valeur d'un `Success` à l'étape suivante et s'arrête à la première `Failure`. C'est ça, notre monade.
+Chez RockFi, un `Result` peut être un `Success` avec une valeur ou une `Failure` avec le nom d'un échec prévu. `bind` transmet la valeur d'un `Success` à la fonction suivante, qui renvoie à son tour un `Result`. À la première `Failure`, la chaîne s'arrête. C'est ça, notre monade.
 
 ```typescript
 // Première version de la librairie, exemple simplifié.
+const checkLimit = (order: Order) =>
+  order.total > order.limit
+    ? new Failure("limit_exceeded", { message: "Order is over the limit" })
+    : new Success(order);
+
 const result = await bind(() => findOrder(id))
-  .bind((order) =>
-    order.total > order.limit
-      ? new Failure("limit_exceeded", { message: "Order is over the limit" })
-      : new Success(order),
-  )
-  .bind((order) => charge(order))
+  .bind(checkLimit)
+  .bind(charge)
   .resolve();
 ```
+
+Ce qui m'intéresse ici, c'est ce qui passe d'une fonction à l'autre. Avec `findOrder`, je pars d'un identifiant et je récupère une commande. Si le plafond est respecté, `checkLimit` me renvoie la même commande. Et avec `charge`, je récupère un reçu.
+
+<ArticleVideo id="short-film-monads" />
 
 La promesse, c'est que le type d'une fonction me dise quelles `Failure` elle peut renvoyer. Dans cette version, le nom de l'échec était un simple `string`, absent du type `Result`.
 

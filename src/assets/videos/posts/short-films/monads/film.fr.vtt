@@ -1,0 +1,44 @@
+WEBVTT
+
+00:00:00.310 --> 00:00:02.260 line:6%
+Une monade, ça marche comment ?
+
+00:00:05.070 --> 00:00:06.590 line:6%
+Je pars d’un identifiant.
+
+00:00:06.800 --> 00:00:09.170 line:6%
+Je retrouve une commande de 42 €.
+
+00:00:09.300 --> 00:00:12.230 line:6%
+En cas de succès, bind passe
+la commande au contrôle.
+
+00:00:12.380 --> 00:00:14.690 line:6%
+Sous le plafond, elle ressort telle quelle.
+
+00:00:15.100 --> 00:00:18.310 line:6%
+Et le paiement, lui,
+transforme la commande en reçu.
+
+00:00:24.360 --> 00:00:27.510 line:6%
+56 € ? Le plafond, c’est 50 !
+
+00:00:27.760 --> 00:00:30.160 line:6%
+C’est une Failure.
+La chaîne s’arrête là.
+
+00:00:30.770 --> 00:00:32.130 line:6%
+Aucun débit.
+
+00:00:33.570 --> 00:00:37.720 line:6%
+Et si mon code essaie de lire l’identifiant
+d’un reçu qui n’existe pas ?
+
+00:00:37.940 --> 00:00:39.780 line:6%
+[Un engrenage casse.]
+
+00:00:39.880 --> 00:00:42.820 line:6%
+Et ça aussi, on en faisait une Failure…
+
+00:00:43.010 --> 00:00:44.940 line:6%
+Il fallait laisser remonter l’exception.
