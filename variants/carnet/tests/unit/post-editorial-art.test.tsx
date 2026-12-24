@@ -8,6 +8,7 @@ import {
 import { postImageVisualIds } from "../../src/features/posts/content";
 
 const editorialSlugs = [
+  "monads-typed-errors-rockfi",
   "blog-design-variants",
   "a-week-of-browser-games",
   "accepting-being-a-nerd-2026",

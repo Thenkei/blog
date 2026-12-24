@@ -1,0 +1,133 @@
+---
+title: "Monads had not convinced me"
+subtitle: "At Forest, we threw typed errors. At RockFi, I found a monad library that I hesitated to replace. We ended up making it much better."
+summary: "Where I came from, what the first version of our internal library was missing, what we changed, and why we do not use Effect."
+visualId: "monads-typed-errors-rockfi"
+publishedAt: "2026-12-29"
+readTimeMinutes: 4
+tags:
+  - typescript
+  - architecture
+  - backend
+  - rockfi
+---
+
+When I joined RockFi, there was already a small piece of monads in the code. I have to admit it: I was really not convinced.
+
+Two years later, this library is in place in our TypeScript backends, and we are very happy with it.
+
+## What I did at Forest
+
+I came from another philosophy, which I had put in place at Forest Admin during what we called innovation time. In practice, it was mostly time spent repairing the legacy.
+
+The model was quite simple. We had error archetypes: `NotFoundError`, `ForbiddenError`, `ValidationError`, and a few others. The business code threw an error that inherited from one of them.
+
+```typescript
+class OrderNotFoundError extends NotFoundError {
+  constructor(orderId: string) {
+    super("Order not found", { orderId });
+  }
+}
+
+throw new OrderNotFoundError(orderId);
+```
+
+The conversion to HTTP happened in a single place. A `NotFoundError` became a 404, with its metadata. An unknown error became a 500 with a generic message, so that nothing sensitive was exposed.
+
+It worked for our REST routes as well as for our GraphQL APIs. The same principle is visible in [Forest's open source agent](https://github.com/ForestAdmin/agent-nodejs/blob/main/packages/agent/src/routes/system/error-handling.ts).
+
+## What I found at RockFi
+
+At RockFi, a function that can fail does not throw an error. It returns a `Result`: either a `Success` with the value, or a `Failure` with a name. `bind` chains the steps and stops at the first failure. That is our monad.
+
+```typescript
+// First version of the library, simplified example.
+const result = await bind(() => findOrder(id))
+  .bind((order) =>
+    order.total > order.limit
+      ? new Failure("limit_exceeded", { message: "Order is over the limit" })
+      : new Success(order),
+  )
+  .bind((order) => charge(order))
+  .resolve();
+```
+
+The promise is that the type of a function tells you everything that can fail. In this version, it did not. The name of the failure was a plain `string`, missing from the `Result` type.
+
+So TypeScript could not tell us which failures were left to handle. Almost everywhere, we handled all the failures as one block, without looking at their name, and the response usually ended up as a 500.
+
+The code was heavier and harder to read. In return, we did not really get the virtues of monads.
+
+The company was young, and nobody had had the time to invest more in the library. And I still understood the subject poorly.
+
+## I hesitated for a long time
+
+I spent a good part of my first year with this question. Was it really a good path? Should we put in place what I had done at Forest instead?
+
+Some colleagues were really fond of monads. For my part, I looked at a few libraries, but they were too complex. I remember `Left`, `Right` and other notations that seemed too complicated to me. We wanted something simple and effective!
+
+After going back and forth, I decided to improve ours. In June 2025, version 2 put the name of each failure in the type. For me, that is the beginning of the real value monads bring.
+
+<ConceptMotionFigure assetId="failures-in-the-type">
+  From Forest to version 2 of the library: where the error is.
+</ConceptMotionFigure>
+
+The rest came little by little: recovering from one specific failure, keeping the stack trace and the cause, processing lists. And in August 2026, a way of writing it with generators. Several of us worked on it, and we managed to raise the level of the library. That is the first thing I take away from it.
+
+## What it looks like today
+
+```typescript
+const payOrder = (id: string) =>
+  Result.gen(async function* () {
+    const order = yield* await findOrder(id);
+
+    if (order.total > order.limit) {
+      return yield* new Failure("limit_exceeded", "Order is over the limit");
+    }
+
+    return yield* await charge(order);
+  });
+
+// Promise<Result<Receipt, "order_not_found" | "limit_exceeded" | "payment_refused">>
+```
+
+Each `yield*` gets the value, or stops the function at the first failure. Nobody writes the type shown in the comment: TypeScript infers it.
+
+The conversion to HTTP happens in the controller, with [ts-pattern](https://github.com/gvergnaud/ts-pattern):
+
+```typescript
+return match(await payOrder(id))
+  .with({ name: "order_not_found" }, ({ name }) => {
+    throw new NotFoundException(name);
+  })
+  .with({ name: "limit_exceeded" }, ({ name }) => {
+    throw new UnprocessableEntityException(name);
+  })
+  .with({ name: "payment_refused" }, ({ name }) => {
+    throw new UnprocessableEntityException(name);
+  })
+  .with({ value: P._ }, ({ value }) => value)
+  .exhaustive();
+```
+
+If I forget `payment_refused`, it does not compile. At Forest, a function could throw a new error without TypeScript warning the code that called it.
+
+## The business logic is visible
+
+The type quickly shows what a service has to handle, even for a complex use case. Order not found, limit exceeded, payment refused: everything is written in the same place.
+
+It brings the business logic to light, and that is super important! Especially for us, because we do DDD (Domain-Driven Design): the code follows the business and uses its words.
+
+## Why not Effect?
+
+Overall, our library is our own take on [Effect](https://effect.website/). `Result.gen` and `yield*` also look a lot like its `Effect.gen`. Effect goes further: it tracks dependencies in the types too. Ours only deals with errors.
+
+So why not use it from the start? I asked the question internally. The answer is very simple: the first engineers of the company did not know about it.
+
+As for me, as far as I remember, I had looked at it, but without digging much. I had not seen the part with generators. Otherwise, I would have been convinced and I would have pushed for it!
+
+## With agents
+
+I even think the gain is bigger with code generated by agents.
+
+I have seen plenty of oversights: endpoints that did not convert the failures, or failures that were not handled at all. With an exhaustive `match`, a forgotten failure does not compile.
