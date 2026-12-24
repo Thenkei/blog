@@ -38,7 +38,7 @@ It worked for our REST routes as well as for our GraphQL APIs. The same principl
 
 ## What I found at RockFi
 
-At RockFi, a function that can fail does not throw an error. It returns a `Result`: either a `Success` with the value, or a `Failure` with a name. `bind` chains the steps and stops at the first failure. That is our monad.
+At RockFi, a `Result` can be a `Success` with a value or a `Failure` that names an expected error. `bind` passes the value of a `Success` to the next step and stops at the first `Failure`. That is our monad.
 
 ```typescript
 // First version of the library, simplified example.
@@ -52,13 +52,23 @@ const result = await bind(() => findOrder(id))
   .resolve();
 ```
 
-The promise is that the type of a function tells you everything that can fail. In this version, it did not. The name of the failure was a plain `string`, missing from the `Result` type.
+The promise is that a function's type tells me which failures it can return. In this version, the name of the failure was a plain `string`, missing from the `Result` type.
 
 So TypeScript could not tell us which failures were left to handle. Almost everywhere, we handled all the failures as one block, without looking at their name, and the response usually ended up as a 500.
 
 The code was heavier and harder to read. In return, we did not really get the virtues of monads.
 
 The company was young, and nobody had had the time to invest more in the library. And I still understood the subject poorly.
+
+## We turned everything into a `Failure`
+
+This is also what made me “hate” monads at first. We even caught unrecoverable errors just to turn them into failures. It made no sense!
+
+Take the payment example above. If the bank declines the payment, I want `charge` to return a `Failure` named `payment_refused`. I can ask the customer to try another card.
+
+But if I messed up in `charge` and tried to read a property on `undefined`, what good would another card do? I let the `TypeError` propagate.
+
+I can still write `throw new Error(...)` when I use monads! If anything, using them forces me to ask myself every time, “Is this a `Failure` or an exception?”
 
 ## I hesitated for a long time
 
@@ -120,7 +130,7 @@ It brings the business logic to light, and that is super important! Especially f
 
 ## Why not Effect?
 
-Overall, our library is our own take on [Effect](https://effect.website/). `Result.gen` and `yield*` also look a lot like its `Effect.gen`. Effect goes further: it tracks dependencies in the types too. Ours only deals with errors.
+Our library shares some ideas with [Effect](https://effect.website/). In fact, the code we write with `Result.gen` and `yield*` looks a lot like what you'd write with `Effect.gen`. We focused on composing operations and handling both success and failure explicitly.
 
 So why not use it from the start? I asked the question internally. The answer is very simple: the first engineers of the company did not know about it.
 
