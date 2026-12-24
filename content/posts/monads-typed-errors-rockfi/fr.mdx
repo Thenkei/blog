@@ -130,7 +130,7 @@ Le type montre vite ce qu'un service doit traiter, même pour un cas d'usage com
 
 ## Pourquoi pas Effect ?
 
-Globalement, notre librairie, c'est [Effect](https://effect.website/) à notre sauce. `Result.gen` et `yield*` ressemblent d'ailleurs beaucoup à son `Effect.gen`. Effect va plus loin : il suit aussi les dépendances dans les types. La nôtre s'occupe seulement des erreurs.
+Globalement, on retrouve dans notre librairie certaines idées d'[Effect](https://effect.website/). L'écriture avec `Result.gen` et `yield*` ressemble d'ailleurs beaucoup à celle de `Effect.gen`. De notre côté, on s'est concentrés sur la composition des opérations et la gestion explicite des succès et des échecs.
 
 Alors pourquoi ne pas l'avoir utilisé dès le départ ? J'ai posé la question en interne. La réponse est toute simple : les premiers ingénieurs de l'entreprise ne connaissaient pas cette solution.
 

@@ -130,7 +130,7 @@ It brings the business logic to light, and that is super important! Especially f
 
 ## Why not Effect?
 
-Overall, our library is our own take on [Effect](https://effect.website/). `Result.gen` and `yield*` also look a lot like its `Effect.gen`. Effect goes further: it tracks dependencies in the types too. Ours only deals with errors.
+Our library shares some ideas with [Effect](https://effect.website/). In fact, the code we write with `Result.gen` and `yield*` looks a lot like what you'd write with `Effect.gen`. We focused on composing operations and handling both success and failure explicitly.
 
 So why not use it from the start? I asked the question internally. The answer is very simple: the first engineers of the company did not know about it.
 
