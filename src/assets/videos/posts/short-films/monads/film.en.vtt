@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.150 --> 00:00:02.580 line:6%
+So, how does a monad work?
+
+00:00:04.680 --> 00:00:06.260 line:6%
+I start with an ID.
+
+00:00:06.460 --> 00:00:09.040 line:6%
+I get back an order for €42.
+
+00:00:09.070 --> 00:00:12.540 line:6%
+On success, bind passes the order
+to the limit check.
+
+00:00:12.650 --> 00:00:15.870 line:6%
+It’s under the limit,
+so it comes through unchanged.
+
+00:00:15.970 --> 00:00:19.420 line:6%
+Now the payment step turns
+that order into a receipt.
+
+00:00:24.190 --> 00:00:27.510 line:6%
+€56? The limit is €50!
+
+00:00:27.710 --> 00:00:30.190 line:6%
+That’s a Failure.
+The chain stops here.
+
+00:00:30.690 --> 00:00:32.120 line:6%
+No charge.
+
+00:00:33.330 --> 00:00:37.790 line:6%
+What if my code tries to read the ID
+of a receipt that doesn’t exist?
+
+00:00:37.940 --> 00:00:39.780 line:6%
+[A gear snaps.]
+
+00:00:39.950 --> 00:00:42.740 line:6%
+We turned that into a Failure too…
+
+00:00:42.790 --> 00:00:44.960 line:6%
+We should’ve let the exception propagate.

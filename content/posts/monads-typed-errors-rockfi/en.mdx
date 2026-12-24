@@ -38,19 +38,24 @@ It worked for our REST routes as well as for our GraphQL APIs. The same principl
 
 ## What I found at RockFi
 
-At RockFi, a `Result` can be a `Success` with a value or a `Failure` that names an expected error. `bind` passes the value of a `Success` to the next step and stops at the first `Failure`. That is our monad.
+At RockFi, a `Result` can be a `Success` with a value or a `Failure` that names an expected error. `bind` passes the value of a `Success` to the next function, which returns a `Result` of its own. The chain stops at the first `Failure`. That is our monad.
 
 ```typescript
 // First version of the library, simplified example.
+const checkLimit = (order: Order) =>
+  order.total > order.limit
+    ? new Failure("limit_exceeded", { message: "Order is over the limit" })
+    : new Success(order);
+
 const result = await bind(() => findOrder(id))
-  .bind((order) =>
-    order.total > order.limit
-      ? new Failure("limit_exceeded", { message: "Order is over the limit" })
-      : new Success(order),
-  )
-  .bind((order) => charge(order))
+  .bind(checkLimit)
+  .bind(charge)
   .resolve();
 ```
+
+What interests me here is what passes from one function to the next. I give `findOrder` an ID and get an order back. If it's within the limit, `checkLimit` gives me the same order back. With `charge`, I get a receipt.
+
+<ArticleVideo id="short-film-monads" />
 
 The promise is that a function's type tells me which failures it can return. In this version, the name of the failure was a plain `string`, missing from the `Result` type.
 

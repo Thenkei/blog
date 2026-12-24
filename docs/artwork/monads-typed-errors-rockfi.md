@@ -22,6 +22,20 @@ Composition: the main track reads clearly from left to right as one continuous l
 
 Constraints: no people, no lettering, no numbers, no logos, no watermarks, no readable text anywhere. No recognisable characters or brands.
 
+## La fabrique des monades / The Monad Factory
+
+The film follows the first `bind` example in both languages. Each machine returns a `Result`. The belt carries the value inside a `Success` to the next machine. The identifiers and amounts are fictional.
+
+- 0–22.5 s. `findOrder` looks up A17. The €42 order passes the €50 limit check unchanged. `charge` produces receipt R731. The animated arrows trace the types of the successful values.
+- 22.5–32.6 s. B18 totals €56. A pusher diverts the parcel to a tray on `limit_exceeded`. The payment press stays idle.
+- 32.6–45 s. In a separate example, reading `receipt.id` when `receipt` is undefined throws a `TypeError`. A brass gear breaks. The engineer examines it, then puts his head in his hand as he recalls converting exceptions into failures.
+
+ModernGL renders the miniature factory. Ink outlines, hatched shadows and stepped lighting echo the 27 drawings of the engineer, based on the author's portrait. The same red marker on the dial shows the €50 limit in both runs. The receipt feeds through a slot, so the amount stays legible as the paper moves. When the gear breaks, the missing section bounces onto the workbench.
+
+The engineer narrates both language versions using ElevenLabs v4. Sound supplied the original score and mechanical effects. The site publishes the mixed films without standalone voice samples. Optional WebVTT tracks (`film.fr.vtt` and `film.en.vtt`) follow the timing of the narration and place captions above the on-screen code.
+
+The four designs register `short-film-monads` in `ArticleVideo.tsx`. Exports live under `src/assets/videos/posts/short-films/monads/` as `film.{fr,en}.mp4` (H.264, 1280 × 720, 24 fps, AAC stereo) and matching JPEG posters. Keep the posters free of text so the mobile player controls leave the illustration visible.
+
 ## In-article figure
 
 `<ConceptMotionFigure assetId="failures-in-the-type">` uses the generic three-stage storyboard from `figureScenes.ts` (motif `pipeline`). Its three stages repeat the article's own statements; there is no bespoke scene.
