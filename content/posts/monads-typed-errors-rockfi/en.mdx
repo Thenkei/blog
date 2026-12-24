@@ -38,7 +38,7 @@ It worked for our REST routes as well as for our GraphQL APIs. The same principl
 
 ## What I found at RockFi
 
-At RockFi, we use a `Result` for the ways we expect a function to fail. We get either a `Success` with the value or a `Failure` with a name. `bind` chains the steps and stops at the first failure. That is our monad.
+At RockFi, a `Result` can be a `Success` with a value or a `Failure` that names an expected error. `bind` passes the value of a `Success` to the next step and stops at the first `Failure`. That is our monad.
 
 ```typescript
 // First version of the library, simplified example.

@@ -38,7 +38,7 @@ La conversion en HTTP se faisait à un seul endroit. Une `NotFoundError` devenai
 
 ## Ce que j'ai trouvé chez RockFi
 
-Chez RockFi, on utilise un `Result` pour les cas d'échec qu'on a prévus. La fonction renvoie soit un `Success` avec la valeur, soit une `Failure` avec un nom. `bind` enchaîne les étapes et s'arrête au premier échec. C'est ça, notre monade.
+Chez RockFi, un `Result` peut être un `Success` avec une valeur ou une `Failure` avec le nom d'un échec prévu. `bind` transmet la valeur d'un `Success` à l'étape suivante et s'arrête à la première `Failure`. C'est ça, notre monade.
 
 ```typescript
 // Première version de la librairie, exemple simplifié.
